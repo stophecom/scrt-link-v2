@@ -1,6 +1,5 @@
 <script lang="ts">
 	import Check from '@lucide/svelte/icons/check';
-	import Copy from '@lucide/svelte/icons/copy';
 	import PartyPopper from '@lucide/svelte/icons/party-popper';
 	import { onMount } from 'svelte';
 	import { superForm, type SuperValidated } from 'sveltekit-superforms';
@@ -34,8 +33,6 @@
 
 	let { userForm, organizationForm, inviteForm }: Props = $props();
 
-	// The actual discount is configured in Stripe; checkout already accepts promo codes.
-	const PROMO_CODE = 'WELCOMEPROMOTION';
 	const ONBOARDING_ACTION = '/account/onboarding';
 	const TOTAL_STEPS = 3;
 	const stepIndices = [...Array(TOTAL_STEPS).keys()];
@@ -45,7 +42,6 @@
 	let invited = $state<string[]>([]);
 	// Set when "Save and continue" submits a pending invite; we advance once it succeeds.
 	let advanceAfterInvite = $state(false);
-	let promoCopied = $state(false);
 
 	// The user's organization, kept fresh via each form's `invalidateAll: 'force'`.
 	// After the org is created this becomes non-null and step 2 reveals the invite form.
@@ -148,16 +144,6 @@
 			inviteFormEl.requestSubmit();
 		} else {
 			step = 3;
-		}
-	};
-
-	const copyPromo = async () => {
-		try {
-			await navigator.clipboard.writeText(PROMO_CODE);
-			promoCopied = true;
-			setTimeout(() => (promoCopied = false), 2000);
-		} catch {
-			// Clipboard unavailable — the code is visible for manual copy.
 		}
 	};
 
@@ -323,32 +309,13 @@
 						</div>
 					{/if}
 				{:else}
-					<!-- Step 3: promote premium + promo code -->
+					<!-- Step 3: promote premium -->
 					<h2 id="welcome-wizard-title" class="mb-2 text-2xl font-bold text-pretty">
 						{m.welcome_wizard_premium_title()}
 					</h2>
 					<p class="text-muted-foreground mb-6 text-pretty">
-						{m.welcome_wizard_premium_intro()}
+						{m.welcome_wizard_premium_benefits()}
 					</p>
-
-					<div class="bg-muted/50 mb-6 rounded-lg border p-4">
-						<p class="text-muted-foreground mb-2 text-xs font-medium tracking-wide uppercase">
-							{m.welcome_wizard_promo_label()}
-						</p>
-						<div class="flex items-center justify-between gap-3">
-							<code class="text-lg font-bold tracking-wider">{PROMO_CODE}</code>
-							<Button type="button" variant="outline" size="sm" onclick={copyPromo}>
-								{#if promoCopied}
-									<Check class="mr-1 h-4 w-4" />{m.welcome_wizard_copied()}
-								{:else}
-									<Copy class="mr-1 h-4 w-4" />{m.welcome_wizard_copy()}
-								{/if}
-							</Button>
-						</div>
-						<p class="text-muted-foreground mt-2 text-xs">
-							{m.welcome_wizard_promo_hint()}
-						</p>
-					</div>
 
 					<div class="flex items-center justify-between gap-3">
 						<a href={localizeHref('/pricing')} class={buttonVariants({ variant: 'outline' })}>
