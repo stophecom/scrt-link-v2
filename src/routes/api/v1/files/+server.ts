@@ -4,6 +4,7 @@ import { error, json } from '@sveltejs/kit';
 
 import { PUBLIC_S3_CDN_BUCKET } from '$env/static/public';
 import { s3Client } from '$lib/s3';
+import { buildPublicImageKey } from '$lib/server/public-files';
 
 import type { RequestEvent } from './$types';
 
@@ -16,11 +17,19 @@ export const POST = async ({ url, locals }: RequestEvent) => {
 
 	const Bucket = PUBLIC_S3_CDN_BUCKET;
 
-	const key: string | null = url.searchParams.get('name');
+	// The server picks the key; any `name` the client sends is ignored. Keys are
+	// public (tenant pages reference them), so a caller-chosen key would let any
+	// signed-in user overwrite another tenant's logo or icon.
 	const type: string | null = url.searchParams.get('type');
 
-	if (!key || !type) {
+	if (!type) {
 		return error(400, 'File parameter missing.');
+	}
+
+	const key = buildPublicImageKey(locals.user.id, type);
+
+	if (!key) {
+		return error(400, 'Unsupported file type.');
 	}
 
 	const Conditions: Conditions[] = [
@@ -34,8 +43,8 @@ export const POST = async ({ url, locals }: RequestEvent) => {
 			Bucket,
 			Fields: {
 				acl: 'public-read',
-				key: key,
-				'Content-Type': decodeURIComponent(type)
+				key,
+				'Content-Type': type
 			},
 			Key: key,
 			Expires: 60 * 5, // seconds -> 5minutes

@@ -5,6 +5,7 @@ import { zod4 } from 'sveltekit-superforms/adapters';
 
 import { verifyPassword } from '$lib/crypto';
 import { m } from '$lib/paraglide/messages.js';
+import { isSecretServedFrom } from '$lib/secret-policy';
 import { db } from '$lib/server/db';
 import { secret as secretSchema, user as userSchema, userSettings } from '$lib/server/db/schema';
 import { sendReadReceiptEmail } from '$lib/server/transactional-email';
@@ -39,6 +40,16 @@ export const actions: Actions = {
 			.where(eq(secretSchema.secretIdHash, secretIdHash));
 
 		if (!result) {
+			error(400, `No secret for id ${secretIdHash}.`);
+		}
+
+		// A secret is only served on the origin it was created on. This action backs
+		// both the main app's /s and every white-label site's /s, so without the check
+		// any secret — a main-app redirect secret included — could be opened through a
+		// tenant's page and rendered or followed under that tenant's trusted domain.
+		// Answer exactly like a missing secret, before any view or password attempt
+		// is counted, so the check reveals nothing.
+		if (!isSecretServedFrom(result.secret.whiteLabelSiteId, event.locals.whiteLabelSite?.id)) {
 			error(400, `No secret for id ${secretIdHash}.`);
 		}
 

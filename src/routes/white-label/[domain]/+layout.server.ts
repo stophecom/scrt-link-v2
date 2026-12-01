@@ -1,7 +1,6 @@
 import { error, redirect } from '@sveltejs/kit';
 
 import { PUBLIC_IMGIX_CDN_URL } from '$env/static/public';
-import { isOriginalHostname } from '$lib/app-routing';
 import { getWhiteLabelSiteOwnerTier } from '$lib/server/whiteLabelSite';
 import type { Theme } from '$lib/types';
 
@@ -26,10 +25,9 @@ export const load: LayoutServerLoad = async ({ locals, url, params }) => {
 		throw error(404, 'Site not found.');
 	}
 
-	// If site is not published
-	if (!isOriginalHostname(url.hostname) && !whiteLabel.published) {
-		throw error(403, `Page is not published.`);
-	}
+	// Site-level access (published, session membership) is enforced in
+	// routes/white-label/-guard.ts, which runs before form actions — a check here
+	// would only cover page renders, not the actions behind them.
 
 	const { name, logo, logoDarkMode, appIcon, ogImage, theme, enableSecretRequests } = whiteLabel;
 	const ownerTier = await getWhiteLabelSiteOwnerTier(whiteLabel);
