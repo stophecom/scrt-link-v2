@@ -12,6 +12,7 @@ import EmailWelcome from '$lib/emails/email-welcome.svelte';
 import { m } from '$lib/paraglide/messages.js';
 
 import sendTransactionalEmail from './email';
+import { devLog } from './logger';
 
 export const sendVerificationEmail = async (email: string, code: string) => {
 	const { head, body } = render(EmailOtpVerification, { props: { code } });
@@ -20,7 +21,7 @@ export const sendVerificationEmail = async (email: string, code: string) => {
 		to: email,
 		html: wrapEmailDocument(head, body)
 	});
-	console.log(`To ${email}: Your verification code is ${code}`);
+	devLog(`To ${email}: Your verification code is ${code}`);
 };
 
 export const sendWelcomeEmail = async (email: string, name?: string) => {
@@ -56,7 +57,7 @@ export const sendReadReceiptEmail = async (
 		to: email,
 		html: wrapEmailDocument(head, body)
 	});
-	console.log(`Send read receipt to ${email}.`);
+	devLog(`Send read receipt to ${email}.`);
 };
 
 export const sendSubscriptionTrialStartEmail = async (
@@ -79,7 +80,7 @@ export const sendSecretRequestResponseReceiptEmail = async (email: string, recei
 		to: email,
 		html: wrapEmailDocument(head, body)
 	});
-	console.log(`Send secret request response notification to ${email}.`);
+	devLog(`Send secret request response notification to ${email}.`);
 };
 
 export const sendOrganisationInvitationEmail = async (
@@ -95,5 +96,5 @@ export const sendOrganisationInvitationEmail = async (
 		to: email,
 		html: wrapEmailDocument(head, body)
 	});
-	console.log(`To ${email}:  Invitation OTP-token is ${token}`);
+	devLog(`To ${email}:  Invitation OTP-token is ${token}`);
 };

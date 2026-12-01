@@ -8,6 +8,7 @@ import { m } from '$lib/paraglide/messages.js';
 import { isSecretServedFrom } from '$lib/secret-policy';
 import { db } from '$lib/server/db';
 import { secret as secretSchema, user as userSchema, userSettings } from '$lib/server/db/schema';
+import { devLog } from '$lib/server/logger';
 import { sendReadReceiptEmail } from '$lib/server/transactional-email';
 import { revealSecretFormSchema } from '$lib/validators/formSchemas';
 
@@ -205,7 +206,7 @@ export const actions: Actions = {
 						}
 					});
 
-					console.log(`Send read receipt to ${ntfyEndpoint} endpoint.`);
+					devLog(`Send read receipt to ${ntfyEndpoint} endpoint.`);
 				}
 			} catch (e) {
 				// We catch errors since it is not critical for the recipient
