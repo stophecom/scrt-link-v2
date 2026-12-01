@@ -13,7 +13,7 @@
 	import Markdown from '$lib/components/ui/markdown';
 	import { UploadSpinner } from '$lib/components/ui/spinner';
 	import { MB } from '$lib/data/units';
-	import { getFileExtension, type PresignedPostResponse, uploadFileToS3 } from '$lib/file-transfer';
+	import { type PresignedPostResponse, uploadFileToS3 } from '$lib/file-transfer';
 	import { m } from '$lib/paraglide/messages.js';
 
 	type Props = {
@@ -53,11 +53,10 @@
 
 		const signal = controller.signal;
 
-		const extension = getFileExtension(file);
-		const fileName = `${crypto.randomUUID()}.${extension}`;
-
+		// The server chooses the key (see /api/v1/files) and returns it in the
+		// presigned fields; we store whatever it picked.
 		const { url, fields } = await api<PresignedPostResponse>(
-			`/files?name=${fileName}&type=${encodeURIComponent(file.type)}`
+			`/files?type=${encodeURIComponent(file.type)}`
 		);
 
 		await uploadFileToS3({
@@ -71,7 +70,7 @@
 			}
 		});
 
-		value = fileName;
+		value = fields.key;
 		loading = false;
 	};
 

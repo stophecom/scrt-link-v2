@@ -13,5 +13,5 @@
 	title={data.title || m.each_light_mare_bump()}
 	lead={data.lead || m.warm_clean_horse_seek()}
 >
-	<SPage form={data.form} />
+	<SPage form={data.form} enabledSecretTypes={data.enabledSecretTypes} />
 </WhiteLabelPage>

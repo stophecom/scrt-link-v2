@@ -16,6 +16,7 @@
 	} from '$lib/file-transfer';
 	import { m } from '$lib/paraglide/messages.js';
 	import { localizeHref } from '$lib/paraglide/runtime';
+	import { getSafeRedirectUrl, isRedirectAllowed } from '$lib/secret-policy';
 	import { type RevealSecretFormSchema, revealSecretFormSchema } from '$lib/validators/formSchemas';
 
 	import FileRevelationList from '../blocks/file-revelation-list.svelte';
@@ -33,8 +34,17 @@
 		masterKey: string;
 		showPasswordInput: boolean;
 		remainingViews: number;
+		// Set on white-label sites: the secret types the tenant enabled.
+		enabledSecretTypes?: SecretType[] | null;
 	};
-	const { form, masterKey, secretIdHash, showPasswordInput, remainingViews }: Props = $props();
+	const {
+		form,
+		masterKey,
+		secretIdHash,
+		showPasswordInput,
+		remainingViews,
+		enabledSecretTypes
+	}: Props = $props();
 
 	let meta: string = $state('');
 	let metaParsed: Meta | undefined = $state();
@@ -51,7 +61,18 @@
 	// Defaults to singular until the downloader has parsed the file envelope.
 	let isSingleFile = $derived((downloader?.files.length ?? 1) === 1);
 	let isNeogram = $derived(metaParsed?.secretType === SecretType.NEOGRAM);
-	let isSecretRedirect = $derived(metaParsed?.secretType === SecretType.REDIRECT);
+	// A redirect secret is followed only to an absolute http(s) URL, and on a
+	// white-label site only if the tenant enabled redirects. Anything else is shown
+	// as text: the decrypted meta, not the server, decides the type, so this check
+	// has to live where the navigation happens.
+	let redirectUrl = $derived(
+		metaParsed?.secretType === SecretType.REDIRECT &&
+			isRedirectAllowed(enabledSecretTypes) &&
+			content
+			? getSafeRedirectUrl(content)
+			: null
+	);
+	let isSecretRedirect = $derived(redirectUrl !== null);
 
 	const partialSchema = revealSecretFormSchema().omit({ password: true });
 
@@ -79,9 +100,8 @@
 					await tick();
 				}
 
-				if (isSecretRedirect) {
-					// Do redirect
-					window.location.replace(content);
+				if (redirectUrl) {
+					window.location.replace(redirectUrl);
 				}
 
 				if (isSecretFileOrSnap) {

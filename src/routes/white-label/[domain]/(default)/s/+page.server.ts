@@ -12,6 +12,7 @@ export { actions };
 export const load: PageServerLoad = async ({ locals }) => {
 	return {
 		form: await superValidate(zod4(revealSecretFormSchema())),
-		...getWhiteLabelPageTexts(locals.whiteLabelSite, 'reception')
+		...getWhiteLabelPageTexts(locals.whiteLabelSite, 'reception'),
+		enabledSecretTypes: locals.whiteLabelSite?.enabledSecretTypes ?? null
 	};
 };

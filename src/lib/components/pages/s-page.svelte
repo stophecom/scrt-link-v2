@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { SECRET_ID_LENGTH, sha256Hash } from '@scrt-link/core';
+	import { SECRET_ID_LENGTH, type SecretType, sha256Hash } from '@scrt-link/core';
 	import { onMount } from 'svelte';
 	import type { SuperValidated } from 'sveltekit-superforms';
 
@@ -16,7 +16,14 @@
 	// No secret link in the URL (e.g. white-label preview or direct navigation).
 	let noSecretLink = $state(false);
 
-	let { form }: { form: SuperValidated<RevealSecretFormSchema> } = $props();
+	let {
+		form,
+		enabledSecretTypes
+	}: {
+		form: SuperValidated<RevealSecretFormSchema>;
+		// Set on white-label sites: the secret types the tenant enabled.
+		enabledSecretTypes?: SecretType[] | null;
+	} = $props();
 
 	let masterKey = $state('');
 	let secretIdHash = $state('');
@@ -69,6 +76,13 @@
 		<Alert data-testid="alert-error" class="my-6" title="Error" variant="destructive">{error}</Alert
 		>
 	{:else}
-		<RevealSecretForm {form} {masterKey} {secretIdHash} {showPasswordInput} {remainingViews} />
+		<RevealSecretForm
+			{form}
+			{masterKey}
+			{secretIdHash}
+			{showPasswordInput}
+			{remainingViews}
+			{enabledSecretTypes}
+		/>
 	{/if}
 </div>
