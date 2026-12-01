@@ -54,6 +54,11 @@ jobs:
           E2E_USER_PASSWORD: ${{ secrets.E2E_USER_PASSWORD }}
           PUBLIC_ENV: production
           VERCEL_URL: https://scrt.link
+          # White-label behaviour keys on the request host, and only production
+          # serves our tenant custom domains -- preview deployments are reached
+          # over *.vercel.app, which the app treats as the original host.
+          # Unset (e.g. on a fork) simply skips the white-label project.
+          E2E_WHITE_LABEL_URL: ${{ vars.E2E_WHITE_LABEL_URL }}
           DEBUG: pw:api
       - name: Create folder for artifacts
         if: always()
