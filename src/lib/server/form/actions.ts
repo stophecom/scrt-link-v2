@@ -10,13 +10,14 @@ import {
 	MAX_ORGANIZATIONS_PER_USER
 } from '$lib/constants';
 import { generateBase64Token, scryptHash, verifyPassword } from '$lib/crypto';
-import { InviteStatus, MembershipRole } from '$lib/data/enums';
+import { InviteStatus, MembershipRole, SecretType } from '$lib/data/enums';
 import { getUserPlanLimits } from '$lib/data/plans';
 import { getExpiresInOptions } from '$lib/data/secretSettings';
 import { addDomainToVercel, removeDomainFromVercelProject, validDomainRegex } from '$lib/domains';
 import { formatDateTime, redirectLocalized } from '$lib/i18n';
 import { m } from '$lib/paraglide/messages.js';
 import { getLocale, locales } from '$lib/paraglide/runtime';
+import { isSecretTypeAllowed } from '$lib/secret-policy';
 import * as auth from '$lib/server/auth';
 import { db } from '$lib/server/db';
 import { getPostgresErrorCode, PG_UNIQUE_VIOLATION } from '$lib/server/db/errors';
@@ -89,6 +90,7 @@ import {
 	isUserOrgOwnerOrAdmin,
 	syncOrgSeatCount
 } from '../organization';
+import { isAssetKeyAllowed } from '../public-files';
 import { isRateLimited, rateLimitErrorMessage } from '../rate-limit';
 import {
 	getSecretRequestByHash,
@@ -113,6 +115,7 @@ import {
 	getWhiteLabelSiteByHost,
 	getWhiteLabelSiteByOrgId,
 	getWhiteLabelSiteByUserId,
+	getWhiteLabelSiteOwnerTier,
 	isUserAllowedOnWhiteLabelSite
 } from '../whiteLabelSite';
 
@@ -126,7 +129,41 @@ export const postSecret: Action = async (event) => {
 	}
 
 	const user = event.locals.user;
-	const whiteLabelSiteId = event.locals.whiteLabelSite?.id;
+	const whiteLabelSite = event.locals.whiteLabelSite;
+	const whiteLabelSiteId = whiteLabelSite?.id;
+
+	// Private white-label sites: only their own people create secrets. The home
+	// page sends anonymous visitors to /login in its `load`, but a POST runs this
+	// action first. (The white-label guard has already dropped sessions that don't
+	// belong to the site, so any `user` here is the owner or an org member.)
+	if (whiteLabelSite?.private && !user) {
+		return message(
+			form,
+			{
+				status: 'error',
+				title: m.busy_even_hawk_inspire(),
+				description: m.stock_neat_carp_pout()
+			},
+			{ status: 403 }
+		);
+	}
+
+	// Mirror what the create-secret UI offers. On a white-label site that is the
+	// tenant's enabled types, under the owner's plan for members and the default
+	// limits for anonymous visitors; on the main app, the visitor's own plan.
+	const typeLimits = whiteLabelSite
+		? getUserPlanLimits(user ? await getWhiteLabelSiteOwnerTier(whiteLabelSite) : null)
+		: getUserPlanLimits(event.locals.effectiveTier);
+
+	if (
+		!isSecretTypeAllowed({
+			secretType: form.data.secretType ?? SecretType.TEXT,
+			limits: typeLimits,
+			enabledSecretTypes: whiteLabelSite?.enabledSecretTypes
+		})
+	) {
+		return message(form, { status: 'error', title: m.busy_even_hawk_inspire() }, { status: 403 });
+	}
 
 	const planLimits = getUserPlanLimits(event.locals.effectiveTier);
 	if (form.data.viewLimit > planLimits.maxViewLimit) {
@@ -1888,6 +1925,46 @@ export const saveWhiteLabelSite: Action = async (event) => {
 
 	const existingWhiteLabelSite = await getWhiteLabelSiteByHost(event.params.domain as string);
 
+	if (!existingWhiteLabelSite) {
+		return message(
+			form,
+			{ status: 'error', title: m.dizzy_sour_liger_treasure() },
+			{ status: 404 }
+		);
+	}
+
+	// Authorize against the site named in the URL, before reading anything from it.
+	// Org sites: owners and admins. Personal sites: only their owner — previously
+	// this branch only scoped the *write* to the caller's own row, so editing
+	// another user's domain silently copied that site's texts and theme into yours.
+	const isAllowedToEdit = existingWhiteLabelSite.organizationId
+		? await isUserOrgOwnerOrAdmin(user.id, existingWhiteLabelSite.organizationId)
+		: existingWhiteLabelSite.userId === user.id;
+
+	if (!isAllowedToEdit) {
+		return message(
+			form,
+			{ status: 'error', title: m.dizzy_sour_liger_treasure() },
+			{ status: 403 }
+		);
+	}
+
+	// Asset keys must point at the caller's own uploads (or stay unchanged), so a
+	// site can't be pointed at an object someone else controls.
+	const assets = { logo, logoDarkMode, appIcon, ogImage };
+	const hasForeignAsset = (Object.keys(assets) as (keyof typeof assets)[]).some(
+		(field) =>
+			!isAssetKeyAllowed({
+				key: assets[field],
+				existingKey: existingWhiteLabelSite[field],
+				userId: user.id
+			})
+	);
+
+	if (hasForeignAsset) {
+		return message(form, { status: 'error', title: m.busy_even_hawk_inspire() }, { status: 400 });
+	}
+
 	// @todo Delete logo/app icon on S3
 
 	// We store page content, such as title, lead, description as JSON.
@@ -1932,71 +2009,51 @@ export const saveWhiteLabelSite: Action = async (event) => {
 		themeJson.dark = { ...themeJson.dark, ...darkColors } as typeof themeJson.dark;
 	}
 
-	if (!existingWhiteLabelSite) {
-		return message(
-			form,
-			{ status: 'error', title: m.dizzy_sour_liger_treasure() },
-			{ status: 404 }
-		);
-	} else {
-		// If we add new supported locales, we need to create the entry first
-		if (!messagesJson[locale]) {
-			messagesJson[locale] = {};
-		}
-
-		Object.assign(
-			messagesJson[locale],
-			dropUndefinedValuesFromObject({ title, lead, description, imprint })
-		);
-
-		// Secret reception (/s) and request (/r) page texts are stored as nested objects
-		// so they don't collide with the home page's title/lead.
-		const receptionMessages = dropUndefinedValuesFromObject({
-			title: receptionTitle,
-			lead: receptionLead
-		});
-		if (Object.keys(receptionMessages).length) {
-			messagesJson[locale].reception = {
-				...messagesJson[locale].reception,
-				...receptionMessages
-			};
-		}
-
-		const requestMessages = dropUndefinedValuesFromObject({
-			title: requestTitle,
-			lead: requestLead
-		});
-		if (Object.keys(requestMessages).length) {
-			messagesJson[locale].request = {
-				...messagesJson[locale].request,
-				...requestMessages
-			};
-		}
-
-		const updateSet = {
-			...dropUndefinedValuesFromObject({ logo, logoDarkMode, appIcon, ogImage }),
-			published: published,
-			theme: themeJson,
-			messages: messagesJson
-		};
-
-		if (existingWhiteLabelSite.organizationId) {
-			const allowed = await isUserOrgOwnerOrAdmin(user.id, existingWhiteLabelSite.organizationId);
-			if (!allowed) {
-				return message(
-					form,
-					{ status: 'error', title: m.dizzy_sour_liger_treasure() },
-					{ status: 403 }
-				);
-			}
-			await db
-				.update(whiteLabelSite)
-				.set(updateSet)
-				.where(eq(whiteLabelSite.organizationId, existingWhiteLabelSite.organizationId));
-		} else {
-			await db.update(whiteLabelSite).set(updateSet).where(eq(whiteLabelSite.userId, user.id));
-		}
+	// If we add new supported locales, we need to create the entry first
+	if (!messagesJson[locale]) {
+		messagesJson[locale] = {};
 	}
+
+	Object.assign(
+		messagesJson[locale],
+		dropUndefinedValuesFromObject({ title, lead, description, imprint })
+	);
+
+	// Secret reception (/s) and request (/r) page texts are stored as nested objects
+	// so they don't collide with the home page's title/lead.
+	const receptionMessages = dropUndefinedValuesFromObject({
+		title: receptionTitle,
+		lead: receptionLead
+	});
+	if (Object.keys(receptionMessages).length) {
+		messagesJson[locale].reception = {
+			...messagesJson[locale].reception,
+			...receptionMessages
+		};
+	}
+
+	const requestMessages = dropUndefinedValuesFromObject({
+		title: requestTitle,
+		lead: requestLead
+	});
+	if (Object.keys(requestMessages).length) {
+		messagesJson[locale].request = {
+			...messagesJson[locale].request,
+			...requestMessages
+		};
+	}
+
+	const updateSet = {
+		...dropUndefinedValuesFromObject({ logo, logoDarkMode, appIcon, ogImage }),
+		published: published,
+		theme: themeJson,
+		messages: messagesJson
+	};
+
+	await db
+		.update(whiteLabelSite)
+		.set(updateSet)
+		.where(eq(whiteLabelSite.id, existingWhiteLabelSite.id));
 
 	return message(form, {
 		status: 'success',

@@ -3,14 +3,12 @@ import { error, json } from '@sveltejs/kit';
 import { eq } from 'drizzle-orm';
 
 import { m } from '$lib/paraglide/messages.js';
+import { isSecretServedFrom } from '$lib/secret-policy';
 import { db } from '$lib/server/db';
 import { secret } from '$lib/server/db/schema';
-import { getWhiteLabelSiteById } from '$lib/server/whiteLabelSite';
 
-export const POST: RequestHandler = async ({ params, url }) => {
+export const POST: RequestHandler = async ({ params, locals }) => {
 	const secretId = params.id;
-
-	const hostname = url.hostname;
 
 	try {
 		if (!secretId) {
@@ -31,12 +29,11 @@ export const POST: RequestHandler = async ({ params, url }) => {
 			throw Error(`This secret has already been accessed and therefore no longer exists.`);
 		}
 
-		if (result?.whiteLabelSiteId) {
-			const whiteLabelResult = await getWhiteLabelSiteById(result.whiteLabelSiteId);
-
-			if (hostname !== whiteLabelResult.customDomain) {
-				throw Error(`Host mismatch. The secret can't get accessed from this host.`);
-			}
+		// Secrets are bound to the origin they were created on, in both directions:
+		// a tenant's secrets only on its domain, the main app's never on a tenant's.
+		// `locals.whiteLabelSite` is resolved from the request host (see hooks).
+		if (!isSecretServedFrom(result.whiteLabelSiteId, locals.whiteLabelSite?.id)) {
+			throw Error(`Host mismatch. The secret can't get accessed from this host.`);
 		}
 
 		return json({
