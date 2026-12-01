@@ -1,6 +1,5 @@
 import { eq } from 'drizzle-orm';
 
-import { isOriginalHostname } from '$lib/app-routing';
 import { TierOptions } from '$lib/data/enums';
 import { getLocale } from '$lib/paraglide/runtime';
 import type { LocalizedWhiteLabelMessage } from '$lib/types';
@@ -85,30 +84,32 @@ export const getWhiteLabelSiteOwnerTier = async (site: {
 	return TierOptions.CONFIDENTIAL;
 };
 
-export const checkIsUserAllowedOnWhiteLabelSite = async (host: string, userId: string) => {
-	// Restrict login to white-label
+// A white-label site is restricted to its personal owner, or to the members of
+// the assigned organization. There is no self-registration on white-label hosts:
+// people join by invitation only (see /invite/[token]).
+export type WhiteLabelAccessSite = {
+	userId: string | null;
+	organizationId: string | null;
+};
 
-	if (host && !isOriginalHostname(host)) {
-		const whiteLabelSiteResult = await getWhiteLabelSiteByHost(host);
-
-		// Site is restricted to either user (personal owner) or members of the assigned organization
-		const isOwner = whiteLabelSiteResult.userId !== null && userId === whiteLabelSiteResult.userId;
-		const orgId = whiteLabelSiteResult.organizationId;
-
-		if (!isOwner) {
-			if (!orgId) {
-				throw Error(`Access is restricted. No organization assigned to this site.`);
-			}
-			if (whiteLabelSiteResult.organizationId) {
-				const members = await getMembersByOrganizationId(whiteLabelSiteResult.organizationId);
-				const isMember = members.some((item) => item.userId === userId);
-
-				if (!isMember) {
-					throw Error(
-						`Access is restricted. Only owners or assigned organization members are allowed to login to ${host}`
-					);
-				}
-			}
-		}
+export const isUserAllowedOnWhiteLabelSite = async (
+	site: WhiteLabelAccessSite | null | undefined,
+	userId: string
+): Promise<boolean> => {
+	// Fail closed: an unknown site grants nobody access.
+	if (!site) {
+		return false;
 	}
+
+	if (site.userId !== null && site.userId === userId) {
+		return true;
+	}
+
+	if (!site.organizationId) {
+		return false;
+	}
+
+	const members = await getMembersByOrganizationId(site.organizationId);
+
+	return members.some((item) => item.userId === userId);
 };
