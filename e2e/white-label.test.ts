@@ -28,15 +28,66 @@ const setCookieHeaders = (response: { headersArray(): { name: string; value: str
 		.filter(({ name }) => name.toLowerCase() === 'set-cookie')
 		.map(({ value }) => value);
 
-test.describe('white-label instance is invitation-only', () => {
-	test('serves the branded site at all', async ({ page }) => {
-		// Guards the suite against a false pass: if the custom domain stopped
-		// resolving, every assertion below would "succeed" for the wrong reason.
+/**
+ * Basic rendering. These also guard the suite below against a false pass: if the
+ * custom domain stopped resolving, or served the default app instead of the
+ * tenant, every "outsider is turned away" assertion would succeed for the wrong
+ * reason.
+ */
+test.describe('white-label instance renders', () => {
+	test('serves the branded home page with the secret form', async ({ page }) => {
 		const response = await page.goto('/');
 
 		expect(response?.status()).toBe(200);
+		await expect(page.getByTestId('input-secret-content')).toBeVisible();
+		await expect(page.getByTestId('secret-form-submit')).toBeVisible();
 	});
 
+	test('wears the tenant branding, not ours', async ({ page }) => {
+		await page.goto('/');
+
+		// The tenant's own name is set per site, so assert the inverse: the default
+		// app branding must not leak onto a white-label host.
+		expect(await page.title()).not.toContain('scrt.link');
+		await expect(page.locator('header')).toBeVisible();
+	});
+
+	test('offers anonymous visitors a way to sign in', async ({ page }) => {
+		await page.goto('/');
+
+		// Href rather than label: the button text is localized per tenant locale.
+		await expect(page.locator('header a[href*="/login"]')).toBeVisible();
+	});
+
+	test('login page renders its form', async ({ page }) => {
+		const response = await page.goto('/login');
+
+		expect(response?.status()).toBe(200);
+		await expect(page.locator('h1')).toContainText('Sign in');
+		await expect(page.getByTestId('input-email')).toBeVisible();
+		await expect(page.getByTestId('submit-email')).toBeVisible();
+	});
+
+	test('an unknown route is a 404, not a fallback into the main app', async ({ page }) => {
+		const response = await page.goto('/this-route-does-not-exist-e2e');
+
+		expect(response?.status()).toBe(404);
+	});
+
+	test('sends the relaxed frame headers white-label pages need', async ({ request }) => {
+		// White-label pages may be embedded same-origin; everything else is
+		// frame-denied. Unit-tested in security-headers.spec.ts — this confirms the
+		// headers actually survive to a real tenant response.
+		const response = await request.get('/');
+		const headers = response.headers();
+
+		expect(headers['x-frame-options']).toBe('SAMEORIGIN');
+		expect(headers['content-security-policy']).toContain("frame-ancestors 'self'");
+		expect(headers['x-content-type-options']).toBe('nosniff');
+	});
+});
+
+test.describe('white-label instance is invitation-only', () => {
 	test('signup page offers no way to register', async ({ page }) => {
 		await page.goto('/signup');
 
@@ -101,12 +152,5 @@ test.describe('white-label instance is invitation-only', () => {
 		const deniedByRedirect = page.url().includes('/login');
 
 		expect(deniedByStatus || deniedByRedirect).toBe(true);
-	});
-
-	test('login remains reachable for invited members', async ({ page }) => {
-		// The instance is closed, not broken: invited members still sign in here.
-		await page.goto('/login');
-
-		await expect(page.getByTestId('input-email')).toBeVisible();
 	});
 });
