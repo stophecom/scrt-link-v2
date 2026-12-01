@@ -2,13 +2,32 @@ import type { PlaywrightTestConfig } from '@playwright/test';
 // Run local tests headed: PUBLIC_ENV=development pnpm test:e2e --ui --headed
 const isLocalTest = process.env.PUBLIC_ENV === 'development';
 
-const sharedProjects: PlaywrightTestConfig['projects'] = [
+// White-label behaviour depends on the request host, so it can only be tested
+// against a real tenant domain. Vercel preview deployments are served from
+// *.vercel.app and never carry a tenant host (tenant-prefixed preview URLs are
+// an Enterprise-only feature), so this project points at a custom domain we own
+// and is skipped whenever E2E_WHITE_LABEL_URL is unset.
+const whiteLabelURL = process.env.E2E_WHITE_LABEL_URL;
+const whiteLabelTests = /white-label\.test\.ts/;
+
+const sharedProjects = (): PlaywrightTestConfig['projects'] => [
 	{ name: 'setup', testMatch: /global\.setup\.ts/ },
 	{
 		name: 'e2e',
 		dependencies: ['setup'],
-		testIgnore: /global\.setup\.ts/
-	}
+		testIgnore: [/global\.setup\.ts/, whiteLabelTests]
+	},
+	// The white-label project authenticates nobody: every test in it asserts that
+	// an outsider is turned away, so it must not depend on the `setup` login.
+	...(whiteLabelURL
+		? [
+				{
+					name: 'white-label',
+					testMatch: whiteLabelTests,
+					use: { baseURL: whiteLabelURL }
+				}
+			]
+		: [])
 ];
 
 // Runs in local webserver
@@ -26,7 +45,7 @@ const config: PlaywrightTestConfig = {
 		screenshot: 'only-on-failure'
 	},
 	testDir: 'e2e',
-	projects: sharedProjects
+	projects: sharedProjects()
 };
 
 // Runs on published websites
@@ -44,7 +63,7 @@ const configPublished: PlaywrightTestConfig = {
 		baseURL: process.env.VERCEL_URL
 	},
 	testDir: 'e2e',
-	projects: sharedProjects
+	projects: sharedProjects()
 };
 
 export default isLocalTest ? config : configPublished;

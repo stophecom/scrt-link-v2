@@ -1,7 +1,6 @@
 import { type Action, error, fail, isRedirect } from '@sveltejs/kit';
 import { timingSafeEqual } from 'crypto';
 import { and, desc, eq, isNotNull, isNull } from 'drizzle-orm';
-import type { PostgresError } from 'postgres';
 import { message, setError, superValidate } from 'sveltekit-superforms';
 import { zod4 } from 'sveltekit-superforms/adapters';
 
@@ -20,6 +19,7 @@ import { m } from '$lib/paraglide/messages.js';
 import { getLocale, locales } from '$lib/paraglide/runtime';
 import * as auth from '$lib/server/auth';
 import { db } from '$lib/server/db';
+import { getPostgresErrorCode, PG_UNIQUE_VIOLATION } from '$lib/server/db/errors';
 import {
 	apiKey,
 	emailVerificationRequest,
@@ -1741,7 +1741,7 @@ export const saveWhiteLabelDomain: Action = async (event) => {
 	} catch (error) {
 		console.error(error);
 
-		if ((error as PostgresError)?.code === '23505') {
+		if (getPostgresErrorCode(error) === PG_UNIQUE_VIOLATION) {
 			setError(form, 'customDomain', m.dark_each_pug_value({ customDomain }));
 			return message(
 				form,
