@@ -110,10 +110,10 @@ import {
 	welcomeNewUser
 } from '../user';
 import {
-	checkIsUserAllowedOnWhiteLabelSite,
 	getWhiteLabelSiteByHost,
 	getWhiteLabelSiteByOrgId,
-	getWhiteLabelSiteByUserId
+	getWhiteLabelSiteByUserId,
+	isUserAllowedOnWhiteLabelSite
 } from '../whiteLabelSite';
 
 export const postSecret: Action = async (event) => {
@@ -869,6 +869,34 @@ export const updateOrganizationBillingOwner: Action = async (event) => {
 	return message(form, { status: 'success', title: m.wild_born_blackbird_peel() });
 };
 
+// White-label instances are invitation-only: there is no self-registration and
+// no public sign-in for people outside the owning user/organization. The UI hides
+// the signup form, but the actions below must enforce it server-side too —
+// otherwise a direct POST to `?/signupWithEmail` creates an account on the
+// branded origin.
+const whiteLabelAccessDeniedMessage = () => ({
+	status: 'error' as const,
+	title: m.busy_even_hawk_inspire(),
+	description: m.stock_neat_carp_pout()
+});
+
+// True when `email` belongs to an existing user who is allowed on the current
+// white-label site. Unknown addresses are rejected: accounts are created by
+// invitation, never by an email flow on a branded host.
+const isEmailAllowedOnWhiteLabelSite = async (event: Parameters<Action>[0], email: string) => {
+	const [existingUser] = await db
+		.select({ id: userSchema.id })
+		.from(userSchema)
+		.where(eq(userSchema.email, email))
+		.limit(1);
+
+	if (!existingUser) {
+		return false;
+	}
+
+	return isUserAllowedOnWhiteLabelSite(event.locals.whiteLabelSite, existingUser.id);
+};
+
 export const loginWithEmail: Action = async (event) => {
 	const form = await superValidate(event.request, zod4(emailFormSchema()));
 
@@ -886,28 +914,19 @@ export const loginWithEmail: Action = async (event) => {
 		return { form };
 	}
 
+	// Restrict login to white-label. This runs before any verification email is sent,
+	// so an outsider can't use the branded instance to start a login flow at all.
+	if (
+		event.locals.whiteLabelSite &&
+		!(await isUserAllowedOnWhiteLabelSite(event.locals.whiteLabelSite, result.id))
+	) {
+		return message(form, whiteLabelAccessDeniedMessage(), { status: 403 });
+	}
+
 	// If user doesn't have a password (e.g. from old version of scrt.link) or email is not verified.
 	if (!result.passwordHash || !result.emailVerified) {
 		// User needs to verify his/her email
 		await createEmailVerificationRequestAndRedirect(event, email);
-	}
-
-	try {
-		// Restrict login to white-label
-		// @todo: refactor this
-		await checkIsUserAllowedOnWhiteLabelSite(event.url.hostname, result.id);
-	} catch (error) {
-		console.error(error);
-
-		return message(
-			form,
-			{
-				status: 'error',
-				title: m.livid_wild_crab_loop(),
-				description: m.quaint_solid_orangutan_devour()
-			},
-			{ status: 401 }
-		);
 	}
 
 	setEmailVerificationCookie(event, email);
@@ -935,8 +954,13 @@ export const loginWithPassword: Action = async (event) => {
 			throw Error('No user found.');
 		}
 
-		// Restrict login to white-label
-		await checkIsUserAllowedOnWhiteLabelSite(event.url.hostname, user.id);
+		// Restrict login to white-label (owner, or member of the assigned organization)
+		if (
+			event.locals.whiteLabelSite &&
+			!(await isUserAllowedOnWhiteLabelSite(event.locals.whiteLabelSite, user.id))
+		) {
+			throw Error('Access is restricted.');
+		}
 
 		if (!user.emailVerified) {
 			throw Error('Email not verified.');
@@ -1011,6 +1035,11 @@ export const signupWithEmail: Action = async (event) => {
 	const form = await superValidate(event.request, zod4(emailFormSchema()));
 
 	if (await isRateLimited(event)) return message(form, rateLimitErrorMessage(), { status: 429 });
+
+	// No self-registration on white-label hosts; members join via /invite/[token].
+	if (event.locals.whiteLabelSite) {
+		return message(form, whiteLabelAccessDeniedMessage(), { status: 403 });
+	}
 
 	const { email } = form.data;
 
@@ -1091,6 +1120,14 @@ export const verifyEmailVerificationCode: Action = async (event) => {
 
 		// All check passed. We create or update user and session.
 
+		// On a white-label host, the OTP alone must never mint a session: the address
+		// has to belong to an existing user who is allowed on this site (owner or
+		// member of the assigned organization). This covers every route that funnels
+		// into email verification (signup, passwordless login, password reset).
+		if (event.locals.whiteLabelSite && !(await isEmailAllowedOnWhiteLabelSite(event, email))) {
+			return message(verificationForm, whiteLabelAccessDeniedMessage(), { status: 403 });
+		}
+
 		// Create or update user
 		const { userId, name, isNewUser } = await createOrUpdateUser({
 			email: email,
@@ -1144,6 +1181,12 @@ export const resendEmailVerificationCode: Action = async (event) => {
 	if (!email) {
 		return redirectLocalized(307, '/signup');
 	}
+
+	// Don't let a branded instance send verification codes to outsiders.
+	if (event.locals.whiteLabelSite && !(await isEmailAllowedOnWhiteLabelSite(event, email))) {
+		return message(resendForm, whiteLabelAccessDeniedMessage(), { status: 403 });
+	}
+
 	try {
 		await createEmailVerificationRequest(email);
 	} catch (e) {
@@ -1174,6 +1217,11 @@ export const resetPassword: Action = async (event) => {
 		// Technically we can use "return setError". For some reason this doesn't work with "use:enhance" enabled.
 		setError(form, 'email', m.funny_mushy_coyote_inspire());
 		return { form };
+	}
+
+	// A branded instance only resets passwords for its own people.
+	if (event.locals.whiteLabelSite && !(await isEmailAllowedOnWhiteLabelSite(event, email))) {
+		return message(form, whiteLabelAccessDeniedMessage(), { status: 403 });
 	}
 
 	// User needs to verify his/her email
