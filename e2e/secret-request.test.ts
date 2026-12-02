@@ -145,6 +145,14 @@ test('View response and verify decrypted content', async () => {
 	// Open the response for this run's own request. Using `.first()` here raced with
 	// rows created by other runs against the shared preview database, which marked a
 	// different request as viewed and left this one "Unread".
+	//
+	// The response page marks the request as viewed with a fire-and-forget POST on mount.
+	// Wait for it to finish before navigating away, otherwise the navigation can cancel it
+	// (or the list can load before the write lands) and the row still shows "Unread".
+	const markViewedResponse = page.waitForResponse(
+		(response) => response.url().includes('/markViewed') && response.request().method() === 'POST'
+	);
+
 	await page
 		.getByTestId('request-receipt-id')
 		.filter({ hasText: receiptId })
@@ -157,6 +165,7 @@ test('View response and verify decrypted content', async () => {
 	await expect(page.getByTestId('decrypted-response')).toContainText(responseText);
 
 	// Opening the response marks it as viewed.
+	expect((await markViewedResponse).ok()).toBe(true);
 	await page.goto('/account/requests');
 	await page.waitForLoadState('networkidle');
 
