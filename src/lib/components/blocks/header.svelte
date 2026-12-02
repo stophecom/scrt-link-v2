@@ -25,22 +25,14 @@
 		effectiveTier?: TierOptions;
 		isMinimal?: boolean;
 		isPersistent?: boolean;
-		tag?: string;
 		breadcrumb?: string;
 	};
 
-	let {
-		user,
-		effectiveTier,
-		isMinimal,
-		isPersistent: isPersistent,
-		tag,
-		breadcrumb
-	}: Props = $props();
+	let { user, effectiveTier, isMinimal, isPersistent: isPersistent, breadcrumb }: Props = $props();
 
 	const tier = $derived(effectiveTier ?? user?.subscriptionTier ?? TierOptions.CONFIDENTIAL);
 
-	let persistHeader = $derived(isPersistent || !!tag);
+	let persistHeader = $derived(!!isPersistent);
 
 	// Set to `true` to re-enable the header announcement/promo banner.
 	const announcementEnabled = true;
@@ -97,11 +89,6 @@
 								? 'hidden translate-x-4 scale-150 opacity-0'
 								: 'visible translate-x-0 scale-100 opacity-100'}">{appName}</span
 						>
-						{#if !!tag}
-							<span class="bg-foreground text-background inline-flex rounded-md px-2 py-1 text-xs"
-								>{tag}</span
-							>
-						{/if}
 						{#if !!breadcrumb}
 							<span class="text-muted-foreground inline-flex items-center py-1 font-medium">
 								{breadcrumb}</span
