@@ -5,21 +5,22 @@
 		text: string;
 		/** Total reveal time in ms. */
 		duration?: number;
-		/** Wait this long before scrambling starts, e.g. while a container fades in. */
+		/** Show the cipher this long before it starts decoding, e.g. while a container fades in. */
 		delay?: number;
 	} & SvelteHTMLElements['div'];
 
 	let { text, duration = 900, delay = 0, class: className = '', ...rest }: Props = $props();
 
-	// Same alphabet and timing rules as svelte-typewriter's `scramble` mode (used on the
-	// file revelation screen), so both effects look identical.
+	// Same alphabet as svelte-typewriter's `scramble` mode (file revelation screen).
 	const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
 	const rng = (min: number, max: number) => Math.floor(Math.random() * (max - min) + min);
-	/** Random letters swapped per tick. Keep low so most of the link stays readable. */
-	const SWAPS_PER_TICK = 1;
+	const randomLetter = () => ALPHABET[rng(0, ALPHABET.length)];
+	/** Still-scrambled letters that flicker per tick. Low keeps the cipher calm. */
+	const FLICKER_PER_TICK = 2;
 
 	let display = $state('');
-	let active = $state(false);
+	// Start active so the first paint never shows the plain text before the cipher.
+	let active = $state(true);
 
 	$effect(() => {
 		const value = text;
@@ -32,11 +33,11 @@
 		const start = performance.now();
 		let timer: ReturnType<typeof setTimeout> | undefined;
 
-		// Start from the real text; random letters get scrambled and each locks back in
-		// after its own timeout between duration/3 and the end.
-		const letters = value.split('');
-		const lockAt = letters.map(() => rng(duration / 3, duration - 100));
-		display = value;
+		// Start as a full cipher. Each letter decodes at its own random moment and then stays.
+		const letters = Array.from(value, (ch) => (ch === ' ' ? ch : randomLetter()));
+		const lockAt = letters.map(() => rng(100, duration - 50));
+		const locked = letters.map((_, i) => value[i] === ' ');
+		display = letters.join('');
 
 		// Timers, not requestAnimationFrame: rAF pauses in hidden tabs and would leave the
 		// link scrambled until the tab is shown again.
@@ -48,10 +49,15 @@
 				return;
 			}
 			if (elapsed > 0) {
-				for (let n = 0; n < SWAPS_PER_TICK; n++) {
+				for (let i = 0; i < letters.length; i++) {
+					if (!locked[i] && elapsed >= lockAt[i]) {
+						letters[i] = value[i];
+						locked[i] = true;
+					}
+				}
+				for (let n = 0; n < FLICKER_PER_TICK; n++) {
 					const i = rng(0, letters.length);
-					if (elapsed >= lockAt[i] || value[i] === ' ') letters[i] = value[i];
-					else letters[i] = ALPHABET[rng(0, ALPHABET.length)];
+					if (!locked[i]) letters[i] = randomLetter();
 				}
 				display = letters.join('');
 			}
