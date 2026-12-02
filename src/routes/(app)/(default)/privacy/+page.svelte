@@ -119,7 +119,7 @@
 >
 	<Container variant="wide">
 		<Markdown markdown={m.privacy_intro()} format={true} />
-		<Alps aria-hidden="true" class="mt-12 h-auto w-full" />
+		<Alps aria-hidden="true" class="alps mt-12 h-auto w-full" />
 	</Container>
 
 	<Section variant="card" wide title={m.privacy_principles_title()}>
@@ -181,3 +181,57 @@
 		<Button href={localizeHref('/privacy-policy')}>{m.calm_brave_otter_read()}</Button>
 	</Section>
 </Page>
+
+<style>
+	/*
+	 * Scroll-driven sunset: as the illustration scrolls up through the viewport, the
+	 * sun sinks behind the ridge and the clouds sink with a gentle parallax. Browsers
+	 * without scroll timelines (or with reduced motion) show the static artwork.
+	 */
+	@supports (animation-timeline: view()) {
+		@media (prefers-reduced-motion: no-preference) {
+			:global(.alps) {
+				view-timeline: --alps block;
+			}
+
+			:global(.alps .alps-sun),
+			:global(.alps .alps-cloud) {
+				animation-timing-function: linear;
+				animation-fill-mode: both;
+				animation-timeline: --alps;
+				animation-range: cover 0% cover 100%;
+			}
+
+			/* A long range keeps the sunset slow; it starts just after page load. */
+			:global(.alps .alps-sun) {
+				animation-name: alps-sunset;
+				animation-range: cover 25% cover 75%;
+				transform-box: fill-box;
+				transform-origin: center;
+			}
+
+			:global(.alps .alps-cloud) {
+				animation-name: alps-cloud-sink;
+			}
+		}
+	}
+
+	@keyframes -global-alps-sunset {
+		/* The sun swells from 75% to full size as it sets. */
+		from {
+			transform: translateY(0) scale(0.75);
+		}
+		to {
+			transform: translateY(150px) scale(1);
+		}
+	}
+
+	@keyframes -global-alps-cloud-sink {
+		from {
+			transform: translateY(-16px);
+		}
+		to {
+			transform: translateY(40px);
+		}
+	}
+</style>
