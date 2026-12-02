@@ -30,7 +30,7 @@
 	>
 		<div class="self-center">
 			{#if overline}
-				<div class="mb-1 text-lg font-medium">{overline}</div>
+				<div class="mb-3 text-lg font-medium">{overline}</div>
 			{/if}
 			<PageTitle {title} />
 
