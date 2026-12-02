@@ -7,6 +7,7 @@
 	import { page } from '$app/state';
 	import { copyText, originToUnicode } from '$lib/client/utils';
 	import SecretForm, { type SecretFormProps } from '$lib/components/forms/secret-form.svelte';
+	import ScrambleReveal from '$lib/components/helpers/scramble-reveal.svelte';
 	import Card from '$lib/components/ui/card';
 	import * as Tabs from '$lib/components/ui/tabs';
 	import { privacyFeatures } from '$lib/data/app';
@@ -70,9 +71,12 @@
 					{m.fluffy_vivid_mare_flow()}
 				</h3>
 				<div class="shrink overflow-hidden pe-2">
-					<div data-testid="secret-link" class="mb-2 truncate text-xl font-normal whitespace-pre">
-						{link}
-					</div>
+					<ScrambleReveal
+						data-testid="secret-link"
+						class="mb-2 truncate text-xl font-normal whitespace-pre"
+						text={link}
+						delay={250}
+					/>
 					<div class="text-muted-foreground block text-sm">
 						<Markdown markdown={successMessage} />
 					</div>

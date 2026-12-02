@@ -1,7 +1,8 @@
 <script lang="ts">
 	import { Palette } from '@lucide/svelte';
 
-	import AndroidFrame from '$lib/components/blocks/android-frame.svelte';
+	import { FINAL_FRAME } from '$lib/components/blocks/white-label-demo/timeline';
+	import WhiteLabelDemo from '$lib/components/blocks/white-label-demo/white-label-demo.svelte';
 	import { Button } from '$lib/components/ui/button';
 	import { m } from '$lib/paraglide/messages.js';
 	import { localizeHref } from '$lib/paraglide/runtime';
@@ -9,7 +10,7 @@
 
 <div class="white-label-teaser border-rainbow relative rounded-lg p-0.5">
 	<div
-		class="bg-card relative grid grid-cols-1 overflow-hidden rounded-lg md:grid-cols-[minmax(60%,1fr)_auto]"
+		class="bg-card relative grid grid-cols-1 overflow-hidden rounded-lg md:grid-cols-[minmax(0,1fr)_17rem] lg:grid-cols-[minmax(0,1fr)_19rem]"
 	>
 		<div class="flex flex-col justify-center px-4 py-8 md:p-10">
 			<h2 class="mt-2 mr-8 mb-2 text-2xl font-bold text-pretty md:text-3xl">
@@ -26,23 +27,12 @@
 			</div>
 		</div>
 
-		<div class="relative hidden min-h-48 w-56 overflow-hidden md:block lg:w-56">
-			<div class="pointer-events-none absolute top-10 -right-12 left-0 h-75 origin-top">
-				<AndroidFrame>
-					<video autoplay loop muted playsinline>
-						<source src="/videos/br3f-demo.mp4" type="video/mp4" />
-					</video>
-				</AndroidFrame>
+		<div class="relative hidden min-h-56 overflow-hidden md:block">
+			<div
+				class="pointer-events-none absolute top-1/2 right-6 left-2 -translate-y-[47%] lg:right-10 lg:left-3"
+			>
+				<WhiteLabelDemo controls={false} tagline={false} frame={FINAL_FRAME} />
 			</div>
 		</div>
 	</div>
 </div>
-
-<style>
-	.white-label-teaser :global(.caseBorder) {
-		box-shadow:
-			0 0 4px rgba(59, 130, 246, 0.2),
-			0 0 8px rgba(139, 92, 246, 0.15),
-			0 0 12px rgba(236, 72, 153, 0.1);
-	}
-</style>

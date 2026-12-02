@@ -1,13 +1,13 @@
 <script lang="ts">
 	import { MessageCircleQuestion, Sparkles } from '@lucide/svelte';
 
-	import AndroidFrame from '$lib/components/blocks/android-frame.svelte';
 	import FaqSection from '$lib/components/blocks/faq-section.svelte';
 	import FeatureCard from '$lib/components/blocks/feature-card.svelte';
 	import Hero from '$lib/components/blocks/hero.svelte';
 	import PageWrapper from '$lib/components/blocks/page-wrapper.svelte';
 	import SetupSteps from '$lib/components/blocks/setup-steps.svelte';
 	import UseCasesSection from '$lib/components/blocks/use-cases-section.svelte';
+	import WhiteLabelDemo from '$lib/components/blocks/white-label-demo/white-label-demo.svelte';
 	import WhiteLabelShowcase from '$lib/components/blocks/white-label-showcase.svelte';
 	import IntersectionObserver from '$lib/components/helpers/intersection-observer.svelte';
 	import { Button } from '$lib/components/ui/button';
@@ -45,14 +45,10 @@
 		overline={m.business_hero_overline()}
 		title={m.business_hero_title()}
 		lead={m.business_hero_pitch()}
-		class="pt-12"
+		class="grid-rows-[min-content_auto_min-content] pt-12 sm:grid-cols-[55%_1fr] lg:grid-cols-[58%_1fr]"
 		{cta}
 	>
-		<AndroidFrame class="origin-top max-sm:scale-40">
-			<video autoplay loop muted>
-				<source src="/videos/br3f-demo.mp4" type="video/mp4" />
-			</video>
-		</AndroidFrame>
+		<WhiteLabelDemo class="mx-auto mb-8 max-w-[460px] sm:mb-0" />
 	</Hero>
 
 	<Section

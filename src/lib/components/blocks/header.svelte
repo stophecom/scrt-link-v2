@@ -25,22 +25,14 @@
 		effectiveTier?: TierOptions;
 		isMinimal?: boolean;
 		isPersistent?: boolean;
-		tag?: string;
 		breadcrumb?: string;
 	};
 
-	let {
-		user,
-		effectiveTier,
-		isMinimal,
-		isPersistent: isPersistent,
-		tag,
-		breadcrumb
-	}: Props = $props();
+	let { user, effectiveTier, isMinimal, isPersistent: isPersistent, breadcrumb }: Props = $props();
 
 	const tier = $derived(effectiveTier ?? user?.subscriptionTier ?? TierOptions.CONFIDENTIAL);
 
-	let persistHeader = $derived(isPersistent || !!tag);
+	let persistHeader = $derived(!!isPersistent);
 
 	// Set to `true` to re-enable the header announcement/promo banner.
 	const announcementEnabled = true;
@@ -68,7 +60,7 @@
 							<span>{m.swift_plain_eagle_offer()}</span>
 							<a
 								class="after:bg-primary-foreground before:bg-primary-foreground relative inline-block before:absolute before:bottom-0 before:left-0 before:h-px before:w-full before:opacity-50 after:absolute after:bottom-0 after:left-0 after:h-px after:w-full after:origin-bottom-right after:scale-x-0 after:transition-transform after:duration-300 after:ease-in-out hover:after:origin-bottom-left hover:after:scale-x-100"
-								href={localizeHref('/business')}>{m.mellow_bold_lynx_brand()}</a
+								href={localizeHref('/business')}>{m.header_business_banner_link()}</a
 							>
 							<button
 								type="button"
@@ -97,11 +89,6 @@
 								? 'hidden translate-x-4 scale-150 opacity-0'
 								: 'visible translate-x-0 scale-100 opacity-100'}">{appName}</span
 						>
-						{#if !!tag}
-							<span class="bg-foreground text-background inline-flex rounded-md px-2 py-1 text-xs"
-								>{tag}</span
-							>
-						{/if}
 						{#if !!breadcrumb}
 							<span class="text-muted-foreground inline-flex items-center py-1 font-medium">
 								{breadcrumb}</span
