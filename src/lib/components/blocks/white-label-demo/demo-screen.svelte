@@ -93,7 +93,7 @@
 		</header>
 
 		{#if view === 'reveal'}
-			<h1>{m.each_light_mare_bump({}, opt)}</h1>
+			<p class="title">{m.each_light_mare_bump({}, opt)}</p>
 			<p class="lead">{m.warm_clean_horse_seek({}, opt)}</p>
 			<div class="card reveal" style="opacity:{1 - burn}; transform:scale({1 - burn * 0.06})">
 				<p class="secret" style="filter:blur({burn * 6}px)">{revealText}</p>
@@ -117,7 +117,7 @@
 				</div>
 			{/if}
 		{:else}
-			<h1>{heading}</h1>
+			<p class="title">{heading}</p>
 			<p class="lead">{lead}</p>
 
 			{#if view === 'link'}
@@ -270,7 +270,7 @@
 		border-radius: 6px;
 		border: 1px solid var(--d-border);
 	}
-	h1 {
+	.title {
 		color: var(--d-primary);
 		font-size: 28px;
 		line-height: 1.1;
