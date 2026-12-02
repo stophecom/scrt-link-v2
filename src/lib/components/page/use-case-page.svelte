@@ -1,9 +1,9 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 
-	import AndroidFrame from '$lib/components/blocks/android-frame.svelte';
 	import Hero from '$lib/components/blocks/hero.svelte';
 	import PageWrapper from '$lib/components/blocks/page-wrapper.svelte';
+	import WhiteLabelDemo from '$lib/components/blocks/white-label-demo/white-label-demo.svelte';
 	import { Button } from '$lib/components/ui/button';
 	import { m } from '$lib/paraglide/messages.js';
 	import { localizeHref } from '$lib/paraglide/runtime';
@@ -21,15 +21,15 @@
 </script>
 
 <PageWrapper metaTitle={metaTitle || title} {metaDescription} {metaKeywords}>
-	<Hero {title} {lead} class="pt-12">
+	<Hero
+		{title}
+		{lead}
+		class="grid-rows-[min-content_auto_min-content] pt-12 sm:grid-cols-[55%_1fr] lg:grid-cols-[58%_1fr]"
+	>
 		{#snippet cta()}
 			<Button size="lg" href={localizeHref('/pricing')}>{m.early_keen_eagle_trial()}</Button>
 		{/snippet}
-		<AndroidFrame class="origin-top max-sm:scale-40">
-			<video autoplay loop muted playsinline>
-				<source src="/videos/br3f-demo.mp4" type="video/mp4" />
-			</video>
-		</AndroidFrame>
+		<WhiteLabelDemo class="mx-auto mb-8 max-w-[460px] sm:mb-0" />
 	</Hero>
 
 	{@render children()}

@@ -68,7 +68,7 @@
 							<span>{m.swift_plain_eagle_offer()}</span>
 							<a
 								class="after:bg-primary-foreground before:bg-primary-foreground relative inline-block before:absolute before:bottom-0 before:left-0 before:h-px before:w-full before:opacity-50 after:absolute after:bottom-0 after:left-0 after:h-px after:w-full after:origin-bottom-right after:scale-x-0 after:transition-transform after:duration-300 after:ease-in-out hover:after:origin-bottom-left hover:after:scale-x-100"
-								href={localizeHref('/business')}>{m.mellow_bold_lynx_brand()}</a
+								href={localizeHref('/business')}>{m.header_business_banner_link()}</a
 							>
 							<button
 								type="button"
