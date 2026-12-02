@@ -1,0 +1,99 @@
+import { randomUUID } from 'node:crypto';
+
+import { scryptHash } from '$lib/crypto';
+import { MembershipRole, TierOptions } from '$lib/data/enums';
+import { db } from '$lib/server/db';
+import {
+	invite,
+	membership,
+	organization,
+	secret,
+	user,
+	whiteLabelSite
+} from '$lib/server/db/schema';
+
+type NewUser = typeof user.$inferInsert;
+type NewSecret = typeof secret.$inferInsert;
+type NewOrganization = typeof organization.$inferInsert;
+type NewWhiteLabelSite = typeof whiteLabelSite.$inferInsert;
+
+const unique = () => randomUUID().slice(0, 8);
+
+export const createUser = async (overrides: Partial<NewUser> = {}) => {
+	const [row] = await db
+		.insert(user)
+		.values({
+			email: `user-${unique()}@example.test`,
+			emailVerified: true,
+			subscriptionTier: TierOptions.CONFIDENTIAL,
+			...overrides
+		})
+		.returning();
+	return row;
+};
+
+export const createOrganization = async (
+	members: { userId: string; role: MembershipRole }[],
+	overrides: Partial<NewOrganization> = {}
+) => {
+	const [org] = await db
+		.insert(organization)
+		.values({ name: `Org ${unique()}`, ...overrides })
+		.returning();
+	if (members.length) {
+		await db.insert(membership).values(members.map((m) => ({ ...m, organizationId: org.id })));
+	}
+	return org;
+};
+
+export const createInvite = async (
+	organizationId: string,
+	invitedByUserId: string,
+	overrides: Partial<typeof invite.$inferInsert> = {}
+) => {
+	const [row] = await db
+		.insert(invite)
+		.values({
+			organizationId,
+			invitedByUserId,
+			email: `invitee-${unique()}@example.test`,
+			token: unique(),
+			membershipRole: MembershipRole.MEMBER,
+			expiresAt: new Date(Date.now() + 7 * 24 * 3600 * 1000),
+			...overrides
+		})
+		.returning();
+	return row;
+};
+
+export const createWhiteLabelSite = async (overrides: Partial<NewWhiteLabelSite> = {}) => {
+	const [row] = await db
+		.insert(whiteLabelSite)
+		.values({
+			customDomain: `wl-${unique()}.example.test`,
+			name: 'Tenant',
+			published: false,
+			...overrides
+		})
+		.returning();
+	return row;
+};
+
+/** Inserts a secret row. Pass `password` to store its scrypt hash like the app does. */
+export const createSecret = async (overrides: Partial<NewSecret> & { password?: string } = {}) => {
+	const { password, ...rest } = overrides;
+	const [row] = await db
+		.insert(secret)
+		.values({
+			secretIdHash: `hash-${unique()}`,
+			receiptId: unique(),
+			publicKey: 'test-public-key',
+			meta: 'encrypted-meta',
+			content: 'encrypted-content',
+			expiresAt: new Date(Date.now() + 60 * 60 * 1000),
+			passwordHash: password ? await scryptHash(password) : undefined,
+			...rest
+		})
+		.returning();
+	return row;
+};
