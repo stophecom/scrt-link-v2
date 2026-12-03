@@ -1,3 +1,5 @@
+import { fileURLToPath } from 'node:url';
+
 import { paraglideVitePlugin } from '@inlang/paraglide-js';
 import svg from '@poppanator/sveltekit-svg';
 import { sveltekit } from '@sveltejs/kit/vite';
@@ -32,5 +34,54 @@ export default defineConfig({
 		sveltekit(),
 		svg(),
 		tailwindcss()
-	]
+	],
+	test: {
+		// Every project extends this config, so the SvelteKit plugin resolves
+		// `$app/*`, `$env/*`, `$lib` and `.svelte.ts` runes in tests too.
+		// Vitest runs in mode `test`, which loads `.env.test` over `.env`.
+		projects: [
+			{
+				extends: true,
+				test: {
+					name: 'unit',
+					environment: 'node',
+					include: ['src/**/*.spec.ts', 'packages/*/src/**/*.spec.ts'],
+					exclude: ['src/**/*.browser.spec.ts', 'src/**/*.int.spec.ts']
+				}
+			},
+			{
+				// Browser specs exercise framework-free crypto, so they skip the
+				// SvelteKit plugin (its SSR dev server slows startup and logs
+				// teardown errors in browser mode) and only need `$lib`.
+				resolve: { alias: { $lib: fileURLToPath(new URL('./src/lib', import.meta.url)) } },
+				test: {
+					name: 'browser',
+					include: ['src/**/*.browser.spec.ts', 'packages/*/src/**/*.browser.spec.ts'],
+					browser: {
+						enabled: true,
+						// CI forces headless mode, which the default `preview` provider rejects.
+						provider: 'playwright',
+						instances: [{ browser: 'chromium' }]
+					}
+				}
+			},
+			{
+				// Runs against a dedicated Postgres (see `pnpm db:test:start`), never
+				// the dev database: every test truncates all tables.
+				extends: true,
+				test: {
+					name: 'integration',
+					environment: 'node',
+					include: ['src/**/*.int.spec.ts'],
+					globalSetup: ['src/test/integration/global-setup.ts'],
+					setupFiles: ['src/test/integration/setup.ts'],
+					// One process, files in sequence: tests share (and truncate) one database.
+					pool: 'forks',
+					poolOptions: { forks: { singleFork: true } },
+					testTimeout: 20000,
+					hookTimeout: 60000
+				}
+			}
+		]
+	}
 });

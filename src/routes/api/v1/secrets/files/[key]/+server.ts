@@ -1,28 +1,23 @@
-import { GetObjectCommand } from '@aws-sdk/client-s3';
-import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
-import { importPublicKey, verifyMessageSignature } from '@scrt-link/core';
 import { error, json } from '@sveltejs/kit';
 import { eq } from 'drizzle-orm';
 
-import { s3Client } from '$lib/s3';
 import { db } from '$lib/server/db';
 import { secret as secretSchema } from '$lib/server/db/schema';
+import { getSignedChunkUrl } from '$lib/server/file-chunk-url';
 
 import type { RequestEvent } from './$types';
 
 export const POST = async ({ params, request }: RequestEvent) => {
-	const body = await request.json();
-	const { secretIdHash, bucket, keyHash, signature } = body;
+	// `bucket` and `keyHash` are still sent by clients but ignored: the object is
+	// derived from the signed key (see getSignedChunkUrl).
+	const { secretIdHash, signature } = await request.json();
 
-	const Bucket = bucket;
-	const Key = keyHash;
-
-	if (!Key) {
-		error(400, 'No file key provided.');
+	if (typeof secretIdHash !== 'string') {
+		error(400, 'Secret id missing.');
 	}
 
 	const [secret] = await db
-		.select()
+		.select({ publicKey: secretSchema.publicKey })
 		.from(secretSchema)
 		.where(eq(secretSchema.secretIdHash, secretIdHash));
 
@@ -30,28 +25,10 @@ export const POST = async ({ params, request }: RequestEvent) => {
 		error(400, `No database entry for id ${secretIdHash}.`);
 	}
 
-	// Here we check if the requested file belongs to the "owner" via signature.
-	const publicKey = await importPublicKey(secret.publicKey);
-	if (!publicKey) {
-		error(400, `Public key missing or invalid.`);
-	}
-	const isSignatureValid = await verifyMessageSignature(params.key, signature, publicKey);
-	if (!isSignatureValid) {
-		error(400, `Invalid signature`);
-	}
-
-	const bucketParams = {
-		Bucket,
-		Key,
-		ACL: 'public-read'
-	};
-	const url = await getSignedUrl(s3Client, new GetObjectCommand(bucketParams), {
-		expiresIn: 5 * 60 // 5min
+	const url = await getSignedChunkUrl({
+		key: params.key,
+		signature,
+		publicKeyPem: secret.publicKey
 	});
-
-	if (!url) {
-		error(400, `Couldn't get signed url. File no longer exist.`);
-	}
-
 	return json({ url });
 };

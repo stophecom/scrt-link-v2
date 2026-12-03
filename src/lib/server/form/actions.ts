@@ -716,7 +716,20 @@ export const removeOrganizationMember: Action = async (event) => {
 	}
 
 	if (inviteId) {
-		const result = await db.delete(invite).where(eq(invite.id, inviteId)).returning();
+		// Revoking an invite is an owner/admin action (the `isSelf` escape hatch
+		// above only covers leaving), and only for this organization's invites.
+		if (!isOwner) {
+			return message(
+				form,
+				{ status: 'error', title: m.east_ago_hedgehog_pause() },
+				{ status: 403 }
+			);
+		}
+
+		const result = await db
+			.delete(invite)
+			.where(and(eq(invite.id, inviteId), eq(invite.organizationId, organizationId)))
+			.returning();
 
 		if (!result.length) {
 			return message(

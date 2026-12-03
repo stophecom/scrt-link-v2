@@ -2,3 +2,7 @@
 package-lock.json
 pnpm-lock.yaml
 yarn.lock
+
+# Generated (mirrors the ignores in eslint.config.js)
+**/.wxt/
+**/.output/

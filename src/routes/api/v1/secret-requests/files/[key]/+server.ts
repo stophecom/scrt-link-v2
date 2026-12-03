@@ -1,28 +1,23 @@
-import { GetObjectCommand } from '@aws-sdk/client-s3';
-import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
-import { importPublicKey, verifyMessageSignature } from '@scrt-link/core';
 import { error, json } from '@sveltejs/kit';
 import { eq } from 'drizzle-orm';
 
-import { s3Client } from '$lib/s3';
 import { db } from '$lib/server/db';
 import { secretRequest } from '$lib/server/db/schema';
+import { getSignedChunkUrl } from '$lib/server/file-chunk-url';
 
 import type { RequestEvent } from './$types';
 
 export const POST = async ({ params, request }: RequestEvent) => {
-	const body = await request.json();
-	const { requestIdHash, bucket, keyHash, signature } = body;
+	// `bucket` and `keyHash` are still sent by clients but ignored: the object is
+	// derived from the signed key (see getSignedChunkUrl).
+	const { requestIdHash, signature } = await request.json();
 
-	const Bucket = bucket;
-	const Key = keyHash;
-
-	if (!Key) {
-		error(400, 'No file key provided.');
+	if (typeof requestIdHash !== 'string') {
+		error(400, 'Request id missing.');
 	}
 
 	const [secretRequestRow] = await db
-		.select()
+		.select({ responseFilePublicKey: secretRequest.responseFilePublicKey })
 		.from(secretRequest)
 		.where(eq(secretRequest.requestIdHash, requestIdHash));
 
@@ -35,27 +30,10 @@ export const POST = async ({ params, request }: RequestEvent) => {
 	}
 
 	// Verify the chunk belongs to the responder via their signature.
-	const publicKey = await importPublicKey(secretRequestRow.responseFilePublicKey);
-	if (!publicKey) {
-		error(400, `Public key missing or invalid.`);
-	}
-	const isSignatureValid = await verifyMessageSignature(params.key, signature, publicKey);
-	if (!isSignatureValid) {
-		error(400, `Invalid signature`);
-	}
-
-	const bucketParams = {
-		Bucket,
-		Key,
-		ACL: 'public-read'
-	};
-	const url = await getSignedUrl(s3Client, new GetObjectCommand(bucketParams), {
-		expiresIn: 5 * 60 // 5min
+	const url = await getSignedChunkUrl({
+		key: params.key,
+		signature,
+		publicKeyPem: secretRequestRow.responseFilePublicKey
 	});
-
-	if (!url) {
-		error(400, `Couldn't get signed url. File no longer exist.`);
-	}
-
 	return json({ url });
 };

@@ -146,15 +146,20 @@ export const PUT = async ({ locals, request }: RequestEvent) => {
 			.where(eq(organization.id, orgId))
 			.limit(1);
 		expectedStripeCustomer = org?.stripeCustomerId ?? null;
-	} else if (!locals.user.stripeCustomerId) {
-		throw new Error('No stripe id associated with user.');
 	} else {
-		expectedStripeCustomer = locals.user.stripeCustomerId;
+		expectedStripeCustomer = locals.user.stripeCustomerId ?? null;
+	}
+
+	// An account without a Stripe customer owns no subscription, so there is
+	// nothing it may change. (Skipping the check in that case let any org owner
+	// edit any subscription by id.)
+	if (!expectedStripeCustomer) {
+		error(403, 'Subscription does not belong to this account.');
 	}
 
 	const subscription = await stripeInstance.subscriptions.retrieve(subscriptionId);
 
-	if (expectedStripeCustomer && subscription.customer !== expectedStripeCustomer) {
+	if (subscription.customer !== expectedStripeCustomer) {
 		error(403, 'Subscription does not belong to this account.');
 	}
 	const items = subscription.items.data;

@@ -54,16 +54,8 @@ export const actions: Actions = {
 			error(400, `No secret for id ${secretIdHash}.`);
 		}
 
-		const {
-			passwordHash,
-			passwordAttempts,
-			meta,
-			content,
-			expiresAt,
-			userId,
-			receiptId,
-			retrievedAt
-		} = result.secret;
+		const { passwordHash, meta, content, expiresAt, userId, receiptId, retrievedAt } =
+			result.secret;
 
 		// Secret already definitively exhausted (retrievedAt is immutable once set).
 		if (retrievedAt !== null) {
@@ -91,43 +83,67 @@ export const actions: Actions = {
 			);
 		}
 
-		// Too many password attempts
-		if (passwordAttempts + 1 >= MAX_PASSWORD_ATTEMPTS) {
-			return message(
-				form,
-				{
-					status: 'error',
-					title: m.teary_main_bee_praise(),
-					description: m.vivid_vivid_peacock_slurp()
-				},
-				{ status: 401 }
-			);
-		}
+		// Password-protected secrets. Each guess atomically claims one of
+		// MAX_PASSWORD_ATTEMPTS slots *before* the password is checked, so parallel
+		// guesses can't overrun the limit; a correct guess hands its slot back.
+		if (passwordHash) {
+			// Without a password nothing is counted or served: serving the ciphertext
+			// would burn the secret for its recipient and let it be brute-forced
+			// offline, outside the attempt limit.
+			if (!password) {
+				return message(
+					form,
+					{ status: 'error', title: m.flat_novel_alpaca_scold() },
+					{ status: 401 }
+				);
+			}
 
-		// Password verification
-		if (password && passwordHash) {
-			const isPasswordValid = await verifyPassword(password, passwordHash);
-			if (!isPasswordValid) {
-				const [result] = await db
-					.update(secretSchema)
-					.set({
-						passwordAttempts: sql`${secretSchema.passwordAttempts} + 1`
-					})
-					.where(eq(secretSchema.secretIdHash, secretIdHash))
-					.returning();
+			const [claimed] = await db
+				.update(secretSchema)
+				.set({ passwordAttempts: sql`${secretSchema.passwordAttempts} + 1` })
+				.where(
+					and(
+						eq(secretSchema.secretIdHash, secretIdHash),
+						lt(secretSchema.passwordAttempts, MAX_PASSWORD_ATTEMPTS)
+					)
+				)
+				.returning({ passwordAttempts: secretSchema.passwordAttempts });
 
+			if (!claimed) {
 				return message(
 					form,
 					{
 						status: 'error',
-						title: m.flat_novel_alpaca_scold(),
-						description: m.icy_heavy_toucan_harbor({
-							amount: MAX_PASSWORD_ATTEMPTS - result.passwordAttempts
-						})
+						title: m.teary_main_bee_praise(),
+						description: m.vivid_vivid_peacock_slurp()
 					},
 					{ status: 401 }
 				);
 			}
+
+			if (!(await verifyPassword(password, passwordHash))) {
+				const attemptsLeft = MAX_PASSWORD_ATTEMPTS - claimed.passwordAttempts;
+				return message(
+					form,
+					attemptsLeft > 0
+						? {
+								status: 'error',
+								title: m.flat_novel_alpaca_scold(),
+								description: m.icy_heavy_toucan_harbor({ amount: attemptsLeft })
+							}
+						: {
+								status: 'error',
+								title: m.teary_main_bee_praise(),
+								description: m.vivid_vivid_peacock_slurp()
+							},
+					{ status: 401 }
+				);
+			}
+
+			await db
+				.update(secretSchema)
+				.set({ passwordAttempts: sql`${secretSchema.passwordAttempts} - 1` })
+				.where(eq(secretSchema.secretIdHash, secretIdHash));
 		}
 
 		// Atomic conditional increment — only succeeds if a view slot is still available.
