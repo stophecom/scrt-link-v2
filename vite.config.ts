@@ -59,6 +59,8 @@ export default defineConfig({
 					include: ['src/**/*.browser.spec.ts', 'packages/*/src/**/*.browser.spec.ts'],
 					browser: {
 						enabled: true,
+						// CI forces headless mode, which the default `preview` provider rejects.
+						provider: 'playwright',
 						instances: [{ browser: 'chromium' }]
 					}
 				}

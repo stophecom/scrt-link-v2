@@ -22,6 +22,8 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # Generates .svelte-kit/tsconfig.json, which tsconfig.json extends.
+      - run: pnpm exec svelte-kit sync
       # `$env/static/*` types are generated from .env; use the inert test values.
       - run: cp .env.test .env
       - run: pnpm lint
@@ -42,6 +44,8 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # Generates .svelte-kit/tsconfig.json, which tsconfig.json extends.
+      - run: pnpm exec svelte-kit sync
       - name: Install Playwright browser
         timeout-minutes: 8
         run: npx playwright install chromium
@@ -70,6 +74,8 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # Generates .svelte-kit/tsconfig.json, which tsconfig.json extends.
+      - run: pnpm exec svelte-kit sync
       # Dummy values for every other env var come from the committed .env.test.
       - run: pnpm vitest run --project integration
         env:
