@@ -4,9 +4,14 @@ import { describe, expect, test, vi } from 'vitest';
 import { MembershipRole } from '$lib/data/enums';
 import { db } from '$lib/server/db';
 import { invite, membership } from '$lib/server/db/schema';
-
-import { makeEvent } from '../../../test/integration/event';
-import { createInvite, createOrganization, createUser } from '../../../test/integration/factories';
+import { invoke } from '$test/integration/event';
+import {
+	createInvite,
+	createOrganization,
+	createUser,
+	sessionUser,
+	type User
+} from '$test/integration/factories';
 
 vi.mock('$lib/server/stripe', () => ({ default: {} }));
 vi.mock('$lib/server/organization', async (importOriginal) => ({
@@ -16,11 +21,13 @@ vi.mock('$lib/server/organization', async (importOriginal) => ({
 
 const { removeOrganizationMember } = await import('./actions');
 
-type User = Awaited<ReturnType<typeof createUser>>;
-
 const remove = async (actor: User, form: Record<string, string>) => {
-	const { event } = makeEvent({ form, locals: { user: actor } as never });
-	return (await removeOrganizationMember(event as never)) as { status?: number };
+	return (await invoke(removeOrganizationMember, {
+		form,
+		locals: { user: sessionUser(actor) }
+	})) as {
+		status?: number;
+	};
 };
 
 const inviteExists = async (id: string) =>

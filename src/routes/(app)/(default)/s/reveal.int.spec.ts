@@ -3,9 +3,8 @@ import { describe, expect, test, vi } from 'vitest';
 
 import { db } from '$lib/server/db';
 import { secret as secretTable } from '$lib/server/db/schema';
-
-import { makeEvent } from '../../../../test/integration/event';
-import { createSecret, createWhiteLabelSite } from '../../../../test/integration/factories';
+import { type EventInit, invoke } from '$test/integration/event';
+import { createSecret, createWhiteLabelSite } from '$test/integration/factories';
 
 vi.mock('$lib/server/transactional-email', () => ({ sendReadReceiptEmail: vi.fn() }));
 
@@ -16,10 +15,12 @@ const PASSWORD = 'correct horse battery';
 
 type RevealResult = { status?: number; meta?: string; content?: string };
 
-const reveal = async (form: Record<string, string>, locals = {}) => {
-	const { event } = makeEvent({ url: 'http://localhost:5173/s', form, locals });
-	return (await actions.default(event as never)) as RevealResult;
-};
+const reveal = async (form: Record<string, string>, locals: EventInit['locals'] = {}) =>
+	(await invoke(actions.default, {
+		url: 'http://localhost:5173/s',
+		form,
+		locals
+	})) as RevealResult;
 
 const isRevealed = (result: RevealResult) => result.content !== undefined && !result.status;
 

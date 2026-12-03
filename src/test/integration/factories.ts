@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 
 import { scryptHash } from '$lib/crypto';
 import { MembershipRole, TierOptions } from '$lib/data/enums';
+import { preferencesSchema } from '$lib/server/auth';
 import { db } from '$lib/server/db';
 import {
 	invite,
@@ -13,6 +14,7 @@ import {
 } from '$lib/server/db/schema';
 
 type NewUser = typeof user.$inferInsert;
+export type User = typeof user.$inferSelect;
 type NewSecret = typeof secret.$inferInsert;
 type NewOrganization = typeof organization.$inferInsert;
 type NewWhiteLabelSite = typeof whiteLabelSite.$inferInsert;
@@ -31,6 +33,25 @@ export const createUser = async (overrides: Partial<NewUser> = {}) => {
 		.returning();
 	return row;
 };
+
+/**
+ * The shape `validateSessionToken` puts on `locals.user` for this user, so tests
+ * see exactly what a signed-in request sees (no password hash, `hasPassword`
+ * derived, preferences parsed).
+ */
+export const sessionUser = (row: User): NonNullable<App.Locals['user']> => ({
+	id: row.id,
+	name: row.name,
+	email: row.email,
+	googleId: row.googleId,
+	stripeCustomerId: row.stripeCustomerId,
+	role: row.role,
+	subscriptionTier: row.subscriptionTier,
+	picture: row.picture,
+	preferences: preferencesSchema.parse(row.preferences || undefined),
+	encryptionEnabled: row.encryptionEnabled,
+	hasPassword: row.passwordHash !== null
+});
 
 export const createOrganization = async (
 	members: { userId: string; role: MembershipRole }[],

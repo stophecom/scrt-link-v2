@@ -2,9 +2,13 @@ import { isHttpError } from '@sveltejs/kit';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 
 import { MembershipRole } from '$lib/data/enums';
-
-import { makeEvent } from '../../../../../test/integration/event';
-import { createOrganization, createUser } from '../../../../../test/integration/factories';
+import { invoke, orHttpError } from '$test/integration/event';
+import {
+	createOrganization,
+	createUser,
+	sessionUser,
+	type User
+} from '$test/integration/factories';
 
 const stripe = vi.hoisted(() => ({
 	subscriptions: {
@@ -22,15 +26,8 @@ const VICTIM_SUBSCRIPTION = {
 	items: { data: [{ id: 'si_seat', price: { lookup_key: 'top_secret_monthly' } }] }
 };
 
-const changePlan = async (user: Awaited<ReturnType<typeof createUser>>, body: object) => {
-	const { event } = makeEvent({ method: 'PUT', json: body, locals: { user } as never });
-	try {
-		return await PUT(event as never);
-	} catch (e) {
-		if (isHttpError(e)) return e;
-		throw e;
-	}
-};
+const changePlan = (user: User, body: object) =>
+	orHttpError(invoke(PUT, { method: 'PUT', json: body, locals: { user: sessionUser(user) } }));
 
 beforeEach(() => {
 	stripe.subscriptions.retrieve.mockReset().mockResolvedValue(VICTIM_SUBSCRIPTION);

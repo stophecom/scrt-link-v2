@@ -14,7 +14,7 @@ import * as table from '$lib/server/db/schema';
 
 const DAY_IN_MS = 1000 * 60 * 60 * 24;
 
-const preferencesSchema = z
+export const preferencesSchema = z
 	.object({
 		themeColor: z.nativeEnum(ThemeOptions).default(ThemeOptions.NAVY),
 		// Set true on account creation, consumed the first time the account page shows

@@ -6,9 +6,8 @@ import { beforeEach, describe, expect, test, vi } from 'vitest';
 
 import { db } from '$lib/server/db';
 import { secretRequest } from '$lib/server/db/schema';
-
-import { makeEvent } from '../../../test/integration/event';
-import { createSecret, createUser } from '../../../test/integration/factories';
+import { invoke, orHttpError } from '$test/integration/event';
+import { createSecret, createUser } from '$test/integration/factories';
 
 // Capture what would be presigned instead of talking to S3.
 const signed = vi.hoisted(() => ({ inputs: [] as { Bucket?: string; Key?: string }[] }));
@@ -34,17 +33,11 @@ const signedChunk = async () => {
 	};
 };
 
-type Handler = (event: never) => Promise<Response>;
+type Handler = typeof secretChunkUrl | typeof requestChunkUrl;
 
-const call = async (handler: Handler, key: string, body: Record<string, unknown>) => {
-	const { event } = makeEvent({ params: { key }, json: body });
-	try {
-		return await handler(event as never);
-	} catch (e) {
-		if (isHttpError(e)) return e;
-		throw e;
-	}
-};
+const call = (handler: Handler, key: string, body: Record<string, unknown>) =>
+	// Both routes take the same event shape; only their route ids differ.
+	orHttpError(invoke(handler as typeof secretChunkUrl, { params: { key }, json: body }));
 
 beforeEach(() => {
 	signed.inputs.length = 0;

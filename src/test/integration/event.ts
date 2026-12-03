@@ -1,8 +1,6 @@
-import type { Cookies, RequestEvent } from '@sveltejs/kit';
+import { type Cookies, type HttpError, isHttpError, type RequestEvent } from '@sveltejs/kit';
 
-type Locals = App.Locals;
-
-type EventInit = {
+export type EventInit = {
 	url?: string;
 	method?: string;
 	/** Sent as multipart form data (what SvelteKit form actions receive). */
@@ -11,7 +9,8 @@ type EventInit = {
 	json?: unknown;
 	headers?: Record<string, string>;
 	params?: Record<string, string>;
-	locals?: Partial<Locals>;
+	/** Factory rows (e.g. `createUser()`) can be passed as `user` directly. */
+	locals?: Partial<App.Locals>;
 	cookies?: Record<string, string>;
 };
 
@@ -31,10 +30,11 @@ export const createCookieJar = (initial: Record<string, string> = {}) => {
 /**
  * Builds a minimal `RequestEvent` for calling form actions, load functions and
  * `+server.ts` handlers directly. Only the members this codebase reads are real.
+ *
+ * `Event` is the handler's own (route-specific) event type; prefer `invoke`,
+ * which infers it, over passing it by hand.
  */
-export const makeEvent = <Params extends Record<string, string> = Record<string, string>>(
-	init: EventInit = {}
-) => {
+export const makeEvent = <Event = RequestEvent>(init: EventInit = {}) => {
 	const url = new URL(init.url ?? 'http://localhost:5173/');
 	const headers = new Headers(init.headers);
 	let body: BodyInit | undefined;
@@ -58,8 +58,8 @@ export const makeEvent = <Params extends Record<string, string> = Record<string,
 	const event = {
 		request,
 		url,
-		params: (init.params ?? {}) as Params,
-		locals: { user: null, session: null, ...init.locals } as Locals,
+		params: init.params ?? {},
+		locals: { user: null, session: null, whiteLabelSite: null, ...init.locals },
 		cookies,
 		fetch,
 		getClientAddress: () => '127.0.0.1',
@@ -70,7 +70,32 @@ export const makeEvent = <Params extends Record<string, string> = Record<string,
 		isSubRequest: false,
 		isRemoteRequest: false,
 		tracing: { enabled: false, root: {}, current: {} }
-	} as unknown as RequestEvent<Params>;
+	};
 
-	return { event, cookies: jar };
+	// The one deliberate cast: a partial stand-in for SvelteKit's event.
+	return { event: event as unknown as Event, cookies: jar };
+};
+
+/**
+ * Calls a form action, load function or request handler with a fake event.
+ * The event type is inferred from the handler, so tests need no casts.
+ *
+ * @example const response = await invoke(POST, { params: { key }, json: body });
+ */
+export const invoke = <Event, Result>(handler: (event: Event) => Result, init: EventInit = {}) =>
+	handler(makeEvent<Event>(init).event);
+
+/**
+ * Resolves to the `HttpError` that `error(...)` throws instead of rejecting, so
+ * a test can assert on the status like any other result.
+ *
+ * @example expect(await orHttpError(invoke(load, init))).toMatchObject({ status: 403 });
+ */
+export const orHttpError = async <T>(pending: T | Promise<T>): Promise<T | HttpError> => {
+	try {
+		return await pending;
+	} catch (e) {
+		if (isHttpError(e)) return e;
+		throw e;
+	}
 };

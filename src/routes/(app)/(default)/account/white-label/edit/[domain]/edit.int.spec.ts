@@ -2,27 +2,19 @@ import { isHttpError } from '@sveltejs/kit';
 import { describe, expect, test } from 'vitest';
 
 import { MembershipRole } from '$lib/data/enums';
-
-import { makeEvent } from '../../../../../../../test/integration/event';
+import { invoke, orHttpError } from '$test/integration/event';
 import {
 	createOrganization,
 	createUser,
-	createWhiteLabelSite
-} from '../../../../../../../test/integration/factories';
+	createWhiteLabelSite,
+	sessionUser,
+	type User
+} from '$test/integration/factories';
 
 const { load } = await import('./+page.server');
 
-type User = Awaited<ReturnType<typeof createUser>>;
-
-const loadEditor = async (user: User, domain: string) => {
-	const { event } = makeEvent({ params: { domain }, locals: { user } as never });
-	try {
-		return await load(event as never);
-	} catch (e) {
-		if (isHttpError(e)) return e;
-		throw e;
-	}
-};
+const loadEditor = (user: User, domain: string) =>
+	orHttpError(invoke(load, { params: { domain }, locals: { user: sessionUser(user) } }));
 
 const isDenied = (result: unknown) =>
 	isHttpError(result) && (result.status === 403 || result.status === 404);
