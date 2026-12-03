@@ -1,4 +1,5 @@
 import { SecretType } from '$lib/data/enums';
+import { defaultExpiresIn } from '$lib/data/secretSettings';
 
 // Shared by server and client: keep this module free of server-only imports.
 
@@ -62,3 +63,26 @@ export const getSafeRedirectUrl = (value: string): string | null => {
  */
 export const isRedirectAllowed = (enabledSecretTypes?: SecretType[] | null): boolean =>
 	!enabledSecretTypes || enabledSecretTypes.includes(SecretType.REDIRECT);
+
+type SecretOptionLimits = {
+	passwordAllowed: boolean;
+	expirationOptions: number[];
+	maxViewLimit: number;
+};
+
+/**
+ * Which plan limit, if any, a secret's options exceed. Mirrors what the create
+ * form offers, so a direct POST can't unlock options the UI withholds. Plans
+ * without expiry options still submit the form's default expiry.
+ */
+export const exceededSecretOptionLimit = (
+	limits: SecretOptionLimits,
+	{ password, expiresIn, viewLimit }: { password?: string; expiresIn: number; viewLimit: number }
+): 'password' | 'expiresIn' | 'viewLimit' | null => {
+	if (password && !limits.passwordAllowed) return 'password';
+	if (expiresIn !== defaultExpiresIn && !limits.expirationOptions.includes(expiresIn)) {
+		return 'expiresIn';
+	}
+	if (viewLimit > limits.maxViewLimit) return 'viewLimit';
+	return null;
+};

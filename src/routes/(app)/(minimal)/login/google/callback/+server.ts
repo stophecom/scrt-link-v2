@@ -28,12 +28,22 @@ export async function GET(event: RequestEvent): Promise<Response> {
 				Authorization: `Bearer ${accessToken}`
 			}
 		});
+		if (!response.ok) {
+			throw new Error(`Google userinfo request failed with status ${response.status}.`);
+		}
 		const googleUser: UserInfoResponse = await response.json();
+
+		// Accounts are matched by email, so the email must be one Google verified:
+		// anyone can put an arbitrary, unverified address on a Google account and
+		// would otherwise be signed into the account that owns it.
+		if (!googleUser.email || googleUser.email_verified !== true) {
+			return new Response('Your Google account email is not verified.', { status: 403 });
+		}
 
 		// Create or update user
 		const { userId, name, encryptionEnabled, passwordHash, isNewUser } = await createOrUpdateUser({
 			email: googleUser.email,
-			emailVerified: googleUser.email_verified || false,
+			emailVerified: true,
 			googleId: googleUser.sub,
 			picture: googleUser.picture,
 			name: googleUser.name

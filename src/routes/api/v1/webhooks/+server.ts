@@ -15,6 +15,9 @@ import { sendSubscriptionTrialStartEmail } from '$lib/server/transactional-email
 
 const webhookSecret: string = STRIPE_WEBHOOK_SECRET!;
 
+/** Longer than any function invocation (Vercel max is 300s). */
+const IN_FLIGHT_TIMEOUT_MS = 10 * 60 * 1000;
+
 /** Best-effort extraction of the Stripe customer id for logging/filtering. */
 const getCustomerId = (event: Stripe.Event): string | null => {
 	const object = event.data.object as { customer?: string | Stripe.Customer | null };
@@ -76,6 +79,13 @@ const handleUserSubscription = async (event: Stripe.Event, customerId: string): 
 		.returning();
 
 	if (!userResult) {
+		// A customer still paying for a plan must map to an account. Throwing marks
+		// the event failed so Stripe retries, instead of acknowledging a payment
+		// that upgraded nobody. Without an active subscription there is nothing to
+		// grant (e.g. the cancellation that follows an account deletion).
+		if (activeSubscription) {
+			throw new Error(`No user or organization for paying customer ${customerId}.`);
+		}
 		console.warn(`[webhook] no user found for customerId ${customerId}`);
 		return;
 	}
@@ -168,7 +178,7 @@ export const POST: RequestHandler = async ({ request }) => {
 		// We've seen this event id before. Only skip if it was fully processed;
 		// a previously-failed event is allowed to reprocess on Stripe's retry.
 		const [existing] = await db
-			.select({ status: stripeWebhookEvent.status })
+			.select({ status: stripeWebhookEvent.status, createdAt: stripeWebhookEvent.createdAt })
 			.from(stripeWebhookEvent)
 			.where(eq(stripeWebhookEvent.eventId, event.id))
 			.limit(1);
@@ -177,7 +187,19 @@ export const POST: RequestHandler = async ({ request }) => {
 			console.log('[webhook] duplicate already processed, skipping:', event.id);
 			return json({ success: true, duplicate: true });
 		}
-		console.log('[webhook] reprocessing previously failed event:', event.id);
+
+		// Another delivery is still processing this event. Running it again in
+		// parallel would repeat side effects (e.g. the trial email), so answer
+		// non-2xx and let Stripe retry later. A delivery stuck longer than a
+		// function can run has crashed and is taken over.
+		const isInFlight =
+			existing?.status === 'received' &&
+			Date.now() - existing.createdAt.getTime() < IN_FLIGHT_TIMEOUT_MS;
+		if (isInFlight) {
+			console.log('[webhook] event still being processed, deferring:', event.id);
+			return new Response('Event is being processed.', { status: 409 });
+		}
+		console.log('[webhook] reprocessing failed or stalled event:', event.id);
 	}
 
 	try {

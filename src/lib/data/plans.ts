@@ -206,3 +206,27 @@ export const getUserPlanLimits = (tier?: TierOptions | null) => {
 	}
 	return limits;
 };
+
+/**
+ * Tiers vary along two independent axes: the personal feature level and
+ * whether white-label ("service") is included. A plain rank can't merge them
+ * (Secret Service has white-label but fewer features than Top Secret), so
+ * tiers are combined per axis. The result grants everything either input does.
+ */
+const TIER_AXES: Record<TierOptions, { level: number; service: boolean }> = {
+	[TierOptions.CONFIDENTIAL]: { level: 0, service: false },
+	[TierOptions.SECRET]: { level: 1, service: false },
+	[TierOptions.TOP_SECRET]: { level: 2, service: false },
+	[TierOptions.SECRET_SERVICE]: { level: 1, service: true },
+	[TierOptions.TOP_SECRET_SERVICE]: { level: 2, service: true }
+};
+
+export const combineTiers = (a: TierOptions, b: TierOptions): TierOptions => {
+	const level = Math.max(TIER_AXES[a].level, TIER_AXES[b].level);
+	const service = TIER_AXES[a].service || TIER_AXES[b].service;
+	const match = (Object.keys(TIER_AXES) as TierOptions[]).find(
+		(tier) => TIER_AXES[tier].level === level && TIER_AXES[tier].service === service
+	);
+	// Every (level, service) pair maps to a tier except (0, true), which no input produces.
+	return match ?? (service ? TierOptions.SECRET_SERVICE : TierOptions.CONFIDENTIAL);
+};

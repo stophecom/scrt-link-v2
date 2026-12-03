@@ -3,6 +3,7 @@ import { and, eq, or } from 'drizzle-orm';
 
 import { generateBase64Token } from '$lib/crypto';
 import { InviteStatus, MembershipRole, TierOptions } from '$lib/data/enums';
+import { combineTiers } from '$lib/data/plans';
 import { DAY } from '$lib/data/units';
 
 import type { OwnedOrganizationState } from './account-deletion';
@@ -220,14 +221,6 @@ export type MembersAndInvitesByOrganization = {
 	status: InviteStatus | null;
 };
 
-const TIER_RANK: Record<TierOptions, number> = {
-	[TierOptions.CONFIDENTIAL]: 0,
-	[TierOptions.SECRET]: 1,
-	[TierOptions.TOP_SECRET]: 2,
-	[TierOptions.SECRET_SERVICE]: 3,
-	[TierOptions.TOP_SECRET_SERVICE]: 4
-};
-
 const ORG_PLAN_TO_MEMBER_TIER: Partial<Record<TierOptions, TierOptions>> = {
 	[TierOptions.SECRET_SERVICE]: TierOptions.SECRET,
 	[TierOptions.TOP_SECRET_SERVICE]: TierOptions.TOP_SECRET
@@ -256,8 +249,8 @@ export const getEffectiveTierForUser = async (
 				? org.subscriptionTier
 				: ORG_PLAN_TO_MEMBER_TIER[org.subscriptionTier];
 
-		if (candidate && TIER_RANK[candidate] > TIER_RANK[effective]) {
-			effective = candidate;
+		if (candidate) {
+			effective = combineTiers(effective, candidate);
 		}
 	}
 

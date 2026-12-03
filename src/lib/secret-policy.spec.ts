@@ -1,8 +1,12 @@
 import { describe, expect, test } from 'vitest';
 
-import { SecretType } from '$lib/data/enums';
+import { SecretType, TierOptions } from '$lib/data/enums';
+import { getUserPlanLimits } from '$lib/data/plans';
+import { defaultExpiresIn } from '$lib/data/secretSettings';
+import { DAY } from '$lib/data/units';
 
 import {
+	exceededSecretOptionLimit,
 	getSafeRedirectUrl,
 	isRedirectAllowed,
 	isSecretServedFrom,
@@ -104,5 +108,34 @@ describe('isRedirectAllowed', () => {
 	test('a tenant follows redirects only if it enabled the type', () => {
 		expect(isRedirectAllowed([SecretType.TEXT])).toBe(false);
 		expect(isRedirectAllowed([SecretType.TEXT, SecretType.REDIRECT])).toBe(true);
+	});
+});
+
+describe('exceededSecretOptionLimit', () => {
+	const free = getUserPlanLimits(TierOptions.CONFIDENTIAL);
+	const secret = getUserPlanLimits(TierOptions.SECRET);
+	const topSecret = getUserPlanLimits(TierOptions.TOP_SECRET);
+	const options = { expiresIn: defaultExpiresIn, viewLimit: 1 };
+
+	test('accepts what the free form submits by default', () => {
+		expect(exceededSecretOptionLimit(free, options)).toBeNull();
+	});
+
+	test('rejects a password on a plan without passwords', () => {
+		expect(exceededSecretOptionLimit(free, { ...options, password: 'hunter22' })).toBe('password');
+		expect(exceededSecretOptionLimit(secret, { ...options, password: 'hunter22' })).toBeNull();
+	});
+
+	test('rejects an expiry the plan does not offer', () => {
+		expect(exceededSecretOptionLimit(free, { ...options, expiresIn: 7 * DAY })).toBe('expiresIn');
+		expect(exceededSecretOptionLimit(secret, { ...options, expiresIn: 30 * DAY })).toBe(
+			'expiresIn'
+		);
+		expect(exceededSecretOptionLimit(topSecret, { ...options, expiresIn: 30 * DAY })).toBeNull();
+	});
+
+	test('rejects a view limit above the plan maximum', () => {
+		expect(exceededSecretOptionLimit(free, { ...options, viewLimit: 2 })).toBe('viewLimit');
+		expect(exceededSecretOptionLimit(secret, { ...options, viewLimit: 1000 })).toBeNull();
 	});
 });

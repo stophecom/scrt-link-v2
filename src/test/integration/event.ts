@@ -5,6 +5,11 @@ export type EventInit = {
 	method?: string;
 	/** Sent as multipart form data (what SvelteKit form actions receive). */
 	form?: Record<string, string>;
+	/**
+	 * Sent the way a superforms `dataType: 'json'` form posts: the data travels
+	 * typed (numbers stay numbers), so schemas that don't coerce strings accept it.
+	 */
+	superform?: Record<string, SuperformValue>;
 	/** Sent as a JSON body. */
 	json?: unknown;
 	headers?: Record<string, string>;
@@ -12,6 +17,23 @@ export type EventInit = {
 	/** Factory rows (e.g. `createUser()`) can be passed as `user` directly. */
 	locals?: Partial<App.Locals>;
 	cookies?: Record<string, string>;
+};
+
+type SuperformValue = string | number | boolean | undefined | (string | number | boolean)[];
+
+/**
+ * devalue's encoding (what superforms parses from `__superform_json`): a flat
+ * list of values, where objects and arrays hold the indexes of their members
+ * and -1 stands for `undefined`.
+ */
+const encodeSuperformJson = (data: Record<string, SuperformValue>) => {
+	const values: unknown[] = [undefined];
+	const add = (value: unknown) => values.push(value) - 1;
+	const encode = (value: SuperformValue) =>
+		value === undefined ? -1 : Array.isArray(value) ? add(value.map(add)) : add(value);
+
+	values[0] = Object.fromEntries(Object.entries(data).map(([key, value]) => [key, encode(value)]));
+	return JSON.stringify(values);
 };
 
 /** A Map-backed `Cookies` implementation, enough for actions and handlers. */
@@ -42,6 +64,10 @@ export const makeEvent = <Event = RequestEvent>(init: EventInit = {}) => {
 	if (init.form) {
 		const data = new FormData();
 		for (const [key, value] of Object.entries(init.form)) data.append(key, value);
+		body = data;
+	} else if (init.superform) {
+		const data = new FormData();
+		data.append('__superform_json', encodeSuperformJson(init.superform));
 		body = data;
 	} else if (init.json !== undefined) {
 		body = JSON.stringify(init.json);
