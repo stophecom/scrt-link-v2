@@ -1,0 +1,86 @@
+{
+	"$schema": "https://docs.renovatebot.com/renovate-schema.json",
+	"description": "Patch/minor updates merge themselves once CI is green; majors wait for approval on the Dependency Dashboard.",
+	"extends": ["config:recommended", ":semanticCommitTypeAll(chore)"],
+	"baseBranchPatterns": ["dev"],
+	"timezone": "Europe/Zurich",
+	"schedule": ["* 0-5 * * 1"],
+	"labels": ["dependencies"],
+	"prConcurrentLimit": 5,
+	"prHourlyLimit": 0,
+	"minimumReleaseAge": "3 days",
+	"internalChecksFilter": "strict",
+	"automergeType": "pr",
+	"osvVulnerabilityAlerts": true,
+	"vulnerabilityAlerts": {
+		"labels": ["dependencies", "security"],
+		"schedule": ["at any time"],
+		"minimumReleaseAge": null,
+		"automerge": true
+	},
+	"lockFileMaintenance": {
+		"enabled": true,
+		"automerge": true,
+		"schedule": ["* 0-5 1 * *"]
+	},
+	"packageRules": [
+		{
+			"description": "Merge patch/minor/digest updates without review once every required check passes.",
+			"matchUpdateTypes": ["minor", "patch", "pin", "digest"],
+			"automerge": true
+		},
+		{
+			"description": "0.x minors can break; review them.",
+			"matchCurrentVersion": "/^0\\./",
+			"matchUpdateTypes": ["minor"],
+			"automerge": false
+		},
+		{
+			"description": "Majors only when ticked on the Dependency Dashboard.",
+			"matchUpdateTypes": ["major"],
+			"dependencyDashboardApproval": true
+		},
+		{
+			"description": "Generates code and touches all locales; review by hand.",
+			"matchPackageNames": ["@inlang/**"],
+			"automerge": false
+		},
+		{
+			"groupName": "svelte",
+			"matchPackageNames": ["svelte", "svelte-check", "@sveltejs/**"]
+		},
+		{
+			"groupName": "aws-sdk",
+			"matchPackageNames": ["@aws-sdk/**"]
+		},
+		{
+			"groupName": "tailwind",
+			"matchPackageNames": ["tailwindcss", "@tailwindcss/**", "prettier-plugin-tailwindcss"]
+		},
+		{
+			"groupName": "lint and format",
+			"matchPackageNames": [
+				"eslint",
+				"@eslint/**",
+				"eslint-config-*",
+				"eslint-plugin-*",
+				"typescript-eslint",
+				"globals",
+				"prettier",
+				"prettier-plugin-svelte"
+			]
+		},
+		{
+			"groupName": "test tooling",
+			"matchPackageNames": ["vitest", "@vitest/**", "@playwright/test"]
+		},
+		{
+			"groupName": "drizzle",
+			"matchPackageNames": ["drizzle-orm", "drizzle-kit", "drizzle-zod"]
+		},
+		{
+			"groupName": "github actions",
+			"matchManagers": ["github-actions"]
+		}
+	]
+}

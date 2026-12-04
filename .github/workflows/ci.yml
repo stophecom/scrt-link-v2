@@ -27,10 +27,23 @@ jobs:
       # `$env/static/*` types are generated from .env; use the inert test values.
       - run: cp .env.test .env
       - run: pnpm lint
-      # Non-blocking until the existing svelte-check errors (mostly shadcn UI
-      # components) are fixed; then drop continue-on-error.
       - run: pnpm check
-        continue-on-error: true
+
+  build:
+    name: Build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # `$env/static/*` is inlined at build time; use the inert test values.
+      - run: cp .env.test .env
+      - run: pnpm build
 
   unit:
     name: Unit & browser tests

@@ -1,13 +1,16 @@
 <script lang="ts">
 	import { Dialog as DialogPrimitive } from 'bits-ui';
-	import { fade } from 'svelte/transition';
+	import { fade, type FadeParams } from 'svelte/transition';
 
 	import { cn } from '$lib/client/utils';
 
-	type $$Props = DialogPrimitive.OverlayProps;
+	type $$Props = DialogPrimitive.OverlayProps & {
+		transition?: typeof fade;
+		transitionConfig?: FadeParams;
+	};
 
 	let className: $$Props['class'] = undefined;
-	export let transition: $$Props['transition'] = fade;
+	export let transition: typeof fade = fade;
 	export let transitionConfig: $$Props['transitionConfig'] = {
 		duration: 150
 	};
