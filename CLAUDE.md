@@ -32,7 +32,9 @@ src/               # Main SvelteKit application
 ```bash
 pnpm run dev            # Dev server (port 5173)
 pnpm run db:start       # Start Postgres in Docker (port 5433)
-pnpm run db:push        # Apply schema changes
+pnpm run db:generate    # Generate a SQL migration from schema.ts changes (commit ./drizzle)
+pnpm run db:migrate     # Apply pending migrations (also runs on every Vercel build)
+pnpm run db:push        # Sync schema without a migration (throwaway local experiments only)
 pnpm run db:studio      # Drizzle Studio (port 4983)
 pnpm test:unit          # Vitest unit (Node) + browser (Chromium) tests
 pnpm run db:test:start  # Start throwaway test Postgres (port 5434)
@@ -101,7 +103,18 @@ pnpm build              # Production build
 
 Key tables: `user`, `user_encryption_key`, `session`, `organization`, `membership`, `secret`, `api_key`, `white_label_site`
 
-Schema changes: edit `schema.ts` then `pnpm run db:push`
+### Migrations
+
+Schema changes ship as SQL migrations in `./drizzle` (drizzle-kit), never via `db:push` against a shared database.
+
+1. Edit `schema.ts`, then `pnpm run db:generate --name <what_changed>`. Renames prompt interactively (rename vs. drop + create): run it in a real terminal. Review the SQL.
+2. `pnpm run db:migrate` locally; commit `schema.ts` and `./drizzle` together. CI fails if they disagree.
+3. Vercel runs `pnpm build && pnpm db:migrate` (`vercel.json`). It migrates only the `dev` custom environment (push to `dev`, dev.scrt.link) and Production (push to `main`, Neon via the unpooled URL). Feature-branch previews share one Preview database and are skipped: a preview that needs a new column won't fully work until merged to `dev`. A failed migration fails the deployment; all pending migrations run in one transaction.
+
+- The old deployment serves traffic against the new schema until the new one is promoted (and after an instant rollback). Keep migrations backward compatible: add columns nullable or with defaults; for drops/renames of columns the code reads, use expand/contract (add + backfill, ship code, then drop in a later deploy).
+- Never edit or delete a migration that has been deployed. Add a new one.
+- drizzle applies only migrations newer than the last applied one. If `dev` gained a migration while your branch had one, delete yours and regenerate it on top. `db-migrate` fails if it detects a skipped migration.
+- `bin/db-migrate.js` records `0000_baseline` as applied on databases created by `db:push` before migrations existed.
 
 ## Testing
 

@@ -4,7 +4,7 @@ import postgres from 'postgres';
 
 import { getTestDatabaseUrl } from './env';
 
-/** Waits for the test database, then pushes the current Drizzle schema to it. */
+/** Waits for the test database, then applies the migrations in ./drizzle to it. */
 export default async function setup() {
 	const url = getTestDatabaseUrl();
 	process.env.POSTGRES_URL = url;
@@ -21,7 +21,7 @@ export default async function setup() {
 		await sql.end();
 	}
 
-	execFileSync('pnpm', ['exec', 'drizzle-kit', 'push', '--force'], {
+	execFileSync('node', ['bin/db-migrate.js'], {
 		env: { ...process.env, POSTGRES_URL: url },
 		stdio: 'pipe'
 	});

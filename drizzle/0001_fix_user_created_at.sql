@@ -1,0 +1,1 @@
+ALTER TABLE "user" RENAME COLUMN "created_att" TO "created_at";
