@@ -100,18 +100,26 @@ const getSubscriptionHistory = async (customerId: string) => {
 	});
 	const neverStarted = ['incomplete', 'incomplete_expired'];
 	return {
-		hasLiveSubscription: data.some((sub) =>
-			['active', 'trialing', 'past_due', 'unpaid'].includes(sub.status)
-		),
+		hasLiveSubscription: data.some((sub) => ['active', 'trialing'].includes(sub.status)),
+		hasUnpaidSubscription: data.some((sub) => ['past_due', 'unpaid'].includes(sub.status)),
 		hasSubscribedBefore: data.some((sub) => !neverStarted.includes(sub.status))
 	};
 };
 
 const assertCanStartSubscription = async (customerId: string | null) => {
 	if (!customerId) return { trialEligible: true };
-	const { hasLiveSubscription, hasSubscribedBefore } = await getSubscriptionHistory(customerId);
+	const { hasLiveSubscription, hasUnpaidSubscription, hasSubscribedBefore } =
+		await getSubscriptionHistory(customerId);
 	if (hasLiveSubscription) {
 		error(409, 'This account already has a subscription. Change the plan instead.');
+	}
+	// The pricing page offers plan changes only for active subscriptions, so an
+	// unpaid one lands here: point the customer at the fix rather than a 2nd plan.
+	if (hasUnpaidSubscription) {
+		error(
+			409,
+			'Your subscription has an unpaid invoice. Please update your payment method in the billing settings.'
+		);
 	}
 	return { trialEligible: !hasSubscribedBefore };
 };

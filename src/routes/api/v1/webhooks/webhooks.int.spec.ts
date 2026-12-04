@@ -11,12 +11,17 @@ import { createOrganization, createUser, createWhiteLabelSite } from '$test/inte
 
 // Live Stripe state the handler reads back; the signature check stays real.
 const stripeState = vi.hoisted(() => ({
-	active: null as { status: string } | null,
-	tier: 'Top Secret'
+	active: null as { status: string; cancel_at_period_end?: boolean } | null,
+	tier: 'Top Secret',
+	/** Milliseconds each Stripe read takes, to make deliveries overlap. */
+	latency: 0
 }));
 vi.mock('$lib/server/stripe', async (importOriginal) => ({
 	...(await importOriginal<typeof import('$lib/server/stripe')>()),
-	getActiveSubscription: vi.fn(async () => stripeState.active),
+	getActiveSubscription: vi.fn(async () => {
+		await new Promise((resolve) => setTimeout(resolve, stripeState.latency));
+		return stripeState.active;
+	}),
 	deriveTierFromSubscription: vi.fn(async () => stripeState.tier)
 }));
 const mail = vi.hoisted(() => ({ trialStart: vi.fn() }));
@@ -62,6 +67,7 @@ const tierOf = async (userId: string) =>
 beforeEach(() => {
 	stripeState.active = { status: 'active' };
 	stripeState.tier = TierOptions.TOP_SECRET;
+	stripeState.latency = 0;
 	mail.trialStart.mockClear();
 });
 
@@ -105,6 +111,27 @@ describe('POST /api/v1/webhooks: verification and idempotency', () => {
 
 		expect(response.status).toBeGreaterThanOrEqual(400);
 		expect(mail.trialStart).not.toHaveBeenCalled();
+	});
+
+	test('two simultaneous retries of a failed event run it only once', async () => {
+		await createUser({ stripeCustomerId: 'cus_race' });
+		stripeState.active = { status: 'trialing' };
+		const event = subscriptionEvent('cus_race', 'customer.subscription.created');
+		await db.insert(stripeWebhookEvent).values({
+			eventId: event.id,
+			type: event.type,
+			customerId: 'cus_race',
+			payload: event,
+			status: 'failed'
+		});
+
+		// Slow Stripe reads keep the first delivery busy while the second arrives.
+		stripeState.latency = 100;
+		const responses = await Promise.all([deliver(event), deliver(event)]);
+
+		expect(responses.map((r) => r.status).sort()).toEqual([200, 409]);
+		expect(mail.trialStart).toHaveBeenCalledTimes(1);
+		expect((await eventRow(event.id)).status).toBe('processed');
 	});
 
 	test('a delivery stuck in "received" for long is reprocessed', async () => {
@@ -173,6 +200,18 @@ describe('POST /api/v1/webhooks: tier resolution', () => {
 
 		expect(response.status).toBe(500);
 		expect((await eventRow(event.id)).status).toBe('failed');
+	});
+
+	test('events for a deleted account whose subscription runs to period end are acknowledged', async () => {
+		// Deleting an account or org cancels at period end: the subscription stays
+		// active in Stripe after the row is gone, and its events keep coming.
+		stripeState.active = { status: 'active', cancel_at_period_end: true };
+		const event = subscriptionEvent('cus_deleted_account');
+
+		const response = await deliver(event);
+
+		expect(response.status).toBe(200);
+		expect((await eventRow(event.id)).status).toBe('processed');
 	});
 
 	test('a cancellation for a customer with no account (e.g. deleted) is acknowledged', async () => {

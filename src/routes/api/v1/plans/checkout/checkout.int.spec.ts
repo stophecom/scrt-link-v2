@@ -265,6 +265,16 @@ describe('POST /api/v1/plans/checkout: existing customers', () => {
 		expect(statusOf(response)).toBe(409);
 		expect(stripe.checkout.sessions.create).not.toHaveBeenCalled();
 	});
+	test('a customer with an unpaid subscription is told to fix the payment', async () => {
+		const buyer = await createUser({ stripeCustomerId: 'cus_past_due' });
+		stripe.subscriptions.list.mockResolvedValue({ data: [{ id: 'sub_due', status: 'past_due' }] });
+
+		const response = await checkout(buyer, { priceId: 'price_secret', currency: 'usd' });
+
+		expect(statusOf(response)).toBe(409);
+		expect(isHttpError(response) && response.body.message).toMatch(/payment method/);
+		expect(stripe.checkout.sessions.create).not.toHaveBeenCalled();
+	});
 });
 
 describe('PUT /api/v1/plans/checkout: prices are allow-listed per context', () => {
