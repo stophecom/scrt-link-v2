@@ -102,7 +102,7 @@ export const GET: RequestHandler = async ({ request }) => {
 				lte(secretSchema.expiresAt, deleteExpiredSecretsBeforeDate) // Expired secrets
 			)
 		)
-		.returning();
+		.returning({ id: secretSchema.id });
 
 	console.log(`Cron: Deleted ${deletedSecrets.length} entries from the Secrets database.`);
 
@@ -123,7 +123,7 @@ export const GET: RequestHandler = async ({ request }) => {
 				lte(secretRequest.respondedAt, deleteRequestsBeforeDate)
 			)
 		)
-		.returning();
+		.returning({ id: secretRequest.id });
 
 	console.log(
 		`Cron: Deleted ${deletedSecretRequests.length} entries from the Secret Requests database.`
@@ -135,7 +135,7 @@ export const GET: RequestHandler = async ({ request }) => {
 		.where(
 			lte(emailVerificationRequest.expiresAt, new Date()) // Expired requests
 		)
-		.returning();
+		.returning({ id: emailVerificationRequest.id });
 
 	console.log(
 		`Cron: Deleted ${deletedEmailVerificationRequests.length} entries from the Email Verification Requests database.`
@@ -147,7 +147,7 @@ export const GET: RequestHandler = async ({ request }) => {
 		.where(
 			eq(apiKey.revoked, true) // Revoked
 		)
-		.returning();
+		.returning({ id: apiKey.id });
 
 	console.log(`Cron: Deleted ${deleteRevokedAPIkeys.length} entries from the api keys database.`);
 
@@ -155,7 +155,7 @@ export const GET: RequestHandler = async ({ request }) => {
 	const deletedRateLimitEntries = await db
 		.delete(rateLimit)
 		.where(lte(rateLimit.expiresAt, new Date()))
-		.returning();
+		.returning({ hash: rateLimit.hash });
 
 	console.log(
 		`Cron: Deleted ${deletedRateLimitEntries.length} expired entries from the rate limit database.`

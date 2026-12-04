@@ -3,6 +3,9 @@ name: Playwright Tests Published
 on:
   deployment_status:
 
+permissions:
+  contents: read
+
 jobs:
   run-e2e-published:
     name: Run end-to-end tests on published site
