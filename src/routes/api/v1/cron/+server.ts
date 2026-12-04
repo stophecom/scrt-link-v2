@@ -1,3 +1,5 @@
+import { timingSafeEqual } from 'node:crypto';
+
 import { DeleteObjectCommand, paginateListObjectsV2 } from '@aws-sdk/client-s3';
 import type { RequestHandler } from '@sveltejs/kit';
 import { error, json } from '@sveltejs/kit';
@@ -27,119 +29,137 @@ function subtractDays(date: Date, days: number) {
 }
 
 type ObjectList = { Key: string }[];
-export const GET: RequestHandler = async ({ request }) => {
-	const authorization = request.headers.get('authorization');
 
-	if (authorization === `Bearer ${CRON_SECRET}`) {
-		// Delete files older than X days
-		const deleteFilesBeforeDate = subtractDays(new Date(), FILE_RETENTION_PERIOD_IN_DAYS);
+/** Constant-time check of `Authorization: Bearer <CRON_SECRET>`; never passes for an unset secret. */
+const isAuthorized = (authorization: string | null) => {
+	if (!CRON_SECRET || !authorization) return false;
+	const expected = Buffer.from(`Bearer ${CRON_SECRET}`);
+	const actual = Buffer.from(authorization);
+	return actual.length === expected.length && timingSafeEqual(actual, expected);
+};
 
-		for await (const data of paginateListObjectsV2(
-			{ client, pageSize: 1000 },
-			{ Bucket: BucketName }
-		)) {
-			if (!data.Contents) {
-				error(500, 'No Contents');
-			}
+/** Deletes S3 objects older than the retention period. */
+const deleteExpiredFiles = async () => {
+	const deleteFilesBeforeDate = subtractDays(new Date(), FILE_RETENTION_PERIOD_IN_DAYS);
 
-			// Filter files by retention threshold date
-			// Using "as ObjectList" b/c https://www.karltarvas.com/2021/03/11/typescript-array-filter-boolean.html
-			const s3ObjectsToDelete = data.Contents.map(({ Key, LastModified }) => {
+	for await (const data of paginateListObjectsV2(
+		{ client, pageSize: 1000 },
+		{ Bucket: BucketName }
+	)) {
+		// An empty bucket (or page) has no `Contents`: nothing to delete.
+		// Using "as ObjectList" b/c https://www.karltarvas.com/2021/03/11/typescript-array-filter-boolean.html
+		const s3ObjectsToDelete = (data.Contents ?? [])
+			.map(({ Key, LastModified }) => {
 				if (LastModified && LastModified < deleteFilesBeforeDate) {
 					if (typeof Key === 'string') {
 						return { Key };
 					}
 				}
-			}).filter(Boolean) as ObjectList;
+			})
+			.filter(Boolean) as ObjectList;
 
-			if (s3ObjectsToDelete.length) {
-				console.log(`Cron: Start deleting files...`);
-				// Using per-object DeleteObjectCommand instead of batch DeleteObjectsCommand:
-				// flow.swiss rejects the checksum header that AWS SDK v3 attaches to the batch op.
-				await Promise.all(
-					s3ObjectsToDelete.map(({ Key }) =>
-						client.send(new DeleteObjectCommand({ Bucket: BucketName, Key }))
-					)
-				);
-				console.log(`Cron: Deleted ${s3ObjectsToDelete.length} files from S3.`);
-			} else {
-				console.log(`Cron: No files to delete from S3.`);
-			}
+		if (s3ObjectsToDelete.length) {
+			console.log(`Cron: Start deleting files...`);
+			// Using per-object DeleteObjectCommand instead of batch DeleteObjectsCommand:
+			// flow.swiss rejects the checksum header that AWS SDK v3 attaches to the batch op.
+			await Promise.all(
+				s3ObjectsToDelete.map(({ Key }) =>
+					client.send(new DeleteObjectCommand({ Bucket: BucketName, Key }))
+				)
+			);
+			console.log(`Cron: Deleted ${s3ObjectsToDelete.length} files from S3.`);
+		} else {
+			console.log(`Cron: No files to delete from S3.`);
 		}
+	}
+};
 
-		// Delete secrets that have been retrieved older than 7 days
-		const deleteRetrievedSecretsBeforeDate = subtractDays(new Date(), 7);
-		const deleteExpiredSecretsBeforeDate = subtractDays(new Date(), 7);
-
-		const deletedSecrets = await db
-			.delete(secretSchema)
-			.where(
-				or(
-					lte(secretSchema.retrievedAt, deleteRetrievedSecretsBeforeDate),
-					lte(secretSchema.expiresAt, deleteExpiredSecretsBeforeDate) // Expired secrets
-				)
-			)
-			.returning();
-
-		console.log(`Cron: Deleted ${deletedSecrets.length} entries from the Secrets database.`);
-
-		// Delete secret requests older than the retention period (unanswered or responded)
-		const deleteRequestsBeforeDate = subtractDays(
-			new Date(),
-			SECRET_REQUEST_RETENTION_PERIOD_IN_DAYS
-		);
-
-		const deletedSecretRequests = await db
-			.delete(secretRequest)
-			.where(
-				or(
-					and(
-						lte(secretRequest.expiresAt, deleteRequestsBeforeDate),
-						isNull(secretRequest.respondedAt)
-					),
-					lte(secretRequest.respondedAt, deleteRequestsBeforeDate)
-				)
-			)
-			.returning();
-
-		console.log(
-			`Cron: Deleted ${deletedSecretRequests.length} entries from the Secret Requests database.`
-		);
-
-		// Delete email verification requests if expired
-		const deletedEmailVerificationRequests = await db
-			.delete(emailVerificationRequest)
-			.where(
-				lte(emailVerificationRequest.expiresAt, new Date()) // Expired requests
-			)
-			.returning();
-
-		console.log(
-			`Cron: Deleted ${deletedEmailVerificationRequests.length} entries from the Email Verification Requests database.`
-		);
-
-		// Delete revoked API keys
-		const deleteRevokedAPIkeys = await db
-			.delete(apiKey)
-			.where(
-				eq(apiKey.revoked, true) // Revoked
-			)
-			.returning();
-
-		console.log(`Cron: Deleted ${deleteRevokedAPIkeys.length} entries from the api keys database.`);
-
-		// Delete expired rate-limit entries
-		const deletedRateLimitEntries = await db
-			.delete(rateLimit)
-			.where(lte(rateLimit.expiresAt, new Date()))
-			.returning();
-
-		console.log(
-			`Cron: Deleted ${deletedRateLimitEntries.length} expired entries from the rate limit database.`
-		);
-
-		return json({ success: true });
-	} else {
+export const GET: RequestHandler = async ({ request }) => {
+	if (!isAuthorized(request.headers.get('authorization'))) {
 		error(401, 'Unauthorized');
 	}
+
+	// File and database retention are independent: an S3 failure must not skip
+	// the database cleanup (data retention is a privacy promise), so it is caught
+	// here and reported in the response status after the rest has run.
+	let fileCleanupError: unknown = null;
+	try {
+		await deleteExpiredFiles();
+	} catch (e) {
+		fileCleanupError = e;
+		console.error('Cron: File cleanup failed.', e);
+	}
+
+	// Delete secrets that have been retrieved older than 7 days
+	const deleteRetrievedSecretsBeforeDate = subtractDays(new Date(), 7);
+	const deleteExpiredSecretsBeforeDate = subtractDays(new Date(), 7);
+
+	const deletedSecrets = await db
+		.delete(secretSchema)
+		.where(
+			or(
+				lte(secretSchema.retrievedAt, deleteRetrievedSecretsBeforeDate),
+				lte(secretSchema.expiresAt, deleteExpiredSecretsBeforeDate) // Expired secrets
+			)
+		)
+		.returning();
+
+	console.log(`Cron: Deleted ${deletedSecrets.length} entries from the Secrets database.`);
+
+	// Delete secret requests older than the retention period (unanswered or responded)
+	const deleteRequestsBeforeDate = subtractDays(
+		new Date(),
+		SECRET_REQUEST_RETENTION_PERIOD_IN_DAYS
+	);
+
+	const deletedSecretRequests = await db
+		.delete(secretRequest)
+		.where(
+			or(
+				and(
+					lte(secretRequest.expiresAt, deleteRequestsBeforeDate),
+					isNull(secretRequest.respondedAt)
+				),
+				lte(secretRequest.respondedAt, deleteRequestsBeforeDate)
+			)
+		)
+		.returning();
+
+	console.log(
+		`Cron: Deleted ${deletedSecretRequests.length} entries from the Secret Requests database.`
+	);
+
+	// Delete email verification requests if expired
+	const deletedEmailVerificationRequests = await db
+		.delete(emailVerificationRequest)
+		.where(
+			lte(emailVerificationRequest.expiresAt, new Date()) // Expired requests
+		)
+		.returning();
+
+	console.log(
+		`Cron: Deleted ${deletedEmailVerificationRequests.length} entries from the Email Verification Requests database.`
+	);
+
+	// Delete revoked API keys
+	const deleteRevokedAPIkeys = await db
+		.delete(apiKey)
+		.where(
+			eq(apiKey.revoked, true) // Revoked
+		)
+		.returning();
+
+	console.log(`Cron: Deleted ${deleteRevokedAPIkeys.length} entries from the api keys database.`);
+
+	// Delete expired rate-limit entries
+	const deletedRateLimitEntries = await db
+		.delete(rateLimit)
+		.where(lte(rateLimit.expiresAt, new Date()))
+		.returning();
+
+	console.log(
+		`Cron: Deleted ${deletedRateLimitEntries.length} expired entries from the rate limit database.`
+	);
+
+	return json({ success: !fileCleanupError }, { status: fileCleanupError ? 500 : 200 });
 };

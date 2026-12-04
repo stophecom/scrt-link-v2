@@ -3,8 +3,9 @@ import { json, type RequestHandler } from '@sveltejs/kit';
 import { and, eq } from 'drizzle-orm';
 
 import { isOriginalHostname } from '$lib/app-routing';
-import { TierOptions } from '$lib/data/enums';
+import { SecretType, TierOptions } from '$lib/data/enums';
 import { getUserPlanLimits } from '$lib/data/plans';
+import { exceededSecretOptionLimit, isSecretTypeAllowed } from '$lib/secret-policy';
 import { db } from '$lib/server/db';
 import { apiKey } from '$lib/server/db/schema';
 import { user } from '$lib/server/db/schema';
@@ -90,10 +91,13 @@ export const POST: RequestHandler = async ({ request }) => {
 		);
 	}
 
-	if (validation.data.viewLimit > planLimits.maxViewLimit) {
+	const exceeded = exceededSecretOptionLimit(planLimits, validation.data);
+	if (exceeded) {
 		return jsonWithCors(
-			{ error: `View limit exceeds your plan maximum of ${planLimits.maxViewLimit}.` },
-			{ status: 403 }
+			{ error: `Your plan doesn't include this ${exceeded} option.` },
+			{
+				status: 403
+			}
 		);
 	}
 
@@ -106,6 +110,7 @@ export const POST: RequestHandler = async ({ request }) => {
 	}
 
 	let whiteLabelSiteId;
+	let enabledSecretTypes: SecretType[] | undefined;
 	if (keyOrganizationId) {
 		// Organization keys are usable only on the organization's own white-label domain.
 		if (!host || isOriginalHostname(host)) {
@@ -127,6 +132,7 @@ export const POST: RequestHandler = async ({ request }) => {
 		}
 
 		whiteLabelSiteId = whiteLabelSiteResult.id;
+		enabledSecretTypes = whiteLabelSiteResult.enabledSecretTypes;
 	} else if (host && !isOriginalHostname(host)) {
 		const whiteLabelSiteResult = await getWhiteLabelSiteByHost(host);
 
@@ -138,6 +144,7 @@ export const POST: RequestHandler = async ({ request }) => {
 		}
 
 		whiteLabelSiteId = whiteLabelSiteResult.id;
+		enabledSecretTypes = whiteLabelSiteResult.enabledSecretTypes;
 
 		const organizationId = whiteLabelSiteResult?.organizationId;
 
@@ -153,6 +160,19 @@ export const POST: RequestHandler = async ({ request }) => {
 				{ status: 400 }
 			);
 		}
+	}
+
+	if (
+		!isSecretTypeAllowed({
+			secretType: validation.data.secretType ?? SecretType.TEXT,
+			limits: planLimits,
+			enabledSecretTypes
+		})
+	) {
+		return jsonWithCors(
+			{ error: `Secret type not available for this plan or host.` },
+			{ status: 403 }
+		);
 	}
 
 	try {

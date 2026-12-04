@@ -1,0 +1,135 @@
+import { eq } from 'drizzle-orm';
+import { beforeEach, describe, expect, test, vi } from 'vitest';
+
+import { db } from '$lib/server/db';
+import { apiKey, emailVerificationRequest, secret as secretTable } from '$lib/server/db/schema';
+import { invoke, orHttpError } from '$test/integration/event';
+import { createSecret, createUser } from '$test/integration/factories';
+
+// One listing page per entry; `undefined` Contents is what S3 returns for an
+// empty bucket (or an empty page).
+const s3 = vi.hoisted(() => ({
+	pages: [] as { Contents?: { Key: string; LastModified: Date }[] }[],
+	listError: null as Error | null,
+	send: vi.fn(async () => ({}))
+}));
+
+vi.mock('@aws-sdk/client-s3', async (importOriginal) => ({
+	...(await importOriginal<typeof import('@aws-sdk/client-s3')>()),
+	paginateListObjectsV2: async function* () {
+		if (s3.listError) throw s3.listError;
+		yield* s3.pages;
+	}
+}));
+vi.mock('$lib/s3', () => ({ s3Client: { send: s3.send } }));
+
+const { GET } = await import('./+server');
+
+const CRON_SECRET = 'test-cron-secret'; // .env.test
+const DAY = 24 * 3600 * 1000;
+const daysAgo = (days: number) => new Date(Date.now() - days * DAY);
+
+const runCron = (authorization?: string) =>
+	orHttpError(invoke(GET, { headers: authorization ? { authorization } : {} }));
+
+const secretExists = async (secretIdHash: string) =>
+	(await db.select().from(secretTable).where(eq(secretTable.secretIdHash, secretIdHash))).length ===
+	1;
+
+beforeEach(() => {
+	s3.pages = [];
+	s3.listError = null;
+	s3.send.mockClear();
+});
+
+describe('GET /api/v1/cron: authorization', () => {
+	test.each([
+		['no header', undefined],
+		['wrong secret', 'Bearer nope'],
+		['empty bearer', 'Bearer '],
+		['secret without scheme', CRON_SECRET]
+	])('rejects %s', async (_, header) => {
+		const stale = await createSecret({ expiresAt: daysAgo(30) });
+
+		const response = await runCron(header);
+
+		expect(response).toMatchObject({ status: 401 });
+		expect(await secretExists(stale.secretIdHash)).toBe(true);
+	});
+});
+
+describe('GET /api/v1/cron: retention', () => {
+	test('deletes stale database rows even when the bucket is empty', async () => {
+		s3.pages = [{ Contents: undefined }];
+		const stale = await createSecret({ expiresAt: daysAgo(8) });
+
+		const response = await runCron(`Bearer ${CRON_SECRET}`);
+
+		expect(response).toBeInstanceOf(Response);
+		expect(await secretExists(stale.secretIdHash)).toBe(false);
+	});
+
+	test('still cleans the database when listing S3 fails, but reports the failure', async () => {
+		s3.listError = new Error('S3 unavailable');
+		const stale = await createSecret({ expiresAt: daysAgo(8) });
+
+		const response = await runCron(`Bearer ${CRON_SECRET}`);
+
+		expect(await secretExists(stale.secretIdHash)).toBe(false);
+		expect(response).toBeInstanceOf(Response);
+		expect((response as Response).status).toBe(500);
+	});
+
+	test('keeps secrets inside the 7-day grace period and deletes older ones', async () => {
+		const active = await createSecret();
+		const recentlyRetrieved = await createSecret({ retrievedAt: daysAgo(6) });
+		const recentlyExpired = await createSecret({ expiresAt: daysAgo(6) });
+		const oldRetrieved = await createSecret({ retrievedAt: daysAgo(8) });
+		const oldExpired = await createSecret({ expiresAt: daysAgo(8) });
+
+		await runCron(`Bearer ${CRON_SECRET}`);
+
+		expect(await secretExists(active.secretIdHash)).toBe(true);
+		expect(await secretExists(recentlyRetrieved.secretIdHash)).toBe(true);
+		expect(await secretExists(recentlyExpired.secretIdHash)).toBe(true);
+		expect(await secretExists(oldRetrieved.secretIdHash)).toBe(false);
+		expect(await secretExists(oldExpired.secretIdHash)).toBe(false);
+	});
+
+	test('deletes expired OTPs and revoked API keys only', async () => {
+		const owner = await createUser();
+		await db.insert(emailVerificationRequest).values([
+			{ email: 'old@example.test', codeHash: 'x', expiresAt: daysAgo(1) },
+			{ email: 'live@example.test', codeHash: 'x', expiresAt: new Date(Date.now() + DAY) }
+		]);
+		await db.insert(apiKey).values([
+			{ key: 'ak_revoked', description: 'r', revoked: true, userId: owner.id },
+			{ key: 'ak_live', description: 'l', revoked: false, userId: owner.id }
+		]);
+
+		await runCron(`Bearer ${CRON_SECRET}`);
+
+		const otps = await db.select().from(emailVerificationRequest);
+		expect(otps.map((o) => o.email)).toEqual(['live@example.test']);
+		const keys = await db.select().from(apiKey);
+		expect(keys.map((k) => k.key)).toEqual(['ak_live']);
+	});
+
+	test('deletes only S3 objects older than the retention period', async () => {
+		s3.pages = [
+			{
+				Contents: [
+					{ Key: 'old-chunk', LastModified: daysAgo(31) },
+					{ Key: 'fresh-chunk', LastModified: daysAgo(1) }
+				]
+			}
+		];
+
+		await runCron(`Bearer ${CRON_SECRET}`);
+
+		const deletedKeys = s3.send.mock.calls.map(
+			(call) => (call as unknown as [{ input: { Key: string } }])[0].input.Key
+		);
+		expect(deletedKeys).toEqual(['old-chunk']);
+	});
+});
