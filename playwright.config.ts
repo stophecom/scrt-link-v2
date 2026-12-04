@@ -55,7 +55,11 @@ const config: PlaywrightTestConfig = {
 // Runs on published websites
 const configPublished: PlaywrightTestConfig = {
 	timeout: 60000,
+	// Deployed functions occasionally time out (Vercel 504); retry once rather than
+	// failing the release, and keep a trace so a real regression is still debuggable.
+	retries: 1,
 	use: {
+		trace: 'on-first-retry',
 		extraHTTPHeaders: {
 			'x-vercel-protection-bypass': process.env.VERCEL_AUTOMATION_BYPASS_SECRET || ''
 		},

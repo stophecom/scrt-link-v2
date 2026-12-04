@@ -176,12 +176,6 @@
 										<a href={item.href} class="flex w-full items-center">
 											<svelte:component this={item.icon} class="mr-2 h-4 w-4" />
 											<span>{item.label}</span>
-											{#if item.badge}
-												<span
-													class="bg-foreground text-background ms-1 inline-flex rounded-full px-[5px] py-[1px] text-[9px] font-semibold uppercase"
-													>{item.badge}</span
-												>
-											{/if}
 										</a>
 									</DropdownMenu.Item>
 								{/each}
@@ -246,12 +240,6 @@
 							>
 								<svelte:component this={item.icon} class="mr-2 h-4 w-4" />
 								{item.label}
-								{#if item.badge}
-									<span
-										class="bg-foreground text-background ms-1 inline-flex rounded-full px-1.25 py-px text-[9px] font-semibold uppercase"
-										>{item.badge}</span
-									>
-								{/if}
 							</Button>
 						{/each}
 						<div

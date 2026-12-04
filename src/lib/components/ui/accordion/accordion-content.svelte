@@ -1,13 +1,16 @@
 <script lang="ts">
 	import { Accordion as AccordionPrimitive } from 'bits-ui';
-	import { slide } from 'svelte/transition';
+	import { slide, type SlideParams } from 'svelte/transition';
 
 	import { cn } from '$lib/client/utils.js';
 
-	type $$Props = AccordionPrimitive.ContentProps;
+	type $$Props = AccordionPrimitive.ContentProps & {
+		transition?: typeof slide;
+		transitionConfig?: SlideParams;
+	};
 
 	let className: $$Props['class'] = undefined;
-	export let transition: $$Props['transition'] = slide;
+	export let transition: typeof slide = slide;
 	export let transitionConfig: $$Props['transitionConfig'] = {
 		duration: 200
 	};

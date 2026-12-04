@@ -10,11 +10,10 @@
 	let { data, children }: { data: LayoutData; children: Snippet } = $props();
 
 	let isPersistent = $derived(!!page.data.isPersistentHeader);
-	let tag = $derived(page.data.headerTag);
 	let breadcrumb = $derived(page.data.headerBreadcrumb);
 </script>
 
-<Header user={data.user} effectiveTier={data.effectiveTier} {isPersistent} {tag} {breadcrumb} />
+<Header user={data.user} effectiveTier={data.effectiveTier} {isPersistent} {breadcrumb} />
 <main>
 	{@render children()}
 </main>

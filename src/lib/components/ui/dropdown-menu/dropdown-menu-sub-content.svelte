@@ -3,12 +3,13 @@
 
 	import { cn, flyAndScale } from '$lib/client/utils.js';
 
-	type $$Props = DropdownMenuPrimitive.SubContentProps;
-	// eslint-disable-next-line @typescript-eslint/no-unused-vars
-	type $$Events = DropdownMenuPrimitive.SubContentEvents;
+	type $$Props = DropdownMenuPrimitive.SubContentProps & {
+		transition?: typeof flyAndScale;
+		transitionConfig?: Parameters<typeof flyAndScale>[1];
+	};
 
 	let className: $$Props['class'] = undefined;
-	export let transition: $$Props['transition'] = flyAndScale;
+	export let transition: typeof flyAndScale = flyAndScale;
 	export let transitionConfig: $$Props['transitionConfig'] = {
 		x: -10,
 		y: 0
@@ -24,9 +25,6 @@
 			className
 		)}
 		{...$$restProps}
-		on:keydown
-		on:focusout
-		on:pointermove
 	>
 		{#snippet child({ props, open }: { props: Record<string, unknown>; open: boolean })}
 			{#if open}
