@@ -2,6 +2,10 @@ import type { PlaywrightTestConfig } from '@playwright/test';
 // Run local tests headed: PUBLIC_ENV=development pnpm test:e2e --ui --headed
 const isLocalTest = process.env.PUBLIC_ENV === 'development';
 
+// Local runs read E2E_USER_EMAIL/PASSWORD from .env (CI/Vercel set them directly).
+// Variables already set in the environment are not overwritten.
+if (isLocalTest) process.loadEnvFile('.env');
+
 // White-label behaviour depends on the request host, so it can only be tested
 // against a real tenant domain. Vercel preview deployments are served from
 // *.vercel.app and never carry a tenant host (tenant-prefixed preview URLs are
@@ -51,7 +55,11 @@ const config: PlaywrightTestConfig = {
 // Runs on published websites
 const configPublished: PlaywrightTestConfig = {
 	timeout: 60000,
+	// Deployed functions occasionally time out (Vercel 504); retry once rather than
+	// failing the release, and keep a trace so a real regression is still debuggable.
+	retries: 1,
 	use: {
+		trace: 'on-first-retry',
 		extraHTTPHeaders: {
 			'x-vercel-protection-bypass': process.env.VERCEL_AUTOMATION_BYPASS_SECRET || ''
 		},

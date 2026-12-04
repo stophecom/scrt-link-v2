@@ -13,13 +13,23 @@ const config = {
 	preprocess: [vitePreprocess(), mdsvex(mdsvexOptions)],
 
 	kit: {
+		alias: {
+			// Shared test helpers (factories, request-event builder): `$test/...`
+			$test: 'src/test'
+		},
 		// adapter-auto only supports some environments, see https://svelte.dev/docs/kit/adapter-auto for a list.
 		// If your environment is not supported, or you settled on a specific environment, switch out the adapter.
 		// See https://svelte.dev/docs/kit/adapters for more information about adapters.
 		adapter:
 			process.env.ADAPTER === 'node'
 				? (await import('@sveltejs/adapter-node')).default()
-				: (await import('@sveltejs/adapter-vercel')).default(),
+				: (await import('@sveltejs/adapter-vercel')).default({
+						// Previews use the staging database, which sits near Frankfurt. Served from
+						// iad1, every query crosses the Atlantic and requests hit the 15 s function
+						// timeout (504s in the e2e runs); fra1 answers in ~20 ms. Production keeps
+						// the project's regions.
+						regions: process.env.VERCEL_ENV === 'preview' ? ['fra1'] : undefined
+					}),
 
 		csrf: { checkOrigin: process.env.CSRF_CHECK_ORIGIN === 'false' ? false : true }, // For debug purposes only
 

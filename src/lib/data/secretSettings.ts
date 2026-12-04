@@ -4,6 +4,8 @@ import { m } from '$lib/paraglide/messages.js';
 
 export const expiresInOptions = [10 * MIN, 60 * MIN, DAY, 7 * DAY];
 export const expiresInOptionsExtended = [...expiresInOptions, 30 * DAY];
+// What the secret form submits when the plan offers no choice (the "medium" option).
+export const defaultExpiresIn = expiresInOptionsExtended[(expiresInOptionsExtended.length / 2) | 0];
 
 export const getExpiresInOptions = (availableOptions?: number[]) => {
 	const options = [

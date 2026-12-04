@@ -1,16 +1,19 @@
 <script lang="ts">
 	import X from '@lucide/svelte/icons/x';
 	import { Dialog as DialogPrimitive } from 'bits-ui';
-	import { fly } from 'svelte/transition';
+	import { fly, type FlyParams } from 'svelte/transition';
 
 	import { cn } from '$lib/client/utils';
 
 	import * as Dialog from './index.js';
 
-	type $$Props = DialogPrimitive.ContentProps;
+	type $$Props = DialogPrimitive.ContentProps & {
+		transition?: typeof fly;
+		transitionConfig?: FlyParams;
+	};
 
 	let className: $$Props['class'] = undefined;
-	export let transition: $$Props['transition'] = fly;
+	export let transition: typeof fly = fly;
 	export let transitionConfig: $$Props['transitionConfig'] = {
 		duration: 200,
 		y: 200

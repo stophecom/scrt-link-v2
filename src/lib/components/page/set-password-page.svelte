@@ -144,12 +144,14 @@
 			})
 		: null;
 
-	// Only destructure when encryptionForm exists — these are accessed inside {#if} guards
-	const encFormData = encryptionForm?.form;
-	const encMessage = encryptionForm?.message;
-	const encDelayed = encryptionForm?.delayed;
-	const encConstraints = encryptionForm?.constraints;
-	const encEnhance = encryptionForm?.enhance;
+	// Only used inside the {#if encryptionForm} guard, so they are defined wherever they are read.
+	const {
+		form: encFormData,
+		message: encMessage,
+		delayed: encDelayed,
+		constraints: encConstraints,
+		enhance: encEnhance
+	} = encryptionForm ?? ({} as NonNullable<typeof encryptionForm>);
 </script>
 
 <SingleFormPage title={m.front_fun_husky_pray()} description={m.male_ornate_mantis_feel()}>

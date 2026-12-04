@@ -130,12 +130,13 @@ export const getOrgInvoices = async (stripeCustomerId: string) => {
 	return data;
 };
 
+/** Ends a subscription right away, for an account or organization being
+ *  deleted. Nothing is charged: a trial ends unbilled, and no final invoice or
+ *  proration is created. (Ending the trial instead, with `trial_end: 'now'`,
+ *  would bill a full period at once.) Regular cancellations go through the
+ *  Stripe customer portal, where a trial still converts unless cancelled. */
 export const cancelSubscription = async (subscriptionId: string) =>
-	await stripeInstance.subscriptions.update(subscriptionId, {
-		cancel_at_period_end: true,
-		trial_end: 'now'
-		// cancel_at: Math.round(Date.now() / 1000) + 20, // For testing
-	});
+	await stripeInstance.subscriptions.cancel(subscriptionId);
 
 export type OrgSubscriptionStats = {
 	planName: TierOptions;

@@ -47,10 +47,15 @@ export const sha256Hash = async (message: string) => {
 };
 
 export const binaryToBase64 = (arrayBuffer: ArrayBuffer) => {
-	const arrayBufferToString = (buffer: ArrayBuffer) =>
-		String.fromCharCode(...new Uint8Array(buffer));
-
-	return btoa(arrayBufferToString(arrayBuffer));
+	// Convert in slices: spreading a whole large buffer into String.fromCharCode
+	// exceeds the engine's argument limit (stack overflow above ~150 KB).
+	const bytes = new Uint8Array(arrayBuffer);
+	const SLICE = 0x8000;
+	let binary = '';
+	for (let i = 0; i < bytes.length; i += SLICE) {
+		binary += String.fromCharCode(...bytes.subarray(i, i + SLICE));
+	}
+	return btoa(binary);
 };
 
 export const base64ToBinary = (base64: string) => {

@@ -3,6 +3,9 @@ name: Playwright Tests Published
 on:
   deployment_status:
 
+permissions:
+  contents: read
+
 jobs:
   run-e2e-published:
     name: Run end-to-end tests on published site
@@ -45,6 +48,10 @@ jobs:
           E2E_USER_PASSWORD: ${{ secrets.E2E_USER_PASSWORD }}
           PUBLIC_ENV: preview
           VERCEL_URL: ${{ github.event.deployment_status.target_url }}
+          # Preview and dev deployments use Stripe test keys and the staging
+          # database: the checkout test opens a test-mode Checkout and stops there
+          # (no payment). Never set it for production.
+          E2E_STRIPE_CHECKOUT: '1'
           DEBUG: pw:api
       - name: Run tests on production PR
         if: github.event.deployment_status.environment == 'Production'

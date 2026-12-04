@@ -74,6 +74,8 @@
 			}
 		} catch (e) {
 			console.error(e);
+			// e.g. a 409 asking an unpaid customer to update their payment method
+			toast.error(e instanceof Error ? e.message : String(e));
 		}
 	};
 </script>

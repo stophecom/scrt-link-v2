@@ -2,7 +2,7 @@ import { pemFooter, pemHeader } from '@scrt-link/core';
 import { z } from 'zod';
 
 import { MembershipRole, ReadReceiptOptions, SecretType, ThemeOptions } from '$lib/data/enums';
-import { getExpiresInOptions } from '$lib/data/secretSettings';
+import { defaultExpiresIn, getExpiresInOptions } from '$lib/data/secretSettings';
 import { getSupportedLocales } from '$lib/data/supportedLocales';
 import { m } from '$lib/paraglide/messages.js';
 
@@ -91,7 +91,7 @@ export const signInFormSchema = () =>
 
 // Set default value for expiresIn to the "medium" option.
 const expiresInOptionsValues = getExpiresInOptions().map(({ value }) => value);
-const defaultExpiresInValue = expiresInOptionsValues[(expiresInOptionsValues.length / 2) | 0];
+const defaultExpiresInValue = defaultExpiresIn;
 export const secretFormSchema = () =>
 	z.object({
 		secretIdHash: z.string().length(64), // See sha256Hash() in web-crypto.ts

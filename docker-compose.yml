@@ -9,6 +9,20 @@ services:
       POSTGRES_PASSWORD: mysecretpassword
       POSTGRES_DB: local
 
+  # Throwaway database for `pnpm test:integration`. Tests truncate every table,
+  # so they must never run against `db`. tmpfs keeps it fast and stateless.
+  db-test:
+    image: postgres:16
+    profiles: ['test']
+    ports:
+      - 5434:5432
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: scrt_test
+    tmpfs:
+      - /var/lib/postgresql/data
+
   app:
     build:
       context: .

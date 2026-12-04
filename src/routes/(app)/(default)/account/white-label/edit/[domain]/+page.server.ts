@@ -36,6 +36,12 @@ const defaultTheme = {
 	}
 };
 
+type Site = NonNullable<Awaited<ReturnType<typeof getWhiteLabelSiteByHost>>>;
+
+/** Personal sites belong to their user; org sites to the org's owners and admins. */
+const canEditSite = async (userId: string, site: Site) =>
+	site.organizationId ? isUserOrgOwnerOrAdmin(userId, site.organizationId) : site.userId === userId;
+
 async function buildWhiteLabelSiteForm(domain: string, locale: ReturnType<typeof getLocale>) {
 	const site = await getWhiteLabelSiteByHost(domain);
 	if (!site) return null;
@@ -88,6 +94,11 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 		return error(404, 'No white-label website found.');
 	}
 
+	// The editor exposes unpublished texts, theme and asset keys.
+	if (!(await canEditSite(locals.user.id, whiteLabel))) {
+		return error(403, 'Not allowed.');
+	}
+
 	const whiteLabelSiteForm = await buildWhiteLabelSiteForm(params.domain, getLocale());
 	if (!whiteLabelSiteForm) return error(404, 'No white-label website found.');
 
@@ -105,12 +116,7 @@ export const actions: Actions = {
 		const site = await getWhiteLabelSiteByHost(params.domain);
 		if (!site) return fail(404);
 
-		if (site.organizationId) {
-			const allowed = await isUserOrgOwnerOrAdmin(locals.user.id, site.organizationId);
-			if (!allowed) return fail(403);
-		} else if (site.userId !== locals.user.id) {
-			return fail(403);
-		}
+		if (!(await canEditSite(locals.user.id, site))) return fail(403);
 
 		await db
 			.update(whiteLabelSiteTable)

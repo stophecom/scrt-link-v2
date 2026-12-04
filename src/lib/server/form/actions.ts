@@ -10,14 +10,14 @@ import {
 	MAX_ORGANIZATIONS_PER_USER
 } from '$lib/constants';
 import { generateBase64Token, scryptHash, verifyPassword } from '$lib/crypto';
-import { InviteStatus, MembershipRole, SecretType } from '$lib/data/enums';
+import { InviteStatus, MembershipRole, ReadReceiptOptions, SecretType } from '$lib/data/enums';
 import { getUserPlanLimits } from '$lib/data/plans';
 import { getExpiresInOptions } from '$lib/data/secretSettings';
 import { addDomainToVercel, removeDomainFromVercelProject, validDomainRegex } from '$lib/domains';
 import { formatDateTime, redirectLocalized } from '$lib/i18n';
 import { m } from '$lib/paraglide/messages.js';
 import { getLocale, locales } from '$lib/paraglide/runtime';
-import { isSecretTypeAllowed } from '$lib/secret-policy';
+import { exceededSecretOptionLimit, isSecretTypeAllowed } from '$lib/secret-policy';
 import * as auth from '$lib/server/auth';
 import { db } from '$lib/server/db';
 import { getPostgresErrorCode, PG_UNIQUE_VIOLATION } from '$lib/server/db/errors';
@@ -165,9 +165,9 @@ export const postSecret: Action = async (event) => {
 		return message(form, { status: 'error', title: m.busy_even_hawk_inspire() }, { status: 403 });
 	}
 
-	const planLimits = getUserPlanLimits(event.locals.effectiveTier);
-	if (form.data.viewLimit > planLimits.maxViewLimit) {
-		return fail(403, { form });
+	// The form only offers what the plan includes, but nothing stops a crafted POST.
+	if (exceededSecretOptionLimit(typeLimits, form.data)) {
+		return message(form, { status: 'error', title: m.busy_even_hawk_inspire() }, { status: 403 });
 	}
 
 	try {
@@ -255,6 +255,13 @@ export const saveSettings: Action = async (event) => {
 
 	if (!user) {
 		return redirectLocalized(307, '/signup');
+	}
+
+	if (
+		readReceiptOption !== ReadReceiptOptions.NONE &&
+		!getUserPlanLimits(event.locals.effectiveTier).readReceiptsAllowed
+	) {
+		return message(form, { status: 'error', title: m.busy_even_hawk_inspire() }, { status: 403 });
 	}
 
 	await db
@@ -716,7 +723,20 @@ export const removeOrganizationMember: Action = async (event) => {
 	}
 
 	if (inviteId) {
-		const result = await db.delete(invite).where(eq(invite.id, inviteId)).returning();
+		// Revoking an invite is an owner/admin action (the `isSelf` escape hatch
+		// above only covers leaving), and only for this organization's invites.
+		if (!isOwner) {
+			return message(
+				form,
+				{ status: 'error', title: m.east_ago_hedgehog_pause() },
+				{ status: 403 }
+			);
+		}
+
+		const result = await db
+			.delete(invite)
+			.where(and(eq(invite.id, inviteId), eq(invite.organizationId, organizationId)))
+			.returning();
 
 		if (!result.length) {
 			return message(
@@ -1283,6 +1303,21 @@ export const setPassword: Action = async (event) => {
 
 		const { currentPassword, password, pdkSalt, encryptedMasterKey } = form.data;
 
+		// The master key is wrapped by a key derived from the password. Changing the
+		// password without storing the re-wrapped key would leave it locked behind
+		// the old password: the user could sign in but never decrypt again.
+		if (!pdkSalt || !encryptedMasterKey) {
+			return message(
+				form,
+				{
+					status: 'error',
+					title: 'Error',
+					description: 'The re-encrypted master key is missing. Please try again.'
+				},
+				{ status: 400 }
+			);
+		}
+
 		try {
 			// Verify current password, or check recovery-verified cookie for recovery flow
 			if (currentPassword) {
@@ -1307,15 +1342,10 @@ export const setPassword: Action = async (event) => {
 					.set({ passwordHash: hashedPassword, authVersion: 2 })
 					.where(eq(userSchema.id, user.id));
 
-				if (pdkSalt && encryptedMasterKey) {
-					await tx
-						.update(userEncryptionKey)
-						.set({
-							pdkSalt,
-							encryptedMasterKey
-						})
-						.where(eq(userEncryptionKey.userId, user.id));
-				}
+				await tx
+					.update(userEncryptionKey)
+					.set({ pdkSalt, encryptedMasterKey })
+					.where(eq(userEncryptionKey.userId, user.id));
 			});
 		} catch (e) {
 			console.error(e);
@@ -1692,6 +1722,23 @@ export const revokeAPIToken: Action = async (event) => {
 	});
 };
 
+/**
+ * White-label is a feature of the plan that owns the site: the organization's,
+ * or the user's own plan for a personal site (also accepted for an org, for
+ * owners who pay for white-label personally). The request's effective tier
+ * isn't enough: it is the best plan across *all* the user's organizations, so
+ * an admin of one paying org could otherwise white-label any other org.
+ */
+const canManageWhiteLabel = async (
+	user: NonNullable<App.Locals['user']>,
+	organizationId: string | null | undefined
+) => {
+	if (getUserPlanLimits(user.subscriptionTier).whiteLabel) return true;
+	if (!organizationId) return false;
+	const orgTier = await getWhiteLabelSiteOwnerTier({ userId: null, organizationId });
+	return getUserPlanLimits(orgTier).whiteLabel;
+};
+
 export const saveWhiteLabelDomain: Action = async (event) => {
 	const form = await superValidate(event.request, zod4(whiteLabelDomainSchema()));
 
@@ -1705,13 +1752,11 @@ export const saveWhiteLabelDomain: Action = async (event) => {
 		return redirectLocalized(307, '/signup');
 	}
 
-	const planLimits = getUserPlanLimits(event.locals.effectiveTier);
+	const { customDomain, name, organizationId } = form.data;
 
-	if (!planLimits.whiteLabel) {
+	if (!(await canManageWhiteLabel(user, organizationId))) {
 		return message(form, { status: 'error', title: m.busy_even_hawk_inspire() }, { status: 405 });
 	}
-
-	const { customDomain, name, organizationId } = form.data;
 
 	if (!validDomainRegex.test(customDomain)) {
 		return message(
@@ -1814,13 +1859,11 @@ export const saveWhiteLabelMeta: Action = async (event) => {
 		return redirectLocalized(307, '/signup');
 	}
 
-	const planLimits = getUserPlanLimits(event.locals.effectiveTier);
+	const { locale, isPrivate, enabledSecretTypes, enableSecretRequests, organizationId } = form.data;
 
-	if (!planLimits.whiteLabel) {
+	if (!(await canManageWhiteLabel(user, organizationId))) {
 		return message(form, { status: 'error', title: m.busy_even_hawk_inspire() }, { status: 405 });
 	}
-
-	const { locale, isPrivate, enabledSecretTypes, enableSecretRequests, organizationId } = form.data;
 
 	if (organizationId) {
 		const allowed = await isUserOrgOwnerOrAdmin(user.id, organizationId);
@@ -1878,20 +1921,6 @@ export const saveWhiteLabelSite: Action = async (event) => {
 		return redirectLocalized(307, '/signup');
 	}
 
-	const planLimits = getUserPlanLimits(event.locals.effectiveTier);
-
-	if (!planLimits.whiteLabel) {
-		return message(
-			form,
-			{
-				status: 'error',
-				title: m.busy_even_hawk_inspire(),
-				description: `Please upgrade to perform this action.`
-			},
-			{ status: 405 }
-		);
-	}
-
 	// Reminder: All form data is optional
 	const {
 		title,
@@ -1946,6 +1975,18 @@ export const saveWhiteLabelSite: Action = async (event) => {
 			form,
 			{ status: 'error', title: m.dizzy_sour_liger_treasure() },
 			{ status: 403 }
+		);
+	}
+
+	if (!(await canManageWhiteLabel(user, existingWhiteLabelSite.organizationId))) {
+		return message(
+			form,
+			{
+				status: 'error',
+				title: m.busy_even_hawk_inspire(),
+				description: `Please upgrade to perform this action.`
+			},
+			{ status: 405 }
 		);
 	}
 
