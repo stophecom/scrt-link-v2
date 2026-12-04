@@ -142,14 +142,14 @@ export const GET: RequestHandler = async ({ request }) => {
 	);
 
 	// Delete revoked API keys
-	const deleteRevokedAPIkeys = await db
+	const deletedRevokedRows = await db
 		.delete(apiKey)
 		.where(
 			eq(apiKey.revoked, true) // Revoked
 		)
 		.returning({ id: apiKey.id });
 
-	console.log(`Cron: Deleted ${deleteRevokedAPIkeys.length} entries from the api keys database.`);
+	console.log(`Cron: Deleted ${deletedRevokedRows.length} entries from the api keys database.`);
 
 	// Delete expired rate-limit entries
 	const deletedRateLimitEntries = await db
