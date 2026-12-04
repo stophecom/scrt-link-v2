@@ -51,7 +51,7 @@ export const user = pgTable('user', {
 	emailVerified: boolean('email_verified'),
 	encryptionEnabled: boolean('encryption_enabled').default(false),
 	lastLoginAt: timestamp('last_login_at', { mode: 'date' }),
-	createdAt: timestamp('created_att', { mode: 'date' }).defaultNow().notNull(),
+	createdAt: timestamp('created_at', { mode: 'date' }).defaultNow().notNull(),
 	updatedAt: timestamp('updated_at', { mode: 'date' })
 		.notNull()
 		.$onUpdate(() => new Date())
