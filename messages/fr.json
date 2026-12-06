@@ -1192,5 +1192,10 @@
 	"audit_action_organization_ip_logging_disabled": "Journalisation des IP désactivée",
 	"audit_plan_feature_service": "Journal d'activité (90 jours)",
 	"audit_plan_feature_top_service": "Journal d'activité (1 an)",
-	"nav_section_create": "Créer"
+	"nav_section_create": "Créer",
+	"marketing_opt_in_label": "Recevoir les nouveautés et offres par e-mail",
+	"marketing_opt_in_title": "Newsletter",
+	"marketing_opt_in_description": "Nouveautés, conseils et offres, quelques fois par an. Les e-mails liés au compte et à la sécurité sont envoyés dans tous les cas. Désinscription possible à tout moment.",
+	"marketing_opt_in_on": "Inscription à la newsletter confirmée.",
+	"marketing_opt_in_off": "Désinscription de la newsletter confirmée."
 }

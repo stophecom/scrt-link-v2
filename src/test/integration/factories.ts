@@ -50,6 +50,7 @@ export const sessionUser = (row: User): NonNullable<App.Locals['user']> => ({
 	picture: row.picture,
 	preferences: preferencesSchema.parse(row.preferences || undefined),
 	encryptionEnabled: row.encryptionEnabled,
+	marketingOptIn: row.marketingOptIn,
 	hasPassword: row.passwordHash !== null
 });
 

@@ -22,6 +22,13 @@
 			"when": 1796567327911,
 			"tag": "0002_audit_log",
 			"breakpoints": true
+		},
+		{
+			"idx": 3,
+			"version": "7",
+			"when": 1796576342380,
+			"tag": "0003_marketing_opt_in",
+			"breakpoints": true
 		}
 	]
 }

@@ -1192,5 +1192,10 @@
 	"audit_action_organization_ip_logging_disabled": "Registro de IP desactivado",
 	"audit_plan_feature_service": "Registro de actividad (90 días)",
 	"audit_plan_feature_top_service": "Registro de actividad (1 año)",
-	"nav_section_create": "Crear"
+	"nav_section_create": "Crear",
+	"marketing_opt_in_label": "Recibir novedades y ofertas por correo electrónico",
+	"marketing_opt_in_title": "Newsletter",
+	"marketing_opt_in_description": "Novedades, consejos y ofertas, unas pocas veces al año. Los correos de cuenta y seguridad se envían igualmente. Puedes darte de baja cuando quieras.",
+	"marketing_opt_in_on": "Te has suscrito a la newsletter.",
+	"marketing_opt_in_off": "Te has dado de baja de la newsletter."
 }

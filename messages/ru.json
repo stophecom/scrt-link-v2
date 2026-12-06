@@ -1192,5 +1192,10 @@
 	"audit_action_organization_ip_logging_disabled": "Запись IP отключена",
 	"audit_plan_feature_service": "Журнал активности (90 дней)",
 	"audit_plan_feature_top_service": "Журнал активности (1 год)",
-	"nav_section_create": "Создать"
+	"nav_section_create": "Создать",
+	"marketing_opt_in_label": "Получать новости продукта и предложения по e-mail",
+	"marketing_opt_in_title": "Рассылка",
+	"marketing_opt_in_description": "Новости продукта, советы и предложения — несколько раз в год. Письма об аккаунте и безопасности приходят в любом случае. Отписаться можно в любой момент.",
+	"marketing_opt_in_on": "Подписка на рассылку оформлена.",
+	"marketing_opt_in_off": "Подписка на рассылку отменена."
 }

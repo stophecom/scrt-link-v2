@@ -11,7 +11,6 @@ import {
 	userEncryptionKey,
 	userSettings
 } from './db/schema';
-import { addContactToAudience } from './email';
 import { sendWelcomeEmail } from './transactional-email';
 
 // --- Encryption Key Management Actions ---
@@ -142,19 +141,13 @@ export const createOrUpdateUser = async ({
 
 // `isNewUser` must come from createOrUpdateUser (computed before the upsert).
 // We can't re-derive it here: the user row already exists by the time this runs.
+// The CRM contact is created by the sign-in that follows (`createSession`).
 export const welcomeNewUser = async ({
 	email,
 	name,
 	isNewUser
 }: Pick<User, 'email' | 'name'> & { isNewUser: boolean }) => {
 	if (!isNewUser) return;
-
-	// We add user to MQL list on Brevo
-	try {
-		await addContactToAudience({ email });
-	} catch (error) {
-		console.error(`Failed to add contact to Brevo.`, JSON.stringify(error));
-	}
 
 	// Send welcome email
 	try {

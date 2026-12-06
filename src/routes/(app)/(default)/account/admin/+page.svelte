@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { enhance } from '$app/forms';
 	import Button from '$lib/components/ui/button/button.svelte';
 	import Card from '$lib/components/ui/card/card.svelte';
 	import { Separator } from '$lib/components/ui/separator';
@@ -6,9 +7,11 @@
 	import { TierOptions } from '$lib/data/enums';
 	import { localizeHref } from '$lib/paraglide/runtime';
 
-	import type { PageData } from './$types';
+	import type { ActionData, PageData } from './$types';
 
-	let { data }: { data: PageData } = $props();
+	let { data, form }: { data: PageData; form: ActionData } = $props();
+
+	let crmSyncing = $state(false);
 
 	const formatPercent = (value: number) => `${(value * 100).toFixed(1)}%`;
 	const formatDate = (date: Date) =>
@@ -65,10 +68,33 @@
 </script>
 
 <!-- KPI Cards -->
-<div>
-	<Button variant="outline" class="mb-6" href={localizeHref('/account/admin/email-previews')}
+<div class="mb-6 flex flex-wrap items-center gap-3">
+	<Button variant="outline" href={localizeHref('/account/admin/email-previews')}
 		>Email Previews</Button
 	>
+	<form
+		method="POST"
+		action="?/syncCrm"
+		use:enhance={({ cancel }) => {
+			if (!confirm('Import all users into Brevo with their current attributes?')) return cancel();
+			crmSyncing = true;
+			return async ({ update }) => {
+				await update();
+				crmSyncing = false;
+			};
+		}}
+	>
+		<Button type="submit" variant="outline" disabled={crmSyncing}>
+			{crmSyncing ? 'Syncing contacts…' : 'Sync contacts to Brevo'}
+		</Button>
+	</form>
+	{#if form?.crmSync}
+		<p class="text-muted-foreground text-sm">
+			{'error' in form.crmSync
+				? form.crmSync.error
+				: `${form.crmSync.imported} contacts sent; Brevo imports them in the background.`}
+		</p>
+	{/if}
 </div>
 <div class="mb-8 grid grid-cols-2 gap-4 md:grid-cols-4">
 	<Card>

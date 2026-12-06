@@ -1192,5 +1192,10 @@
 	"audit_action_organization_ip_logging_disabled": "IP の記録をオフ",
 	"audit_plan_feature_service": "アクティビティログ（90 日間）",
 	"audit_plan_feature_top_service": "アクティビティログ（1 年間）",
-	"nav_section_create": "作成"
+	"nav_section_create": "作成",
+	"marketing_opt_in_label": "製品ニュースやお得な情報をメールで受け取る",
+	"marketing_opt_in_title": "ニュースレター",
+	"marketing_opt_in_description": "製品ニュース、ヒント、お得な情報を年に数回お届けします。アカウントやセキュリティに関するメールは引き続き送信されます。配信はいつでも停止できます。",
+	"marketing_opt_in_on": "ニュースレターの配信を開始しました。",
+	"marketing_opt_in_off": "ニュースレターの配信を停止しました。"
 }

@@ -1192,5 +1192,10 @@
 	"audit_action_organization_ip_logging_disabled": "IP-loggning avstängd",
 	"audit_plan_feature_service": "Aktivitetslogg (90 dagar)",
 	"audit_plan_feature_top_service": "Aktivitetslogg (1 år)",
-	"nav_section_create": "Skapa"
+	"nav_section_create": "Skapa",
+	"marketing_opt_in_label": "Skicka produktnyheter och erbjudanden till mig via e-post",
+	"marketing_opt_in_title": "Nyhetsbrev",
+	"marketing_opt_in_description": "Produktnyheter, tips och erbjudanden, några gånger per år. Konto- och säkerhetsmejl skickas oavsett. Avsluta prenumerationen när som helst.",
+	"marketing_opt_in_on": "Du prenumererar nu på nyhetsbrevet.",
+	"marketing_opt_in_off": "Du har avslutat prenumerationen på nyhetsbrevet."
 }

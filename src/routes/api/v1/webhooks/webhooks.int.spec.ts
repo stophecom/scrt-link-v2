@@ -2,9 +2,10 @@ import { eq } from 'drizzle-orm';
 import type Stripe from 'stripe';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 
-import { TierOptions } from '$lib/data/enums';
+import { MembershipRole, TierOptions } from '$lib/data/enums';
 import { db } from '$lib/server/db';
 import { organization, stripeWebhookEvent, user, whiteLabelSite } from '$lib/server/db/schema';
+import type { CrmContact } from '$lib/server/email/types';
 import stripeInstance from '$lib/server/stripe';
 import { invoke } from '$test/integration/event';
 import { createOrganization, createUser, createWhiteLabelSite } from '$test/integration/factories';
@@ -28,7 +29,13 @@ const mail = vi.hoisted(() => ({ trialStart: vi.fn() }));
 vi.mock('$lib/server/transactional-email', () => ({
 	sendSubscriptionTrialStartEmail: mail.trialStart
 }));
-vi.mock('$lib/server/email', () => ({ removeContactFromAudience: vi.fn() }));
+const crm = vi.hoisted(() => ({
+	upsert: vi.fn<(contact: CrmContact) => Promise<void>>(async () => {}),
+	delete: vi.fn(async () => {}),
+	import: vi.fn(async () => {}),
+	defineAttributes: vi.fn(async () => {})
+}));
+vi.mock('$lib/server/email', () => ({ getAudiences: () => crm }));
 
 const { POST } = await import('./+server');
 
@@ -69,6 +76,7 @@ beforeEach(() => {
 	stripeState.tier = TierOptions.TOP_SECRET;
 	stripeState.latency = 0;
 	mail.trialStart.mockClear();
+	crm.upsert.mockClear();
 });
 
 describe('POST /api/v1/webhooks: verification and idempotency', () => {
@@ -162,6 +170,40 @@ describe('POST /api/v1/webhooks: tier resolution', () => {
 
 		expect(response.status).toBe(200);
 		expect(await tierOf(account.id)).toBe(TierOptions.TOP_SECRET);
+	});
+
+	test('a plan change updates the CRM contacts it affects', async () => {
+		const account = await createUser({ stripeCustomerId: 'cus_crm_user' });
+		await deliver(subscriptionEvent('cus_crm_user'));
+		expect(crm.upsert).toHaveBeenCalledWith(
+			expect.objectContaining({
+				email: account.email,
+				attributes: expect.objectContaining({ PLAN: TierOptions.TOP_SECRET })
+			})
+		);
+
+		// An org plan reaches every member.
+		const owner = await createUser();
+		const member = await createUser();
+		await createOrganization(
+			[
+				{ userId: owner.id, role: MembershipRole.OWNER },
+				{ userId: member.id, role: MembershipRole.MEMBER }
+			],
+			{ stripeCustomerId: 'cus_crm_org' }
+		);
+		stripeState.tier = TierOptions.SECRET_SERVICE;
+		crm.upsert.mockClear();
+
+		await deliver(subscriptionEvent('cus_crm_org'));
+
+		const synced = crm.upsert.mock.calls.map(([contact]) => contact);
+		expect(synced.map((contact) => contact.email).sort()).toEqual(
+			[owner.email, member.email].sort()
+		);
+		expect(
+			synced.every((contact) => contact.attributes.ORG_PLAN === TierOptions.SECRET_SERVICE)
+		).toBe(true);
 	});
 
 	test('upgrades the organization when the customer is an org', async () => {

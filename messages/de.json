@@ -1192,5 +1192,10 @@
 	"audit_action_organization_ip_logging_disabled": "IP-Protokollierung ausgeschaltet",
 	"audit_plan_feature_service": "Aktivitätsprotokoll (90 Tage)",
 	"audit_plan_feature_top_service": "Aktivitätsprotokoll (1 Jahr)",
-	"nav_section_create": "Erstellen"
+	"nav_section_create": "Erstellen",
+	"marketing_opt_in_label": "Produktneuigkeiten und Angebote per E-Mail erhalten",
+	"marketing_opt_in_title": "Newsletter",
+	"marketing_opt_in_description": "Produktneuigkeiten, Tipps und Angebote, wenige Male im Jahr. Konto- und Sicherheits-E-Mails werden in jedem Fall versendet. Abmeldung jederzeit möglich.",
+	"marketing_opt_in_on": "Newsletter abonniert.",
+	"marketing_opt_in_off": "Newsletter abbestellt."
 }

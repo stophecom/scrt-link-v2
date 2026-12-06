@@ -1192,5 +1192,10 @@
 	"audit_action_organization_ip_logging_disabled": "IP logging turned off",
 	"audit_plan_feature_service": "Activity log (90 days)",
 	"audit_plan_feature_top_service": "Activity log (1 year)",
-	"nav_section_create": "Create"
+	"nav_section_create": "Create",
+	"marketing_opt_in_label": "Send me product news and offers by email",
+	"marketing_opt_in_title": "Newsletter",
+	"marketing_opt_in_description": "Product news, tips and offers, a few times a year. Account and security emails are sent either way. Unsubscribe anytime.",
+	"marketing_opt_in_on": "Subscribed to the newsletter.",
+	"marketing_opt_in_off": "Unsubscribed from the newsletter."
 }

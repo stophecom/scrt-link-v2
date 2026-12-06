@@ -135,6 +135,12 @@ export const userFormSchema = () =>
 			.max(30)
 	});
 
+// Welcome wizard, step 1: the name plus consent to marketing email (unchecked by default).
+export const welcomeUserFormSchema = () =>
+	userFormSchema().extend({ marketingOptIn: z.boolean().default(false) });
+
+export const marketingFormSchema = () => z.object({ marketingOptIn: z.boolean() });
+
 export const organizationFormSchema = () =>
 	z.object({
 		name: z
@@ -426,6 +432,8 @@ export type ResetEncryptionSchema = ReturnType<typeof resetEncryptionSchema>;
 export type DeleteOrganizationSchema = ReturnType<typeof deleteOrganizationSchema>;
 export type SecretFormSchema = z.infer<ReturnType<typeof secretFormSchema>>;
 export type UserFormSchema = z.infer<ReturnType<typeof userFormSchema>>;
+export type WelcomeUserFormSchema = z.infer<ReturnType<typeof welcomeUserFormSchema>>;
+export type MarketingFormSchema = z.infer<ReturnType<typeof marketingFormSchema>>;
 export type OrganizationFormSchema = z.infer<ReturnType<typeof organizationFormSchema>>;
 export type InviteOrganizationMemberFormSchema = z.infer<
 	ReturnType<typeof inviteOrganizationMemberFormSchema>

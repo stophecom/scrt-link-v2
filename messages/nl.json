@@ -1192,5 +1192,10 @@
 	"audit_action_organization_ip_logging_disabled": "IP-logging uitgeschakeld",
 	"audit_plan_feature_service": "Activiteitenlogboek (90 dagen)",
 	"audit_plan_feature_top_service": "Activiteitenlogboek (1 jaar)",
-	"nav_section_create": "Aanmaken"
+	"nav_section_create": "Aanmaken",
+	"marketing_opt_in_label": "Stuur me productnieuws en aanbiedingen per e-mail",
+	"marketing_opt_in_title": "Nieuwsbrief",
+	"marketing_opt_in_description": "Productnieuws, tips en aanbiedingen, een paar keer per jaar. Account- en beveiligingsmails worden hoe dan ook verstuurd. Je kunt je altijd afmelden.",
+	"marketing_opt_in_on": "Aangemeld voor de nieuwsbrief.",
+	"marketing_opt_in_off": "Afgemeld voor de nieuwsbrief."
 }

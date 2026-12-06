@@ -7,6 +7,7 @@ import { redirectLocalized } from '$lib/i18n';
 import { m } from '$lib/paraglide/messages.js';
 import { planOwnedOrganizationsForAccountDeletion } from '$lib/server/account-deletion';
 import * as auth from '$lib/server/auth';
+import { deleteContact } from '$lib/server/crm';
 import { db } from '$lib/server/db';
 import { organization, user as userSchema } from '$lib/server/db/schema';
 import { getOwnedOrganizationStates } from '$lib/server/organization';
@@ -94,6 +95,8 @@ async function deleteAccount(event: RequestEvent) {
 		}
 
 		await db.delete(userSchema).where(eq(userSchema.id, event.locals.user.id));
+		// GDPR: the marketing contact goes with the account.
+		await deleteContact(event.locals.user.email);
 		await auth.invalidateSession(event.locals.session.id);
 		auth.deleteSessionTokenCookie(event);
 	} catch (e) {
