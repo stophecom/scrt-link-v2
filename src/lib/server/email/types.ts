@@ -5,8 +5,18 @@ export type SendEmailParams = {
 	replyTo?: string;
 };
 
-export type AudienceContact = {
+/** A contact attribute value. `null` means "unknown, leave as is". */
+export type ContactAttributeValue = string | number | boolean | null;
+
+export type ContactAttributeType = 'text' | 'float' | 'boolean' | 'date';
+
+export type CrmContact = {
 	email: string;
+	/** Our user id, so the CRM can match the contact after an email change. */
+	externalId: string;
+	attributes: Record<string, ContactAttributeValue>;
+	/** Consent to marketing email: the contact is on the newsletter list only when true. */
+	newsletter: boolean;
 };
 
 export interface EmailProvider {
@@ -14,11 +24,19 @@ export interface EmailProvider {
 	send(params: SendEmailParams): Promise<void>;
 
 	/**
-	 * Marketing-list ops. OPTIONAL — undefined for providers without a CRM
-	 * (e.g. raw SMTP). Callers must null-check the result.
+	 * Marketing contacts (CRM). OPTIONAL — undefined for providers without a CRM
+	 * (e.g. raw SMTP). Callers must null-check it. Methods throw on API errors.
 	 */
 	audiences?: {
-		add(contact: AudienceContact): Promise<void>;
-		remove(contact: AudienceContact): Promise<void>;
+		/** False when the CRM is not set up here (e.g. no list id): every method is a no-op. */
+		configured: boolean;
+		/** Create or update one contact, its attributes and list membership. */
+		upsert(contact: CrmContact): Promise<void>;
+		/** Delete a contact. A contact that does not exist is not an error. */
+		delete(email: string): Promise<void>;
+		/** Create or update many contacts in one asynchronous import (slow: not for request paths). */
+		import(contacts: CrmContact[]): Promise<void>;
+		/** Create the attributes that do not exist yet. */
+		defineAttributes(attributes: { name: string; type: ContactAttributeType }[]): Promise<void>;
 	};
 }

@@ -6,6 +6,7 @@
 	import { zod4Client } from 'sveltekit-superforms/adapters';
 
 	import { page } from '$app/state';
+	import Checkbox from '$lib/components/forms/form-fields/checkbox.svelte';
 	import Text from '$lib/components/forms/form-fields/text.svelte';
 	import FormWrapper from '$lib/components/forms/form-wrapper.svelte';
 	import { buttonVariants } from '$lib/components/ui/button';
@@ -21,12 +22,12 @@
 		inviteOrganizationMemberFormSchema,
 		type OrganizationFormSchema,
 		organizationFormSchema,
-		type UserFormSchema,
-		userFormSchema
+		type WelcomeUserFormSchema,
+		welcomeUserFormSchema
 	} from '$lib/validators/formSchemas';
 
 	type Props = {
-		userForm: SuperValidated<UserFormSchema>;
+		userForm: SuperValidated<WelcomeUserFormSchema>;
 		organizationForm: SuperValidated<OrganizationFormSchema>;
 		inviteForm: SuperValidated<InviteOrganizationMemberFormSchema>;
 	};
@@ -73,9 +74,9 @@
 		description: message || 'No further information available.'
 	});
 
-	// --- Step 1: name ---
+	// --- Step 1: name and marketing consent ---
 	const nameForm = superForm(userForm, {
-		validators: zod4Client(userFormSchema()),
+		validators: zod4Client(welcomeUserFormSchema()),
 		invalidateAll: 'force',
 		onUpdate: ({ result }) => {
 			if (result.type === 'success') step = 2;
@@ -189,7 +190,7 @@
 					</p>
 
 					<FormWrapper message={$nameMessage}>
-						<form method="POST" action="{ONBOARDING_ACTION}?/saveUser" use:nameEnhance>
+						<form method="POST" action="{ONBOARDING_ACTION}?/saveWelcomeProfile" use:nameEnhance>
 							<Form.Field form={nameForm} name="name" class="mb-4">
 								<Text
 									label={m.welcome_wizard_name_label()}
@@ -197,6 +198,13 @@
 									{...$nameConstraints.name}
 									type="text"
 									placeholder="Jane Doe"
+								/>
+							</Form.Field>
+
+							<Form.Field form={nameForm} name="marketingOptIn" class="mb-4">
+								<Checkbox
+									label={m.marketing_opt_in_label()}
+									bind:checked={$nameData.marketingOptIn}
 								/>
 							</Form.Field>
 

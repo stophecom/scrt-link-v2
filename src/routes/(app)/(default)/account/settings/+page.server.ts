@@ -1,7 +1,11 @@
 import { redirectLocalized } from '$lib/i18n';
 import { m } from '$lib/paraglide/messages.js';
-import { saveSettings, saveTheme } from '$lib/server/form/actions';
-import { settingsFormValidator, themeFormValidator } from '$lib/server/form/validators';
+import { saveSettings, saveTheme, setMarketingOptIn } from '$lib/server/form/actions';
+import {
+	marketingFormValidator,
+	settingsFormValidator,
+	themeFormValidator
+} from '$lib/server/form/validators';
 
 import type { Actions, PageServerLoad } from './$types';
 
@@ -15,11 +19,13 @@ export const load: PageServerLoad = async ({ locals }) => {
 		user,
 		themeForm: await themeFormValidator(user),
 		settingsForm: await settingsFormValidator(user),
+		marketingForm: await marketingFormValidator(user),
 		pageTitle: m.nimble_quick_bird_sew()
 	};
 };
 
 export const actions: Actions = {
 	saveTheme: saveTheme,
-	saveSettings: saveSettings
+	saveSettings: saveSettings,
+	setMarketingOptIn
 };

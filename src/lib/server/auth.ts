@@ -15,6 +15,7 @@ import {
 	getOrganizationIdsForMember,
 	tryRecordAuditEvents
 } from '$lib/server/audit';
+import { syncContact } from '$lib/server/crm';
 import { db } from '$lib/server/db';
 import * as table from '$lib/server/db/schema';
 
@@ -49,6 +50,10 @@ export async function createSession(event: RequestEvent, userId: string) {
 		expiresAt: new Date(Date.now() + DAY_IN_MS * 30)
 	};
 	await db.insert(table.session).values(session);
+	const [previous] = await db
+		.select({ lastLoginAt: table.user.lastLoginAt })
+		.from(table.user)
+		.where(eq(table.user.id, userId));
 	const [signedIn] = await db
 		.update(table.user)
 		.set({ lastLoginAt: new Date() })
@@ -56,6 +61,12 @@ export async function createSession(event: RequestEvent, userId: string) {
 		.returning({ email: table.user.email });
 
 	setSessionTokenCookie(event, sessionToken, session.expiresAt);
+
+	// LAST_LOGIN is a date: one CRM sync per user and day is enough.
+	const today = new Date().toISOString().slice(0, 10);
+	if (signedIn && previous?.lastLoginAt?.toISOString().slice(0, 10) !== today) {
+		await syncContact(userId);
+	}
 
 	// Sign-ins appear in the audit log of every organization the user belongs to.
 	if (signedIn) {
@@ -89,6 +100,7 @@ export async function validateSessionToken(token: string) {
 				picture: table.user.picture,
 				preferences: table.user.preferences,
 				encryptionEnabled: table.user.encryptionEnabled,
+				marketingOptIn: table.user.marketingOptIn,
 				hasPassword: sql<boolean>`${table.user.passwordHash} IS NOT NULL`.as('has_password')
 			},
 			session: table.session

@@ -1192,5 +1192,10 @@
 	"audit_action_organization_ip_logging_disabled": "Zapisywanie IP wyłączone",
 	"audit_plan_feature_service": "Dziennik aktywności (90 dni)",
 	"audit_plan_feature_top_service": "Dziennik aktywności (1 rok)",
-	"nav_section_create": "Twórz"
+	"nav_section_create": "Twórz",
+	"marketing_opt_in_label": "Chcę otrzymywać nowości i oferty e-mailem",
+	"marketing_opt_in_title": "Newsletter",
+	"marketing_opt_in_description": "Nowości, porady i oferty, kilka razy w roku. E-maile dotyczące konta i bezpieczeństwa są wysyłane niezależnie od tego. Możesz zrezygnować w każdej chwili.",
+	"marketing_opt_in_on": "Zapisano do newslettera.",
+	"marketing_opt_in_off": "Wypisano z newslettera."
 }

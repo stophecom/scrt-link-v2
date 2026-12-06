@@ -7,6 +7,7 @@ import { InviteStatus } from '$lib/data/enums.js';
 import { redirectLocalized } from '$lib/i18n';
 import { auditRequestContext, tryRecordAuditEvent } from '$lib/server/audit';
 import * as auth from '$lib/server/auth';
+import { syncOrganizationMembers } from '$lib/server/crm';
 import { db } from '$lib/server/db/index.js';
 import { invite, membership, organization } from '$lib/server/db/schema.js';
 import { syncOrgSeatCount } from '$lib/server/organization.js';
@@ -96,6 +97,8 @@ export const actions: Actions = {
 					context: auditRequestContext(event),
 					metadata: { role: existingInvite.membershipRole }
 				});
+				// Seats changed for everyone; this includes the new member.
+				await syncOrganizationMembers(existingInvite.organizationId);
 			}
 
 			await db.delete(invite).where(eq(invite.id, existingInvite.id));

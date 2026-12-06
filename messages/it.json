@@ -1192,5 +1192,10 @@
 	"audit_action_organization_ip_logging_disabled": "Registrazione IP disattivata",
 	"audit_plan_feature_service": "Registro attività (90 giorni)",
 	"audit_plan_feature_top_service": "Registro attività (1 anno)",
-	"nav_section_create": "Crea"
+	"nav_section_create": "Crea",
+	"marketing_opt_in_label": "Ricevi novità e offerte via e-mail",
+	"marketing_opt_in_title": "Newsletter",
+	"marketing_opt_in_description": "Novità, consigli e offerte, poche volte all'anno. Le e-mail relative all'account e alla sicurezza vengono inviate comunque. Puoi annullare l'iscrizione in qualsiasi momento.",
+	"marketing_opt_in_on": "Iscrizione alla newsletter effettuata.",
+	"marketing_opt_in_off": "Iscrizione alla newsletter annullata."
 }
