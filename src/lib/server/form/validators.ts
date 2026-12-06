@@ -11,6 +11,7 @@ import {
 	emailFormSchema,
 	type EmailVerificationCodeFormSchema,
 	emailVerificationCodeFormSchema,
+	marketingFormSchema,
 	secretFormSchema,
 	secretRequestFormSchema,
 	secretResponseFormSchema,
@@ -47,6 +48,9 @@ export const emailVerificationFormValidator = async (
 	});
 
 // Settings
+export const marketingFormValidator = async (user: NonNullable<App.Locals['user']>) =>
+	await superValidate({ marketingOptIn: user.marketingOptIn }, zod4(marketingFormSchema()));
+
 export const themeFormValidator = async (user: App.Locals['user']) =>
 	await superValidate(
 		{

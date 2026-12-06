@@ -7,7 +7,7 @@ import { getWhiteLabelSiteByOrgId, getWhiteLabelSiteByUserId } from '$lib/server
 import {
 	inviteOrganizationMemberFormSchema,
 	organizationFormSchema,
-	userFormSchema
+	welcomeUserFormSchema
 } from '$lib/validators/formSchemas';
 
 import type { LayoutServerLoad } from './$types';
@@ -32,10 +32,14 @@ export const load: LayoutServerLoad = async ({ locals }) => {
 				// Prefill the name if we already have one (e.g. from Google sign-up).
 				// `errors: false` so an empty/missing name doesn't show a validation error
 				// before the user has typed anything.
-				welcomeUserForm: await superValidate({ name: user.name ?? '' }, zod4(userFormSchema()), {
-					id: 'welcome-user',
-					errors: false
-				}),
+				welcomeUserForm: await superValidate(
+					{ name: user.name ?? '', marketingOptIn: user.marketingOptIn },
+					zod4(welcomeUserFormSchema()),
+					{
+						id: 'welcome-user',
+						errors: false
+					}
+				),
 				welcomeOrganizationForm: await superValidate(zod4(organizationFormSchema()), {
 					id: 'welcome-organization'
 				}),

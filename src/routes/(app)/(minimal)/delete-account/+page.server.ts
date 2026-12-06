@@ -6,7 +6,9 @@ import { zod4 } from 'sveltekit-superforms/adapters';
 import { redirectLocalized } from '$lib/i18n';
 import { m } from '$lib/paraglide/messages.js';
 import { planOwnedOrganizationsForAccountDeletion } from '$lib/server/account-deletion';
+import { getOrganizationIdsForMember } from '$lib/server/audit';
 import * as auth from '$lib/server/auth';
+import { deleteContact, syncOrganizationMembers } from '$lib/server/crm';
 import { db } from '$lib/server/db';
 import { organization, user as userSchema } from '$lib/server/db/schema';
 import { getOwnedOrganizationStates } from '$lib/server/organization';
@@ -93,7 +95,16 @@ async function deleteAccount(event: RequestEvent) {
 			await db.delete(organization).where(eq(organization.id, org.id));
 		}
 
+		// Organizations that outlive the account lose a seat: re-sync their members after.
+		// (The orphaned ones were deleted above.)
+		const remainingOrganizationIds = await getOrganizationIdsForMember(event.locals.user.id);
+
 		await db.delete(userSchema).where(eq(userSchema.id, event.locals.user.id));
+		// GDPR: the marketing contact goes with the account.
+		await deleteContact(event.locals.user.email);
+		for (const organizationId of remainingOrganizationIds) {
+			await syncOrganizationMembers(organizationId);
+		}
 		await auth.invalidateSession(event.locals.session.id);
 		auth.deleteSessionTokenCookie(event);
 	} catch (e) {

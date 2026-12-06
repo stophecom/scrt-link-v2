@@ -12,6 +12,7 @@ import { SECRET_REQUEST_RETENTION_PERIOD_IN_DAYS } from '$lib/client/constants';
 import { FILE_RETENTION_PERIOD_IN_DAYS } from '$lib/constants';
 import { s3Client } from '$lib/s3';
 import { deleteExpiredAuditEvents, recordExpiryEvents } from '$lib/server/audit';
+import { syncAllContacts } from '$lib/server/crm';
 import { db } from '$lib/server/db';
 import {
 	apiKey,
@@ -178,6 +179,17 @@ export const GET: RequestHandler = async ({ request }) => {
 		`Cron: Deleted ${deletedRateLimitEntries.length} expired entries from the rate limit database.`
 	);
 
-	const failed = Boolean(fileCleanupError || auditError);
+	// CRM: push every user's current state to Brevo. Fills it on the first run and
+	// repairs what the live syncs missed. Last, so a slow CRM can't hold up cleanup.
+	let crmError: unknown = null;
+	try {
+		const contacts = await syncAllContacts();
+		console.log(`Cron: Sent ${contacts} contacts to the CRM.`);
+	} catch (e) {
+		crmError = e;
+		console.error('Cron: CRM sync failed.', e);
+	}
+
+	const failed = Boolean(fileCleanupError || auditError || crmError);
 	return json({ success: !failed }, { status: failed ? 500 : 200 });
 };

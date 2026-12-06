@@ -3,7 +3,7 @@ import {
 	addMemberToOrganization,
 	createOrganization,
 	dismissWelcomeWizard,
-	saveUser
+	saveWelcomeProfile
 } from '$lib/server/form/actions';
 
 import type { Actions, PageServerLoad } from './$types';
@@ -19,7 +19,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 };
 
 export const actions: Actions = {
-	saveUser,
+	saveWelcomeProfile,
 	createOrganization,
 	addMemberToOrganization,
 	dismissWelcomeWizard

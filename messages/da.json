@@ -1192,5 +1192,10 @@
 	"audit_action_organization_ip_logging_disabled": "IP-logning slået fra",
 	"audit_plan_feature_service": "Aktivitetslog (90 dage)",
 	"audit_plan_feature_top_service": "Aktivitetslog (1 år)",
-	"nav_section_create": "Opret"
+	"nav_section_create": "Opret",
+	"marketing_opt_in_label": "Send mig produktnyheder og tilbud på e-mail",
+	"marketing_opt_in_title": "Nyhedsbrev",
+	"marketing_opt_in_description": "Produktnyheder, tips og tilbud, et par gange om året. E-mails om konto og sikkerhed sendes uanset. Du kan altid afmelde dig.",
+	"marketing_opt_in_on": "Du er tilmeldt nyhedsbrevet.",
+	"marketing_opt_in_off": "Du er afmeldt nyhedsbrevet."
 }

@@ -6,9 +6,9 @@ import { STRIPE_WEBHOOK_SECRET } from '$env/static/private';
 import { AuditAction } from '$lib/data/audit';
 import { TierOptions } from '$lib/data/enums';
 import { tryRecordAuditEvent } from '$lib/server/audit';
+import { syncContact, syncOrganizationMembers } from '$lib/server/crm';
 import { db } from '$lib/server/db';
 import { organization, stripeWebhookEvent, user, whiteLabelSite } from '$lib/server/db/schema';
-import { removeContactFromAudience } from '$lib/server/email';
 import stripeInstance, {
 	deriveTierFromSubscription,
 	getActiveSubscription
@@ -80,6 +80,8 @@ const handleOrgSubscription = async (customerId: string): Promise<void> => {
 			.where(eq(whiteLabelSite.organizationId, orgResult.id));
 	}
 
+	await syncOrganizationMembers(orgResult.id);
+
 	console.log('✅ Org tier resolved:', customerId, targetTier);
 };
 
@@ -118,6 +120,7 @@ const handleUserSubscription = async (event: Stripe.Event, customerId: string): 
 			.update(whiteLabelSite)
 			.set({ published: false })
 			.where(eq(whiteLabelSite.userId, userResult.id));
+		await syncContact(userResult.id);
 		console.log('✅ User downgraded to Confidential:', customerId);
 		return;
 	}
@@ -128,11 +131,7 @@ const handleUserSubscription = async (event: Stripe.Event, customerId: string): 
 		await sendSubscriptionTrialStartEmail(userResult.email, targetTier, userResult.name || '');
 	}
 
-	try {
-		await removeContactFromAudience({ email: userResult.email });
-	} catch (error) {
-		console.error(error);
-	}
+	await syncContact(userResult.id);
 
 	console.log('✅ User tier resolved:', customerId, targetTier);
 };

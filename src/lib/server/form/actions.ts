@@ -46,6 +46,7 @@ import {
 	encryptionSetupFormSchema,
 	inviteOrganizationMemberFormSchema,
 	manageOrganizationMemberFormSchema,
+	marketingFormSchema,
 	organizationFormSchema,
 	passwordChangeWithEncryptionFormSchema,
 	passwordFormSchema,
@@ -60,6 +61,7 @@ import {
 	themeFormSchema,
 	updateBillingOwnerSchema,
 	userFormSchema,
+	welcomeUserFormSchema,
 	whiteLabelDomainSchema,
 	whiteLabelMetaSchema,
 	whiteLabelSiteSchema
@@ -84,7 +86,14 @@ import {
 	setSignupTrackingCookie,
 	setVerificationCookie
 } from '../cookies';
-import { addContactToAudience, removeContactFromAudience } from '../email';
+import {
+	deleteContact,
+	syncContact,
+	syncContactOnMilestone,
+	syncContacts,
+	syncOrganizationMembers,
+	syncWhiteLabelContacts
+} from '../crm';
 import {
 	createEmailVerificationRequest,
 	createEmailVerificationRequestAndRedirect,
@@ -221,6 +230,8 @@ export const postSecret: Action = async (event) => {
 
 		const readReceiptMessage = m.deft_lucky_quail_pause({ receiptId });
 
+		await syncContactOnMilestone(user?.id);
+
 		return message(form, {
 			status: 'success',
 			description: [expirationMessage, ...(user ? [readReceiptMessage] : [])].join('\n\n')
@@ -338,9 +349,69 @@ export const saveUser: Action = async (event) => {
 		})
 		.where(eq(userSchema.id, user.id));
 
+	await syncContact(user.id);
+
 	return message(form, {
 		status: 'success',
 		title: m.brief_wide_macaw_learn()
+	});
+};
+
+// The changed-at timestamp records when consent was given or withdrawn.
+const marketingOptInChange = (user: NonNullable<App.Locals['user']>, marketingOptIn: boolean) =>
+	marketingOptIn === user.marketingOptIn
+		? {}
+		: { marketingOptIn, marketingOptInChangedAt: new Date() };
+
+// Welcome wizard, step 1: name and marketing consent.
+export const saveWelcomeProfile: Action = async (event) => {
+	const form = await superValidate(event.request, zod4(welcomeUserFormSchema()));
+	const user = event.locals.user;
+
+	if (!form.valid) {
+		return fail(400, { form });
+	}
+
+	if (!user) {
+		return redirectLocalized(307, '/signup');
+	}
+
+	const { name, marketingOptIn } = form.data;
+
+	await db
+		.update(userSchema)
+		.set({ name, ...marketingOptInChange(user, marketingOptIn) })
+		.where(eq(userSchema.id, user.id));
+
+	await syncContact(user.id);
+
+	return message(form, {
+		status: 'success',
+		title: m.brief_wide_macaw_learn()
+	});
+};
+
+export const setMarketingOptIn: Action = async (event) => {
+	const form = await superValidate(event.request, zod4(marketingFormSchema()));
+	const user = event.locals.user;
+
+	if (!form.valid) {
+		return fail(400, { form });
+	}
+
+	if (!user) {
+		return redirectLocalized(307, '/signup');
+	}
+
+	const change = marketingOptInChange(user, form.data.marketingOptIn);
+	if ('marketingOptIn' in change) {
+		await db.update(userSchema).set(change).where(eq(userSchema.id, user.id));
+		await syncContact(user.id);
+	}
+
+	return message(form, {
+		status: 'success',
+		title: form.data.marketingOptIn ? m.marketing_opt_in_on() : m.marketing_opt_in_off()
 	});
 };
 
@@ -395,6 +466,8 @@ export const createOrganization: Action = async (event) => {
 		action: AuditAction.ORGANIZATION_CREATED,
 		target: { type: 'organization', id: organizationResult.id, label: name }
 	});
+
+	await syncContact(user.id);
 
 	return message(form, {
 		status: 'success',
@@ -453,6 +526,8 @@ export const editOrganization: Action = async (event) => {
 		target: { type: 'organization', id: organizationId, label: name },
 		metadata: { name }
 	});
+
+	await syncOrganizationMembers(organizationId);
 
 	return message(form, {
 		status: 'success',
@@ -723,6 +798,8 @@ export const manageOrganizationMember: Action = async (event) => {
 			});
 		}
 
+		if (targetMembership?.role !== role) await syncContact(userId);
+
 		return message(form, {
 			status: 'success',
 			title: m.just_plane_puffin_explore(),
@@ -910,6 +987,10 @@ export const removeOrganizationMember: Action = async (event) => {
 			metadata: { role: targetMembership?.role ?? null, left: isSelf }
 		});
 
+		// The removed user loses the organization; the rest have one seat less.
+		await syncContact(userId);
+		await syncOrganizationMembers(organizationId);
+
 		return message(form, {
 			status: 'success',
 			title: m.salty_tense_pug_roam(),
@@ -952,7 +1033,14 @@ export const deleteOrganization: Action = async (event) => {
 		}
 	}
 
+	const members = await db
+		.select({ userId: membership.userId })
+		.from(membership)
+		.where(eq(membership.organizationId, organizationId));
+
 	await db.delete(organization).where(eq(organization.id, organizationId));
+
+	await syncContacts(members.map((member) => member.userId));
 
 	return redirectLocalized(303, '/account/organization');
 };
@@ -1681,12 +1769,10 @@ export const confirmEmailChange: Action = async (event) => {
 		console.error('Failed to sync org Stripe customer emails.', e);
 	}
 
-	try {
-		await removeContactFromAudience({ email: oldEmail });
-		await addContactToAudience({ email });
-	} catch (e) {
-		console.error('Failed to sync Brevo audience.', e);
-	}
+	// The contact is matched by user id, so this moves it to the new address.
+	// Then drop any contact still on the old address (one added by email only).
+	await syncContact(user.id);
+	await deleteContact(oldEmail);
 
 	return message(form, {
 		status: 'success',
@@ -1789,6 +1875,8 @@ export const createAPIToken: Action = async (event) => {
 		});
 	}
 
+	await syncContact(user.id);
+
 	return message(form, {
 		status: 'success',
 		title: m.sleek_heavy_shad_exhale()
@@ -1816,7 +1904,7 @@ export const revokeAPIToken: Action = async (event) => {
 			.update(apiKey)
 			.set({ revoked: true })
 			.where(and(eq(apiKey.id, keyId), eq(apiKey.organizationId, organizationId)))
-			.returning({ id: apiKey.id, description: apiKey.description });
+			.returning({ id: apiKey.id, description: apiKey.description, userId: apiKey.userId });
 
 		if (revokedKey) {
 			await recordAdminEvent(event, {
@@ -1824,12 +1912,15 @@ export const revokeAPIToken: Action = async (event) => {
 				action: AuditAction.API_KEY_REVOKED,
 				target: { type: 'api_key', id: revokedKey.id, label: revokedKey.description }
 			});
+			// API_KEYS counts the keys a user created.
+			if (revokedKey.userId) await syncContact(revokedKey.userId);
 		}
 	} else {
 		await db
 			.update(apiKey)
 			.set({ revoked: true })
 			.where(and(eq(apiKey.id, keyId), eq(apiKey.userId, user.id), isNull(apiKey.organizationId)));
+		await syncContact(user.id);
 	}
 
 	return message(apiKeyForm, {
@@ -1967,6 +2058,9 @@ export const saveWhiteLabelDomain: Action = async (event) => {
 			metadata: { domain: customDomain, name }
 		});
 	}
+
+	// Saving a domain creates the site (WHITE_LABEL: draft). Domains change rarely.
+	await syncWhiteLabelContacts({ organizationId, userId: user.id });
 
 	return message(form, { status: 'success', title: m.lime_curly_capybara_bend() });
 };
@@ -2237,6 +2331,10 @@ export const saveWhiteLabelSite: Action = async (event) => {
 			target: { type: 'white_label', label: existingWhiteLabelSite.customDomain },
 			metadata: { published, logoChanged: Boolean(logo || logoDarkMode || appIcon || ogImage) }
 		});
+	}
+
+	if (Boolean(existingWhiteLabelSite.published) !== Boolean(published)) {
+		await syncWhiteLabelContacts(existingWhiteLabelSite);
 	}
 
 	return message(form, {
@@ -2585,6 +2683,8 @@ export const postSecretRequest: Action = async (event) => {
 			time: `${expirationPeriod}: ${expirationDate}`
 		});
 		const readReceiptMessage = m.deft_lucky_quail_pause({ receiptId });
+
+		await syncContactOnMilestone(user?.id);
 
 		return message(form, {
 			status: 'success',

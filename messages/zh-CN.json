@@ -1192,5 +1192,10 @@
 	"audit_action_organization_ip_logging_disabled": "IP 记录已关闭",
 	"audit_plan_feature_service": "活动日志（90 天）",
 	"audit_plan_feature_top_service": "活动日志（1 年）",
-	"nav_section_create": "创建"
+	"nav_section_create": "创建",
+	"marketing_opt_in_label": "通过电子邮件接收产品动态和优惠",
+	"marketing_opt_in_title": "新闻通讯",
+	"marketing_opt_in_description": "产品动态、使用技巧和优惠，每年几次。账户和安全相关邮件始终会发送。可随时退订。",
+	"marketing_opt_in_on": "已订阅新闻通讯。",
+	"marketing_opt_in_off": "已退订新闻通讯。"
 }

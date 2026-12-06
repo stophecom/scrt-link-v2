@@ -51,6 +51,11 @@ export const user = pgTable('user', {
 	emailVerified: boolean('email_verified'),
 	encryptionEnabled: boolean('encryption_enabled').default(false),
 	lastLoginAt: timestamp('last_login_at', { mode: 'date' }),
+	// Consent to marketing email (newsletter, offers), given in the welcome wizard or
+	// Settings. Product and account email does not depend on it. The timestamp is
+	// when it was last changed, as a record of consent.
+	marketingOptIn: boolean('marketing_opt_in').notNull().default(false),
+	marketingOptInChangedAt: timestamp('marketing_opt_in_changed_at', { mode: 'date' }),
 	createdAt: timestamp('created_at', { mode: 'date' }).defaultNow().notNull(),
 	updatedAt: timestamp('updated_at', { mode: 'date' })
 		.notNull()
