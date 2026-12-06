@@ -1,8 +1,11 @@
 <script lang="ts">
 	import CreateSecret from '$lib/components/blocks/create-secret.svelte';
+	import FaqSection from '$lib/components/blocks/faq-section.svelte';
+	import SecretHowItWorks from '$lib/components/blocks/secret-demo/secret-how-it-works.svelte';
 	import Page from '$lib/components/page/default-page.svelte';
 	import Container from '$lib/components/ui/container/container.svelte';
 	import { SecretType } from '$lib/data/enums';
+	import { secretTypeFaq } from '$lib/data/faq/secretTypes';
 	import { m } from '$lib/paraglide/messages.js';
 
 	import type { PageData } from './$types';
@@ -11,8 +14,8 @@
 </script>
 
 <Page
-	title={m.awake_big_halibut_view()}
-	lead={m.misty_north_hedgehog_breathe()}
+	title={m.secret_page_snap_title()}
+	lead={`${m.secret_page_snap_lead()} ${m.secret_page_tagline()}`}
 	metaDescription={m.tired_equal_meerkat_lead()}
 	metaKeywords={m.spry_few_horse_drum()}
 >
@@ -23,4 +26,8 @@
 			secretTypes={[SecretType.SNAP]}
 		/>
 	</Container>
+
+	<SecretHowItWorks type={SecretType.SNAP} class="mt-16" />
+
+	<FaqSection items={secretTypeFaq(SecretType.SNAP)} />
 </Page>
