@@ -11,69 +11,80 @@
 	import { type DemoType, DURATION, posters, type StepId, steps } from './scenes';
 	import SecretDemo from './secret-demo.svelte';
 
-	type Props = { type: DemoType; variant?: Variant; class?: string };
-	let { type, variant = 'card', class: className = '' }: Props = $props();
+	type Props = {
+		type: DemoType;
+		/** Lead under the heading. Defaults to one written for the secret type. */
+		lead?: string;
+		variant?: Variant;
+		class?: string;
+	};
+	let { type, lead, variant = 'card', class: className = '' }: Props = $props();
 
 	type Copy = { title: string; description: string };
 	const content = $derived.by(() => {
 		const share: Copy = {
 			title: m.secret_how_share_title(),
-			description: m.secret_how_share_description()
+			description: m.dark_brief_donkey_pick()
 		};
 		const byType: Record<
 			DemoType,
-			{ page: [string, string]; secret: string; create: Copy; reveal: Copy }
+			{ page: [string, string]; lead: string; secret: string; create: Copy; reveal: Copy }
 		> = {
 			[SecretType.TEXT]: {
 				page: [m.secret_page_text_title(), m.secret_page_text_lead()],
+				lead: m.secret_how_text_lead(),
 				secret: m.secret_demo_text_secret(),
 				create: {
 					title: m.secret_how_text_create_title(),
-					description: m.secret_how_text_create_description()
+					description: m.petty_any_eel_fulfill()
 				},
 				reveal: {
-					title: m.secret_how_text_reveal_title(),
-					description: m.secret_how_text_reveal_description()
+					title: m.secret_how_burn_title(),
+					description: m.main_small_niklas_treasure()
 				}
 			},
 			[SecretType.FILE]: {
 				page: [m.secret_page_file_title(), m.secret_page_file_lead()],
+				lead: m.secret_how_file_lead(),
 				secret: '',
 				create: {
 					title: m.secret_how_file_create_title(),
 					description: m.secret_how_file_create_description()
 				},
 				reveal: {
-					title: m.secret_how_file_reveal_title(),
+					title: m.secret_how_burn_title(),
 					description: m.secret_how_file_reveal_description()
 				}
 			},
 			[SecretType.SNAP]: {
 				page: [m.secret_page_snap_title(), m.secret_page_snap_lead()],
+				lead: m.secret_how_snap_lead(),
 				secret: '',
 				create: {
 					title: m.secret_how_snap_create_title(),
 					description: m.secret_how_snap_create_description()
 				},
 				reveal: {
-					title: m.secret_how_snap_reveal_title(),
+					title: m.secret_how_burn_title(),
 					description: m.secret_how_snap_reveal_description()
 				}
 			},
 			[SecretType.REDIRECT]: {
 				page: [m.secret_page_redirect_title(), m.secret_page_redirect_lead()],
+				lead: m.secret_how_redirect_lead(),
 				secret: '',
 				create: {
 					title: m.secret_how_redirect_create_title(),
 					description: m.secret_how_redirect_create_description()
 				},
 				reveal: {
-					title: m.secret_how_redirect_reveal_title(),
+					title: m.secret_how_burn_title(),
 					description: m.secret_how_redirect_reveal_description()
 				}
 			},
 			[SecretType.NEOGRAM]: {
 				page: [m.secret_page_neogram_title(), m.secret_page_neogram_lead()],
+				lead: m.secret_how_neogram_lead(),
 				secret: m.secret_demo_neogram_secret(),
 				create: {
 					title: m.secret_how_neogram_create_title(),
@@ -156,7 +167,7 @@
 				<h2 id="how-it-works-title" class="font-display mb-3 text-3xl font-bold md:text-4xl">
 					{m.secret_how_title()}
 				</h2>
-				<p class="text-base leading-normal text-pretty md:text-lg">{m.secret_how_lead()}</p>
+				<p class="text-base leading-normal text-pretty md:text-lg">{lead ?? content.lead}</p>
 			</div>
 
 			<!-- Steps -->
