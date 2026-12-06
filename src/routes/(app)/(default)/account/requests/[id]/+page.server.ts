@@ -2,6 +2,7 @@ import { type Actions, error, fail } from '@sveltejs/kit';
 
 import { redirectLocalized } from '$lib/i18n';
 import { m } from '$lib/paraglide/messages';
+import { signedInAudit } from '$lib/server/audit';
 import {
 	deleteSecretRequest,
 	getRequestById,
@@ -49,7 +50,8 @@ export const actions: Actions = {
 	// Marking a request as viewed must not happen in `load`: a GET can be triggered by
 	// link preloading (hover), which would mark a response as viewed without the user
 	// ever opening it. The client calls this action once the response page is open.
-	markViewed: async ({ locals, params }) => {
+	markViewed: async (event) => {
+		const { locals, params } = event;
 		const user = locals.user;
 		if (!user) {
 			return fail(401, { error: 'Unauthorized' });
@@ -59,12 +61,13 @@ export const actions: Actions = {
 			return fail(400, { error: 'Missing request ID' });
 		}
 
-		await markRequestViewed(params.id, user.id);
+		await markRequestViewed(params.id, user.id, signedInAudit(event));
 
 		return { success: true };
 	},
 
-	deleteRequest: async ({ locals, params }) => {
+	deleteRequest: async (event) => {
+		const { locals, params } = event;
 		const user = locals.user;
 		if (!user) {
 			return fail(401, { error: 'Unauthorized' });
@@ -74,7 +77,7 @@ export const actions: Actions = {
 			return fail(400, { error: 'Missing request ID' });
 		}
 
-		const result = await deleteSecretRequest(params.id, user.id);
+		const result = await deleteSecretRequest(params.id, user.id, signedInAudit(event));
 		if (!result) {
 			return fail(404, { error: 'Request not found' });
 		}

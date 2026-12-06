@@ -3,7 +3,9 @@ import { and, eq, lt, or } from 'drizzle-orm';
 import Stripe from 'stripe';
 
 import { STRIPE_WEBHOOK_SECRET } from '$env/static/private';
+import { AuditAction } from '$lib/data/audit';
 import { TierOptions } from '$lib/data/enums';
+import { tryRecordAuditEvent } from '$lib/server/audit';
 import { db } from '$lib/server/db';
 import { organization, stripeWebhookEvent, user, whiteLabelSite } from '$lib/server/db/schema';
 import { removeContactFromAudience } from '$lib/server/email';
@@ -44,6 +46,11 @@ const resolveTargetTier = async (customerId: string): Promise<TierOptions> => {
 const handleOrgSubscription = async (customerId: string): Promise<void> => {
 	const targetTier = await resolveTargetTier(customerId);
 
+	const [previous] = await db
+		.select({ subscriptionTier: organization.subscriptionTier })
+		.from(organization)
+		.where(eq(organization.stripeCustomerId, customerId));
+
 	const [orgResult] = await db
 		.update(organization)
 		.set({ subscriptionTier: targetTier })
@@ -53,6 +60,16 @@ const handleOrgSubscription = async (customerId: string): Promise<void> => {
 	if (!orgResult) {
 		console.warn(`[webhook] no org found for customerId ${customerId}`);
 		return;
+	}
+
+	if (previous && previous.subscriptionTier !== targetTier) {
+		await tryRecordAuditEvent({
+			organizationId: orgResult.id,
+			action: AuditAction.ORGANIZATION_PLAN_CHANGED,
+			actor: { type: 'system' },
+			target: { type: 'organization', id: orgResult.id, label: orgResult.name },
+			metadata: { from: previous.subscriptionTier, to: targetTier }
+		});
 	}
 
 	// No active subscription remains → unpublish the white-label site.

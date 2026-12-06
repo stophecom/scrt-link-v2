@@ -144,7 +144,7 @@
 </script>
 
 {#snippet subscriptionInfo(variant: Variant, title: string, description: string)}
-	<Alert {variant} {title} class="mb-10 text-pretty">
+	<Alert {variant} {title} class="mb-10 text-pretty" data-testid="personal-subscription-info">
 		{description}
 		{#if stripePortalUrl}
 			<Button class="mt-2 block" variant="link" href={stripePortalUrl}>

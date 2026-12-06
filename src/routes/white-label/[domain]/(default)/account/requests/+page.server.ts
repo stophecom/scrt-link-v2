@@ -1,6 +1,7 @@
 import { type Actions, error, fail } from '@sveltejs/kit';
 
 import { redirectLocalized } from '$lib/i18n';
+import { signedInAudit } from '$lib/server/audit';
 import { postSecretRequest } from '$lib/server/form/actions';
 import { secretRequestFormValidator } from '$lib/server/form/validators';
 import {
@@ -59,7 +60,7 @@ export const actions: Actions = {
 			return fail(400, { error: 'Missing request ID' });
 		}
 
-		const result = await deleteSecretRequest(requestId, user.id);
+		const result = await deleteSecretRequest(requestId, user.id, signedInAudit(event));
 		if (!result) {
 			return fail(404, { error: 'Request not found' });
 		}

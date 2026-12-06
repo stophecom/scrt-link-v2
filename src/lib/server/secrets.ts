@@ -2,8 +2,10 @@ import { SecretType } from '@scrt-link/core';
 import { and, desc, eq, isNull, sql } from 'drizzle-orm';
 
 import { generateRandomAlphanumericString, scryptHash } from '$lib/crypto';
+import { AuditAction } from '$lib/data/audit';
 import type { SecretFormSchema } from '$lib/validators/formSchemas';
 
+import { type AuditActor, type AuditRequestContext, recordAuditEvent } from './audit';
 import { db } from './db';
 import { type Secret, secret, stats } from './db/schema';
 
@@ -55,12 +57,20 @@ type SaveSecret = {
 	secretRequest: SecretFormSchema;
 	secretType?: SecretType;
 	whiteLabelSiteId?: string;
+	/** Set when the secret is attributed to an org (resolveAuditOrganizationId). */
+	audit?: {
+		organizationId: string | null;
+		actor: AuditActor;
+		context: AuditRequestContext;
+		source: 'web' | 'api';
+	};
 };
 export const saveSecret = async ({
 	userId,
 	secretRequest,
 	secretType,
-	whiteLabelSiteId
+	whiteLabelSiteId,
+	audit
 }: SaveSecret) => {
 	const { content, publicNote, password, secretIdHash, meta, expiresIn, publicKey, viewLimit } =
 		secretRequest;
@@ -93,9 +103,31 @@ export const saveSecret = async ({
 				viewLimit,
 				receiptId,
 				userId: userId,
-				whiteLabelSiteId: whiteLabelSiteId
+				whiteLabelSiteId: whiteLabelSiteId,
+				organizationId: audit?.organizationId ?? null
 			})
 			.returning();
+
+		if (audit?.organizationId) {
+			await recordAuditEvent(
+				{
+					organizationId: audit.organizationId,
+					action: AuditAction.SECRET_CREATED,
+					actor: audit.actor,
+					target: { type: 'secret', id: receiptId },
+					whiteLabelSiteId,
+					context: audit.context,
+					metadata: {
+						secretType: secretType ?? SecretType.TEXT,
+						viewLimit: row.viewLimit,
+						expiresAt: row.expiresAt.toISOString(),
+						passwordProtected: Boolean(passwordHash),
+						source: audit.source
+					}
+				},
+				tx
+			);
+		}
 
 		// Global stats
 		await tx

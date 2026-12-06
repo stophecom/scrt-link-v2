@@ -6,6 +6,7 @@ import { isOriginalHostname } from '$lib/app-routing';
 import { SecretType, TierOptions } from '$lib/data/enums';
 import { getUserPlanLimits } from '$lib/data/plans';
 import { exceededSecretOptionLimit, isSecretTypeAllowed } from '$lib/secret-policy';
+import { auditRequestContext, resolveAuditOrganizationId } from '$lib/server/audit';
 import { db } from '$lib/server/db';
 import { apiKey } from '$lib/server/db/schema';
 import { user } from '$lib/server/db/schema';
@@ -39,7 +40,8 @@ export async function OPTIONS() {
 	});
 }
 
-export const POST: RequestHandler = async ({ request }) => {
+export const POST: RequestHandler = async (event) => {
+	const { request } = event;
 	const authorizationHeader = request.headers.get('authorization');
 	const receivedChecksum = request.headers.get('x-checksum');
 	const host = request.headers.get('x-host') || undefined;
@@ -110,6 +112,8 @@ export const POST: RequestHandler = async ({ request }) => {
 	}
 
 	let whiteLabelSiteId;
+	// The white-label site the secret is created on, for audit attribution.
+	let whiteLabelSiteOrganization: { organizationId: string | null } | undefined;
 	let enabledSecretTypes: SecretType[] | undefined;
 	if (keyOrganizationId) {
 		// Organization keys are usable only on the organization's own white-label domain.
@@ -132,6 +136,7 @@ export const POST: RequestHandler = async ({ request }) => {
 		}
 
 		whiteLabelSiteId = whiteLabelSiteResult.id;
+		whiteLabelSiteOrganization = whiteLabelSiteResult;
 		enabledSecretTypes = whiteLabelSiteResult.enabledSecretTypes;
 	} else if (host && !isOriginalHostname(host)) {
 		const whiteLabelSiteResult = await getWhiteLabelSiteByHost(host);
@@ -144,6 +149,7 @@ export const POST: RequestHandler = async ({ request }) => {
 		}
 
 		whiteLabelSiteId = whiteLabelSiteResult.id;
+		whiteLabelSiteOrganization = whiteLabelSiteResult;
 		enabledSecretTypes = whiteLabelSiteResult.enabledSecretTypes;
 
 		const organizationId = whiteLabelSiteResult?.organizationId;
@@ -176,11 +182,29 @@ export const POST: RequestHandler = async ({ request }) => {
 	}
 
 	try {
+		const organizationId = await resolveAuditOrganizationId({
+			userId,
+			personalTier: userTier,
+			apiKeyOrganizationId: keyOrganizationId,
+			whiteLabelSite: whiteLabelSiteOrganization
+		});
+
 		const { receiptId, expiresIn, expiresAt } = await saveSecret({
 			userId: userId,
 			secretRequest: validation.data,
 			secretType: validation.data.secretType,
-			whiteLabelSiteId
+			whiteLabelSiteId,
+			audit: {
+				organizationId,
+				actor: {
+					type: 'api_key',
+					apiKeyId: userWithApiKey.api_key.id,
+					userId,
+					email: userWithApiKey.user?.email
+				},
+				context: auditRequestContext(event, { client: 'API' }),
+				source: 'api'
+			}
 		});
 		return jsonWithCors({ receiptId, expiresIn, expiresAt, viewLimit: validation.data.viewLimit });
 	} catch (error) {

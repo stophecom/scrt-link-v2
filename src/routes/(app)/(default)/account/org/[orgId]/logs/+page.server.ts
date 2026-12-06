@@ -1,25 +1,123 @@
-import { error } from '@sveltejs/kit';
+import { error, fail } from '@sveltejs/kit';
+import { eq } from 'drizzle-orm';
 
+import { AuditAction } from '$lib/data/audit';
+import { DAY } from '$lib/data/units';
 import { redirectLocalized } from '$lib/i18n';
 import { m } from '$lib/paraglide/messages.js';
-import { getOrgStats } from '$lib/server/analytics';
+import { eraseAuditIpData, recordAuditEvent, signedInAudit } from '$lib/server/audit';
+import {
+	auditLogRetentionForTier,
+	getAuditActors,
+	getAuditLogAccess,
+	getAuditSummary,
+	listAuditEvents,
+	parseAuditFilters
+} from '$lib/server/audit-log';
+import { db } from '$lib/server/db';
+import { organization } from '$lib/server/db/schema';
+import { getMembersByOrganizationId } from '$lib/server/organization';
 
-import type { PageServerLoad } from './$types';
+import type { Actions, PageServerLoad } from './$types';
 
-export const load: PageServerLoad = async ({ locals, parent }) => {
+export const load: PageServerLoad = async ({ locals, parent, url }) => {
 	const user = locals.user;
 	if (!user) return redirectLocalized(307, '/signup');
 
 	const { org, isOrgOwner } = await parent();
 
+	// Owners only: the log also records what admins do.
 	if (!isOrgOwner) {
-		return error(403, 'Only org owners can view logs and statistics.');
+		return error(403, 'Only org owners can view the activity log.');
 	}
 
-	const stats = await getOrgStats(org.id);
+	const retentionDays = auditLogRetentionForTier(org.subscriptionTier);
+	const base = {
+		pageTitle: m.audit_title(),
+		retentionDays,
+		ipLogging: org.auditIpLogging
+	};
+
+	// The plan has no audit log: the page shows what it would include.
+	if (!retentionDays) {
+		return { ...base, activity: null };
+	}
+
+	const { filters, period } = parseAuditFilters(url.searchParams, retentionDays);
+
+	const retentionStart = new Date(Date.now() - retentionDays * DAY);
+	const [page, summary, members, actors] = await Promise.all([
+		listAuditEvents(org.id, filters, { cursor: url.searchParams.get('cursor') }),
+		getAuditSummary(org.id, filters.from),
+		getMembersByOrganizationId(org.id),
+		getAuditActors(org.id, retentionStart)
+	]);
+
+	const activityByMember = new Map(summary.byMember.map((row) => [row.userId, row]));
 
 	return {
-		stats,
-		pageTitle: m.flat_warm_logs_title()
+		...base,
+		activity: {
+			period,
+			filters: {
+				category: filters.category ?? '',
+				action: filters.action ?? '',
+				actor: filters.actor ?? ''
+			},
+			actors,
+			events: page.events,
+			nextCursor: page.nextCursor,
+			isFirstPage: !url.searchParams.get('cursor'),
+			totals: summary.totals,
+			members: members.map((member) => ({
+				...member,
+				secretsCreated: activityByMember.get(member.userId)?.secretsCreated ?? 0,
+				requestsCreated: activityByMember.get(member.userId)?.requestsCreated ?? 0,
+				lastActiveAt: activityByMember.get(member.userId)?.lastActiveAt ?? null
+			}))
+		}
 	};
+};
+
+export const actions: Actions = {
+	setIpLogging: async (event) => {
+		const access = event.locals.user
+			? await getAuditLogAccess(event.locals.user.id, event.params.orgId)
+			: null;
+		if (!access) {
+			return fail(403, { error: 'Only org owners can change IP logging.' });
+		}
+		const { org } = access;
+
+		const enabled = (await event.request.formData()).get('enabled') === 'true';
+		if (enabled === org.auditIpLogging) return { ipLogging: enabled };
+
+		const audit = signedInAudit(event);
+
+		await db.transaction(async (tx) => {
+			await tx
+				.update(organization)
+				.set({ auditIpLogging: enabled })
+				.where(eq(organization.id, org.id));
+
+			// Turning it off erases what was collected, not just future collection.
+			if (!enabled) await eraseAuditIpData(org.id, tx);
+
+			if (audit) {
+				await recordAuditEvent(
+					{
+						organizationId: org.id,
+						action: enabled
+							? AuditAction.ORGANIZATION_IP_LOGGING_ENABLED
+							: AuditAction.ORGANIZATION_IP_LOGGING_DISABLED,
+						...audit,
+						target: { type: 'organization', id: org.id, label: org.name }
+					},
+					tx
+				);
+			}
+		});
+
+		return { ipLogging: enabled };
+	}
 };
