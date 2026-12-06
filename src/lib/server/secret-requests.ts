@@ -3,10 +3,17 @@ import { error } from '@sveltejs/kit';
 import { and, count, desc, eq, isNotNull, isNull, sql } from 'drizzle-orm';
 
 import { generateRandomAlphanumericString } from '$lib/crypto';
+import { AuditAction } from '$lib/data/audit';
 import { TierOptions } from '$lib/data/enums';
 import { getUserPlanLimits } from '$lib/data/plans';
 import type { SecretRequestFormSchema } from '$lib/validators/formSchemas';
 
+import {
+	type AuditActor,
+	type AuditRequestContext,
+	recordAuditEvent,
+	tryRecordAuditEvent
+} from './audit';
 import { db } from './db';
 import { type SecretRequest, secretRequest, stats, user } from './db/schema';
 import { getEffectiveTierForUser } from './organization';
@@ -17,12 +24,20 @@ const maskEmail = (email: string) => {
 	return `${local[0]}***@${domain}`;
 };
 
+/** The signed-in owner acting on a request, for its audit events. */
+export type SecretRequestAuditContext = {
+	actor: Extract<AuditActor, { type: 'user' }>;
+	context: AuditRequestContext;
+};
+
 type SaveSecretRequest = {
 	userId: string;
 	data: SecretRequestFormSchema;
+	/** Set when the request is attributed to an org (resolveAuditOrganizationId). */
+	audit?: SecretRequestAuditContext & { organizationId: string | null; whiteLabelSiteId?: string };
 };
 
-export const saveSecretRequest = async ({ userId, data }: SaveSecretRequest) => {
+export const saveSecretRequest = async ({ userId, data, audit }: SaveSecretRequest) => {
 	const {
 		requestIdHash,
 		publicKey,
@@ -49,9 +64,29 @@ export const saveSecretRequest = async ({ userId, data }: SaveSecretRequest) => 
 				allowAttachment,
 				receiptId,
 				expiresAt: new Date(Date.now() + expiresIn),
-				userId
+				userId,
+				organizationId: audit?.organizationId ?? null
 			})
 			.returning();
+
+		if (audit?.organizationId) {
+			await recordAuditEvent(
+				{
+					organizationId: audit.organizationId,
+					action: AuditAction.SECRET_REQUEST_CREATED,
+					actor: audit.actor,
+					target: { type: 'secret_request', id: receiptId },
+					whiteLabelSiteId: audit.whiteLabelSiteId,
+					context: audit.context,
+					metadata: {
+						allowText,
+						allowAttachment,
+						expiresAt: row.expiresAt.toISOString()
+					}
+				},
+				tx
+			);
+		}
 
 		// Global stats
 		await tx
@@ -184,8 +219,12 @@ export const getRequestById = async (requestId: string, userId: string) => {
 
 // Only sets `viewedAt` once, so the timestamp reflects the first time the owner
 // opened the response.
-export const markRequestViewed = async (requestId: string, userId: string) => {
-	await db
+export const markRequestViewed = async (
+	requestId: string,
+	userId: string,
+	audit?: SecretRequestAuditContext
+) => {
+	const [updated] = await db
 		.update(secretRequest)
 		.set({ viewedAt: new Date() })
 		.where(
@@ -194,7 +233,21 @@ export const markRequestViewed = async (requestId: string, userId: string) => {
 				eq(secretRequest.userId, userId),
 				isNull(secretRequest.viewedAt)
 			)
-		);
+		)
+		.returning({
+			organizationId: secretRequest.organizationId,
+			receiptId: secretRequest.receiptId
+		});
+
+	if (audit && updated?.organizationId) {
+		await tryRecordAuditEvent({
+			organizationId: updated.organizationId,
+			action: AuditAction.SECRET_REQUEST_RESPONSE_VIEWED,
+			actor: audit.actor,
+			target: { type: 'secret_request', id: updated.receiptId },
+			context: audit.context
+		});
+	}
 };
 
 export const fetchUserRequests = async (userId: string) => {
@@ -227,11 +280,25 @@ export const getRequestStatus = (
 	return 'pending' as const;
 };
 
-export const deleteSecretRequest = async (requestId: string, userId: string) => {
+export const deleteSecretRequest = async (
+	requestId: string,
+	userId: string,
+	audit?: SecretRequestAuditContext
+) => {
 	const [result] = await db
 		.delete(secretRequest)
 		.where(and(eq(secretRequest.id, requestId), eq(secretRequest.userId, userId)))
 		.returning();
+
+	if (audit && result?.organizationId) {
+		await tryRecordAuditEvent({
+			organizationId: result.organizationId,
+			action: AuditAction.SECRET_REQUEST_DELETED,
+			actor: audit.actor,
+			target: { type: 'secret_request', id: result.receiptId },
+			context: audit.context
+		});
+	}
 
 	return result ?? null;
 };

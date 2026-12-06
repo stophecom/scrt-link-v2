@@ -11,6 +11,7 @@ import { PUBLIC_S3_BUCKET } from '$env/static/public';
 import { SECRET_REQUEST_RETENTION_PERIOD_IN_DAYS } from '$lib/client/constants';
 import { FILE_RETENTION_PERIOD_IN_DAYS } from '$lib/constants';
 import { s3Client } from '$lib/s3';
+import { deleteExpiredAuditEvents, recordExpiryEvents } from '$lib/server/audit';
 import { db } from '$lib/server/db';
 import {
 	apiKey,
@@ -89,6 +90,15 @@ export const GET: RequestHandler = async ({ request }) => {
 		fileCleanupError = e;
 		console.error('Cron: File cleanup failed.', e);
 	}
+
+	// Audit log: record expiries before the expired rows are deleted below, then
+	// drop events past their plan's retention.
+	const expiryEvents = await recordExpiryEvents();
+	console.log(
+		`Cron: Recorded ${expiryEvents.secrets} secret and ${expiryEvents.secretRequests} secret request expiry events.`
+	);
+	const deletedAuditEvents = await deleteExpiredAuditEvents();
+	console.log(`Cron: Deleted ${deletedAuditEvents} audit events past retention.`);
 
 	// Delete secrets that have been retrieved older than 7 days
 	const deleteRetrievedSecretsBeforeDate = subtractDays(new Date(), 7);

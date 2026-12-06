@@ -115,7 +115,10 @@ export const organization = pgTable('organization', {
 	subscriptionTier: subscriptionTier('subscription_tier').default(TierOptions.CONFIDENTIAL),
 	// Designates which user receives the Stripe portal link and billing emails.
 	// Defaults to null (falls back to any org owner). Can be any existing org member.
-	billingOwnerId: uuid('billing_owner_id').references(() => user.id, { onDelete: 'set null' })
+	billingOwnerId: uuid('billing_owner_id').references(() => user.id, { onDelete: 'set null' }),
+	// Opt-in: audit events also store the IP address and full user agent (members
+	// and recipients). Off by default; turning it off erases them from past events.
+	auditIpLogging: boolean('audit_ip_logging').notNull().default(false)
 });
 
 export const membershipRole = pgEnum('membership_role', [
@@ -226,6 +229,11 @@ export const secret = pgTable('secret', {
 	userId: uuid('user_id').references(() => user.id, { onDelete: 'cascade' }),
 	whiteLabelSiteId: uuid('white_label_site_id').references(() => whiteLabelSite.id, {
 		onDelete: 'cascade'
+	}),
+	// The organization whose audit log records this secret's events. Fixed at
+	// creation (see resolveAuditOrganizationId); null for personal use.
+	organizationId: uuid('organization_id').references(() => organization.id, {
+		onDelete: 'set null'
 	})
 });
 
@@ -265,6 +273,10 @@ export const secretRequest = pgTable(
 		userId: uuid('user_id')
 			.notNull()
 			.references(() => user.id, { onDelete: 'cascade' }),
+		// The organization whose audit log records this request's events (see secret.organizationId).
+		organizationId: uuid('organization_id').references(() => organization.id, {
+			onDelete: 'set null'
+		}),
 		// Timestamps
 		createdAt: timestamp('created_at', { mode: 'date' }).defaultNow().notNull()
 	},
@@ -343,6 +355,58 @@ export const stats = pgTable('stats', {
 		.references(() => user.id, { onDelete: 'cascade' })
 });
 
+export const auditActorType = pgEnum('audit_actor_type', [
+	'user',
+	'api_key',
+	'anonymous',
+	'system'
+]);
+
+// Append-only audit trail of an organization's activity (see $lib/server/audit).
+// Holds metadata only: never secret content, notes, or anything derived from a
+// secret link. No IP address or raw user agent is stored, only country and a
+// coarse client ("Chrome on macOS", "API"), unless the organization opted into
+// IP logging (organization.auditIpLogging).
+export const auditEvent = pgTable(
+	'audit_event',
+	{
+		id: uuid('id').defaultRandom().primaryKey(),
+		organizationId: uuid('organization_id')
+			.notNull()
+			.references(() => organization.id, { onDelete: 'cascade' }),
+		occurredAt: timestamp('occurred_at', { withTimezone: true, mode: 'date' })
+			.notNull()
+			.defaultNow(),
+		// Dotted event name, e.g. `secret.viewed` (AuditAction). Text rather than an
+		// enum so new event types need no migration.
+		action: text('action').notNull(),
+		actorType: auditActorType('actor_type').notNull(),
+		actorUserId: uuid('actor_user_id').references(() => user.id, { onDelete: 'set null' }),
+		// Snapshot at the time of the event, so the record outlives the account.
+		actorEmail: text('actor_email'),
+		// No foreign key: revoked keys are deleted by the cleanup job, their events stay.
+		apiKeyId: uuid('api_key_id'),
+		targetType: text('target_type'),
+		targetId: text('target_id'),
+		targetLabel: text('target_label'),
+		whiteLabelSiteId: uuid('white_label_site_id').references(() => whiteLabelSite.id, {
+			onDelete: 'set null'
+		}),
+		// ISO 3166-1 alpha-2, from the hosting platform's geo header. Never the IP.
+		country: text('country'),
+		// Browser and OS family or API/CLI, never the raw user agent.
+		client: text('client'),
+		// Only when organization.auditIpLogging is on.
+		ipAddress: text('ip_address'),
+		userAgent: text('user_agent'),
+		metadata: jsonb('metadata').$type<Record<string, unknown>>()
+	},
+	(table) => [
+		index('audit_event_org_occurred_at_idx').on(table.organizationId, table.occurredAt),
+		index('audit_event_target_idx').on(table.targetType, table.targetId, table.action)
+	]
+);
+
 export type User = typeof user.$inferSelect;
 export type UserEncryptionKey = typeof userEncryptionKey.$inferSelect;
 export type Organization = typeof organization.$inferSelect;
@@ -356,3 +420,4 @@ export type APIKey = typeof apiKey.$inferSelect;
 export type SecretRequest = typeof secretRequest.$inferSelect;
 export type Stats = typeof stats.$inferSelect;
 export type StripeWebhookEvent = typeof stripeWebhookEvent.$inferSelect;
+export type AuditEvent = typeof auditEvent.$inferSelect;

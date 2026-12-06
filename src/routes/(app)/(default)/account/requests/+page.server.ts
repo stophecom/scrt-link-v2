@@ -2,6 +2,7 @@ import { type Actions, fail } from '@sveltejs/kit';
 
 import { redirectLocalized } from '$lib/i18n';
 import { m } from '$lib/paraglide/messages';
+import { signedInAudit } from '$lib/server/audit';
 import { postSecretRequest } from '$lib/server/form/actions';
 import { secretRequestFormValidator } from '$lib/server/form/validators';
 import {
@@ -35,7 +36,8 @@ export const load: PageServerLoad = async ({ locals, depends }) => {
 
 export const actions: Actions = {
 	postSecretRequest,
-	deleteRequest: async ({ request, locals }) => {
+	deleteRequest: async (event) => {
+		const { request, locals } = event;
 		const user = locals.user;
 		if (!user) {
 			return fail(401, { error: 'Unauthorized' });
@@ -48,7 +50,7 @@ export const actions: Actions = {
 			return fail(400, { error: 'Missing request ID' });
 		}
 
-		const result = await deleteSecretRequest(requestId, user.id);
+		const result = await deleteSecretRequest(requestId, user.id, signedInAudit(event));
 		if (!result) {
 			return fail(404, { error: 'Request not found' });
 		}

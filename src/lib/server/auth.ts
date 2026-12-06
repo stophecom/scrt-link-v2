@@ -8,7 +8,13 @@ import { dev } from '$app/environment';
 import { GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET } from '$env/static/private';
 import { getBaseUrl } from '$lib/constants';
 import { generateBase64Token } from '$lib/crypto';
+import { AuditAction } from '$lib/data/audit';
 import { ThemeOptions } from '$lib/data/enums';
+import {
+	auditRequestContext,
+	getOrganizationIdsForMember,
+	tryRecordAuditEvents
+} from '$lib/server/audit';
 import { db } from '$lib/server/db';
 import * as table from '$lib/server/db/schema';
 
@@ -43,9 +49,28 @@ export async function createSession(event: RequestEvent, userId: string) {
 		expiresAt: new Date(Date.now() + DAY_IN_MS * 30)
 	};
 	await db.insert(table.session).values(session);
-	await db.update(table.user).set({ lastLoginAt: new Date() }).where(eq(table.user.id, userId));
+	const [signedIn] = await db
+		.update(table.user)
+		.set({ lastLoginAt: new Date() })
+		.where(eq(table.user.id, userId))
+		.returning({ email: table.user.email });
 
 	setSessionTokenCookie(event, sessionToken, session.expiresAt);
+
+	// Sign-ins appear in the audit log of every organization the user belongs to.
+	if (signedIn) {
+		const organizationIds = await getOrganizationIdsForMember(userId);
+		const context = auditRequestContext(event);
+		await tryRecordAuditEvents(
+			organizationIds.map((organizationId) => ({
+				organizationId,
+				action: AuditAction.MEMBER_SIGNED_IN,
+				actor: { type: 'user', userId, email: signedIn.email },
+				whiteLabelSiteId: event.locals.whiteLabelSite?.id,
+				context
+			}))
+		);
+	}
 }
 
 export async function validateSessionToken(token: string) {

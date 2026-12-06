@@ -1,4 +1,4 @@
-import { type Action, error, fail, isRedirect } from '@sveltejs/kit';
+import { type Action, error, fail, isRedirect, type RequestEvent } from '@sveltejs/kit';
 import { timingSafeEqual } from 'crypto';
 import { and, desc, eq, isNotNull, isNull } from 'drizzle-orm';
 import { message, setError, superValidate } from 'sveltekit-superforms';
@@ -10,6 +10,7 @@ import {
 	MAX_ORGANIZATIONS_PER_USER
 } from '$lib/constants';
 import { generateBase64Token, scryptHash, verifyPassword } from '$lib/crypto';
+import { AuditAction } from '$lib/data/audit';
 import { InviteStatus, MembershipRole, ReadReceiptOptions, SecretType } from '$lib/data/enums';
 import { getUserPlanLimits } from '$lib/data/plans';
 import { getExpiresInOptions } from '$lib/data/secretSettings';
@@ -65,6 +66,13 @@ import {
 } from '$lib/validators/formSchemas';
 
 import {
+	type AuditEventInput,
+	auditRequestContext,
+	resolveAuditOrganizationId,
+	signedInAudit,
+	tryRecordAuditEvent
+} from '../audit';
+import {
 	consumeVerificationCookie,
 	deleteEmailVerificationCookie,
 	deleteNeedsRecoveryCookie,
@@ -119,6 +127,19 @@ import {
 	isUserAllowedOnWhiteLabelSite
 } from '../whiteLabelSite';
 
+type AdminAuditInput = Omit<AuditEventInput, 'actor' | 'context'>;
+
+/** Records an action a signed-in owner/admin took in an organization (best effort). */
+const recordAdminEvent = (event: RequestEvent, input: AdminAuditInput) => {
+	const audit = signedInAudit(event);
+	return audit ? tryRecordAuditEvent({ ...input, ...audit }) : Promise.resolve();
+};
+
+const getUserEmail = async (userId: string) =>
+	(
+		await db.select({ email: userSchema.email }).from(userSchema).where(eq(userSchema.id, userId))
+	)[0]?.email ?? null;
+
 export const postSecret: Action = async (event) => {
 	const form = await superValidate(event.request, zod4(secretFormSchema()));
 
@@ -171,11 +192,23 @@ export const postSecret: Action = async (event) => {
 	}
 
 	try {
+		const organizationId = await resolveAuditOrganizationId({
+			userId: user?.id,
+			personalTier: user?.subscriptionTier,
+			whiteLabelSite
+		});
+
 		const { receiptId, expiresIn, expiresAt } = await saveSecret({
 			userId: user?.id,
 			secretRequest: form.data,
 			secretType: form.data.secretType,
-			whiteLabelSiteId
+			whiteLabelSiteId,
+			audit: {
+				organizationId,
+				actor: user ? { type: 'user', userId: user.id, email: user.email } : { type: 'anonymous' },
+				context: auditRequestContext(event),
+				source: 'web'
+			}
 		});
 
 		const expirationPeriod =
@@ -357,6 +390,12 @@ export const createOrganization: Action = async (event) => {
 		role: MembershipRole.OWNER
 	});
 
+	await recordAdminEvent(event, {
+		organizationId: organizationResult.id,
+		action: AuditAction.ORGANIZATION_CREATED,
+		target: { type: 'organization', id: organizationResult.id, label: name }
+	});
+
 	return message(form, {
 		status: 'success',
 		title: m.upper_wise_dove_propel()
@@ -407,6 +446,13 @@ export const editOrganization: Action = async (event) => {
 	if (updatedOrg?.stripeCustomerId) {
 		await stripeInstance.customers.update(updatedOrg.stripeCustomerId, { name });
 	}
+
+	await recordAdminEvent(event, {
+		organizationId,
+		action: AuditAction.ORGANIZATION_UPDATED,
+		target: { type: 'organization', id: organizationId, label: name },
+		metadata: { name }
+	});
 
 	return message(form, {
 		status: 'success',
@@ -515,6 +561,13 @@ export const addMemberToOrganization: Action = async (event) => {
 
 	syncOrgSeatCount(organizationId).catch(console.error);
 
+	await recordAdminEvent(event, {
+		organizationId,
+		action: AuditAction.INVITE_CREATED,
+		target: { type: 'invite', label: email },
+		metadata: { role }
+	});
+
 	return message(form, {
 		status: 'success',
 		title: m.weak_stock_elephant_build(),
@@ -619,6 +672,15 @@ export const manageOrganizationMember: Action = async (event) => {
 			return message(form, { status: 'error', title: `Member doesn't exist.` }, { status: 401 });
 		}
 
+		if (targetMembership?.role !== role) {
+			await recordAdminEvent(event, {
+				organizationId,
+				action: AuditAction.MEMBER_ROLE_CHANGED,
+				target: { type: 'member', id: userId, label: await getUserEmail(userId) },
+				metadata: { from: targetMembership?.role ?? null, to: role }
+			});
+		}
+
 		// Auto-reassign billing contact when the billing owner is demoted from OWNER.
 		if (isBillingOwner && isDemotedFromOwner) {
 			// Self-demotion: pick first other available owner; otherwise fall back to acting user.
@@ -675,6 +737,13 @@ export const manageOrganizationMember: Action = async (event) => {
 				{ status: 401 }
 			);
 		}
+
+		await recordAdminEvent(event, {
+			organizationId,
+			action: AuditAction.INVITE_UPDATED,
+			target: { type: 'invite', id: inviteId, label: result[0].email },
+			metadata: { to: role }
+		});
 
 		return message(form, {
 			status: 'success',
@@ -752,6 +821,12 @@ export const removeOrganizationMember: Action = async (event) => {
 			);
 		}
 
+		await recordAdminEvent(event, {
+			organizationId,
+			action: AuditAction.INVITE_REVOKED,
+			target: { type: 'invite', id: inviteId, label: result[0].email }
+		});
+
 		return message(form, {
 			status: 'success',
 			title: m.red_loved_grebe_startle(),
@@ -798,6 +873,7 @@ export const removeOrganizationMember: Action = async (event) => {
 			}
 		}
 
+		const removedEmail = await getUserEmail(userId);
 		const result = await db
 			.delete(membership)
 			.where(and(eq(membership.userId, userId), eq(membership.organizationId, organizationId)))
@@ -819,6 +895,13 @@ export const removeOrganizationMember: Action = async (event) => {
 
 		// Sync Stripe subscription quantity (fire-and-forget)
 		syncOrgSeatCount(organizationId).catch(console.error);
+
+		await recordAdminEvent(event, {
+			organizationId,
+			action: AuditAction.MEMBER_REMOVED,
+			target: { type: 'member', id: userId, label: removedEmail },
+			metadata: { role: targetMembership?.role ?? null, left: isSelf }
+		});
 
 		return message(form, {
 			status: 'success',
@@ -922,6 +1005,12 @@ export const updateOrganizationBillingOwner: Action = async (event) => {
 	if (org?.stripeCustomerId) {
 		await stripeInstance.customers.update(org.stripeCustomerId, { email: targetRow.email });
 	}
+
+	await recordAdminEvent(event, {
+		organizationId,
+		action: AuditAction.ORGANIZATION_BILLING_CONTACT_CHANGED,
+		target: { type: 'member', id: newBillingOwnerId, label: targetRow.email }
+	});
 
 	return message(form, { status: 'success', title: m.wild_born_blackbird_peel() });
 };
@@ -1675,12 +1764,23 @@ export const createAPIToken: Action = async (event) => {
 		}
 	}
 
-	await db.insert(apiKey).values({
-		userId: user.id,
-		organizationId: organizationId || null,
-		description: description || m.real_fluffy_clownfish_fetch(),
-		key: `ak_${generateBase64Token()}`
-	});
+	const [createdKey] = await db
+		.insert(apiKey)
+		.values({
+			userId: user.id,
+			organizationId: organizationId || null,
+			description: description || m.real_fluffy_clownfish_fetch(),
+			key: `ak_${generateBase64Token()}`
+		})
+		.returning({ id: apiKey.id, description: apiKey.description });
+
+	if (organizationId) {
+		await recordAdminEvent(event, {
+			organizationId,
+			action: AuditAction.API_KEY_CREATED,
+			target: { type: 'api_key', id: createdKey.id, label: createdKey.description }
+		});
+	}
 
 	return message(form, {
 		status: 'success',
@@ -1705,10 +1805,19 @@ export const revokeAPIToken: Action = async (event) => {
 			return fail(403, { form: apiKeyForm });
 		}
 
-		await db
+		const [revokedKey] = await db
 			.update(apiKey)
 			.set({ revoked: true })
-			.where(and(eq(apiKey.id, keyId), eq(apiKey.organizationId, organizationId)));
+			.where(and(eq(apiKey.id, keyId), eq(apiKey.organizationId, organizationId)))
+			.returning({ id: apiKey.id, description: apiKey.description });
+
+		if (revokedKey) {
+			await recordAdminEvent(event, {
+				organizationId,
+				action: AuditAction.API_KEY_REVOKED,
+				target: { type: 'api_key', id: revokedKey.id, label: revokedKey.description }
+			});
+		}
 	} else {
 		await db
 			.update(apiKey)
@@ -1843,6 +1952,15 @@ export const saveWhiteLabelDomain: Action = async (event) => {
 		);
 	}
 
+	if (organizationId) {
+		await recordAdminEvent(event, {
+			organizationId,
+			action: AuditAction.WHITE_LABEL_DOMAIN_CHANGED,
+			target: { type: 'white_label', label: customDomain },
+			metadata: { domain: customDomain, name }
+		});
+	}
+
 	return message(form, { status: 'success', title: m.lime_curly_capybara_bend() });
 };
 
@@ -1900,6 +2018,15 @@ export const saveWhiteLabelMeta: Action = async (event) => {
 			{ status: 'error', title: m.dizzy_sour_liger_treasure(), description: 'DB error' },
 			{ status: 404 }
 		);
+	}
+
+	if (organizationId) {
+		await recordAdminEvent(event, {
+			organizationId,
+			action: AuditAction.WHITE_LABEL_UPDATED,
+			target: { type: 'white_label' },
+			metadata: { locale, private: isPrivate, enabledSecretTypes, enableSecretRequests }
+		});
 	}
 
 	return message(form, { status: 'success', title: m.lime_curly_capybara_bend() });
@@ -2095,6 +2222,15 @@ export const saveWhiteLabelSite: Action = async (event) => {
 		.update(whiteLabelSite)
 		.set(updateSet)
 		.where(eq(whiteLabelSite.id, existingWhiteLabelSite.id));
+
+	if (existingWhiteLabelSite.organizationId) {
+		await recordAdminEvent(event, {
+			organizationId: existingWhiteLabelSite.organizationId,
+			action: AuditAction.WHITE_LABEL_UPDATED,
+			target: { type: 'white_label', label: existingWhiteLabelSite.customDomain },
+			metadata: { published, logoChanged: Boolean(logo || logoDarkMode || appIcon || ogImage) }
+		});
+	}
 
 	return message(form, {
 		status: 'success',
@@ -2416,9 +2552,22 @@ export const postSecretRequest: Action = async (event) => {
 	}
 
 	try {
+		const whiteLabelSite = event.locals.whiteLabelSite;
+		const organizationId = await resolveAuditOrganizationId({
+			userId: user.id,
+			personalTier: user.subscriptionTier,
+			whiteLabelSite
+		});
+
 		const { expiresIn, expiresAt, receiptId } = await saveSecretRequest({
 			userId: user.id,
-			data: form.data
+			data: form.data,
+			audit: {
+				organizationId,
+				whiteLabelSiteId: whiteLabelSite?.id,
+				actor: { type: 'user', userId: user.id, email: user.email },
+				context: auditRequestContext(event)
+			}
 		});
 
 		const expirationPeriod =
@@ -2512,6 +2661,22 @@ export const postSecretResponse: Action = async (event) => {
 				{ status: 'error', title: m.sad_arable_canary_mop(), description: m.gray_dim_bat_halt() },
 				{ status: 409 }
 			);
+		}
+
+		if (result.organizationId) {
+			// The responder is anonymous: country only (plus IP where the org opted in).
+			await tryRecordAuditEvent({
+				organizationId: result.organizationId,
+				action: AuditAction.SECRET_REQUEST_ANSWERED,
+				actor: { type: 'anonymous' },
+				target: { type: 'secret_request', id: result.receiptId },
+				whiteLabelSiteId: event.locals.whiteLabelSite?.id,
+				context: { ...auditRequestContext(event), client: null },
+				metadata: {
+					withText: Boolean(encryptedResponseContent),
+					withAttachment: Boolean(encryptedResponseFile)
+				}
+			});
 		}
 
 		// Notify requester — fire-and-forget, errors must not fail the submission

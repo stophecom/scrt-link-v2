@@ -221,7 +221,7 @@ export type MembersAndInvitesByOrganization = {
 	status: InviteStatus | null;
 };
 
-const ORG_PLAN_TO_MEMBER_TIER: Partial<Record<TierOptions, TierOptions>> = {
+export const ORG_PLAN_TO_MEMBER_TIER: Partial<Record<TierOptions, TierOptions>> = {
 	[TierOptions.SECRET_SERVICE]: TierOptions.SECRET,
 	[TierOptions.TOP_SECRET_SERVICE]: TierOptions.TOP_SECRET
 };

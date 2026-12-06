@@ -93,16 +93,9 @@
 		(page.data.userOrganizations ?? []) as { id: string; name: string }[]
 	);
 
-	const personalNavItems = $derived([
-		...(isAdmin
-			? [
-					{
-						href: localizeHref('/account/admin'),
-						label: 'Admin',
-						icon: ChartNoAxesCombined
-					}
-				]
-			: []),
+	type NavItem = { href: string; label: string; icon: typeof Link };
+
+	const createNavItems: NavItem[] = $derived([
 		{
 			href: localizeHref('/account/secrets'),
 			label: m.free_nimble_whale_fry(),
@@ -112,12 +105,10 @@
 			href: localizeHref('/account/requests'),
 			label: m.calm_proud_ibis_list(),
 			icon: ConciergeBell
-		},
-		{
-			href: localizeHref('/account/api'),
-			label: m.super_funny_jackal_pause(),
-			icon: KeyRound
-		},
+		}
+	]);
+
+	const personalNavItems: NavItem[] = $derived([
 		{
 			href: localizeHref('/account/profile'),
 			label: m.novel_proud_anaconda_zoom(),
@@ -127,19 +118,47 @@
 			href: localizeHref('/account/settings'),
 			label: m.nimble_quick_bird_sew(),
 			icon: SettingsGroup
-		}
+		},
+		{
+			href: localizeHref('/account/api'),
+			label: m.super_funny_jackal_pause(),
+			icon: KeyRound
+		},
+		...(isAdmin
+			? [
+					{
+						href: localizeHref('/account/admin'),
+						label: 'Admin',
+						icon: ChartNoAxesCombined
+					}
+				]
+			: [])
 	]);
 
-	const orgNavItems = $derived(
+	const orgNavItems: NavItem[] = $derived(
 		userOrganizations.map((org) => ({
 			href: localizeHref(`/account/org/${org.id}`),
 			label: org.name,
-			icon: Factory,
-			badge: undefined as string | undefined
+			icon: Factory
 		}))
 	);
 
-	const navItems = $derived([...personalNavItems, ...orgNavItems]);
+	// Sidebar sections; the organization section offers to create one when empty.
+	const navSections = $derived([
+		{ title: m.nav_section_create(), items: createNavItems },
+		{ title: m.lean_bold_worm_grow(), items: personalNavItems },
+		{
+			title: `${m.wild_inner_fox_honor()} / ${m.bold_slim_ram_roam()}`,
+			items: orgNavItems,
+			emptyItem: {
+				href: localizeHref('/account/org/create'),
+				label: m.drab_dark_squirrel_fetch(),
+				icon: Plus
+			}
+		}
+	]);
+
+	const navItems = $derived(navSections.flatMap((section) => section.items));
 
 	let currentPath = $derived(page.url.pathname);
 	let currentItem = $derived(
@@ -168,26 +187,13 @@
 							{/snippet}
 						</DropdownMenu.Trigger>
 						<DropdownMenu.Content class="w-[var(--bits-dropdown-menu-anchor-width)]">
-							<DropdownMenu.Group>
-								{#each personalNavItems as item (item.href)}
-									<DropdownMenu.Item
-										class={currentPath.startsWith(item.href) ? 'bg-muted font-medium' : ''}
+							{#each navSections as section (section.title)}
+								<DropdownMenu.Group>
+									<DropdownMenu.Label
+										class="text-muted-foreground px-2 py-1 text-xs font-medium tracking-wide uppercase"
+										>{section.title}</DropdownMenu.Label
 									>
-										<a href={item.href} class="flex w-full items-center">
-											<svelte:component this={item.icon} class="mr-2 h-4 w-4" />
-											<span>{item.label}</span>
-										</a>
-									</DropdownMenu.Item>
-								{/each}
-							</DropdownMenu.Group>
-							<DropdownMenu.Separator />
-							<DropdownMenu.Group>
-								<DropdownMenu.Label
-									class="text-muted-foreground px-2 py-1 text-xs font-medium tracking-wide uppercase"
-									>{m.wild_inner_fox_honor()}</DropdownMenu.Label
-								>
-								{#if orgNavItems.length > 0}
-									{#each orgNavItems as item (item.href)}
+									{#each section.items.length ? section.items : section.emptyItem ? [section.emptyItem] : [] as item (item.href)}
 										<DropdownMenu.Item
 											class={currentPath.startsWith(item.href) ? 'bg-muted font-medium' : ''}
 										>
@@ -197,19 +203,9 @@
 											</a>
 										</DropdownMenu.Item>
 									{/each}
-								{:else}
-									<DropdownMenu.Item>
-										<a
-											href={localizeHref('/account/organization')}
-											class="flex w-full items-center"
-										>
-											<Plus class="mr-2 h-4 w-4 shrink-0" />
-											{m.drab_dark_squirrel_fetch()}
-										</a>
-									</DropdownMenu.Item>
-								{/if}
-							</DropdownMenu.Group>
-							<DropdownMenu.Separator />
+								</DropdownMenu.Group>
+								<DropdownMenu.Separator />
+							{/each}
 							<DropdownMenu.Item>
 								<form
 									class="w-full"
@@ -230,25 +226,15 @@
 				<!-- Desktop Navigation (Sidebar) -->
 				<aside class="hidden shrink-0 lg:block lg:w-1/4">
 					<nav class="flex flex-col space-y-1">
-						{#each personalNavItems as item (item.href)}
-							<Button
-								href={item.href}
-								variant={currentPath.startsWith(item.href) ? 'secondary' : 'ghost'}
-								class="justify-start {currentPath.startsWith(item.href)
-									? 'bg-muted hover:bg-muted'
-									: 'hover:bg-transparent hover:underline'}"
+						{#each navSections as section, index (section.title)}
+							<div
+								class="text-muted-foreground px-2 pb-1 text-xs font-medium tracking-wide uppercase {index
+									? 'pt-4'
+									: ''}"
 							>
-								<svelte:component this={item.icon} class="mr-2 h-4 w-4" />
-								{item.label}
-							</Button>
-						{/each}
-						<div
-							class="text-muted-foreground px-2 pt-4 pb-1 text-xs font-medium tracking-wide uppercase"
-						>
-							{m.wild_inner_fox_honor()}
-						</div>
-						{#if orgNavItems.length > 0}
-							{#each orgNavItems as item (item.href)}
+								{section.title}
+							</div>
+							{#each section.items.length ? section.items : section.emptyItem ? [section.emptyItem] : [] as item (item.href)}
 								<Button
 									href={item.href}
 									variant={currentPath.startsWith(item.href) ? 'secondary' : 'ghost'}
@@ -260,16 +246,7 @@
 									<span class="truncate">{item.label}</span>
 								</Button>
 							{/each}
-						{:else}
-							<Button
-								href={localizeHref('/account/org/create')}
-								variant="ghost"
-								class="justify-start hover:bg-transparent hover:underline"
-							>
-								<Plus class="mr-2 h-4 w-4" />
-								{m.drab_dark_squirrel_fetch()}
-							</Button>
-						{/if}
+						{/each}
 					</nav>
 					<Separator class="my-2" />
 					<div class="mt-1">
