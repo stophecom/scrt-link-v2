@@ -22,7 +22,7 @@
 
 	type Props = {
 		user: App.Locals['user'];
-		effectiveTier?: TierOptions;
+		effectiveTier?: TierOptions | null;
 		isMinimal?: boolean;
 		isPersistent?: boolean;
 		breadcrumb?: string;

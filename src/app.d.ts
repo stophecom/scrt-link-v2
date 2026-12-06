@@ -9,7 +9,8 @@ declare global {
 			whiteLabelSite: Awaited<
 				ReturnType<typeof import('$lib/server/whiteLabelSite').getWhiteLabelSiteByHost>
 			> | null;
-			effectiveTier: import('$lib/data/enums').TierOptions;
+			/** The signed-in user's plan; null when signed out (the anonymous limits apply). */
+			effectiveTier: import('$lib/data/enums').TierOptions | null;
 		}
 
 		namespace Superforms {

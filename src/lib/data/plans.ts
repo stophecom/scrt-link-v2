@@ -38,6 +38,7 @@ export const plans = () => [
 				tooltip: m.soft_jade_owl_hoot()
 			},
 			{ label: m.loose_chunky_duck_intend(), tooltip: m.calm_blue_crow_peek() },
+			{ label: m.green_sour_mongoose_burn(), tooltip: m.quick_gold_fox_wink() },
 			{ label: m.agent_smart_dragonfly_dream() }
 		],
 		limits: {
@@ -45,7 +46,7 @@ export const plans = () => [
 			[SecretType.FILE]: 10 * MB,
 			[SecretType.REDIRECT]: true,
 			[SecretType.SNAP]: false,
-			[SecretType.NEOGRAM]: false,
+			[SecretType.NEOGRAM]: true,
 			secretRequests: false,
 			apiAccess: false,
 			passwordAllowed: false,
@@ -64,7 +65,6 @@ export const plans = () => [
 		title: m.careful_inner_lynx_embrace(),
 		contents: [
 			{ label: m.long_tired_monkey_rest(), tooltip: m.swift_red_lynx_purr() },
-			{ label: m.green_sour_mongoose_burn(), tooltip: m.quick_gold_fox_wink() },
 			{ label: m.new_still_dingo_create({ limit: formatBytes(1 * GB) }) },
 			{ label: m.kind_sharp_owl_record(), tooltip: m.pure_mint_ram_leap() },
 			{ label: m.slimy_livid_pelican_gleam(), tooltip: m.fresh_kind_panda_glow() },

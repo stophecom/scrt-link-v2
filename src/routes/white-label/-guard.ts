@@ -2,7 +2,6 @@ import { error } from '@sveltejs/kit';
 import type { Guard } from 'svelte-guard';
 
 import { isOriginalHostname } from '$lib/app-routing';
-import { TierOptions } from '$lib/data/enums';
 import { redirectLocalized } from '$lib/i18n';
 import * as auth from '$lib/server/auth';
 import { isMemberOfOrganization } from '$lib/server/organization';
@@ -69,7 +68,7 @@ export const guard: Guard = async (event) => {
 
 		locals.user = null;
 		locals.session = null;
-		locals.effectiveTier = TierOptions.CONFIDENTIAL;
+		locals.effectiveTier = null;
 	}
 
 	return true;

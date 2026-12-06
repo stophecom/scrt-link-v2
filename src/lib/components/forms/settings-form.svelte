@@ -18,7 +18,7 @@
 	type Props = {
 		form: SuperValidated<Infer<SettingsFormSchema>>;
 		user: App.Locals['user'];
-		effectiveTier?: TierOptions;
+		effectiveTier?: TierOptions | null;
 	};
 
 	let { user, form: formProp, effectiveTier }: Props = $props();
