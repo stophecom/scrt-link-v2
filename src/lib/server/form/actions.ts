@@ -714,6 +714,13 @@ export const manageOrganizationMember: Action = async (event) => {
 					email: newBillingOwner.email
 				});
 			}
+
+			await recordAdminEvent(event, {
+				organizationId,
+				action: AuditAction.ORGANIZATION_BILLING_CONTACT_CHANGED,
+				target: { type: 'member', id: newBillingOwnerId, label: newBillingOwner?.email ?? null },
+				metadata: { automatic: true }
+			});
 		}
 
 		return message(form, {

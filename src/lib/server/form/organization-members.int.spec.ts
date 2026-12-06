@@ -1,9 +1,10 @@
 import { eq } from 'drizzle-orm';
 import { describe, expect, test, vi } from 'vitest';
 
+import { AuditAction } from '$lib/data/audit';
 import { MembershipRole } from '$lib/data/enums';
 import { db } from '$lib/server/db';
-import { invite, membership } from '$lib/server/db/schema';
+import { auditEvent, invite, membership, organization } from '$lib/server/db/schema';
 import { invoke } from '$test/integration/event';
 import {
 	createInvite,
@@ -19,7 +20,7 @@ vi.mock('$lib/server/organization', async (importOriginal) => ({
 	syncOrgSeatCount: vi.fn(async () => {})
 }));
 
-const { removeOrganizationMember } = await import('./actions');
+const { manageOrganizationMember, removeOrganizationMember } = await import('./actions');
 
 const remove = async (actor: User, form: Record<string, string>) => {
 	return (await invoke(removeOrganizationMember, {
@@ -135,5 +136,39 @@ describe('removeOrganizationMember: members', () => {
 		const result = await remove(owner, { organizationId: org.id, userId: owner.id });
 
 		expect(result.status).toBe(400);
+	});
+});
+
+describe('manageOrganizationMember: audit log', () => {
+	test('demoting the billing owner logs the automatic billing contact change', async () => {
+		const billingOwner = await createUser();
+		const otherOwner = await createUser();
+		const org = await createOrganization(
+			[
+				{ userId: billingOwner.id, role: MembershipRole.OWNER },
+				{ userId: otherOwner.id, role: MembershipRole.OWNER }
+			],
+			{ billingOwnerId: billingOwner.id }
+		);
+
+		await invoke(manageOrganizationMember, {
+			form: { organizationId: org.id, userId: billingOwner.id, role: MembershipRole.ADMIN },
+			locals: { user: sessionUser(billingOwner) }
+		});
+
+		const [updated] = await db.select().from(organization).where(eq(organization.id, org.id));
+		expect(updated.billingOwnerId).toBe(otherOwner.id);
+
+		const events = await db.select().from(auditEvent).where(eq(auditEvent.organizationId, org.id));
+		expect(events.map((e) => e.action).sort()).toEqual(
+			[AuditAction.MEMBER_ROLE_CHANGED, AuditAction.ORGANIZATION_BILLING_CONTACT_CHANGED].sort()
+		);
+		expect(
+			events.find((e) => e.action === AuditAction.ORGANIZATION_BILLING_CONTACT_CHANGED)
+		).toMatchObject({
+			targetId: otherOwner.id,
+			targetLabel: otherOwner.email,
+			metadata: { automatic: true }
+		});
 	});
 });

@@ -1,4 +1,4 @@
-import { eq } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import { describe, expect, test } from 'vitest';
 
 import { AuditAction } from '$lib/data/audit';
@@ -11,7 +11,7 @@ import {
 	recordExpiryEvents,
 	resolveAuditOrganizationId
 } from '$lib/server/audit';
-import { csvField } from '$lib/server/audit-log';
+import { csvField, listAuditEvents } from '$lib/server/audit-log';
 import { db } from '$lib/server/db';
 import { auditEvent } from '$lib/server/db/schema';
 import {
@@ -179,6 +179,29 @@ describe('audit scheduled jobs', () => {
 
 		expect((await eventsOf(service.id)).map((e) => e.occurredAt < daysAgo(90))).toEqual([false]);
 		expect(await eventsOf(topService.id)).toHaveLength(1);
+	});
+});
+
+describe('audit paging', () => {
+	test('events within the same millisecond are all paged through', async () => {
+		const org = await createOrganization([]);
+		// Postgres keeps microseconds; three events inside one millisecond.
+		for (const micros of ['100', '400', '700']) {
+			await db.execute(sql`
+				INSERT INTO ${auditEvent} (organization_id, occurred_at, action, actor_type, target_id)
+				VALUES (${org.id}, ${`2026-01-01 10:00:00.123${micros}+00`}::timestamptz, 'secret.created', 'system', ${micros})
+			`);
+		}
+
+		const seen: (string | null)[] = [];
+		let cursor: string | null = null;
+		do {
+			const page = await listAuditEvents(org.id, { from: new Date(0) }, { limit: 1, cursor });
+			seen.push(...page.events.map((e) => e.targetId));
+			cursor = page.nextCursor;
+		} while (cursor && seen.length < 10);
+
+		expect(seen).toEqual(['700', '400', '100']);
 	});
 });
 

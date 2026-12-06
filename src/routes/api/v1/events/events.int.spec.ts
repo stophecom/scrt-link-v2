@@ -1,19 +1,26 @@
+import { eq } from 'drizzle-orm';
 import { describe, expect, test } from 'vitest';
 
 import { AuditAction } from '$lib/data/audit';
 import { MembershipRole, TierOptions } from '$lib/data/enums';
 import { recordAuditEvent } from '$lib/server/audit';
 import { db } from '$lib/server/db';
-import { apiKey } from '$lib/server/db/schema';
+import { apiKey, membership } from '$lib/server/db/schema';
 import { invoke } from '$test/integration/event';
 import { createOrganization, createUser } from '$test/integration/factories';
 
 const { GET } = await import('./+server');
 
-const keyFor = async (organizationId: string | null) => {
-	const user = await createUser();
+const owners = new Map<string, string>();
+
+/** An API key; for an org, created by its owner unless `creatorId` says otherwise. */
+const keyFor = async (organizationId: string | null, creatorId?: string) => {
+	const userId =
+		creatorId ??
+		(organizationId ? owners.get(organizationId) : undefined) ??
+		(await createUser()).id;
 	const key = `test-${crypto.randomUUID()}`;
-	await db.insert(apiKey).values({ key, userId: user.id, organizationId });
+	await db.insert(apiKey).values({ key, userId, organizationId });
 	return key;
 };
 
@@ -22,6 +29,7 @@ const orgWithEvents = async (tier: TierOptions | null, count = 0) => {
 	const org = await createOrganization([{ userId: owner.id, role: MembershipRole.OWNER }], {
 		subscriptionTier: tier
 	});
+	owners.set(org.id, owner.id);
 	for (let i = 0; i < count; i++) {
 		await recordAuditEvent({
 			organizationId: org.id,
@@ -57,6 +65,27 @@ describe('GET /api/v1/events', () => {
 	test('refuses Secret Service: its audit log has no API access', async () => {
 		const org = await orgWithEvents(TierOptions.SECRET_SERVICE);
 		expect((await fetchEvents(await keyFor(org.id))).status).toBe(403);
+	});
+
+	test('refuses keys created by admins: the log is for owners only', async () => {
+		const org = await orgWithEvents(TierOptions.TOP_SECRET_SERVICE, 1);
+		const admin = await createUser();
+		await db
+			.insert(membership)
+			.values({ userId: admin.id, organizationId: org.id, role: MembershipRole.ADMIN });
+
+		expect((await fetchEvents(await keyFor(org.id, admin.id))).status).toBe(403);
+	});
+
+	test('refuses keys whose creator is no longer an owner', async () => {
+		const org = await orgWithEvents(TierOptions.TOP_SECRET_SERVICE, 1);
+		const key = await keyFor(org.id);
+		await db
+			.update(membership)
+			.set({ role: MembershipRole.MEMBER })
+			.where(eq(membership.organizationId, org.id));
+
+		expect((await fetchEvents(key)).status).toBe(403);
 	});
 
 	test("pages through the org's events, newest first, and nobody else's", async () => {

@@ -1,17 +1,4 @@
-import {
-	and,
-	desc,
-	eq,
-	gte,
-	ilike,
-	isNotNull,
-	like,
-	lt,
-	lte,
-	or,
-	type SQL,
-	sql
-} from 'drizzle-orm';
+import { and, desc, eq, gte, ilike, isNotNull, like, lte, or, type SQL, sql } from 'drizzle-orm';
 
 import {
 	AuditAction,
@@ -158,15 +145,20 @@ export type AuditLogEntry = {
 };
 
 // Keyset cursor over (occurred_at, id), newest first: stable while events are added.
-const encodeCursor = (entry: Pick<AuditLogEntry, 'occurredAt' | 'id'>) =>
-	Buffer.from(`${entry.occurredAt.toISOString()}|${entry.id}`).toString('base64url');
+// The timestamp travels as Postgres text with microseconds: a JS Date keeps only
+// milliseconds, and events within one millisecond would be skipped.
+const cursorTimestamp = sql<string>`to_char(${auditEvent.occurredAt} at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"')`;
+const CURSOR_TIMESTAMP = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{6}Z$/;
+
+const encodeCursor = (timestamp: string, id: string) =>
+	Buffer.from(`${timestamp}|${id}`).toString('base64url');
 
 const decodeCursor = (cursor: string | null | undefined) => {
 	if (!cursor) return null;
 	const [timestamp, id] = Buffer.from(cursor, 'base64url').toString().split('|');
-	const occurredAt = parseDate(timestamp ?? null);
-	if (!occurredAt || !id || !/^[0-9a-f-]{36}$/i.test(id)) return null;
-	return { occurredAt, id };
+	if (!timestamp || !CURSOR_TIMESTAMP.test(timestamp)) return null;
+	if (!id || !/^[0-9a-f-]{36}$/i.test(id)) return null;
+	return { timestamp, id };
 };
 
 export const listAuditEvents = async (
@@ -177,22 +169,27 @@ export const listAuditEvents = async (
 	const conditions = filterConditions(organizationId, filters);
 	const after = decodeCursor(cursor);
 	if (after) {
-		const older = or(
-			lt(auditEvent.occurredAt, after.occurredAt),
-			and(eq(auditEvent.occurredAt, after.occurredAt), lt(auditEvent.id, after.id))
+		const at = sql`${after.timestamp}::timestamptz`;
+		conditions.push(
+			sql`(${auditEvent.occurredAt} < ${at} OR (${auditEvent.occurredAt} = ${at} AND ${auditEvent.id} < ${after.id}))`
 		);
-		if (older) conditions.push(older);
 	}
 
-	const rows: AuditLogEntry[] = await db
-		.select(eventColumns)
+	const rows = await db
+		.select({ ...eventColumns, cursorTimestamp })
 		.from(auditEvent)
 		.where(and(...conditions))
 		.orderBy(desc(auditEvent.occurredAt), desc(auditEvent.id))
 		.limit(limit + 1);
 
-	const events = rows.slice(0, limit);
-	const nextCursor = rows.length > limit ? encodeCursor(events[events.length - 1]) : null;
+	const page = rows.slice(0, limit);
+	const last = page[page.length - 1];
+	const nextCursor = rows.length > limit ? encodeCursor(last.cursorTimestamp, last.id) : null;
+	const events: AuditLogEntry[] = page.map((row) => {
+		const entry: AuditLogEntry & { cursorTimestamp?: string } = { ...row };
+		delete entry.cursorTimestamp;
+		return entry;
+	});
 	return { events, nextCursor };
 };
 

@@ -23,6 +23,23 @@ vi.mock('@aws-sdk/client-s3', async (importOriginal) => ({
 }));
 vi.mock('$lib/s3', () => ({ s3Client: { send: s3.send } }));
 
+// Set to make the audit-log steps of the job fail.
+const audit = vi.hoisted(() => ({ error: null as Error | null }));
+vi.mock('$lib/server/audit', async (importOriginal) => {
+	const actual = await importOriginal<typeof import('$lib/server/audit')>();
+	const failable =
+		<Args extends unknown[], Result>(fn: (...args: Args) => Promise<Result>) =>
+		(...args: Args) => {
+			if (audit.error) throw audit.error;
+			return fn(...args);
+		};
+	return {
+		...actual,
+		recordExpiryEvents: failable(actual.recordExpiryEvents),
+		deleteExpiredAuditEvents: failable(actual.deleteExpiredAuditEvents)
+	};
+});
+
 const { GET } = await import('./+server');
 
 const CRON_SECRET = 'test-cron-secret'; // .env.test
@@ -40,6 +57,7 @@ beforeEach(() => {
 	s3.pages = [];
 	s3.listError = null;
 	s3.send.mockClear();
+	audit.error = null;
 });
 
 describe('GET /api/v1/cron: authorization', () => {
@@ -71,6 +89,17 @@ describe('GET /api/v1/cron: retention', () => {
 
 	test('still cleans the database when listing S3 fails, but reports the failure', async () => {
 		s3.listError = new Error('S3 unavailable');
+		const stale = await createSecret({ expiresAt: daysAgo(8) });
+
+		const response = await runCron(`Bearer ${CRON_SECRET}`);
+
+		expect(await secretExists(stale.secretIdHash)).toBe(false);
+		expect(response).toBeInstanceOf(Response);
+		expect((response as Response).status).toBe(500);
+	});
+
+	test('still cleans the database when the audit log steps fail, but reports the failure', async () => {
+		audit.error = new Error('audit_event locked');
 		const stale = await createSecret({ expiresAt: daysAgo(8) });
 
 		const response = await runCron(`Bearer ${CRON_SECRET}`);
