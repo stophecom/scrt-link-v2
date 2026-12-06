@@ -126,6 +126,11 @@
 		};
 	});
 
+	// Follow `frame` when the parent drives it (e.g. a scroll-triggered fan-out).
+	$effect(() => {
+		if (frame !== undefined) t = frame;
+	});
+
 	/** Reads target positions in logical stage coordinates (undoing scale and camera). */
 	function measure() {
 		if (!stageEl || !scale) return;

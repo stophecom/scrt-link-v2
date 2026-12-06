@@ -28,9 +28,18 @@ export const faq = () => [
 	...accountAndBilling()
 ];
 
-export const shortFaq = () =>
-	faq().filter(({ id }) =>
-		['why', 'who', 'how', 'secretTypes', 'security', 'recovery', 'notification', 'save'].includes(
-			id
-		)
-	);
+// FAQ on the home page: what people ask before sharing a first secret.
+// "How does it work" is left out: the how-it-works demo above it answers that.
+export const homeFaq = () => {
+	const byId = (id: string) => faq().find((item) => item.id === id)!;
+	return [
+		byId('why'),
+		{ heading: m.faq_home_types_heading(), body: m.faq_home_types_body() },
+		{ heading: m.faq_encryption_how_heading(), body: m.faq_encryption_how_body() },
+		{ heading: m.faq_text_account_heading(), body: m.faq_text_account_body() },
+		byId('secret-expiration'),
+		byId('recovery'),
+		byId('notification'),
+		byId('save')
+	];
+};
