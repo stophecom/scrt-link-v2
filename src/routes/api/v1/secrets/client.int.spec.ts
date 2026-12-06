@@ -98,7 +98,7 @@ describe('@scrt-link/client against POST /api/v1/secrets', () => {
 
 		const result = await scrtLink(token).createSecret('hello', { host: site.customDomain! });
 
-		expect(result.secretLink).toMatch(new RegExp(`^https://${site.customDomain}/s#`));
+		expect(result.secretLink.startsWith(`https://${site.customDomain}/s#`)).toBe(true);
 		const { row } = await storedSecret(result.secretLink);
 		expect(row.whiteLabelSiteId).toBe(site.id);
 	});

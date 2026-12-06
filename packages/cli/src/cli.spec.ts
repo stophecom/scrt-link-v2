@@ -1,6 +1,7 @@
 import { execFile } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
 
 import { DAY, decryptString, SecretType } from '@scrt-link/core';
@@ -71,9 +72,14 @@ const scrtlink = async (
 ) => {
 	const log = join(dir, `requests-${crypto.randomUUID()}.jsonl`);
 	writeFileSync(log, '');
-	const result = await run(process.execPath, ['--import', stub, cli, ...args], {
+	// Inherit the environment (Windows needs e.g. SystemRoot), minus the API key
+	// variable unless a test sets it.
+	const inherited = { ...process.env };
+	delete inherited.SCRT_LINK_API_KEY;
+	// --import takes a URL; a bare Windows path (C:\…) is rejected.
+	const result = await run(process.execPath, ['--import', pathToFileURL(stub).href, cli, ...args], {
 		env: {
-			PATH: process.env.PATH,
+			...inherited,
 			STUB_LOG: log,
 			STUB_STATUS: String(status),
 			STUB_BODY: JSON.stringify(response),

@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { decryptString, SecretType, sha256Hash } from '@scrt-link/core';
 import { afterAll, afterEach, beforeAll, describe, expect, test, vi } from 'vitest';
@@ -83,17 +83,24 @@ describe('hosted client module bundle', () => {
 	let hosted: typeof import('../../../../../packages/client/src/index');
 
 	beforeAll(async () => {
-		const { scripts } = JSON.parse(readFileSync('package.json', 'utf8'));
+		// Resolved from this file, so the test works from any working directory.
+		const root = fileURLToPath(new URL('../../../../../', import.meta.url));
+		const { scripts } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
 		const command: string = scripts['build-client-module'];
 		const [bin, ...args] = command.split(' ');
 		expect(bin).toBe('esbuild');
 
 		outDir = mkdtempSync(join(tmpdir(), 'client-module-'));
 		const outfile = join(outDir, 'client-module.js');
+		// esbuild's own JS launcher, run with node (node_modules/.bin is a shell
+		// script, `.cmd` on Windows).
 		execFileSync(
-			join('node_modules', '.bin', 'esbuild'),
-			args.map((arg) => (arg.startsWith('--outfile=') ? `--outfile=${outfile}` : arg)),
-			{ stdio: 'pipe' }
+			process.execPath,
+			[
+				join(root, 'node_modules', 'esbuild', 'bin', 'esbuild'),
+				...args.map((arg) => (arg.startsWith('--outfile=') ? `--outfile=${outfile}` : arg))
+			],
+			{ cwd: root, stdio: 'pipe' }
 		);
 
 		bundle = readFileSync(outfile, 'utf8');
