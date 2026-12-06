@@ -1,5 +1,7 @@
 <script lang="ts">
+	import ArrowRight from '@lucide/svelte/icons/arrow-right';
 	import Check from '@lucide/svelte/icons/check';
+	import Gem from '@lucide/svelte/icons/gem';
 	import PartyPopper from '@lucide/svelte/icons/party-popper';
 	import { onMount } from 'svelte';
 	import { superForm, type SuperValidated } from 'sveltekit-superforms';
@@ -13,6 +15,8 @@
 	import * as Form from '$lib/components/ui/form';
 	import Input from '$lib/components/ui/input/input.svelte';
 	import { MembershipRole } from '$lib/data/enums';
+	import { GB } from '$lib/data/units';
+	import { formatBytes } from '$lib/i18n';
 	import { m } from '$lib/paraglide/messages.js';
 	import { localizeHref } from '$lib/paraglide/runtime';
 	import { stripPattern } from '$lib/utils';
@@ -150,6 +154,15 @@
 	const finish = () => {
 		open = false;
 	};
+
+	// Step 3 selling points. Keep these in sync with the paid tiers in `$lib/data/plans.ts`.
+	const premiumUsps = [
+		m.welcome_wizard_premium_usp_files({ limit: formatBytes(100 * GB) }),
+		m.welcome_wizard_premium_usp_read_receipts(),
+		m.welcome_wizard_premium_usp_password(),
+		m.welcome_wizard_premium_usp_expiration(),
+		m.welcome_wizard_premium_usp_branding()
+	];
 </script>
 
 {#if open}
@@ -310,20 +323,42 @@
 					{/if}
 				{:else}
 					<!-- Step 3: promote premium -->
-					<h2 id="welcome-wizard-title" class="mb-2 text-2xl font-bold text-pretty">
+					<h2
+						id="welcome-wizard-title"
+						class="mb-2 flex items-center gap-2 text-2xl font-bold text-pretty"
+					>
+						<Gem class="h-6 w-6 shrink-0" />
 						{m.welcome_wizard_premium_title()}
 					</h2>
-					<p class="text-muted-foreground mb-6 text-pretty">
-						{m.welcome_wizard_premium_benefits()}
+					<p class="text-muted-foreground mb-5 text-pretty">
+						{m.welcome_wizard_premium_intro()}
 					</p>
 
-					<div class="flex items-center justify-between gap-3">
-						<a href={localizeHref('/pricing')} class={buttonVariants({ variant: 'outline' })}>
-							{m.welcome_wizard_view_plans()}
-						</a>
-						<Button type="button" onclick={finish}>
-							{m.welcome_wizard_done()}
+					<ul class="mb-5 space-y-2.5">
+						{#each premiumUsps as usp (usp)}
+							<li class="flex items-start gap-2.5">
+								<span
+									class="bg-success/15 text-success mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full"
+								>
+									<Check class="h-3.5 w-3.5" strokeWidth={3} />
+								</span>
+								<span class="text-pretty">{usp}</span>
+							</li>
+						{/each}
+					</ul>
+
+					<p class="text-muted-foreground mb-6 text-sm">
+						{m.welcome_wizard_premium_trial()}
+					</p>
+
+					<div class="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
+						<Button type="button" variant="outline" onclick={finish}>
+							{m.welcome_wizard_no_thanks()}
 						</Button>
+						<a href={localizeHref('/pricing')} onclick={finish} class="{buttonVariants()} gap-1.5">
+							{m.welcome_wizard_view_plans()}
+							<ArrowRight class="h-4 w-4" />
+						</a>
 					</div>
 				{/if}
 			</div>
