@@ -13,12 +13,12 @@ import { getWhiteLabelSiteByHost } from '$lib/server/whiteLabelSite';
 const guards = import.meta.glob('./routes/**/-guard.*');
 export const handleGuards = createGuardHook(guards);
 
-const handleAuth: Handle = async ({ event, resolve }) => {
+export const handleAuth: Handle = async ({ event, resolve }) => {
 	const sessionToken = event.cookies.get(auth.sessionCookieName);
 	if (!sessionToken) {
 		event.locals.user = null;
 		event.locals.session = null;
-		event.locals.effectiveTier = TierOptions.CONFIDENTIAL;
+		event.locals.effectiveTier = null;
 		return resolve(event);
 	}
 
@@ -33,7 +33,7 @@ const handleAuth: Handle = async ({ event, resolve }) => {
 	event.locals.session = session;
 	event.locals.effectiveTier = user
 		? await getEffectiveTierForUser(user.id, user.subscriptionTier ?? TierOptions.CONFIDENTIAL)
-		: TierOptions.CONFIDENTIAL;
+		: null;
 
 	return resolve(event);
 };
