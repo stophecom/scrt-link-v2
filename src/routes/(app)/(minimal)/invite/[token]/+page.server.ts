@@ -2,8 +2,10 @@ import { sha256Hash } from '@scrt-link/core';
 import { error } from '@sveltejs/kit';
 import { eq } from 'drizzle-orm';
 
+import { AuditAction } from '$lib/data/audit';
 import { InviteStatus } from '$lib/data/enums.js';
 import { redirectLocalized } from '$lib/i18n';
+import { auditRequestContext, tryRecordAuditEvent } from '$lib/server/audit';
 import * as auth from '$lib/server/auth';
 import { db } from '$lib/server/db/index.js';
 import { invite, membership, organization } from '$lib/server/db/schema.js';
@@ -85,6 +87,15 @@ export const actions: Actions = {
 					role: existingInvite.membershipRole
 				});
 				syncOrgSeatCount(existingInvite.organizationId).catch(console.error);
+
+				await tryRecordAuditEvent({
+					organizationId: existingInvite.organizationId,
+					action: AuditAction.MEMBER_JOINED,
+					actor: { type: 'user', userId: result.userId, email: existingInvite.email },
+					target: { type: 'member', id: result.userId, label: existingInvite.email },
+					context: auditRequestContext(event),
+					metadata: { role: existingInvite.membershipRole }
+				});
 			}
 
 			await db.delete(invite).where(eq(invite.id, existingInvite.id));

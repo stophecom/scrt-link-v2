@@ -11,6 +11,7 @@ import { PUBLIC_S3_BUCKET } from '$env/static/public';
 import { SECRET_REQUEST_RETENTION_PERIOD_IN_DAYS } from '$lib/client/constants';
 import { FILE_RETENTION_PERIOD_IN_DAYS } from '$lib/constants';
 import { s3Client } from '$lib/s3';
+import { deleteExpiredAuditEvents, recordExpiryEvents } from '$lib/server/audit';
 import { db } from '$lib/server/db';
 import {
 	apiKey,
@@ -90,6 +91,22 @@ export const GET: RequestHandler = async ({ request }) => {
 		console.error('Cron: File cleanup failed.', e);
 	}
 
+	// Audit log: record expiries before the expired rows are deleted below, then
+	// drop events past their plan's retention. Like the file cleanup, a failure
+	// here must not skip the secret deletion that follows.
+	let auditError: unknown = null;
+	try {
+		const expiryEvents = await recordExpiryEvents();
+		console.log(
+			`Cron: Recorded ${expiryEvents.secrets} secret and ${expiryEvents.secretRequests} secret request expiry events.`
+		);
+		const deletedAuditEvents = await deleteExpiredAuditEvents();
+		console.log(`Cron: Deleted ${deletedAuditEvents} audit events past retention.`);
+	} catch (e) {
+		auditError = e;
+		console.error('Cron: Audit log maintenance failed.', e);
+	}
+
 	// Delete secrets that have been retrieved older than 7 days
 	const deleteRetrievedSecretsBeforeDate = subtractDays(new Date(), 7);
 	const deleteExpiredSecretsBeforeDate = subtractDays(new Date(), 7);
@@ -161,5 +178,6 @@ export const GET: RequestHandler = async ({ request }) => {
 		`Cron: Deleted ${deletedRateLimitEntries.length} expired entries from the rate limit database.`
 	);
 
-	return json({ success: !fileCleanupError }, { status: fileCleanupError ? 500 : 200 });
+	const failed = Boolean(fileCleanupError || auditError);
+	return json({ success: !failed }, { status: failed ? 500 : 200 });
 };

@@ -4,8 +4,10 @@ import { fail, message, superValidate } from 'sveltekit-superforms';
 import { zod4 } from 'sveltekit-superforms/adapters';
 
 import { verifyPassword } from '$lib/crypto';
+import { AuditAction } from '$lib/data/audit';
 import { m } from '$lib/paraglide/messages.js';
 import { isSecretServedFrom } from '$lib/secret-policy';
+import { type AuditEventInput, auditRequestContext, tryRecordAuditEvent } from '$lib/server/audit';
 import { db } from '$lib/server/db';
 import { secret as secretSchema, user as userSchema, userSettings } from '$lib/server/db/schema';
 import { devLog } from '$lib/server/logger';
@@ -56,6 +58,25 @@ export const actions: Actions = {
 
 		const { passwordHash, meta, content, expiresAt, userId, receiptId, retrievedAt } =
 			result.secret;
+
+		// Recipients are anonymous: by default only their country is recorded (plus
+		// IP and user agent where the org opted in, see recordAuditEvents).
+		const organizationId = result.secret.organizationId;
+		const recordRecipientEvent = (
+			action: AuditEventInput['action'],
+			metadata?: Record<string, unknown>
+		) =>
+			organizationId
+				? tryRecordAuditEvent({
+						organizationId,
+						action,
+						actor: { type: 'anonymous' },
+						target: { type: 'secret', id: receiptId },
+						whiteLabelSiteId: result.secret.whiteLabelSiteId,
+						context: { ...auditRequestContext(event), client: null },
+						metadata
+					})
+				: Promise.resolve();
 
 		// Secret already definitively exhausted (retrievedAt is immutable once set).
 		if (retrievedAt !== null) {
@@ -123,6 +144,10 @@ export const actions: Actions = {
 
 			if (!(await verifyPassword(password, passwordHash))) {
 				const attemptsLeft = MAX_PASSWORD_ATTEMPTS - claimed.passwordAttempts;
+				await recordRecipientEvent(
+					attemptsLeft > 0 ? AuditAction.SECRET_PASSWORD_FAILED : AuditAction.SECRET_LOCKED,
+					{ attemptsLeft }
+				);
 				return message(
 					form,
 					attemptsLeft > 0
@@ -179,6 +204,12 @@ export const actions: Actions = {
 
 		const newViewCount = updated.viewCount;
 		const isLastView = updated.viewCount >= updated.viewLimit;
+
+		await recordRecipientEvent(AuditAction.SECRET_VIEWED, {
+			view: newViewCount,
+			viewLimit: updated.viewLimit,
+			final: isLastView
+		});
 
 		// Read receipts — sent after the successful DB update.
 		if (userId) {

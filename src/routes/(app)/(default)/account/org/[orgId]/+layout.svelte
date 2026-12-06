@@ -50,7 +50,7 @@
 					},
 					{
 						href: localizeHref(`/account/org/${orgId}/logs`),
-						label: m.flat_warm_logs_tab(),
+						label: m.audit_tab(),
 						icon: Activity,
 						exact: false
 					}

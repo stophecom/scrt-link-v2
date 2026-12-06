@@ -22,7 +22,8 @@ const defaultLimits = {
 	readReceiptsAllowed: false,
 	expirationOptions: [] as number[],
 	whiteLabel: false,
-	maxViewLimit: 1
+	maxViewLimit: 1,
+	auditLogRetentionDays: 0
 };
 
 export const plans = () => [
@@ -51,7 +52,8 @@ export const plans = () => [
 			readReceiptsAllowed: false,
 			expirationOptions: [],
 			whiteLabel: false,
-			maxViewLimit: 1
+			maxViewLimit: 1,
+			auditLogRetentionDays: 0
 		}
 	},
 	{
@@ -81,7 +83,8 @@ export const plans = () => [
 			readReceiptsAllowed: true,
 			expirationOptions: expiresInOptions,
 			whiteLabel: false,
-			maxViewLimit: 1000
+			maxViewLimit: 1000,
+			auditLogRetentionDays: 0
 		}
 	},
 	{
@@ -109,7 +112,8 @@ export const plans = () => [
 			readReceiptsAllowed: true,
 			expirationOptions: expiresInOptionsExtended,
 			whiteLabel: false,
-			maxViewLimit: 1000
+			maxViewLimit: 1000,
+			auditLogRetentionDays: 0
 		}
 	},
 	{
@@ -124,6 +128,7 @@ export const plans = () => [
 			{ label: m.lucky_plain_deer_race(), tooltip: m.lean_secret_team_note() },
 			{ label: m.flat_warm_membership_roles() },
 			{ label: m.open_bold_access_pair() },
+			{ label: m.audit_plan_feature_service() },
 			{ label: m.active_mellow_swan_list({ amount: 7 }) },
 			{ label: m.tired_new_mantis_buy() }
 		],
@@ -139,7 +144,8 @@ export const plans = () => [
 			readReceiptsAllowed: true,
 			expirationOptions: expiresInOptions,
 			whiteLabel: true,
-			maxViewLimit: 1000
+			maxViewLimit: 1000,
+			auditLogRetentionDays: 90
 		}
 	},
 	{
@@ -151,7 +157,7 @@ export const plans = () => [
 		contents: [
 			{ label: m.muddy_any_tapir_roar(), tooltip: m.keen_top_team_note() },
 			{ label: m.active_mellow_swan_list({ amount: 30 }) },
-			{ label: m.bold_stat_log_feat() },
+			{ label: m.audit_plan_feature_top_service() },
 			{ label: m.inner_fun_mink_push() },
 			{ label: m.still_busy_starfish_dare() }
 		],
@@ -167,7 +173,8 @@ export const plans = () => [
 			readReceiptsAllowed: true,
 			expirationOptions: expiresInOptionsExtended,
 			whiteLabel: true,
-			maxViewLimit: 1000
+			maxViewLimit: 1000,
+			auditLogRetentionDays: 365
 		}
 	},
 	{
@@ -220,6 +227,9 @@ const TIER_AXES: Record<TierOptions, { level: number; service: boolean }> = {
 	[TierOptions.SECRET_SERVICE]: { level: 1, service: true },
 	[TierOptions.TOP_SECRET_SERVICE]: { level: 2, service: true }
 };
+
+/** The personal feature level a tier grants (0 = Confidential … 2 = Top Secret). */
+export const tierLevel = (tier: TierOptions) => TIER_AXES[tier].level;
 
 export const combineTiers = (a: TierOptions, b: TierOptions): TierOptions => {
 	const level = Math.max(TIER_AXES[a].level, TIER_AXES[b].level);

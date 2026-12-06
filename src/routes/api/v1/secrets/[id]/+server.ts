@@ -2,8 +2,10 @@ import type { RequestHandler } from '@sveltejs/kit';
 import { error, json } from '@sveltejs/kit';
 import { eq } from 'drizzle-orm';
 
+import { AuditAction } from '$lib/data/audit';
 import { m } from '$lib/paraglide/messages.js';
 import { isSecretServedFrom } from '$lib/secret-policy';
+import { auditRequestContext, tryRecordAuditEvent } from '$lib/server/audit';
 import { db } from '$lib/server/db';
 import { secret } from '$lib/server/db/schema';
 
@@ -48,7 +50,8 @@ export const POST: RequestHandler = async ({ params, locals }) => {
 };
 
 // Only available for users with account
-export const DELETE: RequestHandler = async ({ params, locals }) => {
+export const DELETE: RequestHandler = async (event) => {
+	const { params, locals } = event;
 	// Using receipt id
 	const secretReceiptId = params.id;
 
@@ -76,6 +79,17 @@ export const DELETE: RequestHandler = async ({ params, locals }) => {
 			.update(secret)
 			.set({ retrievedAt: new Date(), meta: null, content: null })
 			.where(eq(secret.receiptId, secretReceiptId));
+
+		if (result.organizationId) {
+			await tryRecordAuditEvent({
+				organizationId: result.organizationId,
+				action: AuditAction.SECRET_DELETED,
+				actor: { type: 'user', userId: locals.user.id, email: locals.user.email },
+				target: { type: 'secret', id: secretReceiptId },
+				whiteLabelSiteId: result.whiteLabelSiteId,
+				context: auditRequestContext(event)
+			});
+		}
 
 		return json({ message: m.petty_alive_albatross_stir() });
 	} catch (e) {

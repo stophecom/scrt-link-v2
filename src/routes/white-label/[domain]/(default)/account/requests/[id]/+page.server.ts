@@ -2,6 +2,7 @@ import { type Actions, error, fail } from '@sveltejs/kit';
 
 import { redirectLocalized } from '$lib/i18n';
 import { m } from '$lib/paraglide/messages';
+import { signedInAudit } from '$lib/server/audit';
 import {
 	deleteSecretRequest,
 	getRequestById,
@@ -68,7 +69,7 @@ export const actions: Actions = {
 			return fail(400, { error: 'Missing request ID' });
 		}
 
-		await markRequestViewed(event.params.id, user.id);
+		await markRequestViewed(event.params.id, user.id, signedInAudit(event));
 
 		return { success: true };
 	},
@@ -85,7 +86,7 @@ export const actions: Actions = {
 			return fail(400, { error: 'Missing request ID' });
 		}
 
-		const result = await deleteSecretRequest(event.params.id, user.id);
+		const result = await deleteSecretRequest(event.params.id, user.id, signedInAudit(event));
 		if (!result) {
 			return fail(404, { error: 'Request not found' });
 		}
