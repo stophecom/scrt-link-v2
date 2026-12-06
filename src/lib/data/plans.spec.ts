@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 
-import { TierOptions } from './enums';
+import { SecretType, TierOptions } from './enums';
 import { combineTiers, getUserPlanLimits } from './plans';
 
 const tiers = Object.values(TierOptions);
@@ -42,5 +42,12 @@ describe('combineTiers', () => {
 
 	test('is the identity for the free tier', () => {
 		for (const tier of tiers) expect(combineTiers(tier, TierOptions.CONFIDENTIAL)).toBe(tier);
+	});
+});
+
+describe('getUserPlanLimits', () => {
+	// Neogram is free: anonymous visitors (no tier) and every plan, the free one included.
+	test.each([null, ...tiers])('%s allows Neogram', (tier) => {
+		expect(getUserPlanLimits(tier)[SecretType.NEOGRAM]).toBe(true);
 	});
 });

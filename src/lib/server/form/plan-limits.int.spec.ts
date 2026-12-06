@@ -2,7 +2,7 @@ import { exportPublicKey, generateKeyPair, sha256Hash } from '@scrt-link/core';
 import { eq } from 'drizzle-orm';
 import { describe, expect, test, vi } from 'vitest';
 
-import { ReadReceiptOptions, TierOptions } from '$lib/data/enums';
+import { ReadReceiptOptions, SecretType, TierOptions } from '$lib/data/enums';
 import { defaultExpiresIn } from '$lib/data/secretSettings';
 import { DAY } from '$lib/data/units';
 import { db } from '$lib/server/db';
@@ -40,6 +40,40 @@ const post = async (tier: TierOptions, superform: Record<string, string | number
 const secretCount = async () => (await db.select().from(secret)).length;
 
 describe('postSecret: plan limits are enforced on the server', () => {
+	// Signed-out visitors get the anonymous limits the create form shows them,
+	// not the free account's: the hook sets no tier for them.
+	const postAnonymously = async (superform: Record<string, string | number>) =>
+		(await invoke(postSecret, {
+			superform,
+			locals: { user: null, effectiveTier: null }
+		})) as { status?: number };
+
+	test('an anonymous visitor can create a Neogram', async () => {
+		const result = await postAnonymously(await secretForm({ secretType: SecretType.NEOGRAM }));
+
+		expect(result.status).toBeUndefined();
+		expect(await secretCount()).toBe(1);
+	});
+
+	test('an anonymous visitor cannot create a redirect', async () => {
+		const result = await postAnonymously(await secretForm({ secretType: SecretType.REDIRECT }));
+
+		expect(result.status).toBe(403);
+		expect(await secretCount()).toBe(0);
+	});
+
+	test('a free account can create a Neogram and a redirect', async () => {
+		expect(
+			(await post(TierOptions.CONFIDENTIAL, await secretForm({ secretType: SecretType.NEOGRAM })))
+				.status
+		).toBeUndefined();
+		expect(
+			(await post(TierOptions.CONFIDENTIAL, await secretForm({ secretType: SecretType.REDIRECT })))
+				.status
+		).toBeUndefined();
+		expect(await secretCount()).toBe(2);
+	});
+
 	test('a free account can create a secret with the default options', async () => {
 		const result = await post(TierOptions.CONFIDENTIAL, await secretForm());
 

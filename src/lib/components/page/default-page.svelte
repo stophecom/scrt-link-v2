@@ -2,7 +2,6 @@
 	import type { Snippet } from 'svelte';
 	import type { SvelteHTMLElements } from 'svelte/elements';
 
-	import Logo from '$lib/assets/images/logo.svg?component';
 	import { cn } from '$lib/client/utils';
 	import Alert from '$lib/components/ui/alert/alert.svelte';
 	import { Container } from '$lib/components/ui/container';
@@ -10,6 +9,7 @@
 	import { getLocale, localizeHref } from '$lib/paraglide/runtime';
 
 	import { emailSupport } from '../../data/app';
+	import AnimatedLogo from '../blocks/animated-logo.svelte';
 	import PageLead from '../blocks/page-lead.svelte';
 	import PageTitle from '../blocks/page-title.svelte';
 	import PageWrapper from '../blocks/page-wrapper.svelte';
@@ -36,6 +36,9 @@
 		wide,
 		...rest
 	}: Props & SvelteHTMLElements['div'] = $props();
+
+	// Animate the logo flame while the home link is hovered or focused.
+	let logoActive = $state(false);
 </script>
 
 <PageWrapper
@@ -48,8 +51,15 @@
 >
 	<Container variant={wide ? 'wide' : 'default'}>
 		<div>
-			<a class="inline-flex" href={localizeHref('/')}>
-				<Logo class="h-28 w-28 md:h-32 md:w-32" />
+			<a
+				class="inline-flex"
+				href={localizeHref('/')}
+				onmouseenter={() => (logoActive = true)}
+				onmouseleave={() => (logoActive = false)}
+				onfocus={() => (logoActive = true)}
+				onblur={() => (logoActive = false)}
+			>
+				<AnimatedLogo class="h-28 w-28 md:h-32 md:w-32" active={logoActive} sparkScale={2} />
 			</a>
 		</div>
 
