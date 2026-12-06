@@ -40,6 +40,15 @@ vi.mock('$lib/server/audit', async (importOriginal) => {
 	};
 });
 
+// Set to make the nightly CRM sync fail.
+const crm = vi.hoisted(() => ({ error: null as Error | null, sync: vi.fn() }));
+vi.mock('$lib/server/crm', () => ({
+	syncAllContacts: crm.sync.mockImplementation(async () => {
+		if (crm.error) throw crm.error;
+		return 0;
+	})
+}));
+
 const { GET } = await import('./+server');
 
 const CRON_SECRET = 'test-cron-secret'; // .env.test
@@ -58,6 +67,8 @@ beforeEach(() => {
 	s3.listError = null;
 	s3.send.mockClear();
 	audit.error = null;
+	crm.error = null;
+	crm.sync.mockClear();
 });
 
 describe('GET /api/v1/cron: authorization', () => {
@@ -95,6 +106,17 @@ describe('GET /api/v1/cron: retention', () => {
 
 		expect(await secretExists(stale.secretIdHash)).toBe(false);
 		expect(response).toBeInstanceOf(Response);
+		expect((response as Response).status).toBe(500);
+	});
+
+	test('syncs all CRM contacts; a CRM failure still cleans the database but is reported', async () => {
+		crm.error = new Error('Brevo is down');
+		const stale = await createSecret({ expiresAt: daysAgo(8) });
+
+		const response = await runCron(`Bearer ${CRON_SECRET}`);
+
+		expect(crm.sync).toHaveBeenCalledTimes(1);
+		expect(await secretExists(stale.secretIdHash)).toBe(false);
 		expect((response as Response).status).toBe(500);
 	});
 

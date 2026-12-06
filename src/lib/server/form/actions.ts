@@ -1769,9 +1769,10 @@ export const confirmEmailChange: Action = async (event) => {
 		console.error('Failed to sync org Stripe customer emails.', e);
 	}
 
-	// The CRM keys contacts by email: drop the old one, create the new one.
-	await deleteContact(oldEmail);
+	// The contact is matched by user id, so this moves it to the new address.
+	// Then drop any contact still on the old address (one added by email only).
 	await syncContact(user.id);
+	await deleteContact(oldEmail);
 
 	return message(form, {
 		status: 'success',

@@ -10,6 +10,7 @@ import { makeEvent } from '$test/integration/event';
 import { createOrganization, createUser, createWhiteLabelSite } from '$test/integration/factories';
 
 const crm = vi.hoisted(() => ({
+	configured: true,
 	upsert: vi.fn<(contact: CrmContact) => Promise<void>>(async () => {}),
 	delete: vi.fn(async () => {}),
 	import: vi.fn<(contacts: CrmContact[]) => Promise<void>>(async () => {}),
@@ -18,16 +19,17 @@ const crm = vi.hoisted(() => ({
 vi.mock('$lib/server/email', () => ({ getAudiences: () => crm }));
 
 const {
-	backfillContacts,
 	buildContactAttributes,
 	isWorkEmail,
 	loadContactSources,
+	syncAllContacts,
 	syncContact,
 	syncContactOnMilestone
 } = await import('./crm');
 
 beforeEach(() => {
-	for (const fn of Object.values(crm)) fn.mockClear();
+	crm.configured = true;
+	for (const fn of [crm.upsert, crm.delete, crm.import, crm.defineAttributes]) fn.mockClear();
 	crm.upsert.mockImplementation(async () => {});
 });
 
@@ -184,15 +186,24 @@ describe('crm: sync', () => {
 		expect(crm.upsert).toHaveBeenCalledTimes(2);
 	});
 
-	test('the backfill defines the attributes and imports every user', async () => {
+	test('the nightly sync defines the attributes and imports every user', async () => {
 		const first = await createUser();
 		const second = await createUser();
 
-		expect(await backfillContacts()).toBe(2);
+		expect(await syncAllContacts()).toBe(2);
 		expect(crm.defineAttributes).toHaveBeenCalledWith(
 			expect.arrayContaining([{ name: 'ORG_PLAN', type: 'text' }])
 		);
 		const imported = crm.import.mock.calls.flatMap(([contacts]) => contacts.map((c) => c.email));
 		expect(imported.sort()).toEqual([first.email, second.email].sort());
+	});
+
+	test('the nightly sync does nothing where the CRM is not set up', async () => {
+		await createUser();
+		crm.configured = false;
+
+		expect(await syncAllContacts()).toBe(0);
+		expect(crm.defineAttributes).not.toHaveBeenCalled();
+		expect(crm.import).not.toHaveBeenCalled();
 	});
 });

@@ -42,6 +42,10 @@ const chunk = <T>(items: T[], size: number) =>
 const isStatus = (error: unknown, ...statuses: number[]) =>
 	error instanceof BrevoError && statuses.includes(error.statusCode ?? 0);
 
+// Live syncs run inside sign-in, webhooks and form actions: fail fast instead of
+// the SDK default (60s timeout, 2 retries). The nightly sync repairs what fails.
+const LIVE = { timeoutInSeconds: 5, maxRetries: 0 };
+
 export const brevoProvider: EmailProvider = {
 	async send({ to, subject, html, replyTo }) {
 		try {
@@ -58,28 +62,50 @@ export const brevoProvider: EmailProvider = {
 	},
 
 	audiences: {
+		configured: usersListId !== undefined,
+
 		async upsert(contact) {
 			if (!usersListId) return;
-			// updateEnabled updates the contact when it already exists.
-			await brevo.contacts.createContact({
-				email: contact.email,
-				ext_id: contact.externalId,
-				attributes: definedAttributes(contact.attributes),
-				listIds: listsFor(contact),
-				updateEnabled: true
-			});
-			if (!contact.newsletter && newsletterListId) {
-				await brevo.contacts.updateContact({
-					identifier: contact.email,
-					unlinkListIds: [newsletterListId]
-				});
+			const attributes = definedAttributes(contact.attributes);
+			const listIds = listsFor(contact);
+			const unlinkListIds = !contact.newsletter && newsletterListId ? [newsletterListId] : [];
+			try {
+				// Match by our user id, so an email change updates the same contact.
+				await brevo.contacts.updateContact(
+					{
+						identifier: contact.externalId,
+						identifierType: 'ext_id',
+						attributes: { ...attributes, EMAIL: contact.email },
+						listIds,
+						...(unlinkListIds.length ? { unlinkListIds } : {})
+					},
+					LIVE
+				);
+				return;
+			} catch (error) {
+				if (!isStatus(error, 404)) throw error;
+			}
+			// Not linked to our id yet (new user, or a contact added by email only):
+			// update by email or create, and link it.
+			await brevo.contacts.createContact(
+				{
+					email: contact.email,
+					ext_id: contact.externalId,
+					attributes,
+					listIds,
+					updateEnabled: true
+				},
+				LIVE
+			);
+			if (unlinkListIds.length) {
+				await brevo.contacts.updateContact({ identifier: contact.email, unlinkListIds }, LIVE);
 			}
 		},
 
 		async delete(email) {
 			if (!usersListId) return;
 			try {
-				await brevo.contacts.deleteContact({ identifier: email });
+				await brevo.contacts.deleteContact({ identifier: email }, LIVE);
 			} catch (error) {
 				if (!isStatus(error, 404)) throw error;
 			}
@@ -122,17 +148,17 @@ export const brevoProvider: EmailProvider = {
 		},
 
 		async defineAttributes(attributes) {
+			if (!usersListId) return;
+			const existing = new Set(
+				(await brevo.contacts.getAttributes()).attributes.map((attribute) => attribute.name)
+			);
 			for (const { name, type } of attributes) {
-				try {
-					await brevo.contacts.createAttribute({
-						attributeCategory: 'normal',
-						attributeName: name,
-						type
-					});
-				} catch (error) {
-					// 400: the attribute already exists.
-					if (!isStatus(error, 400)) throw error;
-				}
+				if (existing.has(name)) continue;
+				await brevo.contacts.createAttribute({
+					attributeCategory: 'normal',
+					attributeName: name,
+					type
+				});
 			}
 		}
 	}

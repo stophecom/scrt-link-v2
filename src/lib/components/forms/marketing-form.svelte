@@ -21,6 +21,8 @@
 		dataType: 'json',
 		applyAction: false,
 		invalidateAll: false,
+		// Keep the toggled value after saving (superforms resets to the loaded value by default).
+		resetForm: false,
 		onChange: () => {
 			form.submit();
 		},

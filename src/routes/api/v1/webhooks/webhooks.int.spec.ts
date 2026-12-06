@@ -30,6 +30,7 @@ vi.mock('$lib/server/transactional-email', () => ({
 	sendSubscriptionTrialStartEmail: mail.trialStart
 }));
 const crm = vi.hoisted(() => ({
+	configured: true,
 	upsert: vi.fn<(contact: CrmContact) => Promise<void>>(async () => {}),
 	delete: vi.fn(async () => {}),
 	import: vi.fn(async () => {}),

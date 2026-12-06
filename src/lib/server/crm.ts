@@ -264,16 +264,27 @@ export const loadContactSources = async (userIds: string[]): Promise<ContactSour
 	});
 };
 
+const SYNC_CONCURRENCY = 5;
+
 const logFailure = (what: string, error: unknown) =>
 	console.error(`[crm] ${what} failed`, error instanceof Error ? error.message : error);
 
 /** Pushes the users' current state to the CRM. Never throws. */
 export const syncContacts = async (userIds: string[]) => {
 	const audiences = getAudiences();
-	if (!audiences || userIds.length === 0) return;
+	// Not set up here (e.g. no list id): skip the queries, and don't log a sync that didn't happen.
+	if (!audiences?.configured || userIds.length === 0) return;
 	try {
 		const sources = await loadContactSources(userIds);
-		await Promise.all(sources.map((source) => audiences.upsert(toCrmContact(source))));
+		// A few at a time: an org-wide sync must not burst into Brevo's rate limit.
+		for (let i = 0; i < sources.length; i += SYNC_CONCURRENCY) {
+			await Promise.all(
+				sources
+					.slice(i, i + SYNC_CONCURRENCY)
+					.map((source) => audiences.upsert(toCrmContact(source)))
+			);
+		}
+		if (sources.length) console.log(`[crm] synced ${sources.length} contact(s)`);
 	} catch (error) {
 		logFailure('contact sync', error);
 	}
@@ -339,21 +350,23 @@ export const defineContactAttributes = async () => {
 	);
 };
 
-const BACKFILL_BATCH = 1000;
+const SYNC_ALL_BATCH = 1000;
 
 /**
  * Imports every user into the CRM: defines the attributes, then imports in batches.
- * Throws on the first failed batch so the caller sees it. Returns the number imported.
+ * Runs nightly (cron): the first run fills the CRM, later runs repair whatever the
+ * live syncs missed (failed calls, API usage, seats after an account deletion).
+ * Throws on the first failed batch. Returns the number of contacts sent.
  */
-export const backfillContacts = async () => {
+export const syncAllContacts = async () => {
 	const audiences = getAudiences();
-	if (!audiences) return 0;
+	if (!audiences?.configured) return 0;
 	await defineContactAttributes();
 
 	const ids = (await db.select({ id: user.id }).from(user).orderBy(user.id)).map((row) => row.id);
 	let imported = 0;
-	for (let i = 0; i < ids.length; i += BACKFILL_BATCH) {
-		const sources = await loadContactSources(ids.slice(i, i + BACKFILL_BATCH));
+	for (let i = 0; i < ids.length; i += SYNC_ALL_BATCH) {
+		const sources = await loadContactSources(ids.slice(i, i + SYNC_ALL_BATCH));
 		await audiences.import(sources.map(toCrmContact));
 		imported += sources.length;
 	}

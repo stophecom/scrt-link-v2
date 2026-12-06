@@ -7,6 +7,7 @@ import { SecretType, TierOptions } from '$lib/data/enums';
 import { getUserPlanLimits } from '$lib/data/plans';
 import { exceededSecretOptionLimit, isSecretTypeAllowed } from '$lib/secret-policy';
 import { auditRequestContext, resolveAuditOrganizationId } from '$lib/server/audit';
+import { syncContactOnMilestone } from '$lib/server/crm';
 import { db } from '$lib/server/db';
 import { apiKey } from '$lib/server/db/schema';
 import { user } from '$lib/server/db/schema';
@@ -206,6 +207,7 @@ export const POST: RequestHandler = async (event) => {
 				source: 'api'
 			}
 		});
+		await syncContactOnMilestone(userId);
 		return jsonWithCors({ receiptId, expiresIn, expiresAt, viewLimit: validation.data.viewLimit });
 	} catch (error) {
 		console.error(error);

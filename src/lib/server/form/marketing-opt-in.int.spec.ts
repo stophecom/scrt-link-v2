@@ -8,6 +8,7 @@ import { invoke } from '$test/integration/event';
 import { createUser, sessionUser, type User } from '$test/integration/factories';
 
 const crm = vi.hoisted(() => ({
+	configured: true,
 	upsert: vi.fn<(contact: CrmContact) => Promise<void>>(async () => {}),
 	delete: vi.fn(async () => {}),
 	import: vi.fn(async () => {}),
