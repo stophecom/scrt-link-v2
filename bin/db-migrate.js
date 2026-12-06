@@ -13,7 +13,6 @@
 
 import fs from 'node:fs';
 
-import { sql } from 'drizzle-orm';
 import { readMigrationFiles } from 'drizzle-orm/migrator';
 import { drizzle } from 'drizzle-orm/postgres-js';
 import { migrate } from 'drizzle-orm/postgres-js/migrator';
@@ -38,8 +37,9 @@ if (process.env.VERCEL) {
 
 if (fs.existsSync('.env') && !process.env.VERCEL) process.loadEnvFile('.env');
 
-// DDL should not go through a transaction-mode pooler (Neon's pooled URL): prefer the
-// direct connection when the Neon integration provides one.
+// Prefer a direct (unpooled) connection. Through a transaction-mode pooler (PgBouncer),
+// the session-level advisory lock below stays on the pooler's server connection after
+// this script disconnects, and later runs wait until the pooler closes that connection.
 const url =
 	process.env.POSTGRES_URL_NON_POOLING ||
 	process.env.POSTGRES_DATABASE_URL_UNPOOLED ||
@@ -49,6 +49,10 @@ if (!url) {
 	console.error('[db-migrate] POSTGRES_URL is not set');
 	process.exit(1);
 }
+
+// How long to wait for another migration run (e.g. a concurrent dev + production build).
+const LOCK_WAIT_MS = 120_000;
+const LOCK_POLL_MS = 2_000;
 
 const client = postgres(url, { max: 1, onnotice: () => {}, connect_timeout: 15 });
 const db = drizzle({ client });
@@ -111,11 +115,61 @@ async function assertNoDeletedMigrations() {
 	);
 }
 
+/** Sessions holding LOCK_ID (a bigint key: classid = high 32 bits, objid = low 32 bits). */
+async function lockHolders() {
+	return client`
+		select l.pid, a.application_name as "app", a.client_addr::text as "addr",
+			a.backend_start::text as "since"
+		from pg_locks l left join pg_stat_activity a using (pid)
+		where l.locktype = 'advisory' and l.granted and l.objsubid = 1
+			and ((l.classid::bigint << 32) | l.objid::bigint) = ${LOCK_ID}`;
+}
+
+/**
+ * Takes the migration lock, waiting up to LOCK_WAIT_MS for another run to finish. Fails
+ * instead of hanging the build when the lock is held for longer, e.g. by a session left
+ * behind on a pooler.
+ */
+async function acquireLock() {
+	const deadline = Date.now() + LOCK_WAIT_MS;
+	let waiting = false;
+	for (;;) {
+		const [{ locked }] = await client`select pg_try_advisory_lock(${LOCK_ID}) as locked`;
+		if (locked) {
+			if (waiting) console.log('[db-migrate] Lock acquired');
+			return;
+		}
+		if (Date.now() >= deadline) {
+			// Without the pg_read_all_stats role, details of other users' sessions read as null.
+			const holders = await lockHolders().catch(() => []);
+			const who = holders
+				.map(
+					(h) =>
+						`pid ${h.pid} (${h.app || 'unknown app'}, ${h.addr ?? 'unknown address'}, ` +
+						`connected ${h.since ?? 'at an unknown time'})`
+				)
+				.join('; ');
+			throw new Error(
+				`Migration lock still held after ${LOCK_WAIT_MS / 1000}s by ${who || 'an unknown session'}. ` +
+					'If no other migration is running, end that session with ' +
+					'`select pg_terminate_backend(<pid>)` and redeploy.'
+			);
+		}
+		if (!waiting) {
+			console.log('[db-migrate] Waiting for the migration lock held by another session...');
+			waiting = true;
+		}
+		await new Promise((resolve) => setTimeout(resolve, LOCK_POLL_MS));
+	}
+}
+
+let locked = false;
 try {
 	const { host, pathname } = new URL(url);
 	console.log(`[db-migrate] Target ${host}${pathname}`);
 
-	await db.execute(sql`select pg_advisory_lock(${LOCK_ID})`);
+	await acquireLock();
+	locked = true;
 	await baselineIfNeeded();
 	await assertNoDeletedMigrations();
 	const before = await appliedCount().catch(() => 0);
@@ -136,5 +190,7 @@ try {
 	console.error('[db-migrate] Failed:', e instanceof Error ? e.message : e);
 	process.exitCode = 1;
 } finally {
+	// Release explicitly rather than relying on the session ending with the connection.
+	if (locked) await client`select pg_advisory_unlock(${LOCK_ID})`.catch(() => {});
 	await client.end();
 }
