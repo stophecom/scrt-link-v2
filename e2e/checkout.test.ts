@@ -50,12 +50,20 @@ test('a personal plan opens Stripe Checkout in test mode', async ({ page }) => {
 	await page.goto('/pricing');
 	await page.waitForLoadState('networkidle');
 
+	// The e2e account is shared: if it already subscribes (on any plan), the
+	// page offers plan changes or shows the plan as active, not a checkout.
+	test.skip(
+		(await page.getByTestId('personal-subscription-info').count()) > 0,
+		'The e2e account already has a subscription; checkout is for new subscribers.'
+	);
+
 	const selectPlan = page.getByTestId('select-plan-Secret');
 	await expect(selectPlan).toBeVisible();
 	const checkoutRequest = page.waitForRequest('**/api/v1/plans/checkout');
 	await selectPlan.click();
 
 	const request = await checkoutRequest;
+	// Belt and braces: the route handler above already aborts a PUT.
 	test.skip(
 		request.method() !== 'POST',
 		'The e2e account already has a subscription; checkout is for new subscribers.'
