@@ -101,6 +101,29 @@ describe('brevo provider: upsert', () => {
 	});
 });
 
+describe('brevo provider: import', () => {
+	test('sends booleans as "Yes"/"No", which is all the import endpoint accepts', async () => {
+		await audiences.import([
+			contact({ attributes: { PLAN: 'Secret', WORK_EMAIL: true, MARKETING_OPT_IN: false } })
+		]);
+
+		const [request] = contacts.importContacts.mock.calls[0];
+		expect(request.jsonBody).toEqual([
+			{
+				email: 'jane@acme.example',
+				attributes: { PLAN: 'Secret', WORK_EMAIL: 'Yes', MARKETING_OPT_IN: 'No', EXT_ID: 'user-1' }
+			}
+		]);
+	});
+
+	test('the live upsert keeps real booleans', async () => {
+		await audiences.upsert(contact({ attributes: { WORK_EMAIL: false } }));
+
+		const [request] = contacts.updateContact.mock.calls[0];
+		expect(request.attributes.WORK_EMAIL).toBe(false);
+	});
+});
+
 describe('brevo provider: delete', () => {
 	test('a contact that does not exist is not an error', async () => {
 		contacts.deleteContact.mockRejectedValueOnce(notFound());

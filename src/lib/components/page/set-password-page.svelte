@@ -160,7 +160,7 @@
 			<Alert variant="success" title={m.plain_aloof_gopher_pop()}>
 				{m.trick_dizzy_bobcat_wish()}
 			</Alert>
-			<a href={localizeHref('/account')}>
+			<a href={localizeHref('/account/secrets')}>
 				<Button class="w-full" size="lg">{m.empty_born_squirrel_jump()}</Button>
 			</a>
 		</div>

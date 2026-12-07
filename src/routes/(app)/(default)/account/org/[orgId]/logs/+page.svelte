@@ -1,6 +1,7 @@
 <script lang="ts">
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 	import Download from '@lucide/svelte/icons/download';
+	import Globe from '@lucide/svelte/icons/globe';
 	import ShieldCheck from '@lucide/svelte/icons/shield-check';
 	import { tick } from 'svelte';
 
@@ -13,6 +14,7 @@
 	import * as DropdownMenu from '$lib/components/ui/dropdown-menu';
 	import { Switch } from '$lib/components/ui/switch';
 	import * as Table from '$lib/components/ui/table';
+	import { appName } from '$lib/data/app';
 	import { AuditAction, auditCategories, type AuditCategory, auditPeriods } from '$lib/data/audit';
 	import { m } from '$lib/paraglide/messages.js';
 	import { getLocale, localizeHref } from '$lib/paraglide/runtime';
@@ -92,6 +94,13 @@
 		white_label: m.audit_category_white_label,
 		organization: m.audit_category_organization
 	};
+
+	// The white-label site, named on its events and in the site filter.
+	const whiteLabelSiteLabel = $derived(
+		activity?.whiteLabelSite
+			? activity.whiteLabelSite.domain || activity.whiteLabelSite.name || m.audit_site_white_label()
+			: null
+	);
 
 	const periods = $derived(auditPeriods.filter((days) => days <= data.retentionDays));
 
@@ -228,6 +237,19 @@
 			noResults={m.audit_actor_no_results()}
 			onChange={(value) => applyFilter('actor', value)}
 		/>
+		{#if whiteLabelSiteLabel}
+			<FilterSelect
+				id="filter-site"
+				label={m.audit_site_label()}
+				value={activity.filters.site || ALL}
+				options={[
+					{ value: ALL, label: m.audit_site_all() },
+					{ value: 'main', label: appName },
+					{ value: 'white_label', label: whiteLabelSiteLabel }
+				]}
+				onChange={(value) => applyFilter('site', value)}
+			/>
+		{/if}
 
 		<DropdownMenu.Root>
 			<DropdownMenu.Trigger>
@@ -287,8 +309,20 @@
 								<div class="text-muted-foreground">{formatClock(event.occurredAt)}</div>
 							</Table.Cell>
 							<Table.Cell class="min-w-56">
-								<div class="text-sm font-medium">
-									{actionLabels[event.action]?.() ?? event.action}
+								<div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+									<span class="text-sm font-medium">
+										{actionLabels[event.action]?.() ?? event.action}
+									</span>
+									<!-- The main site is the default: only white-label events are marked. -->
+									{#if whiteLabelSiteLabel && event.whiteLabelSiteId}
+										<span
+											class="border-primary/40 bg-primary/10 text-primary inline-flex max-w-48 items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] leading-none"
+											title={m.audit_site_label()}
+										>
+											<Globe class="size-3 shrink-0" />
+											<span class="truncate">{whiteLabelSiteLabel}</span>
+										</span>
+									{/if}
 								</div>
 								<code class="text-muted-foreground font-mono text-[11px] whitespace-nowrap"
 									>{event.action}</code

@@ -10,7 +10,7 @@ export const load: PageServerLoad = async ({ url, locals }) => {
 
 	const sessionId = url.searchParams.get('session_id');
 	if (!sessionId) {
-		return redirectLocalized(302, '/account');
+		return redirectLocalized(302, '/account/secrets');
 	}
 
 	let planName: string | null = null;
@@ -26,7 +26,7 @@ export const load: PageServerLoad = async ({ url, locals }) => {
 
 	// Without a resolvable plan there is nothing to celebrate — send the user to their account.
 	if (!planName) {
-		return redirectLocalized(302, '/account');
+		return redirectLocalized(302, '/account/secrets');
 	}
 
 	return { planName };

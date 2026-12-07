@@ -17,6 +17,7 @@ import {
 import { db } from '$lib/server/db';
 import { organization } from '$lib/server/db/schema';
 import { getMembersByOrganizationId } from '$lib/server/organization';
+import { getWhiteLabelSiteByOrgId } from '$lib/server/whiteLabelSite';
 
 import type { Actions, PageServerLoad } from './$types';
 
@@ -46,11 +47,12 @@ export const load: PageServerLoad = async ({ locals, parent, url }) => {
 	const { filters, period } = parseAuditFilters(url.searchParams, retentionDays);
 
 	const retentionStart = new Date(Date.now() - retentionDays * DAY);
-	const [page, summary, members, actors] = await Promise.all([
+	const [page, summary, members, actors, whiteLabelSite] = await Promise.all([
 		listAuditEvents(org.id, filters, { cursor: url.searchParams.get('cursor') }),
 		getAuditSummary(org.id, filters.from),
 		getMembersByOrganizationId(org.id),
-		getAuditActors(org.id, retentionStart)
+		getAuditActors(org.id, retentionStart),
+		getWhiteLabelSiteByOrgId(org.id)
 	]);
 
 	const activityByMember = new Map(summary.byMember.map((row) => [row.userId, row]));
@@ -62,8 +64,13 @@ export const load: PageServerLoad = async ({ locals, parent, url }) => {
 			filters: {
 				category: filters.category ?? '',
 				action: filters.action ?? '',
-				actor: filters.actor ?? ''
+				actor: filters.actor ?? '',
+				site: filters.site ?? ''
 			},
+			// Events record the site they happened on; the page names it.
+			whiteLabelSite: whiteLabelSite
+				? { id: whiteLabelSite.id, domain: whiteLabelSite.customDomain, name: whiteLabelSite.name }
+				: null,
 			actors,
 			events: page.events,
 			nextCursor: page.nextCursor,

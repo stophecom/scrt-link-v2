@@ -9,7 +9,7 @@ import { GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET } from '$env/static/private';
 import { getBaseUrl } from '$lib/constants';
 import { generateBase64Token } from '$lib/crypto';
 import { AuditAction } from '$lib/data/audit';
-import { ThemeOptions } from '$lib/data/enums';
+import { ThemeOptions, TierOptions } from '$lib/data/enums';
 import {
 	auditRequestContext,
 	getOrganizationIdsForMember,
@@ -18,6 +18,7 @@ import {
 import { syncContact } from '$lib/server/crm';
 import { db } from '$lib/server/db';
 import * as table from '$lib/server/db/schema';
+import { effectiveTierFromMemberships } from '$lib/server/organization';
 
 const DAY_IN_MS = 1000 * 60 * 60 * 24;
 
@@ -84,9 +85,14 @@ export async function createSession(event: RequestEvent, userId: string) {
 	}
 }
 
+/**
+ * Looks up the session, its user and the user's organization tiers in one query: this
+ * runs on every signed-in request, so each extra round trip to the database adds to
+ * every page load and navigation.
+ */
 export async function validateSessionToken(token: string) {
 	const sessionId = await sha256Hash(token);
-	const [result] = await db
+	const rows = await db
 		.select({
 			// Adjust user table here to tweak returned data
 			user: {
@@ -103,21 +109,29 @@ export async function validateSessionToken(token: string) {
 				marketingOptIn: table.user.marketingOptIn,
 				hasPassword: sql<boolean>`${table.user.passwordHash} IS NOT NULL`.as('has_password')
 			},
-			session: table.session
+			session: table.session,
+			// One row per membership (or one row with nulls when the user has none).
+			membership: {
+				role: table.membership.role,
+				subscriptionTier: table.organization.subscriptionTier
+			}
 		})
 		.from(table.session)
 		.innerJoin(table.user, eq(table.session.userId, table.user.id))
+		.leftJoin(table.membership, eq(table.membership.userId, table.user.id))
+		.leftJoin(table.organization, eq(table.membership.organizationId, table.organization.id))
 		.where(eq(table.session.id, sessionId));
 
+	const [result] = rows;
 	if (!result) {
-		return { session: null, user: null };
+		return { session: null, user: null, effectiveTier: null };
 	}
 	const { session, user } = result;
 
 	const sessionExpired = Date.now() >= session.expiresAt.getTime();
 	if (sessionExpired) {
 		await db.delete(table.session).where(eq(table.session.id, session.id));
-		return { session: null, user: null };
+		return { session: null, user: null, effectiveTier: null };
 	}
 
 	const renewSession = Date.now() >= session.expiresAt.getTime() - DAY_IN_MS * 15;
@@ -129,12 +143,18 @@ export async function validateSessionToken(token: string) {
 			.where(eq(table.session.id, session.id));
 	}
 
+	const effectiveTier = effectiveTierFromMemberships(
+		user.subscriptionTier ?? TierOptions.CONFIDENTIAL,
+		rows.map((row) => row.membership).filter((membership) => membership !== null)
+	);
+
 	return {
 		session,
 		user: {
 			...user,
 			preferences: preferencesSchema.parse(user.preferences || undefined)
-		}
+		},
+		effectiveTier
 	};
 }
 

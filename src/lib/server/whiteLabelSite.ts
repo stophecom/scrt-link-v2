@@ -1,11 +1,11 @@
-import { eq } from 'drizzle-orm';
+import { eq, inArray, or } from 'drizzle-orm';
 
 import { TierOptions } from '$lib/data/enums';
 import { getLocale } from '$lib/paraglide/runtime';
 import type { LocalizedWhiteLabelMessage } from '$lib/types';
 
 import { db } from './db';
-import { organization, user, whiteLabelSite } from './db/schema';
+import { membership, organization, user, whiteLabelSite } from './db/schema';
 import { getMembersByOrganizationId } from './organization';
 
 // Resolves the editable title/lead for a white-label page section (the secret
@@ -51,6 +51,24 @@ export const getWhiteLabelSiteByOrgId = async (organizationId: string) => {
 		.where(eq(whiteLabelSite.organizationId, organizationId));
 	return result ?? null;
 };
+
+/** Every white-label site a user can reach: their own and those of their organizations, in one query. */
+export const getWhiteLabelSitesForUser = async (userId: string) =>
+	await db
+		.select()
+		.from(whiteLabelSite)
+		.where(
+			or(
+				eq(whiteLabelSite.userId, userId),
+				inArray(
+					whiteLabelSite.organizationId,
+					db
+						.select({ organizationId: membership.organizationId })
+						.from(membership)
+						.where(eq(membership.userId, userId))
+				)
+			)
+		);
 
 export const getWhiteLabelSiteById = async (id: string) => {
 	const [whiteLabelResult] = await db

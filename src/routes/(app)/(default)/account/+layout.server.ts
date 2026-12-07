@@ -3,7 +3,7 @@ import { zod4 } from 'sveltekit-superforms/adapters';
 
 import { m } from '$lib/paraglide/messages.js';
 import { getOrganizationsByUserId } from '$lib/server/organization';
-import { getWhiteLabelSiteByOrgId, getWhiteLabelSiteByUserId } from '$lib/server/whiteLabelSite';
+import { getWhiteLabelSitesForUser } from '$lib/server/whiteLabelSite';
 import {
 	inviteOrganizationMemberFormSchema,
 	organizationFormSchema,
@@ -15,14 +15,19 @@ import type { LayoutServerLoad } from './$types';
 export const load: LayoutServerLoad = async ({ locals }) => {
 	const user = locals.user!;
 
-	const userOrganizations = await getOrganizationsByUserId(user.id);
+	// Both run on every account page: query them in parallel, not one after the other.
+	const [userOrganizations, whiteLabelSites] = await Promise.all([
+		getOrganizationsByUserId(user.id),
+		getWhiteLabelSitesForUser(user.id)
+	]);
 
 	// Allow organization regardless of role. Limits currently restrict to 1 organization.
 	const userOrganization = userOrganizations[0];
 
+	// The organization's site when the user has an organization, otherwise their own.
 	const whiteLabel = userOrganization
-		? await getWhiteLabelSiteByOrgId(userOrganization.id)
-		: await getWhiteLabelSiteByUserId(user.id);
+		? (whiteLabelSites.find((site) => site.organizationId === userOrganization.id) ?? null)
+		: whiteLabelSites.find((site) => site.userId === user.id);
 
 	// One-time welcome wizard for freshly created accounts. The flag is set at account
 	// creation and consumed the first time this overlay renders (see welcome-wizard.svelte).

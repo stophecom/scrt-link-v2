@@ -58,7 +58,7 @@ export async function GET(event: RequestEvent): Promise<Response> {
 		await auth.createSession(event, userId);
 
 		// Determine redirect based on encryption status
-		let location = '/account';
+		let location = '/account/secrets';
 		if (!encryptionEnabled && !passwordHash) {
 			// OAuth user without password — need to set password before encryption setup
 			location = '/set-password';

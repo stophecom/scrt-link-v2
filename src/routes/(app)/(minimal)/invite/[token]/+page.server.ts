@@ -110,6 +110,6 @@ export const actions: Actions = {
 			error(500, 'Failed to accept invitation.');
 		}
 
-		return redirectLocalized(303, passwordHash ? '/account' : '/set-password');
+		return redirectLocalized(303, passwordHash ? '/account/secrets' : '/set-password');
 	}
 };

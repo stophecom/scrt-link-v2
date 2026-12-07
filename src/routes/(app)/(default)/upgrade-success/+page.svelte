@@ -14,7 +14,9 @@
 
 	const plan = $derived(getPlanContents(data.planName));
 	const PlanIcon = $derived(plan.icon);
-	const ctaHref = $derived(localizeHref(plan.isOrgPlan ? '/account/organization' : '/account'));
+	const ctaHref = $derived(
+		localizeHref(plan.isOrgPlan ? '/account/organization' : '/account/secrets')
+	);
 
 	onMount(() => trackSubscription(data.planName));
 </script>

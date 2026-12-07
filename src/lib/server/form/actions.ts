@@ -1246,7 +1246,7 @@ export const loginWithPassword: Action = async (event) => {
 					form,
 					userId: user.id,
 					keyStore,
-					redirect: '/account'
+					redirect: '/account/secrets'
 				};
 			}
 		}
