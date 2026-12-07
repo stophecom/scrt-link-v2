@@ -19,7 +19,8 @@ const MAX_LIMIT = 500;
  * Requires an organization API key created by one of its owners
  * (`Authorization: Bearer ak_…`).
  *
- * Query: `since`, `until` (ISO 8601), `category`, `action`, `q`, `limit` (≤ 500),
+ * Query: `since`, `until` (ISO 8601), `category`, `action`, `q`, `actor`,
+ * `site` (`main` or `white_label`), `limit` (≤ 500),
  * `cursor` (the previous response's `nextCursor`). Newest events first.
  */
 export const GET: RequestHandler = async ({ request, url }) => {
