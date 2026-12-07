@@ -20,14 +20,18 @@ export const load: PageServerLoad = async ({ fetch, locals }) => {
 	let orgId: string | null = null;
 	let orgName: string | null = null;
 	try {
-		const response = await fetch(`/api/v1/plans`);
-		if (!response.ok) {
-			throw Error(`Couldn't get plans from Stripe.`);
-		}
+		// Plans (Stripe), the personal subscription (Stripe) and the user's organizations
+		// (database) don't depend on each other: fetch them at the same time.
+		const fetchPlans = async () => {
+			const response = await fetch(`/api/v1/plans`);
+			if (!response.ok) {
+				throw Error(`Couldn't get plans from Stripe.`);
+			}
+			return (await response.json()) as Plan[];
+		};
 
-		plans = await response.json();
-
-		if (stripeCustomerId) {
+		const fetchPersonalSubscription = async () => {
+			if (!stripeCustomerId) return;
 			subscription = await getActiveSubscription(stripeCustomerId);
 
 			if (subscription) {
@@ -36,9 +40,10 @@ export const load: PageServerLoad = async ({ fetch, locals }) => {
 					getAbsoluteLocalizedUrl(getBaseUrl(), '/pricing')
 				));
 			}
-		}
+		};
 
-		if (locals.user) {
+		const fetchOrgSubscription = async () => {
+			if (!locals.user) return;
 			// Uses first org only — multi-org pricing page is not yet supported.
 			// We choose first org, where user is OWNER.
 			const orgs = await getOrganizationsByUserId(locals.user.id);
@@ -51,7 +56,13 @@ export const load: PageServerLoad = async ({ fetch, locals }) => {
 					orgSubscription = await getActiveSubscription(ownerOrg.stripeCustomerId);
 				}
 			}
-		}
+		};
+
+		[plans] = await Promise.all([
+			fetchPlans(),
+			fetchPersonalSubscription(),
+			fetchOrgSubscription()
+		]);
 	} catch (e) {
 		console.error(e);
 		error(404, `Pricing page currently not available.`);

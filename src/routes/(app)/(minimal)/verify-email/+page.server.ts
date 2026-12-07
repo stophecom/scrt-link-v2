@@ -13,7 +13,7 @@ export async function load(event: RequestEvent) {
 
 	// Already logged in
 	if (event.locals.user) {
-		return redirectLocalized(307, '/account');
+		return redirectLocalized(307, '/account/secrets');
 	}
 
 	// No email from cookie

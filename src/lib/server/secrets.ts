@@ -7,7 +7,7 @@ import type { SecretFormSchema } from '$lib/validators/formSchemas';
 
 import { type AuditActor, type AuditRequestContext, recordAuditEvent } from './audit';
 import { db } from './db';
-import { type Secret, secret, stats } from './db/schema';
+import { secret, stats } from './db/schema';
 
 // Returns the TypeScript property name (camelCase) used by Drizzle's onConflictDoUpdate set.
 // Column.name returns the SQL snake_case name which Drizzle does not recognize in set objects.
@@ -180,24 +180,17 @@ export const fetchSecrets = async ({ userId, whiteLabelSiteId }: FetchSecrets) =
 		conditions.push(isNull(secret.whiteLabelSiteId));
 	}
 
-	let secrets: ({ destroyed: boolean } & Pick<
-		Secret,
-		'receiptId' | 'expiresAt' | 'retrievedAt' | 'publicNote'
-	>)[] = [];
-	const secretList = await db
-		.select()
+	// Select only what the list shows: `content` and `meta` hold the encrypted secret and
+	// can be large, and the list only needs to know whether `meta` is gone (destroyed).
+	return await db
+		.select({
+			receiptId: secret.receiptId,
+			expiresAt: secret.expiresAt,
+			retrievedAt: secret.retrievedAt,
+			publicNote: secret.publicNote,
+			destroyed: sql<boolean>`coalesce(${secret.meta}, '') = ''`
+		})
 		.from(secret)
 		.where(and(...conditions))
 		.orderBy(desc(secret.expiresAt));
-
-	if (secretList.length) {
-		secrets = secretList.map(({ receiptId, expiresAt, retrievedAt, publicNote, meta }) => ({
-			receiptId,
-			expiresAt,
-			retrievedAt,
-			publicNote,
-			destroyed: !meta
-		}));
-	}
-	return secrets;
 };

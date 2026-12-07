@@ -29,6 +29,13 @@
 			"when": 1796576342380,
 			"tag": "0003_marketing_opt_in",
 			"breakpoints": true
+		},
+		{
+			"idx": 4,
+			"version": "7",
+			"when": 1796671202299,
+			"tag": "0004_secret_user_list_index",
+			"breakpoints": true
 		}
 	]
 }

@@ -217,30 +217,41 @@ export const emailVerificationRequest = pgTable('email_verification_request', {
 	expiresAt: timestamp('expires_at', { withTimezone: true, mode: 'date' }).notNull()
 });
 
-export const secret = pgTable('secret', {
-	id: uuid('id').defaultRandom().primaryKey(),
-	secretIdHash: text('secret_id_hash').notNull().unique(),
-	receiptId: text('receipt_id'),
-	publicKey: text('public_key').notNull(),
-	meta: text('meta'),
-	content: text('content'),
-	publicNote: text('public_note'),
-	passwordHash: text('password_hash'),
-	passwordAttempts: smallint('password_attempts').notNull().default(0),
-	viewLimit: smallint('view_limit').notNull().default(1),
-	viewCount: smallint('view_count').notNull().default(0),
-	expiresAt: timestamp('expires_at', { withTimezone: true, mode: 'date' }).notNull(),
-	retrievedAt: timestamp('retrieved_at', { withTimezone: true, mode: 'date' }),
-	userId: uuid('user_id').references(() => user.id, { onDelete: 'cascade' }),
-	whiteLabelSiteId: uuid('white_label_site_id').references(() => whiteLabelSite.id, {
-		onDelete: 'cascade'
-	}),
-	// The organization whose audit log records this secret's events. Fixed at
-	// creation (see resolveAuditOrganizationId); null for personal use.
-	organizationId: uuid('organization_id').references(() => organization.id, {
-		onDelete: 'set null'
-	})
-});
+export const secret = pgTable(
+	'secret',
+	{
+		id: uuid('id').defaultRandom().primaryKey(),
+		secretIdHash: text('secret_id_hash').notNull().unique(),
+		receiptId: text('receipt_id'),
+		publicKey: text('public_key').notNull(),
+		meta: text('meta'),
+		content: text('content'),
+		publicNote: text('public_note'),
+		passwordHash: text('password_hash'),
+		passwordAttempts: smallint('password_attempts').notNull().default(0),
+		viewLimit: smallint('view_limit').notNull().default(1),
+		viewCount: smallint('view_count').notNull().default(0),
+		expiresAt: timestamp('expires_at', { withTimezone: true, mode: 'date' }).notNull(),
+		retrievedAt: timestamp('retrieved_at', { withTimezone: true, mode: 'date' }),
+		userId: uuid('user_id').references(() => user.id, { onDelete: 'cascade' }),
+		whiteLabelSiteId: uuid('white_label_site_id').references(() => whiteLabelSite.id, {
+			onDelete: 'cascade'
+		}),
+		// The organization whose audit log records this secret's events. Fixed at
+		// creation (see resolveAuditOrganizationId); null for personal use.
+		organizationId: uuid('organization_id').references(() => organization.id, {
+			onDelete: 'set null'
+		})
+	},
+	// The account secrets list: a user's secrets on one site, newest expiry first.
+	(table) => [
+		index('secret_user_id_white_label_site_id_expires_at_idx').on(
+			table.userId,
+			table.whiteLabelSiteId,
+			table.expiresAt
+		)
+	]
+);
 
 export const secretRequest = pgTable(
 	'secret_request',

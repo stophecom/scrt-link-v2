@@ -47,7 +47,7 @@
 			tryRestoreKey(userId).then((restored) => {
 				if (step === 'loading') {
 					if (restored) {
-						goto(localizeHref('/account'));
+						goto(localizeHref('/account/secrets'));
 					} else {
 						step = 'unlock';
 					}
@@ -165,7 +165,7 @@
 			const pdk = await derivePDK($pwFormData.password, pdkSalt, pdkIterations);
 			const masterKey = await unwrapMasterKey(encryptedMasterKey, pdk);
 			setMasterKey(userId, masterKey);
-			goto(localizeHref('/account'));
+			goto(localizeHref('/account/secrets'));
 		} catch {
 			unlockError = m.keen_calm_puma_glow();
 		} finally {
@@ -276,7 +276,7 @@
 								if (userId) setMasterKey(userId, pendingMasterKey);
 								pendingMasterKey = null;
 							}
-							goto(localizeHref('/account'));
+							goto(localizeHref('/account/secrets'));
 						} else {
 							console.error('[encryption] Server result:', result);
 							encError = {
