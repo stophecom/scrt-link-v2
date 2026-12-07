@@ -9,7 +9,7 @@ export const load: PageServerLoad = async (event) => {
 	const email = getEmailVerificationCookie(event) || '';
 
 	if (event.locals.user) {
-		return redirectLocalized(307, '/account');
+		return redirectLocalized(307, '/account/secrets');
 	}
 
 	// No email from cookie

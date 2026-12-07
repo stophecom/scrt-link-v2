@@ -3,10 +3,9 @@ import { sequence } from '@sveltejs/kit/hooks';
 import { createGuardHook } from 'svelte-guard';
 
 import { isOriginalHostname } from '$lib/app-routing';
-import { ThemeOptions, TierOptions } from '$lib/data/enums';
+import { ThemeOptions } from '$lib/data/enums';
 import { paraglideMiddleware } from '$lib/paraglide/server';
 import * as auth from '$lib/server/auth.js';
-import { getEffectiveTierForUser } from '$lib/server/organization';
 import { applyFrameHeaders } from '$lib/server/security-headers';
 import { getWhiteLabelSiteByHost } from '$lib/server/whiteLabelSite';
 
@@ -22,7 +21,7 @@ export const handleAuth: Handle = async ({ event, resolve }) => {
 		return resolve(event);
 	}
 
-	const { session, user } = await auth.validateSessionToken(sessionToken);
+	const { session, user, effectiveTier } = await auth.validateSessionToken(sessionToken);
 	if (session) {
 		auth.setSessionTokenCookie(event, sessionToken, session.expiresAt);
 	} else {
@@ -31,9 +30,7 @@ export const handleAuth: Handle = async ({ event, resolve }) => {
 
 	event.locals.user = user;
 	event.locals.session = session;
-	event.locals.effectiveTier = user
-		? await getEffectiveTierForUser(user.id, user.subscriptionTier ?? TierOptions.CONFIDENTIAL)
-		: null;
+	event.locals.effectiveTier = effectiveTier;
 
 	return resolve(event);
 };

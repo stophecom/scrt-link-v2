@@ -37,7 +37,7 @@
 		</a>
 		<div class="ml-auto flex items-center">
 			{#if user}
-				<a href={localizeHref('/account')} class="relative ms-2">
+				<a href={localizeHref('/account/secrets')} class="relative ms-2">
 					<Avatar.Root>
 						<Avatar.Image src={user.picture} alt={user.name} />
 						<Avatar.Fallback

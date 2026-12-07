@@ -1,0 +1,1 @@
+CREATE INDEX "secret_user_id_white_label_site_id_expires_at_idx" ON "secret" USING btree ("user_id","white_label_site_id","expires_at");

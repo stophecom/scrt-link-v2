@@ -226,19 +226,19 @@ export const ORG_PLAN_TO_MEMBER_TIER: Partial<Record<TierOptions, TierOptions>> 
 	[TierOptions.TOP_SECRET_SERVICE]: TierOptions.TOP_SECRET
 };
 
-export const getEffectiveTierForUser = async (
-	userId: string,
-	userTier: TierOptions
-): Promise<TierOptions> => {
-	const orgs = await db
-		.select({ subscriptionTier: organization.subscriptionTier, role: membership.role })
-		.from(membership)
-		.innerJoin(organization, eq(membership.organizationId, organization.id))
-		.where(eq(membership.userId, userId));
+export type TierMembership = {
+	subscriptionTier: TierOptions | null;
+	role: MembershipRole | null;
+};
 
+/** The tier a user acts with: their personal plan combined with what their organizations confer. */
+export const effectiveTierFromMemberships = (
+	userTier: TierOptions,
+	memberships: TierMembership[]
+): TierOptions => {
 	let effective = userTier;
 
-	for (const org of orgs) {
+	for (const org of memberships) {
 		if (!org.subscriptionTier) continue;
 
 		// Owners and admins get the org tier directly (SECRET_SERVICE includes whiteLabel: true).
@@ -255,6 +255,19 @@ export const getEffectiveTierForUser = async (
 	}
 
 	return effective;
+};
+
+export const getEffectiveTierForUser = async (
+	userId: string,
+	userTier: TierOptions
+): Promise<TierOptions> => {
+	const orgs = await db
+		.select({ subscriptionTier: organization.subscriptionTier, role: membership.role })
+		.from(membership)
+		.innerJoin(organization, eq(membership.organizationId, organization.id))
+		.where(eq(membership.userId, userId));
+
+	return effectiveTierFromMemberships(userTier, orgs);
 };
 
 export const getMembersAndInvitesByOrganization = async (organizationId: Organization['id']) => {

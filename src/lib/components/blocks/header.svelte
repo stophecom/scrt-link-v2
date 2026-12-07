@@ -153,7 +153,7 @@
 						{/if}
 
 						{#if user}
-							<a href={localizeHref('/account')} class="relative mr-2">
+							<a href={localizeHref('/account/secrets')} class="relative mr-2">
 								<Avatar.Root>
 									<Avatar.Image src={user.picture} alt={user.name} />
 									<Avatar.Fallback

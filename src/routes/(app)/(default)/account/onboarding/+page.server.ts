@@ -15,7 +15,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 	if (!locals.user) {
 		return redirectLocalized(307, '/signup');
 	}
-	return redirectLocalized(302, '/account');
+	return redirectLocalized(302, '/account/secrets');
 };
 
 export const actions: Actions = {
