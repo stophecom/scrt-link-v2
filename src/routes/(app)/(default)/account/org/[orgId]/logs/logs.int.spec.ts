@@ -7,7 +7,12 @@ import { recordAuditEvent } from '$lib/server/audit';
 import { db } from '$lib/server/db';
 import { auditEvent, organization } from '$lib/server/db/schema';
 import { invoke, orHttpError } from '$test/integration/event';
-import { createOrganization, createUser, sessionUser } from '$test/integration/factories';
+import {
+	createOrganization,
+	createUser,
+	createWhiteLabelSite,
+	sessionUser
+} from '$test/integration/factories';
 
 const { actions } = await import('./+page.server');
 const { GET: exportLog } = await import('./export/+server');
@@ -139,5 +144,34 @@ describe('activity log: export', () => {
 			.map((l) => JSON.parse(l));
 
 		expect(lines.map((l) => l.action)).toEqual([AuditAction.MEMBER_SIGNED_IN]);
+	});
+
+	test('the site filter splits main-site and white-label events', async () => {
+		const { owner, org } = await orgWith();
+		const site = await createWhiteLabelSite({ organizationId: org.id });
+		await recordAuditEvent({
+			organizationId: org.id,
+			action: AuditAction.SECRET_CREATED,
+			actor: { type: 'anonymous' },
+			target: { type: 'secret', id: 'on-main' }
+		});
+		await recordAuditEvent({
+			organizationId: org.id,
+			action: AuditAction.SECRET_CREATED,
+			actor: { type: 'anonymous' },
+			target: { type: 'secret', id: 'on-white-label' },
+			whiteLabelSiteId: site.id
+		});
+
+		const targets = async (filter: string) =>
+			(await ((await download(owner, org.id, `?format=jsonl&site=${filter}`)) as Response).text())
+				.trim()
+				.split('\n')
+				.map((l) => JSON.parse(l))
+				.map((l) => [l.target.id, l.whiteLabelSiteId]);
+
+		expect(await targets('main')).toEqual([['on-main', null]]);
+		expect(await targets('white_label')).toEqual([['on-white-label', site.id]]);
+		expect(await targets('bogus')).toHaveLength(2);
 	});
 });

@@ -1,4 +1,17 @@
-import { and, desc, eq, gte, ilike, isNotNull, like, lte, or, type SQL, sql } from 'drizzle-orm';
+import {
+	and,
+	desc,
+	eq,
+	gte,
+	ilike,
+	isNotNull,
+	isNull,
+	like,
+	lte,
+	or,
+	type SQL,
+	sql
+} from 'drizzle-orm';
 
 import {
 	AuditAction,
@@ -31,7 +44,18 @@ export type AuditFilters = {
 	search?: string;
 	/** An actor's email, or a kind of actor without one (see auditActorKinds). */
 	actor?: string;
+	/** Where it happened: the main site or the org's white-label site. */
+	site?: AuditSite;
 };
+
+/**
+ * Site filter values. An org has at most one white-label site, so the log splits
+ * in two: `main` (the scrt.link app, the API and scheduled jobs) and `white_label`.
+ */
+export const auditSites = ['main', 'white_label'] as const;
+export type AuditSite = (typeof auditSites)[number];
+const isAuditSite = (value: unknown): value is AuditSite =>
+	(auditSites as readonly unknown[]).includes(value);
 
 /** Actor filter values for actors without an email. */
 export const auditActorKinds = ['anonymous', 'api_key', 'system'] as const;
@@ -51,7 +75,7 @@ const parseDate = (value: string | null) => {
 
 /**
  * Reads filters from query params (`period` in days, or `since`/`until` as ISO
- * timestamps, plus `category`, `action`, `q`), clamped to the retention window.
+ * timestamps, plus `category`, `action`, `q`, `actor`, `site`), clamped to the retention window.
  */
 export const parseAuditFilters = (params: URLSearchParams, retentionDays: number) => {
 	const earliest = new Date(Date.now() - retentionDays * DAY);
@@ -70,6 +94,7 @@ export const parseAuditFilters = (params: URLSearchParams, retentionDays: number
 	const action = params.get('action');
 	const search = params.get('q')?.trim().slice(0, 100);
 	const actor = params.get('actor')?.trim().slice(0, 320);
+	const site = params.get('site');
 
 	const filters: AuditFilters = {
 		from,
@@ -77,7 +102,8 @@ export const parseAuditFilters = (params: URLSearchParams, retentionDays: number
 		category: isAuditCategory(category) ? category : undefined,
 		action: isAuditAction(action) ? action : undefined,
 		search: search || undefined,
-		actor: actor || undefined
+		actor: actor || undefined,
+		site: isAuditSite(site) ? site : undefined
 	};
 
 	return { filters, period };
@@ -100,6 +126,13 @@ const filterConditions = (organizationId: string, filters: AuditFilters) => {
 				: eq(auditEvent.actorEmail, filters.actor)
 		);
 	}
+	if (filters.site) {
+		conditions.push(
+			filters.site === 'white_label'
+				? isNotNull(auditEvent.whiteLabelSiteId)
+				: isNull(auditEvent.whiteLabelSiteId)
+		);
+	}
 	if (filters.search) {
 		const pattern = `%${escapeLike(filters.search)}%`;
 		const match = or(ilike(auditEvent.actorEmail, pattern), ilike(auditEvent.targetLabel, pattern));
@@ -120,6 +153,7 @@ const eventColumns = {
 	targetType: auditEvent.targetType,
 	targetId: auditEvent.targetId,
 	targetLabel: auditEvent.targetLabel,
+	whiteLabelSiteId: auditEvent.whiteLabelSiteId,
 	country: auditEvent.country,
 	client: auditEvent.client,
 	ipAddress: auditEvent.ipAddress,
@@ -137,6 +171,7 @@ export type AuditLogEntry = {
 	targetType: string | null;
 	targetId: string | null;
 	targetLabel: string | null;
+	whiteLabelSiteId: string | null;
 	country: string | null;
 	client: string | null;
 	ipAddress: string | null;
@@ -289,7 +324,8 @@ export const auditCsvColumns = [
 	'client',
 	'ip_address',
 	'user_agent',
-	'metadata'
+	'metadata',
+	'white_label_site_id'
 ] as const;
 
 /**
@@ -318,7 +354,8 @@ export const auditEventToCsvRow = (entry: AuditLogEntry) =>
 		entry.client,
 		entry.ipAddress,
 		entry.userAgent,
-		entry.metadata ? JSON.stringify(entry.metadata) : null
+		entry.metadata ? JSON.stringify(entry.metadata) : null,
+		entry.whiteLabelSiteId
 	]
 		.map(csvField)
 		.join(',');
@@ -336,6 +373,8 @@ export const auditEventToJson = (entry: AuditLogEntry) => ({
 	target: entry.targetType
 		? { type: entry.targetType, id: entry.targetId, label: entry.targetLabel }
 		: null,
+	// Null: the main site (app, API, scheduled jobs).
+	whiteLabelSiteId: entry.whiteLabelSiteId,
 	country: entry.country,
 	client: entry.client,
 	ipAddress: entry.ipAddress,
