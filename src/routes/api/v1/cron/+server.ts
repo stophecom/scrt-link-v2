@@ -22,8 +22,8 @@ import {
 	secretRequest
 } from '$lib/server/db/schema';
 
-// The project default (15 s) is too short: the nightly CRM sync imports every user.
-export const config = { maxDuration: 300 };
+// Needs up to 300 s (the nightly CRM sync imports every user). That limit is set for
+// the whole app in svelte.config.js: don't add a route-level `export const config`.
 
 const BucketName = PUBLIC_S3_BUCKET;
 const client = s3Client;
