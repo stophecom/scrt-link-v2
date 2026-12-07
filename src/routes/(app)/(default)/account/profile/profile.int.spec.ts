@@ -47,7 +47,7 @@ describe('profile: billing', () => {
 
 		expect(data).toMatchObject({
 			subscription: { status: 'active' },
-			stripePortalUrl: 'https://billing.stripe.com/p/session_x'
+			stripePortalUrl: '/account/billing-portal?return=profile'
 		});
 	});
 
@@ -60,10 +60,16 @@ describe('profile: billing', () => {
 
 			expect(data).toMatchObject({
 				subscription: { status },
-				stripePortalUrl: 'https://billing.stripe.com/p/session_x'
+				stripePortalUrl: '/account/billing-portal?return=profile'
 			});
 		}
 	);
+
+	test('viewing the page creates no portal session (the link creates it on click)', async () => {
+		await loadProfileWith(subscription('active'));
+
+		expect(stripe.billingPortal.sessions.create).not.toHaveBeenCalled();
+	});
 
 	test('a live subscription is shown before an unpaid one', async () => {
 		const data = await loadProfileWith(subscription('past_due'), subscription('active'));

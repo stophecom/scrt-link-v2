@@ -147,7 +147,7 @@
 	<Alert {variant} {title} class="mb-10 text-pretty" data-testid="personal-subscription-info">
 		{description}
 		{#if stripePortalUrl}
-			<Button class="mt-2 block" variant="link" href={stripePortalUrl}>
+			<Button class="mt-2 block" variant="link" href={stripePortalUrl} data-sveltekit-reload>
 				{m.polite_super_antelope_lock()}
 			</Button>
 		{/if}

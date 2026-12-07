@@ -2,7 +2,7 @@
 	import { CheckCircle2, Flame } from '@lucide/svelte';
 	import { toast } from 'svelte-sonner';
 
-	import { invalidateAll } from '$app/navigation';
+	import { invalidate } from '$app/navigation';
 	import { api } from '$lib/api';
 	import { Button, buttonVariants } from '$lib/components/ui/button';
 	import Card from '$lib/components/ui/card/card.svelte';
@@ -12,6 +12,7 @@
 	import Switch from '$lib/components/ui/switch/switch.svelte';
 	import * as Table from '$lib/components/ui/table';
 	import * as Tooltip from '$lib/components/ui/tooltip';
+	import { SECRETS_DEPENDENCY } from '$lib/data/dependencies';
 	import { formatDateTime } from '$lib/i18n';
 	import { m } from '$lib/paraglide/messages.js';
 	import type { Secret } from '$lib/server/db/schema';
@@ -48,7 +49,8 @@
 		});
 
 		isConfirmationDialogOpen = false;
-		await invalidateAll();
+		// Only the list changed: reload it, not every layout and page load.
+		await invalidate(SECRETS_DEPENDENCY);
 		toast.success(message);
 	};
 </script>
