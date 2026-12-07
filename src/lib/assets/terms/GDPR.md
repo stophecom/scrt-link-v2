@@ -1,4 +1,4 @@
-Last updated April 29, 2025
+Last updated December 7, 2026
 
 At scrt.link, we take your privacy seriously and handle all personally identifiable information with care, in accordance with the General Data Protection Regulation (GDPR).
 
@@ -19,7 +19,7 @@ We do not store IP addresses. For security and abuse prevention (e.g. rate limit
 
 ## **Data Storage**
 
-Your personal data is securely stored in our production database hosted on infrastructure managed by **Vercel** and **Neon Inc.** (Postgres).
+Your personal data is securely stored in our production database (Postgres), operated by **Neon Inc.** in the European Union (Frankfurt, Germany). Our application runs on infrastructure managed by **Vercel**.
 All services we use are GDPR-compliant or operate under standard contractual clauses that comply with EU law.
 
 ---

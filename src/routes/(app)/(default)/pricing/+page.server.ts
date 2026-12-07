@@ -1,16 +1,15 @@
 import { error } from '@sveltejs/kit';
 import { type Stripe } from 'stripe';
 
-import { getBaseUrl } from '$lib/constants';
+import { billingPortalHref } from '$lib/billing-portal';
 import { MembershipRole } from '$lib/data/enums';
-import { getAbsoluteLocalizedUrl } from '$lib/i18n';
 import { getOrganizationsByUserId } from '$lib/server/organization';
-import { getActiveSubscription, getStripePortalUrl } from '$lib/server/stripe';
+import { getPlans, type Plan } from '$lib/server/plans';
+import { getActiveSubscription } from '$lib/server/stripe';
 
-import type { Plan } from '../../../api/v1/plans/+server';
 import type { PageServerLoad } from './$types';
 
-export const load: PageServerLoad = async ({ fetch, locals }) => {
+export const load: PageServerLoad = async ({ locals }) => {
 	const stripeCustomerId = locals.user?.stripeCustomerId;
 
 	let subscription: Stripe.Subscription | null = null;
@@ -20,25 +19,14 @@ export const load: PageServerLoad = async ({ fetch, locals }) => {
 	let orgId: string | null = null;
 	let orgName: string | null = null;
 	try {
-		// Plans (Stripe), the personal subscription (Stripe) and the user's organizations
-		// (database) don't depend on each other: fetch them at the same time.
-		const fetchPlans = async () => {
-			const response = await fetch(`/api/v1/plans`);
-			if (!response.ok) {
-				throw Error(`Couldn't get plans from Stripe.`);
-			}
-			return (await response.json()) as Plan[];
-		};
-
+		// Plans (Stripe, cached), the personal subscription (Stripe) and the user's
+		// organizations (database) don't depend on each other: fetch them at the same time.
 		const fetchPersonalSubscription = async () => {
 			if (!stripeCustomerId) return;
 			subscription = await getActiveSubscription(stripeCustomerId);
 
 			if (subscription) {
-				({ url: stripePortalUrl } = await getStripePortalUrl(
-					stripeCustomerId,
-					getAbsoluteLocalizedUrl(getBaseUrl(), '/pricing')
-				));
+				stripePortalUrl = billingPortalHref({ returnTo: 'pricing' });
 			}
 		};
 
@@ -58,11 +46,7 @@ export const load: PageServerLoad = async ({ fetch, locals }) => {
 			}
 		};
 
-		[plans] = await Promise.all([
-			fetchPlans(),
-			fetchPersonalSubscription(),
-			fetchOrgSubscription()
-		]);
+		[plans] = await Promise.all([getPlans(), fetchPersonalSubscription(), fetchOrgSubscription()]);
 	} catch (e) {
 		console.error(e);
 		error(404, `Pricing page currently not available.`);

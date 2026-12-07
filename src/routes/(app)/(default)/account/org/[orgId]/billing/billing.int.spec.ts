@@ -42,7 +42,7 @@ const loadBillingWith = async (status: string) => {
 	});
 	const init = { params: { orgId: org.id }, locals: { user: sessionUser(owner) } };
 	const layout = await invoke(layoutLoad, init);
-	return invoke(load, { ...init, parent: async () => layout });
+	return { org, data: await invoke(load, { ...init, parent: async () => layout }) };
 };
 
 beforeEach(() => {
@@ -57,13 +57,15 @@ describe('organization billing', () => {
 	test.each(['active', 'past_due', 'unpaid'])(
 		'a %s subscription links to the billing portal',
 		async (status) => {
-			const data = await loadBillingWith(status);
+			const { org, data } = await loadBillingWith(status);
 
 			expect(data).toMatchObject({
 				orgSubscription: { status },
-				stripePortalUrl: 'https://billing.stripe.com/p/session_org',
+				stripePortalUrl: `/account/billing-portal?org=${org.id}`,
 				seatCount: 3
 			});
+			// The link creates the portal session on click, not on every page view.
+			expect(stripe.billingPortal.sessions.create).not.toHaveBeenCalled();
 		}
 	);
 });

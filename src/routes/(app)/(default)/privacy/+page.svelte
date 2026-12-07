@@ -67,7 +67,7 @@
 			name: 'Neon',
 			href: 'https://neon.tech/privacy-policy',
 			purpose: m.real_safe_crow_database(),
-			region: 'US',
+			region: 'EU',
 			gdpr: true
 		},
 		{

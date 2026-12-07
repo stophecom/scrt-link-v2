@@ -42,25 +42,25 @@ export const getActiveProducts = async () => {
 };
 
 export const getActivePrices = async (productId: string, baseFeeProductId?: string) => {
+	// `currency_options` is only returned when expanded; expanding it on the list call
+	// saves one `prices.retrieve` per price.
+	const listPrices = (product: string) =>
+		stripeInstance.prices.list({
+			product,
+			active: true,
+			limit: 100,
+			expand: ['data.currency_options']
+		});
+
 	const priceLists = await Promise.all([
-		stripeInstance.prices.list({ product: productId, active: true }),
-		...(baseFeeProductId
-			? [stripeInstance.prices.list({ product: baseFeeProductId, active: true })]
-			: [])
+		listPrices(productId),
+		...(baseFeeProductId ? [listPrices(baseFeeProductId)] : [])
 	]);
 
 	// Only licensed (quantity-based) prices; metered prices break checkout quantity
-	const licensed = priceLists
+	const prices = priceLists
 		.flatMap((l) => l.data)
 		.filter((p) => p.recurring?.usage_type === 'licensed');
-
-	const prices = await Promise.all(
-		licensed.map((item) =>
-			stripeInstance.prices.retrieve(item.id, {
-				expand: ['currency_options']
-			})
-		)
-	);
 
 	// Prices with a lookup_key containing '_base_' are flat base fees;
 	// all others are per-seat prices

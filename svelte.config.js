@@ -28,7 +28,13 @@ const config = {
 						// iad1, every query crosses the Atlantic and requests hit the 15 s function
 						// timeout (504s in the e2e runs); fra1 answers in ~20 ms. Production keeps
 						// the project's regions.
-						regions: process.env.VERCEL_ENV === 'preview' ? ['fra1'] : undefined
+						regions: process.env.VERCEL_ENV === 'preview' ? ['fra1'] : undefined,
+						// The nightly cron (/api/v1/cron) needs up to 300 s. Set it here, not with a
+						// route-level `export const config`: any per-route config splits the app into
+						// several Vercel functions, routed by the raw path. Localized paths (/de/...)
+						// are only resolved by the `reroute` hook, so they would land in the catch-all
+						// function, which doesn't serve them, and 404.
+						maxDuration: 300
 					}),
 
 		csrf: { checkOrigin: process.env.CSRF_CHECK_ORIGIN === 'false' ? false : true }, // For debug purposes only

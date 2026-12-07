@@ -11,6 +11,7 @@ import {
 	removeOrganizationMember
 } from '$lib/server/form/actions';
 import { getMembersAndInvitesByOrganization } from '$lib/server/organization';
+import { getBillingSubscription } from '$lib/server/stripe';
 import {
 	deleteOrganizationSchema,
 	inviteOrganizationMemberFormSchema,
@@ -24,15 +25,20 @@ export const load: PageServerLoad = async ({ locals, parent }) => {
 	const user = locals.user;
 	if (!user) return redirectLocalized(307, '/signup');
 
-	const { org } = await parent();
+	const { org, isOrgOwner, isOrgAdmin } = await parent();
 
 	const [
+		orgSubscription,
 		membersAndInvites,
 		organizationForm,
 		inviteOrganizationMemberForm,
 		manageOrganizationMemberForm,
 		deleteOrganizationForm
 	] = await Promise.all([
+		// Only owners and admins see the subscription (the seat count in the members card).
+		(isOrgOwner || isOrgAdmin) && org.stripeCustomerId
+			? getBillingSubscription(org.stripeCustomerId)
+			: null,
 		getMembersAndInvitesByOrganization(org.id),
 		superValidate({ organizationId: org.id, name: org.name }, zod4(organizationFormSchema()), {
 			errors: false
@@ -47,6 +53,7 @@ export const load: PageServerLoad = async ({ locals, parent }) => {
 	return {
 		user,
 		orgWithMembers: { ...org, members: membersAndInvites },
+		orgSubscription,
 		organizationForm,
 		inviteOrganizationMemberForm,
 		manageOrganizationMemberForm,
