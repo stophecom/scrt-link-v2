@@ -68,6 +68,20 @@ test.describe('white-label instance renders', () => {
 		await expect(page.getByTestId('submit-email')).toBeVisible();
 	});
 
+	test.describe('in another language', () => {
+		// See e2e/i18n.test.ts: /de/... must survive the Vercel function routing.
+		test.use({ locale: 'de-DE' });
+
+		for (const path of ['/de', '/de/login']) {
+			test(`serves ${path} in German`, async ({ page }) => {
+				const response = await page.goto(path);
+
+				expect(response?.status()).toBe(200);
+				await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+			});
+		}
+	});
+
 	test('an unknown route is a 404, not a fallback into the main app', async ({ page }) => {
 		const response = await page.goto('/this-route-does-not-exist-e2e');
 
