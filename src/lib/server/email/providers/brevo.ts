@@ -29,6 +29,16 @@ const definedAttributes = (attributes: Record<string, ContactAttributeValue>) =>
 		string | number | boolean
 	>;
 
+// The import endpoint, unlike create/update contact, silently ignores JSON booleans:
+// a boolean attribute only takes "Yes" or "No" there.
+const importAttributes = (attributes: Record<string, ContactAttributeValue>) =>
+	Object.fromEntries(
+		Object.entries(definedAttributes(attributes)).map(([name, value]) => [
+			name,
+			typeof value === 'boolean' ? (value ? 'Yes' : 'No') : value
+		])
+	);
+
 const listsFor = (contact: CrmContact) =>
 	[usersListId, contact.newsletter ? newsletterListId : undefined].filter(
 		(id): id is number => id !== undefined
@@ -115,7 +125,7 @@ export const brevoProvider: EmailProvider = {
 			if (!usersListId || contacts.length === 0) return;
 			const toItem = (contact: CrmContact) => ({
 				email: contact.email,
-				attributes: { ...definedAttributes(contact.attributes), EXT_ID: contact.externalId }
+				attributes: { ...importAttributes(contact.attributes), EXT_ID: contact.externalId }
 			});
 			for (const newsletter of [true, false]) {
 				const group = contacts.filter((contact) => contact.newsletter === newsletter);

@@ -22,6 +22,9 @@ import {
 	secretRequest
 } from '$lib/server/db/schema';
 
+// The project default (15 s) is too short: the nightly CRM sync imports every user.
+export const config = { maxDuration: 300 };
+
 const BucketName = PUBLIC_S3_BUCKET;
 const client = s3Client;
 
