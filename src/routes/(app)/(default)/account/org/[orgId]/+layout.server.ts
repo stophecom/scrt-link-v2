@@ -5,7 +5,7 @@ import { MembershipRole } from '$lib/data/enums';
 import { redirectLocalized } from '$lib/i18n';
 import { db } from '$lib/server/db';
 import { membership, organization } from '$lib/server/db/schema';
-import { getActiveSubscription } from '$lib/server/stripe';
+import { getBillingSubscription } from '$lib/server/stripe';
 
 import type { LayoutServerLoad } from './$types';
 
@@ -28,8 +28,10 @@ export const load: LayoutServerLoad = async ({ locals, params }) => {
 
 	if (!org) return error(404, 'Organization not found.');
 
+	// Includes a past_due/unpaid subscription, so billing can offer the portal.
+	// Consumers that gate on a live plan check the status themselves.
 	const orgSubscription = org.stripeCustomerId
-		? await getActiveSubscription(org.stripeCustomerId)
+		? await getBillingSubscription(org.stripeCustomerId)
 		: null;
 
 	return {

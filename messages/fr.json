@@ -1291,5 +1291,6 @@
 	"secret_how_file_lead": "Envoyez des fichiers en toute sécurité en trois étapes : choisissez un fichier, partagez le lien, et il est détruit après téléchargement.",
 	"secret_how_snap_lead": "Partagez des photos privées en trois étapes : choisissez une image, partagez le lien, et elle disparaît après consultation.",
 	"secret_how_redirect_lead": "Partagez une URL privée en trois étapes : collez-la, partagez le lien, et il est détruit après utilisation.",
-	"secret_how_neogram_lead": "Envoyez un message autodestructeur en trois étapes : écrivez-le, partagez le lien, et il brûle après lecture."
+	"secret_how_neogram_lead": "Envoyez un message autodestructeur en trois étapes : écrivez-le, partagez le lien, et il brûle après lecture.",
+	"teal_keen_sub_payment_failed": "Votre dernier paiement a échoué. Cliquez sur « Gérer la facturation » pour mettre à jour votre moyen de paiement et régler la facture en attente."
 }

@@ -1291,5 +1291,6 @@
 	"secret_how_file_lead": "Dateien sicher in drei Schritten senden: Datei wählen, Link teilen – nach dem Download wird sie vernichtet.",
 	"secret_how_snap_lead": "Private Fotos in drei Schritten teilen: Bild wählen, Link teilen – nach dem Ansehen verschwindet es.",
 	"secret_how_redirect_lead": "Eine private URL in drei Schritten teilen: einfügen, Link teilen – nach der Nutzung wird der Link vernichtet.",
-	"secret_how_neogram_lead": "Eine selbstzerstörende Nachricht in drei Schritten senden: schreiben, Link teilen – nach dem Lesen verbrennt sie."
+	"secret_how_neogram_lead": "Eine selbstzerstörende Nachricht in drei Schritten senden: schreiben, Link teilen – nach dem Lesen verbrennt sie.",
+	"teal_keen_sub_payment_failed": "Die letzte Zahlung ist fehlgeschlagen. Unter „Abrechnung verwalten“ lassen sich die Zahlungsmethode aktualisieren und die offene Rechnung begleichen."
 }

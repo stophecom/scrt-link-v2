@@ -1291,5 +1291,6 @@
 	"secret_how_file_lead": "三步安全发送文件：选择文件，分享链接，下载后即被销毁。",
 	"secret_how_snap_lead": "三步分享私密照片：选择图片，分享链接，查看后即消失。",
 	"secret_how_redirect_lead": "三步分享私密 URL：粘贴网址，分享链接，使用后链接即被销毁。",
-	"secret_how_neogram_lead": "三步发送自毁消息：写下内容，分享链接，阅后即焚。"
+	"secret_how_neogram_lead": "三步发送自毁消息：写下内容，分享链接，阅后即焚。",
+	"teal_keen_sub_payment_failed": "您的上一次付款失败。请点击“管理账单”更新付款方式并支付未结账单。"
 }

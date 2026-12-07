@@ -1291,5 +1291,6 @@
 	"secret_how_file_lead": "Skicka filer säkert i tre steg: välj en fil, dela länken, och den förstörs efter nedladdning.",
 	"secret_how_snap_lead": "Dela privata foton i tre steg: välj en bild, dela länken, och den försvinner när den har visats.",
 	"secret_how_redirect_lead": "Dela en privat URL i tre steg: klistra in den, dela länken, och länken förstörs när den har använts.",
-	"secret_how_neogram_lead": "Skicka ett självförstörande meddelande i tre steg: skriv det, dela länken, och det brinner upp efter läsning."
+	"secret_how_neogram_lead": "Skicka ett självförstörande meddelande i tre steg: skriv det, dela länken, och det brinner upp efter läsning.",
+	"teal_keen_sub_payment_failed": "Din senaste betalning misslyckades. Klicka på ”Hantera fakturering” för att uppdatera din betalningsmetod och betala den öppna fakturan."
 }
