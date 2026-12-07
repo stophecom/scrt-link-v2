@@ -12,7 +12,7 @@ import {
 } from '$lib/server/form/actions';
 import { userFormValidator } from '$lib/server/form/validators';
 import stripeInstance, {
-	getActiveSubscription,
+	getBillingSubscription,
 	getOrgInvoices,
 	getStripePortalUrl
 } from '$lib/server/stripe';
@@ -50,7 +50,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 
 	try {
 		if (user.stripeCustomerId) {
-			subscription = await getActiveSubscription(user.stripeCustomerId);
+			subscription = await getBillingSubscription(user.stripeCustomerId);
 			if (subscription) {
 				[invoices, { url: stripePortalUrl }, planName] = await Promise.all([
 					getOrgInvoices(user.stripeCustomerId),

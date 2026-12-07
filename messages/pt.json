@@ -1291,5 +1291,6 @@
 	"secret_how_file_lead": "Envie ficheiros com segurança em três passos: escolha um ficheiro, partilhe o link e é destruído depois de descarregado.",
 	"secret_how_snap_lead": "Partilhe fotos privadas em três passos: escolha uma imagem, partilhe o link e desaparece depois de vista.",
 	"secret_how_redirect_lead": "Partilhe um URL privado em três passos: cole-o, partilhe o link e é destruído depois de usado.",
-	"secret_how_neogram_lead": "Envie uma mensagem autodestrutiva em três passos: escreva-a, partilhe o link e arde depois de lida."
+	"secret_how_neogram_lead": "Envie uma mensagem autodestrutiva em três passos: escreva-a, partilhe o link e arde depois de lida.",
+	"teal_keen_sub_payment_failed": "O seu último pagamento falhou. Clique em «Gerir faturação» para atualizar o método de pagamento e pagar a fatura em aberto."
 }

@@ -93,6 +93,21 @@ export const getActiveSubscription = async (stripeCustomerId: string) => {
 	return activeSubscriptions || null;
 };
 
+/** The subscription a billing page shows: the live one, or else one whose
+ *  payment failed (`past_due`, `unpaid`), so the customer can still reach the
+ *  portal and pay the open invoice. Checkout refuses a new plan while one is
+ *  unpaid and sends the customer here. Not for granting access: use
+ *  getActiveSubscription for that. */
+export const getBillingSubscription = async (stripeCustomerId: string) => {
+	const stripeCustomer = await getCustomerWithSubscription(stripeCustomerId);
+	const subscriptions = stripeCustomer.subscriptions?.data ?? [];
+	return (
+		subscriptions.find((sub) => sub.status === 'active' || sub.status === 'trialing') ??
+		subscriptions.find((sub) => sub.status === 'past_due' || sub.status === 'unpaid') ??
+		null
+	);
+};
+
 /** Maps a subscription to a TierOptions by finding the first item whose product
  *  name matches a known tier (skips companion "...Base fee" products).
  *  Falls back to CONFIDENTIAL when nothing maps. */

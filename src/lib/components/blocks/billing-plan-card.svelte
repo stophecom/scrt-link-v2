@@ -47,6 +47,11 @@
 		unpaid: 'bg-destructive/15 text-destructive',
 		incomplete: 'bg-destructive/15 text-destructive'
 	};
+
+	// past_due/unpaid: the renewal charge was declined and an invoice is open.
+	const isPaymentFailed = $derived(
+		subscription?.status === 'past_due' || subscription?.status === 'unpaid'
+	);
 </script>
 
 <Card title={m.flat_warm_plan_current()} class={className}>
@@ -81,7 +86,9 @@
 					</div>
 				{/if}
 				<p class="text-muted-foreground text-sm">
-					{#if subscription.cancel_at}
+					{#if isPaymentFailed}
+						<span class="text-destructive">{m.teal_keen_sub_payment_failed()}</span>
+					{:else if subscription.cancel_at}
 						{m.flat_warm_fox_cancel({
 							date: formatDate(new Date(subscription.cancel_at * 1000))
 						})}
@@ -93,7 +100,12 @@
 				</p>
 			</div>
 			{#if stripePortalUrl}
-				<Button href={stripePortalUrl} target="_blank" variant="outline" size="sm">
+				<Button
+					href={stripePortalUrl}
+					target="_blank"
+					variant={isPaymentFailed ? 'default' : 'outline'}
+					size="sm"
+				>
 					<ExternalLink class="mr-1.5 h-3.5 w-3.5" />
 					{m.dull_tame_crow_hike()}
 				</Button>

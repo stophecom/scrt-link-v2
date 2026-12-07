@@ -1291,5 +1291,6 @@
 	"secret_how_file_lead": "Send filer trygt i tre steg: velg en fil, del lenken, og den ødelegges etter nedlasting.",
 	"secret_how_snap_lead": "Del private bilder i tre steg: velg et bilde, del lenken, og det forsvinner etter visning.",
 	"secret_how_redirect_lead": "Del en privat URL i tre steg: lim den inn, del lenken, og lenken ødelegges etter bruk.",
-	"secret_how_neogram_lead": "Send en selvdestruerende melding i tre steg: skriv den, del lenken, og den brenner opp etter lesing."
+	"secret_how_neogram_lead": "Send en selvdestruerende melding i tre steg: skriv den, del lenken, og den brenner opp etter lesing.",
+	"teal_keen_sub_payment_failed": "Den siste betalingen mislyktes. Klikk på «Administrer fakturering» for å oppdatere betalingsmåten og betale den åpne fakturaen."
 }
