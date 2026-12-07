@@ -3,29 +3,38 @@ import { and, eq } from 'drizzle-orm';
 import { superValidate } from 'sveltekit-superforms';
 import { zod4 } from 'sveltekit-superforms/adapters';
 
-import { getBaseUrl } from '$lib/constants';
+import { billingPortalHref } from '$lib/billing-portal';
 import { MembershipRole } from '$lib/data/enums';
-import { getAbsoluteLocalizedUrl, redirectLocalized } from '$lib/i18n';
+import { redirectLocalized } from '$lib/i18n';
 import { m } from '$lib/paraglide/messages.js';
 import { db } from '$lib/server/db';
 import { membership, user } from '$lib/server/db/schema';
 import { updateOrganizationBillingOwner } from '$lib/server/form/actions';
-import { getOrgInvoices, getOrgSubscriptionStats, getStripePortalUrl } from '$lib/server/stripe';
+import {
+	getBillingSubscription,
+	getOrgInvoices,
+	getOrgSubscriptionStats
+} from '$lib/server/stripe';
 import { updateBillingOwnerSchema } from '$lib/validators/formSchemas';
 
 import type { Actions, PageServerLoad } from './$types';
 
-export const load: PageServerLoad = async ({ locals, parent, url }) => {
+export const load: PageServerLoad = async ({ locals, parent }) => {
 	const user_ = locals.user;
 	if (!user_) return redirectLocalized(307, '/signup');
 
-	const { org, orgSubscription, isOrgOwner } = await parent();
+	const { org, isOrgOwner } = await parent();
 
 	// Billing page is owner-only (or the designated billing contact).
 	const isBillingOwner = org.billingOwnerId === user_.id;
 	if (!isOrgOwner && !isBillingOwner) {
 		return error(403, 'Only org owners or the billing contact can view billing.');
 	}
+
+	// Includes a past_due/unpaid subscription, so billing can offer the portal.
+	const orgSubscription = org.stripeCustomerId
+		? await getBillingSubscription(org.stripeCustomerId)
+		: null;
 
 	let invoices: import('stripe').Stripe.Invoice[] = [];
 	let stripePortalUrl: string | null = null;
@@ -34,16 +43,13 @@ export const load: PageServerLoad = async ({ locals, parent, url }) => {
 	let monthlyAmountCents = 0;
 	let currency = 'usd';
 
-	const billingReturnUrl = getAbsoluteLocalizedUrl(getBaseUrl(), url.pathname);
-
 	if (org.stripeCustomerId && orgSubscription) {
-		const [invoicesResult, portalResult, stats] = await Promise.all([
+		const [invoicesResult, stats] = await Promise.all([
 			getOrgInvoices(org.stripeCustomerId),
-			getStripePortalUrl(org.stripeCustomerId, billingReturnUrl),
 			getOrgSubscriptionStats(orgSubscription)
 		]);
 		invoices = invoicesResult;
-		stripePortalUrl = portalResult.url;
+		stripePortalUrl = billingPortalHref({ orgId: org.id });
 		planName = stats.planName;
 		seatCount = stats.seatCount;
 		monthlyAmountCents = stats.monthlyAmountCents;

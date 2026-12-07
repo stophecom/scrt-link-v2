@@ -102,6 +102,7 @@
 			{#if stripePortalUrl}
 				<Button
 					href={stripePortalUrl}
+					data-sveltekit-reload
 					target="_blank"
 					variant={isPaymentFailed ? 'default' : 'outline'}
 					size="sm"

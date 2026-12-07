@@ -90,6 +90,7 @@ export const makeEvent = <Event = RequestEvent>(init: EventInit = {}) => {
 		locals: { user: null, session: null, whiteLabelSite: null, ...init.locals },
 		cookies,
 		parent: init.parent ?? (async () => ({})),
+		depends: () => {},
 		fetch,
 		getClientAddress: () => '127.0.0.1',
 		platform: undefined,
@@ -127,4 +128,15 @@ export const orHttpError = async <T>(pending: T | Promise<T>): Promise<T | HttpE
 		if (isHttpError(e)) return e;
 		throw e;
 	}
+};
+
+/**
+ * A load function's data, for reading its fields: a load that can redirect is typed
+ * `Data | void`. Fails the test when the load returned nothing.
+ *
+ * @example const { secrets } = loaded(await invoke(load, init));
+ */
+export const loaded = <T>(data: T | void): T => {
+	if (data === undefined) throw new Error('The load returned no data.');
+	return data;
 };

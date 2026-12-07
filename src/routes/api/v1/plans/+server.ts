@@ -1,64 +1,14 @@
 import { json } from '@sveltejs/kit';
-import { Stripe } from 'stripe';
 
-import { getActivePrices, getActiveProducts } from '$lib/server/stripe';
+import { getPlans } from '$lib/server/plans';
 
-type PriceWithCurrencyOptions = Stripe.Price & {
-	currency_options: Record<
-		string,
-		{
-			custom_unit_amount: number | null;
-			tax_behavior: Stripe.Price.TaxBehavior | null;
-			unit_amount: number | null;
-			unit_amount_decimal: number | null;
+export type { Plan } from '$lib/server/plans';
+
+export const GET = async () =>
+	json(await getPlans(), {
+		headers: {
+			// Plans change only when prices are edited in Stripe: let the CDN serve them
+			// for 10 minutes, then refresh in the background.
+			'Cache-Control': 'public, max-age=0, s-maxage=600, stale-while-revalidate=86400'
 		}
-	>;
-};
-
-// Stripe
-export type Plan = {
-	name: string;
-	id: string;
-	prices: { monthly: PriceWithCurrencyOptions; yearly: PriceWithCurrencyOptions };
-	basePrices?: {
-		monthly: PriceWithCurrencyOptions | undefined;
-		yearly: PriceWithCurrencyOptions | undefined;
-	};
-};
-
-export const GET = async () => {
-	const products = await getActiveProducts();
-
-	const getPlans = async () =>
-		Promise.all(
-			products.map(async (item) => {
-				const { seatPrices, basePrices } = (await getActivePrices(
-					item.id,
-					item.baseFeeProductId
-				)) as {
-					seatPrices: PriceWithCurrencyOptions[];
-					basePrices: PriceWithCurrencyOptions[];
-				};
-
-				const priceByInterval = (prices: PriceWithCurrencyOptions[], interval: string) =>
-					prices.find(({ recurring }) => recurring?.interval === interval);
-
-				return {
-					name: item.name,
-					id: item.id,
-					prices: {
-						monthly: priceByInterval(seatPrices, 'month'),
-						yearly: priceByInterval(seatPrices, 'year')
-					},
-					...(basePrices.length && {
-						basePrices: {
-							monthly: priceByInterval(basePrices, 'month'),
-							yearly: priceByInterval(basePrices, 'year')
-						}
-					})
-				};
-			})
-		);
-
-	return json(await getPlans());
-};
+	});
