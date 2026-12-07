@@ -1291,5 +1291,6 @@
 	"secret_how_file_lead": "Wysyłaj pliki bezpiecznie w trzech krokach: wybierz plik, udostępnij link, a po pobraniu zostanie zniszczony.",
 	"secret_how_snap_lead": "Udostępniaj prywatne zdjęcia w trzech krokach: wybierz obraz, udostępnij link, a po wyświetleniu zniknie.",
 	"secret_how_redirect_lead": "Udostępnij prywatny URL w trzech krokach: wklej go, udostępnij link, a po użyciu link zostanie zniszczony.",
-	"secret_how_neogram_lead": "Wyślij samoniszczącą się wiadomość w trzech krokach: napisz ją, udostępnij link, a po przeczytaniu spłonie."
+	"secret_how_neogram_lead": "Wyślij samoniszczącą się wiadomość w trzech krokach: napisz ją, udostępnij link, a po przeczytaniu spłonie.",
+	"teal_keen_sub_payment_failed": "Ostatnia płatność nie powiodła się. Kliknij „Zarządzaj rozliczeniami”, aby zaktualizować metodę płatności i opłacić otwartą fakturę."
 }

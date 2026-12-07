@@ -1291,5 +1291,6 @@
 	"secret_how_file_lead": "Invia file in sicurezza in tre passaggi: scegli un file, condividi il link e viene distrutto dopo il download.",
 	"secret_how_snap_lead": "Condividi foto private in tre passaggi: scegli un'immagine, condividi il link e scompare dopo la visualizzazione.",
 	"secret_how_redirect_lead": "Condividi un URL privato in tre passaggi: incollalo, condividi il link e viene distrutto dopo l'uso.",
-	"secret_how_neogram_lead": "Invia un messaggio autodistruttivo in tre passaggi: scrivilo, condividi il link e brucia dopo la lettura."
+	"secret_how_neogram_lead": "Invia un messaggio autodistruttivo in tre passaggi: scrivilo, condividi il link e brucia dopo la lettura.",
+	"teal_keen_sub_payment_failed": "L’ultimo pagamento non è andato a buon fine. Clicca su «Gestisci fatturazione» per aggiornare il metodo di pagamento e saldare la fattura aperta."
 }

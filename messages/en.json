@@ -1291,5 +1291,6 @@
 	"secret_how_file_lead": "Send files securely in three steps: choose a file, share the link, and it is destroyed after download.",
 	"secret_how_snap_lead": "Share private photos in three steps: pick an image, share the link, and it disappears after viewing.",
 	"secret_how_redirect_lead": "Share a private URL in three steps: paste it, share the link, and the link is destroyed after use.",
-	"secret_how_neogram_lead": "Send a self-destructing message in three steps: write it, share the link, and it burns after reading."
+	"secret_how_neogram_lead": "Send a self-destructing message in three steps: write it, share the link, and it burns after reading.",
+	"teal_keen_sub_payment_failed": "Your last payment failed. Click “Manage Billing” to update your payment method and pay the open invoice."
 }

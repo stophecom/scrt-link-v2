@@ -17,6 +17,8 @@ export type EventInit = {
 	/** Factory rows (e.g. `createUser()`) can be passed as `user` directly. */
 	locals?: Partial<App.Locals>;
 	cookies?: Record<string, string>;
+	/** For `load` functions that call `await parent()`: the parent layouts' data. */
+	parent?: () => Promise<unknown>;
 };
 
 type SuperformValue = string | number | boolean | undefined | (string | number | boolean)[];
@@ -87,6 +89,7 @@ export const makeEvent = <Event = RequestEvent>(init: EventInit = {}) => {
 		params: init.params ?? {},
 		locals: { user: null, session: null, whiteLabelSite: null, ...init.locals },
 		cookies,
+		parent: init.parent ?? (async () => ({})),
 		fetch,
 		getClientAddress: () => '127.0.0.1',
 		platform: undefined,
