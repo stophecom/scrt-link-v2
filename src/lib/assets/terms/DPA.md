@@ -219,13 +219,13 @@ The Processor maintains, at a minimum, the following measures (subject to update
 
 ## Annex 3 — Approved Sub-processors
 
-| Sub-processor                  | Purpose                                                                   | Data processed                                                                   | Location / transfer safeguard              |
-| ------------------------------ | ------------------------------------------------------------------------- | -------------------------------------------------------------------------------- | ------------------------------------------ |
-| **Vercel Inc.**                | Application hosting and infrastructure                                    | Operational/account data, transient IP in logs                                   | US; Standard Contractual Clauses           |
-| **Neon Inc.**                  | Production database (PostgreSQL)                                          | Account data, encrypted content metadata                                         | US/EU; Standard Contractual Clauses        |
-| **Flow Swiss AG** (flow.swiss) | Encrypted file storage for secret payloads (S3-compatible object storage) | Encrypted Content (opaque ciphertext)                                            | Switzerland; no third-country transfer     |
-| **Stripe**                     | Payment processing                                                        | Email, optional name, optional organisation; card data never stored by Processor | US/EU; Standard Contractual Clauses        |
-| **Brevo**                      | Transactional/authentication emails and marketing contact list            | Email, name (if available)                                                       | EU (data stored within the European Union) |
-| **Google**                     | Authentication (only if the user signs in with Google)                    | Email, name                                                                      | US; Standard Contractual Clauses           |
+| Sub-processor                  | Purpose                                                                   | Data processed                                                                   | Location / transfer safeguard                         |
+| ------------------------------ | ------------------------------------------------------------------------- | -------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| **Vercel Inc.**                | Application hosting and infrastructure                                    | Operational/account data, transient IP in logs                                   | US; Standard Contractual Clauses                      |
+| **Neon Inc.**                  | Production database (PostgreSQL)                                          | Account data, encrypted content metadata                                         | EU (Frankfurt, Germany); Standard Contractual Clauses |
+| **Flow Swiss AG** (flow.swiss) | Encrypted file storage for secret payloads (S3-compatible object storage) | Encrypted Content (opaque ciphertext)                                            | Switzerland; no third-country transfer                |
+| **Stripe**                     | Payment processing                                                        | Email, optional name, optional organisation; card data never stored by Processor | US/EU; Standard Contractual Clauses                   |
+| **Brevo**                      | Transactional/authentication emails and marketing contact list            | Email, name (if available)                                                       | EU (data stored within the European Union)            |
+| **Google**                     | Authentication (only if the user signs in with Google)                    | Email, name                                                                      | US; Standard Contractual Clauses                      |
 
 The Processor will maintain and publish an up-to-date list of Sub-processors and notify the Company of changes in accordance with clause 6.3.
