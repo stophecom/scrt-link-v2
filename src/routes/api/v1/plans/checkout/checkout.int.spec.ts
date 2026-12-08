@@ -367,7 +367,7 @@ describe('PUT /api/v1/plans/checkout (change plan)', () => {
 	});
 
 	test("an org can't move to a plan whose member limit it exceeds", async () => {
-		const { owner, org } = await orgWith(6, 'cus_victim');
+		const { owner, org } = await orgWith(11, 'cus_victim');
 		stripe.subscriptions.retrieve.mockResolvedValue({
 			...VICTIM_SUBSCRIPTION,
 			items: { data: [item('si_plan', 'price_tss', PRODUCTS.tss)] }
@@ -458,7 +458,7 @@ describe('POST /api/v1/plans/checkout: prices are allow-listed per context', () 
 	});
 
 	test('pending invites count against the member limit at checkout', async () => {
-		const { owner, org } = await orgWith(4);
+		const { owner, org } = await orgWith(9);
 		await createInvite(org.id, owner.id);
 		await createInvite(org.id, owner.id);
 
@@ -469,7 +469,7 @@ describe('POST /api/v1/plans/checkout: prices are allow-listed per context', () 
 	});
 
 	test('expired invites do not count against the member limit', async () => {
-		const { owner, org } = await orgWith(5);
+		const { owner, org } = await orgWith(10);
 		await createInvite(org.id, owner.id, { expiresAt: new Date(Date.now() - 1000) });
 
 		const response = await checkout(owner, { orgId: org.id, priceId: 'price_ss', currency: 'usd' });

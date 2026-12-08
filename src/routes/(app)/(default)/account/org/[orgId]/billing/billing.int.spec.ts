@@ -97,7 +97,7 @@ describe('organization billing', () => {
 	test('shows members and pending invites against the plan limit', async () => {
 		const { data } = await loadBillingWith('active', { invites: 2 });
 
-		expect(data).toMatchObject({ memberCount: 3, memberLimit: 25 });
+		expect(data).toMatchObject({ memberCount: 3, memberLimit: 50 });
 	});
 
 	test('an SLA item counts as the add-on and towards the monthly cost', async () => {

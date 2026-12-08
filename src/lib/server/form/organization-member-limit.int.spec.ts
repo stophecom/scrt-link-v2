@@ -51,7 +51,7 @@ const pendingInvites = async (organizationId: string) =>
 
 describe('addMemberToOrganization: member limit', () => {
 	test('an owner can invite while the plan has room', async () => {
-		const { owner, org } = await orgWith(4, TierOptions.SECRET_SERVICE);
+		const { owner, org } = await orgWith(9, TierOptions.SECRET_SERVICE);
 
 		const result = await inviteSomeone(owner, org.id);
 
@@ -60,7 +60,7 @@ describe('addMemberToOrganization: member limit', () => {
 	});
 
 	test('a full plan refuses another invite', async () => {
-		const { owner, org } = await orgWith(5, TierOptions.SECRET_SERVICE);
+		const { owner, org } = await orgWith(10, TierOptions.SECRET_SERVICE);
 
 		const result = await inviteSomeone(owner, org.id);
 
@@ -70,7 +70,7 @@ describe('addMemberToOrganization: member limit', () => {
 	});
 
 	test('pending invites take seats', async () => {
-		const { owner, org } = await orgWith(3, TierOptions.SECRET_SERVICE);
+		const { owner, org } = await orgWith(8, TierOptions.SECRET_SERVICE);
 		await createInvite(org.id, owner.id);
 		await createInvite(org.id, owner.id);
 
@@ -79,15 +79,15 @@ describe('addMemberToOrganization: member limit', () => {
 		expect(result.status).toBe(403);
 	});
 
-	test('Top Secret Service allows 25 members', async () => {
-		const { owner, org } = await orgWith(24, TierOptions.TOP_SECRET_SERVICE);
+	test('Top Secret Service allows 50 members', async () => {
+		const { owner, org } = await orgWith(49, TierOptions.TOP_SECRET_SERVICE);
 
 		expect((await inviteSomeone(owner, org.id)).status).toBeUndefined();
 		expect((await inviteSomeone(owner, org.id)).status).toBe(403);
 	});
 
 	test('an org without a business plan is not limited here (checkout checks it)', async () => {
-		const { owner, org } = await orgWith(6, null);
+		const { owner, org } = await orgWith(11, null);
 
 		const result = await inviteSomeone(owner, org.id);
 
@@ -97,7 +97,7 @@ describe('addMemberToOrganization: member limit', () => {
 
 describe('acceptInvitation: member limit', () => {
 	test('joining is refused when the plan is already full (e.g. after a downgrade)', async () => {
-		const { owner, org } = await orgWith(5, TierOptions.SECRET_SERVICE);
+		const { owner, org } = await orgWith(10, TierOptions.SECRET_SERVICE);
 		const token = crypto.randomUUID();
 		await createInvite(org.id, owner.id, { token: await sha256Hash(token) });
 
@@ -105,7 +105,7 @@ describe('acceptInvitation: member limit', () => {
 
 		expect(result).toMatchObject({ status: 403 });
 		const members = await db.select().from(membership).where(eq(membership.organizationId, org.id));
-		expect(members).toHaveLength(5);
+		expect(members).toHaveLength(10);
 		expect(await pendingInvites(org.id)).toBe(1);
 	});
 });

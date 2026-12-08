@@ -12,8 +12,8 @@ export type PlanContentItem = { label: string; tooltip?: string };
 /** How many members (pending invites included) an organization on each plan may have.
  *  Larger teams go to Secret Enterprise. */
 export const ORG_MEMBER_LIMITS: Partial<Record<TierOptions, number>> = {
-	[TierOptions.SECRET_SERVICE]: 5,
-	[TierOptions.TOP_SECRET_SERVICE]: 25
+	[TierOptions.SECRET_SERVICE]: 10,
+	[TierOptions.TOP_SECRET_SERVICE]: 50
 };
 
 /** The member limit of an organization's plan, or null when the plan sets none
@@ -110,6 +110,7 @@ export const plans = () => [
 			{ label: m.active_mellow_swan_list({ amount: 30 }) },
 			{ label: m.blue_jumpy_shell_climb(), tooltip: m.keen_rose_ant_zoom() },
 			{ label: m.browser_extension_label(), tooltip: m.browser_extension_tooltip() },
+			{ label: m.plan_cli_label(), tooltip: m.plan_cli_tooltip() },
 			{ label: m.still_busy_starfish_dare() }
 		],
 		limits: {
@@ -176,7 +177,7 @@ export const plans = () => [
 				})
 			},
 			{ label: m.muddy_any_tapir_roar(), tooltip: m.keen_top_team_note() },
-			{ label: m.few_away_tadpole_hope() },
+			{ label: m.few_away_tadpole_hope(), tooltip: m.plan_org_api_access_info() },
 			{ label: m.active_mellow_swan_list({ amount: 30 }) },
 			{ label: m.audit_plan_feature_top_service() },
 			{ label: m.still_busy_starfish_dare() }
