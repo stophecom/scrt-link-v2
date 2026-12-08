@@ -1309,7 +1309,7 @@
 	"checkout_too_many_members": "このプランのメンバー上限は {limit} 名ですが、組織には {count} 名がいます。メンバーを削除するか、より大きなプランを選択してください。",
 	"invite_org_full": "この組織はメンバー上限に達しています。オーナーにプランのアップグレードを依頼してください。",
 	"billing_stat_members": "メンバー",
-	"billing_sla_active": "サポート＆可用性 SLA を含む",
+	"billing_sla_active": "可用性 SLA を含む",
 	"org_members_caption": "プランのメンバー {count}/{limit} 名（保留中の招待を含む）。",
 	"pricing_sla_add": "SLA を追加",
 	"pricing_sla_remove": "SLA を削除"

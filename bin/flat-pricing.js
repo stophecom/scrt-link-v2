@@ -36,7 +36,13 @@ const ORG_PLANS = [
 	{ name: 'Secret Service', key: 'secret_service', month: 1500, year: 15000 },
 	{ name: 'Top Secret Service', key: 'top_secret_service', month: 3900, year: 39000 }
 ];
-const SLA = { name: 'Support & Availability SLA', key: 'sla', month: 2900, year: 29000 };
+const SLA = {
+	name: 'Availability SLA',
+	description: '99.99% monthly availability commitment',
+	key: 'sla',
+	month: 2900,
+	year: 29000
+};
 const PERSONAL_KEYS = ['secret', 'top_secret'];
 const INTERVALS = /** @type {const} */ (['month', 'year']);
 
@@ -104,14 +110,28 @@ const setup = async () => {
 		}
 	}
 
-	let slaProduct = await findActiveProduct(SLA.name);
+	// Found by its metadata, not its name, so a rename updates it instead of adding a second one.
+	const { data: activeProducts } = await stripe.products.list({ active: true, limit: 100 });
+	const slaProducts = activeProducts.filter((p) => p.metadata?.addon === 'sla');
+	if (slaProducts.length > 1) {
+		throw new Error(`Several active SLA products: ${slaProducts.map((p) => p.id)}`);
+	}
+	let slaProduct = slaProducts[0] ?? null;
 	if (!slaProduct) {
 		log(`create product "${SLA.name}"`);
 		if (apply) {
 			slaProduct = await stripe.products.create({
 				name: SLA.name,
-				description: '99.99% availability commitment and guaranteed support response time',
+				description: SLA.description,
 				metadata: { addon: 'sla' }
+			});
+		}
+	} else if (slaProduct.name !== SLA.name || slaProduct.description !== SLA.description) {
+		log(`rename product ${slaProduct.id} "${slaProduct.name}" -> "${SLA.name}"`);
+		if (apply) {
+			slaProduct = await stripe.products.update(slaProduct.id, {
+				name: SLA.name,
+				description: SLA.description
 			});
 		}
 	}

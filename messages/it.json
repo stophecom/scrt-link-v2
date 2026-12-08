@@ -1309,7 +1309,7 @@
 	"checkout_too_many_members": "Questo piano include fino a {limit} membri, ma la tua organizzazione ne ha {count}. Rimuovi dei membri o scegli un piano più grande.",
 	"invite_org_full": "Questa organizzazione ha raggiunto il limite di membri. Chiedi a un proprietario di passare a un piano superiore.",
 	"billing_stat_members": "Membri",
-	"billing_sla_active": "SLA di supporto e disponibilità incluso",
+	"billing_sla_active": "SLA di disponibilità incluso",
 	"org_members_caption": "{count} di {limit} membri nel tuo piano, inviti in sospeso compresi.",
 	"pricing_sla_add": "Aggiungi SLA",
 	"pricing_sla_remove": "Rimuovi SLA"

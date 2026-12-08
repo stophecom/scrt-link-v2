@@ -2,7 +2,7 @@ Last Updated December 8, 2026
 
 This Service Level Agreement ("SLA") describes the service availability commitment for scrt.link ("Service", "we", "us", "our") to its business customers ("you", "your") who are covered by it:
 
-- Top Secret Service subscriptions with the **Support & Availability SLA** add-on, and Secret Enterprise customers whose agreement includes this SLA: **99.99%** availability.
+- Top Secret Service subscriptions with the **Availability SLA** add-on, and Secret Enterprise customers whose agreement includes this SLA: **99.99%** availability.
 - Top Secret Service subscriptions started before December 8, 2026, without the add-on: **99.9%** availability, as before.
 
 ## 1. Services Availability

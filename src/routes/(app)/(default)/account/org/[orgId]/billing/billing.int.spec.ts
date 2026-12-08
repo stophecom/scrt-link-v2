@@ -69,7 +69,7 @@ beforeEach(() => {
 		.mockReset()
 		.mockImplementation(async (id: string) =>
 			id === 'prod_sla'
-				? { id, name: 'Support & Availability SLA', metadata: { addon: 'sla' } }
+				? { id, name: 'Availability SLA', metadata: { addon: 'sla' } }
 				: { id, name: 'Top Secret Service', metadata: {} }
 		);
 	stripe.billingPortal.sessions.create

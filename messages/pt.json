@@ -1309,7 +1309,7 @@
 	"checkout_too_many_members": "Este plano inclui até {limit} membros, mas a sua organização tem {count}. Remova membros ou escolha um plano maior.",
 	"invite_org_full": "Esta organização atingiu o limite de membros. Peça a um proprietário para atualizar o plano.",
 	"billing_stat_members": "Membros",
-	"billing_sla_active": "SLA de suporte e disponibilidade incluído",
+	"billing_sla_active": "SLA de disponibilidade incluído",
 	"org_members_caption": "{count} de {limit} membros no seu plano, incluindo convites pendentes.",
 	"pricing_sla_add": "Adicionar SLA",
 	"pricing_sla_remove": "Remover SLA"

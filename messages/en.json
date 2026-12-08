@@ -1309,7 +1309,7 @@
 	"checkout_too_many_members": "This plan includes up to {limit} members, but your organization has {count}. Remove members or choose a larger plan.",
 	"invite_org_full": "This organization has reached its member limit. Ask an owner to upgrade the plan.",
 	"billing_stat_members": "Members",
-	"billing_sla_active": "Support & Availability SLA included",
+	"billing_sla_active": "Availability SLA included",
 	"org_members_caption": "{count} of {limit} members on your plan, pending invites included.",
 	"pricing_sla_add": "Add SLA",
 	"pricing_sla_remove": "Remove SLA"

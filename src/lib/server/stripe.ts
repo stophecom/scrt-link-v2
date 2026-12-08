@@ -110,7 +110,7 @@ export const cancelSubscription = async (subscriptionId: string) =>
 
 export type OrgSubscriptionStats = {
 	planName: TierOptions;
-	/** Whether the subscription includes the Support & Availability SLA add-on. */
+	/** Whether the subscription includes the Availability SLA add-on. */
 	hasSla: boolean;
 	unitAmountCents: number;
 	interval: 'month' | 'year';

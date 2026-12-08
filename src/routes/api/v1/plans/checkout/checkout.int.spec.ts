@@ -36,7 +36,7 @@ const PRODUCTS = {
 	ss: { id: 'prod_ss', name: 'Secret Service', metadata: {} },
 	ssBase: { id: 'prod_ss_base', name: 'Secret Service - Base', metadata: {} },
 	tss: { id: 'prod_tss', name: 'Top Secret Service', metadata: {} },
-	sla: { id: 'prod_sla', name: 'Support & Availability SLA', metadata: { addon: 'sla' } }
+	sla: { id: 'prod_sla', name: 'Availability SLA', metadata: { addon: 'sla' } }
 };
 const price = (
 	id: string,

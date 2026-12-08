@@ -1309,7 +1309,7 @@
 	"checkout_too_many_members": "Dit plan omvat tot {limit} leden, maar je organisatie heeft er {count}. Verwijder leden of kies een groter plan.",
 	"invite_org_full": "Deze organisatie heeft haar ledenlimiet bereikt. Vraag een eigenaar om het plan te upgraden.",
 	"billing_stat_members": "Leden",
-	"billing_sla_active": "Support- en beschikbaarheids-SLA inbegrepen",
+	"billing_sla_active": "Beschikbaarheids-SLA inbegrepen",
 	"org_members_caption": "{count} van {limit} leden in je plan, openstaande uitnodigingen inbegrepen.",
 	"pricing_sla_add": "SLA toevoegen",
 	"pricing_sla_remove": "SLA verwijderen"

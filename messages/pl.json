@@ -1309,7 +1309,7 @@
 	"checkout_too_many_members": "Ten plan obejmuje do {limit} członków, a Twoja organizacja ma ich {count}. Usuń członków lub wybierz większy plan.",
 	"invite_org_full": "Ta organizacja osiągnęła limit członków. Poproś właściciela o zmianę planu na wyższy.",
 	"billing_stat_members": "Członkowie",
-	"billing_sla_active": "SLA wsparcia i dostępności w cenie",
+	"billing_sla_active": "SLA dostępności w cenie",
 	"org_members_caption": "{count} z {limit} członków w Twoim planie, wliczając oczekujące zaproszenia.",
 	"pricing_sla_add": "Dodaj SLA",
 	"pricing_sla_remove": "Usuń SLA"

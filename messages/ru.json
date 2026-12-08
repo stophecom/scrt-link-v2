@@ -1309,7 +1309,7 @@
 	"checkout_too_many_members": "Этот тариф включает до {limit} участников, а в вашей организации их {count}. Удалите участников или выберите тариф побольше.",
 	"invite_org_full": "Организация достигла лимита участников. Попросите владельца повысить тариф.",
 	"billing_stat_members": "Участники",
-	"billing_sla_active": "SLA на поддержку и доступность включён",
+	"billing_sla_active": "SLA на доступность включён",
 	"org_members_caption": "{count} из {limit} участников в вашем тарифе, включая ожидающие приглашения.",
 	"pricing_sla_add": "Добавить SLA",
 	"pricing_sla_remove": "Убрать SLA"

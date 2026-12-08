@@ -1309,7 +1309,7 @@
 	"checkout_too_many_members": "Denne planen omfatter opptil {limit} medlemmer, men organisasjonen din har {count}. Fjern medlemmer eller velg en større plan.",
 	"invite_org_full": "Organisasjonen har nådd medlemsgrensen. Be en eier om å oppgradere planen.",
 	"billing_stat_members": "Medlemmer",
-	"billing_sla_active": "SLA for support og tilgjengelighet inkludert",
+	"billing_sla_active": "Tilgjengelighets-SLA inkludert",
 	"org_members_caption": "{count} av {limit} medlemmer i planen din, inkludert ventende invitasjoner.",
 	"pricing_sla_add": "Legg til SLA",
 	"pricing_sla_remove": "Fjern SLA"

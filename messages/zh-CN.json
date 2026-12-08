@@ -1309,7 +1309,7 @@
 	"checkout_too_many_members": "此套餐最多包含 {limit} 名成员，但您的组织有 {count} 名。请移除成员或选择更大的套餐。",
 	"invite_org_full": "该组织已达到成员上限。请联系所有者升级套餐。",
 	"billing_stat_members": "成员",
-	"billing_sla_active": "已包含支持与可用性 SLA",
+	"billing_sla_active": "已包含可用性 SLA",
 	"org_members_caption": "您的套餐已使用 {count}/{limit} 个成员名额（含待处理的邀请）。",
 	"pricing_sla_add": "添加 SLA",
 	"pricing_sla_remove": "移除 SLA"
