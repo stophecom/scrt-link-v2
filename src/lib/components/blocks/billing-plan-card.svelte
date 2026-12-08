@@ -1,5 +1,6 @@
 <script lang="ts">
 	import ExternalLink from '@lucide/svelte/icons/external-link';
+	import ShieldCheck from '@lucide/svelte/icons/shield-check';
 	import type { Stripe } from 'stripe';
 
 	import Button from '$lib/components/ui/button/button.svelte';
@@ -13,7 +14,10 @@
 		planName: string | null;
 		stripePortalUrl: string | null;
 		pricingHref?: string;
-		seatCount?: number;
+		/** Members plus pending invites, against the plan's member limit. */
+		memberCount?: number;
+		memberLimit?: number | null;
+		hasSla?: boolean;
 		monthlyAmountCents?: number;
 		currency?: string;
 		class?: string;
@@ -24,7 +28,9 @@
 		planName,
 		stripePortalUrl,
 		pricingHref,
-		seatCount = 0,
+		memberCount = 0,
+		memberLimit = null,
+		hasSla = false,
 		monthlyAmountCents = 0,
 		currency = 'usd',
 		class: className
@@ -69,12 +75,14 @@
 						{statusLabel[subscription.status]?.() ?? subscription.status}
 					</span>
 				</div>
-				{#if seatCount > 0}
+				{#if memberLimit || monthlyAmountCents > 0}
 					<div class="text-muted-foreground mb-4 flex gap-6">
-						<div>
-							<span class="text-foreground font-medium">{seatCount}</span>
-							<span class="ml-1">{m.flat_warm_stat_seats()}</span>
-						</div>
+						{#if memberLimit}
+							<div>
+								<span class="text-foreground font-medium">{memberCount} / {memberLimit}</span>
+								<span class="ml-1">{m.billing_stat_members()}</span>
+							</div>
+						{/if}
 						{#if monthlyAmountCents > 0}
 							<div>
 								<span class="text-foreground font-medium"
@@ -84,6 +92,12 @@
 							</div>
 						{/if}
 					</div>
+				{/if}
+				{#if hasSla}
+					<p class="mb-2 flex items-center gap-1.5 text-sm">
+						<ShieldCheck class="text-success h-4 w-4" />
+						{m.billing_sla_active()}
+					</p>
 				{/if}
 				<p class="text-muted-foreground text-sm">
 					{#if isPaymentFailed}

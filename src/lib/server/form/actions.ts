@@ -103,9 +103,9 @@ import {
 	getActiveApiKeysByOrgId,
 	getOrganizationById,
 	getOrganizationsByUserId,
+	getOrgMemberUsage,
 	inviteUserToOrganization,
-	isUserOrgOwnerOrAdmin,
-	syncOrgSeatCount
+	isUserOrgOwnerOrAdmin
 } from '../organization';
 import { isAssetKeyAllowed } from '../public-files';
 import { isRateLimited, rateLimitErrorMessage } from '../rate-limit';
@@ -625,6 +625,20 @@ export const addMemberToOrganization: Action = async (event) => {
 		}
 	}
 
+	// The plan's member limit counts members and pending invites.
+	const { total, limit } = await getOrgMemberUsage(organizationId);
+	if (limit !== null && total >= limit) {
+		return message(
+			form,
+			{
+				status: 'error',
+				title: m.org_member_limit_title(),
+				description: m.org_member_limit_description({ limit })
+			},
+			{ status: 403 }
+		);
+	}
+
 	// Send invite
 	await inviteUserToOrganization({
 		userId: user.id,
@@ -633,8 +647,6 @@ export const addMemberToOrganization: Action = async (event) => {
 		membershipRole: role,
 		organizationId
 	});
-
-	syncOrgSeatCount(organizationId).catch(console.error);
 
 	await recordAdminEvent(event, {
 		organizationId,
@@ -977,9 +989,6 @@ export const removeOrganizationMember: Action = async (event) => {
 			);
 		}
 
-		// Sync Stripe subscription quantity (fire-and-forget)
-		syncOrgSeatCount(organizationId).catch(console.error);
-
 		await recordAdminEvent(event, {
 			organizationId,
 			action: AuditAction.MEMBER_REMOVED,
@@ -987,7 +996,7 @@ export const removeOrganizationMember: Action = async (event) => {
 			metadata: { role: targetMembership?.role ?? null, left: isSelf }
 		});
 
-		// The removed user loses the organization; the rest have one seat less.
+		// The removed user loses the organization; the rest have one member less.
 		await syncContact(userId);
 		await syncOrganizationMembers(organizationId);
 

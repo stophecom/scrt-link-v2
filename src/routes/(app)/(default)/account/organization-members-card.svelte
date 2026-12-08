@@ -15,6 +15,7 @@
 	import { Separator } from '$lib/components/ui/separator';
 	import * as Table from '$lib/components/ui/table';
 	import { InviteStatus, MembershipRole } from '$lib/data/enums';
+	import { getOrgMemberLimit } from '$lib/data/plans';
 	import { m } from '$lib/paraglide/messages.js';
 	import { localizeHref } from '$lib/paraglide/runtime';
 	import type { MembersAndInvitesByOrganization } from '$lib/server/organization';
@@ -40,6 +41,14 @@
 		inviteOrganizationMemberForm?: SuperValidated<InviteOrganizationMemberFormSchema>;
 		manageOrganizationMemberForm?: SuperValidated<ManageOrganizationMemberFormSchema>;
 	} = $props();
+
+	// Members plus pending invites count against the plan's member limit.
+	const memberLimit = $derived(getOrgMemberLimit(organization.subscriptionTier));
+	const seatsInUse = $derived(
+		organization.members.filter(
+			(item: MembersAndInvitesByOrganization) => item.userId || item.status === InviteStatus.PENDING
+		).length
+	);
 
 	let openDialogInvite = $state(false);
 	let openDialogManage = $state(false);
@@ -143,13 +152,9 @@
 					</Table.Row>
 				{/each}
 			</Table.Body>
-			{#if (organization.role === MembershipRole.OWNER || organization.role === MembershipRole.ADMIN) && orgSubscription && ['active', 'trialing'].includes(orgSubscription.status)}
-				{@const activeCount = Math.max(
-					organization.members.filter((m: MembersAndInvitesByOrganization) => m.userId).length,
-					1
-				)}
+			{#if (organization.role === MembershipRole.OWNER || organization.role === MembershipRole.ADMIN) && orgSubscription && ['active', 'trialing'].includes(orgSubscription.status) && memberLimit}
 				<Table.Caption class="mt-6 px-4 text-balance"
-					>{m.glad_teal_fox_bill({ count: activeCount })}
+					>{m.org_members_caption({ count: seatsInUse, limit: memberLimit })}
 				</Table.Caption>
 			{/if}
 		</Table.Root>

@@ -15,10 +15,6 @@ import {
 } from '$test/integration/factories';
 
 vi.mock('$lib/server/stripe', () => ({ default: {} }));
-vi.mock('$lib/server/organization', async (importOriginal) => ({
-	...(await importOriginal<typeof import('$lib/server/organization')>()),
-	syncOrgSeatCount: vi.fn(async () => {})
-}));
 
 const { manageOrganizationMember, removeOrganizationMember } = await import('./actions');
 

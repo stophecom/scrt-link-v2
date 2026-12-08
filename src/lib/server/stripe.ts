@@ -17,58 +17,13 @@ export type StripeCustomerWithSubscription = StripeCustomer & {
 
 export default stripeInstance;
 
-const PLAN_NAMES = [
-	TierOptions.SECRET,
-	TierOptions.TOP_SECRET,
-	TierOptions.SECRET_SERVICE,
-	TierOptions.TOP_SECRET_SERVICE
-] as string[];
+/** The SLA add-on's product, marked by `bin/flat-pricing.js setup`. */
+export const SLA_PRODUCT_METADATA = { addon: 'sla' } as const;
 
-export const getActiveProducts = async () => {
-	const { data } = await stripeInstance.products.list({ active: true, limit: 100 });
-
-	// TierOptions.Confidential is the free option not covered on Stripe
-	const mainProducts = data.filter((item) => PLAN_NAMES.includes(item.name));
-
-	// Pair each main product with a companion base-fee product whose name starts with
-	// "<mainProduct.name> " (e.g. "Secret Service — Base fee")
-	return mainProducts.map((product) => ({
-		...product,
-		baseFeeProductId: data.find(
-			(p) =>
-				p.id !== product.id && !PLAN_NAMES.includes(p.name) && p.name.startsWith(product.name + ' ')
-		)?.id
-	}));
-};
-
-export const getActivePrices = async (productId: string, baseFeeProductId?: string) => {
-	// `currency_options` is only returned when expanded; expanding it on the list call
-	// saves one `prices.retrieve` per price.
-	const listPrices = (product: string) =>
-		stripeInstance.prices.list({
-			product,
-			active: true,
-			limit: 100,
-			expand: ['data.currency_options']
-		});
-
-	const priceLists = await Promise.all([
-		listPrices(productId),
-		...(baseFeeProductId ? [listPrices(baseFeeProductId)] : [])
-	]);
-
-	// Only licensed (quantity-based) prices; metered prices break checkout quantity
-	const prices = priceLists
-		.flatMap((l) => l.data)
-		.filter((p) => p.recurring?.usage_type === 'licensed');
-
-	// Prices with a lookup_key containing '_base_' are flat base fees;
-	// all others are per-seat prices
-	return {
-		seatPrices: prices.filter((p) => !p.lookup_key?.includes('_base_')),
-		basePrices: prices.filter((p) => p.lookup_key?.includes('_base_'))
-	};
-};
+export const isSlaProduct = (product: Stripe.Product | Stripe.DeletedProduct | string) =>
+	typeof product === 'object' &&
+	!product.deleted &&
+	product.metadata?.addon === SLA_PRODUCT_METADATA.addon;
 
 const getCustomerWithSubscription = async (stripeCustomerId: string) =>
 	(await stripeInstance.customers.retrieve(stripeCustomerId, {
@@ -155,7 +110,8 @@ export const cancelSubscription = async (subscriptionId: string) =>
 
 export type OrgSubscriptionStats = {
 	planName: TierOptions;
-	seatCount: number;
+	/** Whether the subscription includes the Availability SLA add-on. */
+	hasSla: boolean;
 	unitAmountCents: number;
 	interval: 'month' | 'year';
 	currency: string;
@@ -164,12 +120,13 @@ export type OrgSubscriptionStats = {
 };
 
 /** Returns plan name and billing stats for an org subscription.
- *  Iterates items to find the seat-plan product; sums all items for total monthly cost. */
+ *  Iterates items to find the plan product and the SLA add-on; sums all items for the
+ *  total monthly cost. */
 export const getOrgSubscriptionStats = async (
 	subscription: Stripe.Subscription
 ): Promise<OrgSubscriptionStats> => {
 	let planName = TierOptions.CONFIDENTIAL;
-	let seatCount = 0;
+	let hasSla = false;
 	let unitAmountCents = 0;
 	let interval: 'month' | 'year' = 'month';
 	let currency = 'usd';
@@ -184,17 +141,18 @@ export const getOrgSubscriptionStats = async (
 		const itemInterval = (item.plan.interval ?? 'month') as 'month' | 'year';
 		monthlyAmountCents += (itemInterval === 'year' ? amount / 12 : amount) * qty;
 
+		if (isSlaProduct(product)) hasSla = true;
+
 		const tier = getEnumFromString(TierOptions, product.name);
 		if (tier) {
 			planName = tier;
-			seatCount = qty;
 			unitAmountCents = amount;
 			interval = itemInterval;
 			currency = item.plan.currency;
 		}
 	}
 
-	return { planName, seatCount, unitAmountCents, interval, currency, monthlyAmountCents };
+	return { planName, hasSla, unitAmountCents, interval, currency, monthlyAmountCents };
 };
 
 /** @deprecated Use getOrgSubscriptionStats instead. */
