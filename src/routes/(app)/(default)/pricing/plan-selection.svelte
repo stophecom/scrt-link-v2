@@ -58,7 +58,7 @@
 
 	const isSubscriptionCanceled = subscription && !!subscription?.cancel_at;
 
-	// Find the seat-plan item (plans only contains seat products, never base-fee companions).
+	// Find the plan item (plans contains plan products only, never the SLA add-on).
 	const activeProduct = $derived(
 		subscription?.items.data.find((item) => plans.some((p) => p.id === item.plan.product))?.plan
 			.product
@@ -66,14 +66,15 @@
 
 	const orgPlanNames: string[] = [TierOptions.SECRET_SERVICE, TierOptions.TOP_SECRET_SERVICE];
 
-	const personalPlanPrices = $derived(plans.find((p) => !orgPlanNames.includes(p.name))?.prices);
+	// Savings of yearly over monthly billing, for the plans on the shown tab.
+	const tabPlanPrices = $derived(
+		plans.find((p) => orgPlanNames.includes(p.name) === showBusiness)?.prices
+	);
 
 	const yearlyPlanSavings = $derived(
-		personalPlanPrices?.yearly?.unit_amount && personalPlanPrices?.monthly?.unit_amount
+		tabPlanPrices?.yearly?.unit_amount && tabPlanPrices?.monthly?.unit_amount
 			? Math.floor(
-					(1 -
-						personalPlanPrices.yearly.unit_amount / 12 / personalPlanPrices.monthly.unit_amount) *
-						100
+					(1 - tabPlanPrices.yearly.unit_amount / 12 / tabPlanPrices.monthly.unit_amount) * 100
 				)
 			: false
 	);
@@ -171,7 +172,14 @@
 	</div>
 
 	{#if showBusiness}
-		<BusinessPlanSelection {plans} {user} {orgId} {orgSubscription} currency={currency.current} />
+		<BusinessPlanSelection
+			{plans}
+			{user}
+			{orgId}
+			{orgSubscription}
+			currency={currency.current}
+			{showYearlyPrice}
+		/>
 	{:else}
 		{#if subscription && !isSubscriptionCanceled}
 			{@render subscriptionInfo(
@@ -202,15 +210,12 @@
 				{@const isActiveProduct = plan.id === activeProduct}
 				{@const price = showYearlyPrice ? prices?.yearly : prices?.monthly}
 				{@const priceUnitAmount = price?.currency_options[currency.current]?.unit_amount || 0}
-				{@const monthlyPriceUnitAmount =
-					prices?.monthly?.currency_options[currency.current]?.unit_amount || 0}
 				{@const priceId = price.id}
 
 				<PlanView
 					name={plan.name}
 					{showYearlyPrice}
 					{priceUnitAmount}
-					{monthlyPriceUnitAmount}
 					currency={currency.current}
 					hidePromotion={!!subscription}
 					{isActiveProduct}
@@ -259,15 +264,13 @@
 		<div class="xs:flex mr-4 items-center py-4">
 			<CurrencySwitcher bind:activeCurrency={currency.current} />
 		</div>
-		{#if !showBusiness}
-			<div class="xs:flex items-center py-4">
-				<div class="flex items-center text-sm">
-					{m.noisy_late_mouse_amaze()}
-					<Switch bind:checked={showYearlyPrice} class="mx-2" />
-					{m.day_even_beaver_cry({ percentage: yearlyPlanSavings || 0 })}
-				</div>
+		<div class="xs:flex items-center py-4">
+			<div class="flex items-center text-sm">
+				{m.noisy_late_mouse_amaze()}
+				<Switch bind:checked={showYearlyPrice} class="mx-2" />
+				{m.day_even_beaver_cry({ percentage: yearlyPlanSavings || 0 })}
 			</div>
-		{/if}
+		</div>
 		<div class="flex items-center py-4 sm:ms-auto"><PoweredByStripe class="w-40" /></div>
 	</div>
 </div>

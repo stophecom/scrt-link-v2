@@ -10,6 +10,7 @@ import { m } from '$lib/paraglide/messages.js';
 import { db } from '$lib/server/db';
 import { membership, user } from '$lib/server/db/schema';
 import { updateOrganizationBillingOwner } from '$lib/server/form/actions';
+import { getOrgMemberUsage } from '$lib/server/organization';
 import {
 	getBillingSubscription,
 	getOrgInvoices,
@@ -39,9 +40,11 @@ export const load: PageServerLoad = async ({ locals, parent }) => {
 	let invoices: import('stripe').Stripe.Invoice[] = [];
 	let stripePortalUrl: string | null = null;
 	let planName: string | null = null;
-	let seatCount = 0;
+	let hasSla = false;
 	let monthlyAmountCents = 0;
 	let currency = 'usd';
+
+	const memberUsage = await getOrgMemberUsage(org.id);
 
 	if (org.stripeCustomerId && orgSubscription) {
 		const [invoicesResult, stats] = await Promise.all([
@@ -51,7 +54,7 @@ export const load: PageServerLoad = async ({ locals, parent }) => {
 		invoices = invoicesResult;
 		stripePortalUrl = billingPortalHref({ orgId: org.id });
 		planName = stats.planName;
-		seatCount = stats.seatCount;
+		hasSla = stats.hasSla;
 		monthlyAmountCents = stats.monthlyAmountCents;
 		currency = stats.currency;
 	}
@@ -84,7 +87,9 @@ export const load: PageServerLoad = async ({ locals, parent }) => {
 		invoices,
 		stripePortalUrl,
 		planName,
-		seatCount,
+		hasSla,
+		memberCount: memberUsage.total,
+		memberLimit: memberUsage.limit,
 		monthlyAmountCents,
 		currency,
 		members,

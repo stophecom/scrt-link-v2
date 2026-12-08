@@ -1,10 +1,13 @@
-Last Updated April 29, 2025
+Last Updated December 8, 2026
 
-This Service Level Agreement ("SLA") describes the service availability commitment for scrt.link ("Service", "we", "us", "our") to its business customers ("you", "your").
+This Service Level Agreement ("SLA") describes the service availability commitment for scrt.link ("Service", "we", "us", "our") to its business customers ("you", "your") who are covered by it:
+
+- Top Secret Service subscriptions with the **Support & Availability SLA** add-on, and Secret Enterprise customers whose agreement includes this SLA: **99.99%** availability.
+- Top Secret Service subscriptions started before December 8, 2026, without the add-on: **99.9%** availability, as before.
 
 ## 1. Services Availability
 
-We commit to using commercially reasonable efforts to ensure that the scrt.link service is available 99.9% of the time in any given calendar month, excluding Excused Downtime as defined below. **Uptime** refers to the total number of minutes in which the service is up and running and available during an applicable calendar month. Service availability is calculated as:
+We commit to using commercially reasonable efforts to ensure that the scrt.link service is available at the percentage that applies to you (the "availability target", see above) in any given calendar month, excluding Excused Downtime as defined below. **Uptime** refers to the total number of minutes in which the service is up and running and available during an applicable calendar month. Service availability is calculated as:
 
 > **Uptime Percentage** = Uptime ÷ (Total minutes in month - Excused Downtime) x 100
 
@@ -23,7 +26,7 @@ These excluded events are collectively referred to as **Excused Downtime**.
 
 ## 3. Compensation for Downtime
 
-If scrt.link fails to meet the 99.9% availability target in a calendar month (excluding Excused Downtime), you will be eligible to receive a proportional extension of your service subscription based on the duration of the Unscheduled Downtime.
+If scrt.link fails to meet your availability target in a calendar month (excluding Excused Downtime), you will be eligible to receive a proportional extension of your service subscription based on the duration of the Unscheduled Downtime.
 
 ### Compensation Formula
 

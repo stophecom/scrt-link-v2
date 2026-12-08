@@ -2,8 +2,10 @@ import { isHttpError } from '@sveltejs/kit';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 
 import { MembershipRole } from '$lib/data/enums';
+import { clearPlansCache } from '$lib/server/plans';
 import { invoke, orHttpError } from '$test/integration/event';
 import {
+	createInvite,
 	createOrganization,
 	createUser,
 	sessionUser,
@@ -16,57 +18,96 @@ const stripe = vi.hoisted(() => ({
 		update: vi.fn(),
 		list: vi.fn()
 	},
-	prices: { retrieve: vi.fn() },
-	products: { list: vi.fn() },
+	prices: { retrieve: vi.fn(), list: vi.fn() },
 	customers: { create: vi.fn() },
 	checkout: { sessions: { create: vi.fn() } }
 }));
-vi.mock('$lib/server/stripe', () => ({ default: stripe }));
+// Only the client is faked: the module's helpers (isSlaProduct) stay real.
+vi.mock('$lib/server/stripe', async (importOriginal) => ({
+	...(await importOriginal<object>()),
+	default: stripe
+}));
 
 const { POST, PUT } = await import('./+server');
+
+// The Stripe catalog: prices on sale carry a plan lookup key; older prices don't.
+const PRODUCTS = {
+	secret: { id: 'prod_secret', name: 'Secret', metadata: {} },
+	ss: { id: 'prod_ss', name: 'Secret Service', metadata: {} },
+	ssBase: { id: 'prod_ss_base', name: 'Secret Service - Base', metadata: {} },
+	tss: { id: 'prod_tss', name: 'Top Secret Service', metadata: {} },
+	sla: { id: 'prod_sla', name: 'Support & Availability SLA', metadata: { addon: 'sla' } }
+};
+const price = (
+	id: string,
+	product: string,
+	lookupKey: string | null,
+	{ interval = 'month', active = true }: { interval?: 'month' | 'year'; active?: boolean } = {}
+) => ({
+	id,
+	active,
+	product,
+	lookup_key: lookupKey,
+	recurring: { usage_type: 'licensed', interval },
+	unit_amount: 100,
+	currency_options: { usd: { unit_amount: 100 } }
+});
+const PRICES = Object.fromEntries(
+	[
+		price('price_secret', 'prod_secret', 'secret_monthly'),
+		price('price_secret_y', 'prod_secret', 'secret_yearly', { interval: 'year' }),
+		price('price_secret_retired', 'prod_secret', null, { active: false }),
+		price('price_ss', 'prod_ss', 'secret_service_monthly'),
+		price('price_ss_y', 'prod_ss', 'secret_service_yearly', { interval: 'year' }),
+		price('price_ss_seat', 'prod_ss', null),
+		price('price_ss_base', 'prod_ss_base', 'secret_service_base_monthly'),
+		price('price_tss', 'prod_tss', 'top_secret_service_monthly'),
+		price('price_tss_y', 'prod_tss', 'top_secret_service_yearly', { interval: 'year' }),
+		price('price_tss_frozen', 'prod_tss', null),
+		price('price_sla', 'prod_sla', 'sla_monthly'),
+		price('price_sla_y', 'prod_sla', 'sla_yearly', { interval: 'year' })
+	].map((p) => [p.id, p])
+);
+
+/** A subscription item as `subscriptions.retrieve` returns it with products expanded. */
+const item = (id: string, priceId: string, product: object, quantity = 1) => ({
+	id,
+	quantity,
+	price: { ...PRICES[priceId], product }
+});
 
 const VICTIM_SUBSCRIPTION = {
 	id: 'sub_victim',
 	customer: 'cus_victim',
-	items: { data: [{ id: 'si_seat', price: { lookup_key: 'top_secret_monthly' } }] }
+	items: { data: [item('si_plan', 'price_ss', PRODUCTS.ss)] }
 };
 
 const changePlan = (user: User, body: object) =>
 	orHttpError(invoke(PUT, { method: 'PUT', json: body, locals: { user: sessionUser(user) } }));
 
-// The Stripe catalog: personal plans, and org plans with a base-fee companion.
-const product = (id: string, name: string) => ({ id, name, active: true });
-const PRODUCTS = [
-	product('prod_secret', 'Secret'),
-	product('prod_top', 'Top Secret'),
-	product('prod_ss', 'Secret Service'),
-	product('prod_ss_base', 'Secret Service — Base fee'),
-	product('prod_tss', 'Top Secret Service'),
-	product('prod_tss_base', 'Top Secret Service — Base fee')
-];
-const price = (id: string, productId: string, overrides: object = {}) => ({
-	id,
-	active: true,
-	lookup_key: productId.endsWith('_base') ? `${productId}_base_monthly` : `${productId}_monthly`,
-	recurring: { usage_type: 'licensed', interval: 'month' },
-	product: PRODUCTS.find((p) => p.id === productId),
-	...overrides
-});
-const PRICES = Object.fromEntries(
-	[
-		price('price_secret', 'prod_secret'),
-		price('price_secret_retired', 'prod_secret', { active: false }),
-		price('price_ss', 'prod_ss'),
-		price('price_ss_base', 'prod_ss_base'),
-		price('price_tss', 'prod_tss'),
-		price('price_tss_base', 'prod_tss_base'),
-		price('price_secret_service_metered', 'prod_ss', {
-			recurring: { usage_type: 'metered', interval: 'month' }
-		})
-	].map((p) => [p.id, p])
-);
+const checkout = (user: User, body: object) =>
+	orHttpError(invoke(POST, { json: body, locals: { user: sessionUser(user) } }));
+
+const statusOf = (response: unknown) => (isHttpError(response) ? response.status : 200);
+
+const sessionParams = () => stripe.checkout.sessions.create.mock.calls[0]?.[0];
+const updatedItems = () => stripe.subscriptions.update.mock.calls[0]?.[1].items;
+
+/** An org with `members` members (the first is the owner) and optional Stripe customer. */
+const orgWith = async (members = 1, stripeCustomerId?: string) => {
+	const users = await Promise.all(Array.from({ length: members }, () => createUser()));
+	const org = await createOrganization(
+		users.map((u, i) => ({
+			userId: u.id,
+			role: i === 0 ? MembershipRole.OWNER : MembershipRole.MEMBER
+		})),
+		stripeCustomerId ? { stripeCustomerId } : {}
+	);
+	return { owner: users[0], org };
+};
 
 beforeEach(() => {
+	clearPlansCache();
 	stripe.subscriptions.retrieve.mockReset().mockResolvedValue(VICTIM_SUBSCRIPTION);
 	stripe.subscriptions.update.mockReset().mockResolvedValue({});
 	stripe.subscriptions.list.mockReset().mockResolvedValue({ data: [] });
@@ -74,7 +115,13 @@ beforeEach(() => {
 		if (!PRICES[id]) throw new Error(`No such price: '${id}'`);
 		return PRICES[id];
 	});
-	stripe.products.list.mockReset().mockResolvedValue({ data: PRODUCTS });
+	stripe.prices.list
+		.mockReset()
+		.mockImplementation(async ({ lookup_keys }: { lookup_keys: string[] }) => ({
+			data: Object.values(PRICES).filter(
+				(p) => p.active && p.lookup_key && lookup_keys.includes(p.lookup_key)
+			)
+		}));
 	stripe.customers.create.mockReset().mockResolvedValue({ id: 'cus_new' });
 	stripe.checkout.sessions.create
 		.mockReset()
@@ -83,32 +130,28 @@ beforeEach(() => {
 
 describe('PUT /api/v1/plans/checkout (change plan)', () => {
 	test("an org owner can't change a subscription that isn't the org's, even before the org has a Stripe customer", async () => {
-		const attacker = await createUser();
-		const org = await createOrganization([{ userId: attacker.id, role: MembershipRole.OWNER }]); // no stripeCustomerId yet
+		const { owner, org } = await orgWith(1); // no stripeCustomerId yet
 
-		const response = await changePlan(attacker, {
+		const response = await changePlan(owner, {
 			orgId: org.id,
 			subscriptionId: VICTIM_SUBSCRIPTION.id,
 			priceId: 'price_cheap'
 		});
 
-		expect(isHttpError(response) && response.status).toBe(403);
+		expect(statusOf(response)).toBe(403);
 		expect(stripe.subscriptions.update).not.toHaveBeenCalled();
 	});
 
 	test("an org owner can't change another customer's subscription", async () => {
-		const attacker = await createUser();
-		const org = await createOrganization([{ userId: attacker.id, role: MembershipRole.OWNER }], {
-			stripeCustomerId: 'cus_attacker_org'
-		});
+		const { owner, org } = await orgWith(1, 'cus_attacker_org');
 
-		const response = await changePlan(attacker, {
+		const response = await changePlan(owner, {
 			orgId: org.id,
 			subscriptionId: VICTIM_SUBSCRIPTION.id,
 			priceId: 'price_cheap'
 		});
 
-		expect(isHttpError(response) && response.status).toBe(403);
+		expect(statusOf(response)).toBe(403);
 		expect(stripe.subscriptions.update).not.toHaveBeenCalled();
 	});
 
@@ -124,7 +167,7 @@ describe('PUT /api/v1/plans/checkout (change plan)', () => {
 			priceId: 'price_cheap'
 		});
 
-		expect(isHttpError(response) && response.status).toBe(403);
+		expect(statusOf(response)).toBe(403);
 		expect(stripe.subscriptions.update).not.toHaveBeenCalled();
 	});
 
@@ -136,7 +179,7 @@ describe('PUT /api/v1/plans/checkout (change plan)', () => {
 			priceId: 'price_cheap'
 		});
 
-		expect(isHttpError(response) && response.status).toBe(403);
+		expect(statusOf(response)).toBe(403);
 		expect(stripe.subscriptions.update).not.toHaveBeenCalled();
 	});
 
@@ -148,37 +191,152 @@ describe('PUT /api/v1/plans/checkout (change plan)', () => {
 			priceId: 'price_cheap'
 		});
 
-		expect(isHttpError(response) && response.status).toBe(403);
+		expect(statusOf(response)).toBe(403);
 		expect(stripe.subscriptions.update).not.toHaveBeenCalled();
 	});
 
-	test('the owner of the subscription can change it', async () => {
-		const owner = await createUser();
-		const org = await createOrganization([{ userId: owner.id, role: MembershipRole.OWNER }], {
-			stripeCustomerId: 'cus_victim'
+	test('the owner of the subscription can change it to one flat plan item', async () => {
+		const { owner, org } = await orgWith(1, 'cus_victim');
+
+		const response = await changePlan(owner, {
+			orgId: org.id,
+			subscriptionId: VICTIM_SUBSCRIPTION.id,
+			priceId: 'price_tss'
+		});
+
+		expect(statusOf(response)).toBe(200);
+		expect(updatedItems()).toEqual([{ id: 'si_plan', price: 'price_tss', quantity: 1 }]);
+	});
+
+	test('a per-seat subscription loses its base fee and seat quantity on a plan change', async () => {
+		const { owner, org } = await orgWith(1, 'cus_victim');
+		stripe.subscriptions.retrieve.mockResolvedValue({
+			...VICTIM_SUBSCRIPTION,
+			items: {
+				data: [
+					item('si_base', 'price_ss_base', PRODUCTS.ssBase),
+					item('si_seat', 'price_ss_seat', PRODUCTS.ss, 3)
+				]
+			}
+		});
+
+		await changePlan(owner, {
+			orgId: org.id,
+			subscriptionId: VICTIM_SUBSCRIPTION.id,
+			priceId: 'price_tss'
+		});
+
+		expect(updatedItems()).toEqual([
+			{ id: 'si_seat', price: 'price_tss', quantity: 1 },
+			{ id: 'si_base', deleted: true }
+		]);
+	});
+
+	test('the SLA comes with the interval of the new plan', async () => {
+		const { owner, org } = await orgWith(1, 'cus_victim');
+
+		await changePlan(owner, {
+			orgId: org.id,
+			subscriptionId: VICTIM_SUBSCRIPTION.id,
+			priceId: 'price_tss_y',
+			sla: true
+		});
+
+		expect(updatedItems()).toEqual([
+			{ id: 'si_plan', price: 'price_tss_y', quantity: 1 },
+			{ price: 'price_sla_y' }
+		]);
+	});
+
+	test('adding the SLA alone keeps the plan at its (frozen) price', async () => {
+		const { owner, org } = await orgWith(1, 'cus_victim');
+		stripe.subscriptions.retrieve.mockResolvedValue({
+			...VICTIM_SUBSCRIPTION,
+			items: { data: [item('si_plan', 'price_tss_frozen', PRODUCTS.tss)] }
 		});
 
 		const response = await changePlan(owner, {
 			orgId: org.id,
 			subscriptionId: VICTIM_SUBSCRIPTION.id,
-			priceId: 'price_tss',
-			basePriceId: 'price_tss_base'
+			sla: true
 		});
 
-		expect(response).toBeInstanceOf(Response);
-		expect(stripe.subscriptions.update).toHaveBeenCalledWith(
-			VICTIM_SUBSCRIPTION.id,
-			expect.objectContaining({ items: [{ id: 'si_seat', price: 'price_tss' }] })
-		);
+		expect(statusOf(response)).toBe(200);
+		expect(updatedItems()).toEqual([{ price: 'price_sla' }]);
+	});
+
+	test('removing the SLA deletes its item', async () => {
+		const { owner, org } = await orgWith(1, 'cus_victim');
+		stripe.subscriptions.retrieve.mockResolvedValue({
+			...VICTIM_SUBSCRIPTION,
+			items: {
+				data: [
+					item('si_plan', 'price_tss', PRODUCTS.tss),
+					item('si_sla', 'price_sla', PRODUCTS.sla)
+				]
+			}
+		});
+
+		await changePlan(owner, { orgId: org.id, subscriptionId: VICTIM_SUBSCRIPTION.id, sla: false });
+
+		expect(updatedItems()).toEqual([{ id: 'si_sla', deleted: true }]);
+	});
+
+	test('moving to Secret Service drops the SLA', async () => {
+		const { owner, org } = await orgWith(1, 'cus_victim');
+		stripe.subscriptions.retrieve.mockResolvedValue({
+			...VICTIM_SUBSCRIPTION,
+			items: {
+				data: [
+					item('si_plan', 'price_tss', PRODUCTS.tss),
+					item('si_sla', 'price_sla', PRODUCTS.sla)
+				]
+			}
+		});
+
+		await changePlan(owner, {
+			orgId: org.id,
+			subscriptionId: VICTIM_SUBSCRIPTION.id,
+			priceId: 'price_ss'
+		});
+
+		expect(updatedItems()).toEqual([
+			{ id: 'si_plan', price: 'price_ss', quantity: 1 },
+			{ id: 'si_sla', deleted: true }
+		]);
+	});
+
+	test('the SLA is refused with Secret Service', async () => {
+		const { owner, org } = await orgWith(1, 'cus_victim');
+
+		const response = await changePlan(owner, {
+			orgId: org.id,
+			subscriptionId: VICTIM_SUBSCRIPTION.id,
+			priceId: 'price_ss',
+			sla: true
+		});
+
+		expect(statusOf(response)).toBe(400);
+		expect(stripe.subscriptions.update).not.toHaveBeenCalled();
+	});
+
+	test("an org can't move to a plan whose member limit it exceeds", async () => {
+		const { owner, org } = await orgWith(6, 'cus_victim');
+		stripe.subscriptions.retrieve.mockResolvedValue({
+			...VICTIM_SUBSCRIPTION,
+			items: { data: [item('si_plan', 'price_tss', PRODUCTS.tss)] }
+		});
+
+		const response = await changePlan(owner, {
+			orgId: org.id,
+			subscriptionId: VICTIM_SUBSCRIPTION.id,
+			priceId: 'price_ss'
+		});
+
+		expect(statusOf(response)).toBe(409);
+		expect(stripe.subscriptions.update).not.toHaveBeenCalled();
 	});
 });
-
-const checkout = (user: User, body: object) =>
-	orHttpError(invoke(POST, { json: body, locals: { user: sessionUser(user) } }));
-
-const statusOf = (response: unknown) => (isHttpError(response) ? response.status : 200);
-
-const sessionParams = () => stripe.checkout.sessions.create.mock.calls[0]?.[0];
 
 describe('POST /api/v1/plans/checkout: prices are allow-listed per context', () => {
 	test('a personal checkout for a personal plan starts a trial', async () => {
@@ -195,9 +353,9 @@ describe('POST /api/v1/plans/checkout: prices are allow-listed per context', () 
 
 	test.each([
 		['an org plan price', 'price_ss'],
-		['a base fee on its own', 'price_ss_base'],
 		['a retired price', 'price_secret_retired'],
-		['a metered price', 'price_secret_service_metered'],
+		['a price without a plan lookup key', 'price_ss_seat'],
+		['the SLA on its own', 'price_sla'],
 		['an unknown price', 'price_made_up']
 	])('a personal checkout rejects %s', async (_, priceId) => {
 		const buyer = await createUser();
@@ -208,40 +366,69 @@ describe('POST /api/v1/plans/checkout: prices are allow-listed per context', () 
 		expect(stripe.checkout.sessions.create).not.toHaveBeenCalled();
 	});
 
-	const orgOwner = async () => {
-		const owner = await createUser();
-		const org = await createOrganization([{ userId: owner.id, role: MembershipRole.OWNER }]);
-		return { owner, org };
-	};
+	test('an org checkout charges one flat plan item', async () => {
+		const { owner, org } = await orgWith(3);
 
-	test("an org checkout charges the plan's base fee with the seats", async () => {
-		const { owner, org } = await orgOwner();
-
-		const response = await checkout(owner, {
-			orgId: org.id,
-			priceId: 'price_ss',
-			basePriceId: 'price_ss_base',
-			currency: 'usd'
-		});
+		const response = await checkout(owner, { orgId: org.id, priceId: 'price_ss', currency: 'usd' });
 
 		expect(statusOf(response)).toBe(200);
+		expect(sessionParams().line_items).toEqual([{ price: 'price_ss', quantity: 1 }]);
+	});
+
+	test.each([
+		['monthly', 'price_tss', 'price_sla'],
+		['yearly', 'price_tss_y', 'price_sla_y']
+	])('a %s Top Secret Service checkout adds the SLA of the same interval', async (_, p, sla) => {
+		const { owner, org } = await orgWith(1);
+
+		await checkout(owner, { orgId: org.id, priceId: p, currency: 'usd', sla: true });
+
 		expect(sessionParams().line_items).toEqual([
-			{ price: 'price_ss_base', quantity: 1 },
-			{ price: 'price_ss', quantity: 1 }
+			{ price: p, quantity: 1 },
+			{ price: sla, quantity: 1 }
 		]);
 	});
 
 	test.each([
-		['without the base fee', { priceId: 'price_ss' }],
-		["with another plan's base fee", { priceId: 'price_tss', basePriceId: 'price_ss_base' }],
-		['for a personal plan', { priceId: 'price_secret' }]
-	])('an org checkout is rejected %s', async (_, prices) => {
-		const { owner, org } = await orgOwner();
+		['for a personal plan', { priceId: 'price_secret' }],
+		['for a per-seat price', { priceId: 'price_ss_seat' }],
+		['for a base fee', { priceId: 'price_ss_base' }],
+		['with the SLA on Secret Service', { priceId: 'price_ss', sla: true }]
+	])('an org checkout is rejected %s', async (_, body) => {
+		const { owner, org } = await orgWith(1);
 
-		const response = await checkout(owner, { orgId: org.id, currency: 'usd', ...prices });
+		const response = await checkout(owner, { orgId: org.id, currency: 'usd', ...body });
 
 		expect(statusOf(response)).toBe(400);
 		expect(stripe.checkout.sessions.create).not.toHaveBeenCalled();
+	});
+
+	test('a personal checkout is rejected with the SLA', async () => {
+		const buyer = await createUser();
+
+		const response = await checkout(buyer, { priceId: 'price_secret', currency: 'usd', sla: true });
+
+		expect(statusOf(response)).toBe(400);
+	});
+
+	test('pending invites count against the member limit at checkout', async () => {
+		const { owner, org } = await orgWith(4);
+		await createInvite(org.id, owner.id);
+		await createInvite(org.id, owner.id);
+
+		const response = await checkout(owner, { orgId: org.id, priceId: 'price_ss', currency: 'usd' });
+
+		expect(statusOf(response)).toBe(409);
+		expect(stripe.checkout.sessions.create).not.toHaveBeenCalled();
+	});
+
+	test('expired invites do not count against the member limit', async () => {
+		const { owner, org } = await orgWith(5);
+		await createInvite(org.id, owner.id, { expiresAt: new Date(Date.now() - 1000) });
+
+		const response = await checkout(owner, { orgId: org.id, priceId: 'price_ss', currency: 'usd' });
+
+		expect(statusOf(response)).toBe(200);
 	});
 });
 
@@ -265,6 +452,7 @@ describe('POST /api/v1/plans/checkout: existing customers', () => {
 		expect(statusOf(response)).toBe(409);
 		expect(stripe.checkout.sessions.create).not.toHaveBeenCalled();
 	});
+
 	test('a customer with an unpaid subscription is told to fix the payment', async () => {
 		const buyer = await createUser({ stripeCustomerId: 'cus_past_due' });
 		stripe.subscriptions.list.mockResolvedValue({ data: [{ id: 'sub_due', status: 'past_due' }] });
@@ -285,6 +473,15 @@ describe('PUT /api/v1/plans/checkout: prices are allow-listed per context', () =
 			subscriptionId: VICTIM_SUBSCRIPTION.id,
 			priceId: 'price_ss'
 		});
+
+		expect(statusOf(response)).toBe(400);
+		expect(stripe.subscriptions.update).not.toHaveBeenCalled();
+	});
+
+	test('a personal plan change needs a price', async () => {
+		const owner = await createUser({ stripeCustomerId: 'cus_victim' });
+
+		const response = await changePlan(owner, { subscriptionId: VICTIM_SUBSCRIPTION.id, sla: true });
 
 		expect(statusOf(response)).toBe(400);
 		expect(stripe.subscriptions.update).not.toHaveBeenCalled();

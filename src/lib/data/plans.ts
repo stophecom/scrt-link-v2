@@ -9,6 +9,18 @@ import { expiresInOptions, expiresInOptionsExtended } from './secretSettings';
 
 export type PlanContentItem = { label: string; tooltip?: string };
 
+/** How many members (pending invites included) an organization on each plan may have.
+ *  Larger teams go to Secret Enterprise. */
+export const ORG_MEMBER_LIMITS: Partial<Record<TierOptions, number>> = {
+	[TierOptions.SECRET_SERVICE]: 5,
+	[TierOptions.TOP_SECRET_SERVICE]: 25
+};
+
+/** The member limit of an organization's plan, or null when the plan sets none
+ *  (no business plan yet: it is checked again at checkout). */
+export const getOrgMemberLimit = (tier?: TierOptions | null) =>
+	(tier && ORG_MEMBER_LIMITS[tier]) || null;
+
 // Defaults for visitors without account
 const defaultLimits = {
 	[SecretType.TEXT]: 150,
@@ -123,6 +135,9 @@ export const plans = () => [
 		subtitle: m.lean_slim_crow_lead(),
 		title: m.bold_warm_falcon_soar(),
 		contents: [
+			{
+				label: m.plan_members_up_to({ count: ORG_MEMBER_LIMITS[TierOptions.SECRET_SERVICE]! })
+			},
 			{ label: m.firm_bold_label_site(), tooltip: m.firm_bold_label_site_info() },
 			{ label: m.aloof_zany_cheetah_greet() },
 			{ label: m.lucky_plain_deer_race(), tooltip: m.lean_secret_team_note() },
@@ -155,10 +170,15 @@ export const plans = () => [
 		subtitle: m.bold_warm_hawk_step(),
 		title: m.keen_bold_service_plus(),
 		contents: [
+			{
+				label: m.plan_members_up_to({
+					count: ORG_MEMBER_LIMITS[TierOptions.TOP_SECRET_SERVICE]!
+				})
+			},
 			{ label: m.muddy_any_tapir_roar(), tooltip: m.keen_top_team_note() },
+			{ label: m.few_away_tadpole_hope() },
 			{ label: m.active_mellow_swan_list({ amount: 30 }) },
 			{ label: m.audit_plan_feature_top_service() },
-			{ label: m.inner_fun_mink_push() },
 			{ label: m.still_busy_starfish_dare() }
 		],
 		limits: {
@@ -184,8 +204,13 @@ export const plans = () => [
 		subtitle: m.pure_keen_fox_soar(),
 		title: m.fine_warm_elk_trust(),
 		contents: [
-			{ label: m.bold_bring_infra_feat() },
-			{ label: m.firm_dedicated_hosting() },
+			{ label: m.plan_individual_hosting() },
+			{
+				label: m.plan_enterprise_members({
+					count: ORG_MEMBER_LIMITS[TierOptions.TOP_SECRET_SERVICE]!
+				})
+			},
+			{ label: m.plan_sso_feature() },
 			{ label: m.bold_calm_ram_help() },
 			{ label: m.bold_custom_sla_dpa() }
 		]

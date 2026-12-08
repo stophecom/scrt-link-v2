@@ -16,7 +16,9 @@
 	planName={data.planName}
 	stripePortalUrl={data.stripePortalUrl}
 	pricingHref={localizeHref('/pricing?tab=business')}
-	seatCount={data.seatCount}
+	memberCount={data.memberCount}
+	memberLimit={data.memberLimit}
+	hasSla={data.hasSla}
 	monthlyAmountCents={data.monthlyAmountCents}
 	currency={data.currency}
 	class="mb-4"
