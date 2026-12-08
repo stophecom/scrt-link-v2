@@ -102,6 +102,37 @@ describe('plans', () => {
 		expect(plans.map((plan: { name: string }) => plan.name)).not.toContain('Top Secret');
 	});
 
+	test('an incomplete list is reused only briefly, so prices created later show up', async () => {
+		const withoutOrgPrices = async ({ lookup_keys }: { lookup_keys: string[] }) => ({
+			data: PRICES.filter(
+				(p) =>
+					p.lookup_key &&
+					!p.lookup_key.startsWith('secret_service') &&
+					lookup_keys.includes(p.lookup_key)
+			)
+		});
+		stripe.prices.list.mockImplementation(withoutOrgPrices);
+		vi.spyOn(console, 'error').mockImplementation(() => {});
+		vi.useFakeTimers({ toFake: ['Date'] });
+		try {
+			const response = await invoke(GET);
+			expect(response.headers.get('cache-control')).toBe('public, max-age=0, s-maxage=30');
+			expect((await response.json()).map((plan: { name: string }) => plan.name)).not.toContain(
+				'Secret Service'
+			);
+
+			stripe.prices.list.mockImplementation(async ({ lookup_keys }: { lookup_keys: string[] }) => ({
+				data: PRICES.filter((p) => p.lookup_key && lookup_keys.includes(p.lookup_key))
+			}));
+			vi.advanceTimersByTime(31 * 1000);
+
+			const plans = await getPlans();
+			expect(plans.map((plan: { name: string }) => plan.name)).toContain('Secret Service');
+		} finally {
+			vi.useRealTimers();
+		}
+	});
+
 	test('asks Stripe for at most 10 lookup keys per request, with currency options expanded', async () => {
 		await getPlans();
 

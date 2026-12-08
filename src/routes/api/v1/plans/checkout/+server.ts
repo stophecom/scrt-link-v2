@@ -241,7 +241,6 @@ export const PUT = async ({ locals, request }: RequestEvent) => {
 
 	const body = await request.json();
 	const { subscriptionId, priceId, orgId } = body;
-	const withSla = body.sla === true;
 
 	let expectedStripeCustomer: string | null = null;
 
@@ -297,10 +296,17 @@ export const PUT = async ({ locals, request }: RequestEvent) => {
 		// may be a frozen amount that is no longer on sale).
 		const keptTier = planItem && currentPlanTier(planItem);
 		if (!orgId || !planItem || !keptTier) error(400, 'Invalid plan price.');
+		// Still billed per seat (not migrated yet): keeping the plan item as it is
+		// would drop the base fee but keep the seat quantity.
+		if (otherItems.length || (planItem.quantity ?? 1) !== 1) {
+			error(409, 'This plan is being moved to flat pricing. Please try again later.');
+		}
 		tier = keptTier;
 		interval = planItem.price.recurring?.interval === 'year' ? 'year' : 'month';
 	}
 
+	// Left out of the request: the SLA stays if the plan still offers it.
+	const withSla = typeof body.sla === 'boolean' ? body.sla : !!slaItem && tier === SLA_PLAN;
 	const slaPrice = withSla ? await slaPriceFor(tier, interval) : null;
 	itemUpdates.push(...otherItems.map((item) => ({ id: item.id, deleted: true })));
 	if (slaPrice) {

@@ -30,10 +30,11 @@
 	let { plans, user, orgId, orgSubscription, currency, showYearlyPrice }: Props = $props();
 
 	const isOrgSubscriptionCanceled = orgSubscription && !!orgSubscription?.cancel_at;
-	const activeOrgProduct = $derived(
+	// The org's plan item. Its interval is the one the SLA bills on, whatever the toggle shows.
+	const activeOrgPlan = $derived(
 		orgSubscription?.items.data.find((item) => plans.some((p) => p.id === item.plan.product))?.plan
-			.product
 	);
+	const activeOrgProduct = $derived(activeOrgPlan?.product);
 
 	const orgPlanNames = [TierOptions.SECRET_SERVICE, TierOptions.TOP_SECRET_SERVICE];
 	const businessPlans = $derived(
@@ -107,7 +108,8 @@
 		{@const priceUnitAmount = amountIn(price)}
 		{@const isActiveProduct = plan.id === activeOrgProduct}
 		{@const sla = plan.addons?.sla}
-		{@const slaPrice = showYearlyPrice ? sla?.yearly : sla?.monthly}
+		{@const slaYearly = isActiveProduct ? activeOrgPlan?.interval === 'year' : showYearlyPrice}
+		{@const slaPrice = slaYearly ? sla?.yearly : sla?.monthly}
 		{@const planSla = sla ? withSla : false}
 
 		{#snippet slaFooter()}
@@ -117,7 +119,7 @@
 					{m.pricing_sla_checkbox()}
 				</label>
 				<p class="text-muted-foreground mt-1 ps-6.5 text-xs">
-					{(showYearlyPrice ? m.pricing_sla_price_yearly : m.pricing_sla_price_monthly)({
+					{(slaYearly ? m.pricing_sla_price_yearly : m.pricing_sla_price_monthly)({
 						amount: formatCurrency(amountIn(slaPrice) / 100, currency)
 					})}
 					·

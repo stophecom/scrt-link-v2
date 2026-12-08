@@ -163,8 +163,10 @@ const migrate = async () => {
 	const standard = new Map();
 	for (const plan of ORG_PLANS) {
 		for (const interval of INTERVALS) {
-			const price = await priceByLookupKey(`${plan.key}_${interval}ly`);
-			if (!price?.active) throw new Error(`Run setup first: ${plan.key}_${interval}ly is missing.`);
+			const found = await priceByLookupKey(`${plan.key}_${interval}ly`);
+			if (!found?.active) throw new Error(`Run setup first: ${plan.key}_${interval}ly is missing.`);
+			// currency_options is only returned when expanded: needed to compare EUR/CHF amounts.
+			const price = await stripe.prices.retrieve(found.id, { expand: ['currency_options'] });
 			standard.set(`${plan.name}:${interval}`, price);
 		}
 	}
@@ -183,6 +185,9 @@ const migrate = async () => {
 			);
 		}
 		const price = prices.get(item.price.id);
+		if (price.billing_scheme !== 'per_unit' || price.transform_quantity) {
+			throw new Error(`${price.id} is not a plain per-unit price: migrate this one by hand.`);
+		}
 		return { ...item, price: { ...price, product: products.get(price.product) } };
 	};
 
@@ -206,7 +211,7 @@ const migrate = async () => {
 			standardPrice.currency_options?.[sub.currency]?.unit_amount ?? standardPrice.unit_amount;
 
 		const isFlat = otherItems.length === 0 && (planItem.quantity ?? 1) === 1;
-		const onStandard = planItem.price.id === standardPrice.id;
+		const onStandard = isFlat && planItem.price.id === standardPrice.id;
 		const frozenAtOrBelow = isFlat && !planItem.price.lookup_key && currentAmount <= standardAmount;
 		if (onStandard || frozenAtOrBelow) continue;
 
@@ -221,6 +226,10 @@ const migrate = async () => {
 					? `standard ${formatAmount(standardAmount, sub.currency, interval)}`
 					: `frozen ${formatAmount(currentAmount, sub.currency, interval)}`)
 		);
+		// Things the switch does not carry over: check these subscriptions by hand.
+		if (sub.discounts?.length || sub.discount)
+			log(`  note: has a discount, check it still applies`);
+		if (sub.schedule) log(`  note: has a subscription schedule, its next phase overrides this`);
 		changed++;
 		if (!apply) continue;
 

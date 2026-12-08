@@ -265,6 +265,52 @@ describe('PUT /api/v1/plans/checkout (change plan)', () => {
 		expect(updatedItems()).toEqual([{ price: 'price_sla' }]);
 	});
 
+	test('a plan change that leaves the SLA out of the request keeps it', async () => {
+		const { owner, org } = await orgWith(1, 'cus_victim');
+		stripe.subscriptions.retrieve.mockResolvedValue({
+			...VICTIM_SUBSCRIPTION,
+			items: {
+				data: [
+					item('si_plan', 'price_tss', PRODUCTS.tss),
+					item('si_sla', 'price_sla', PRODUCTS.sla)
+				]
+			}
+		});
+
+		await changePlan(owner, {
+			orgId: org.id,
+			subscriptionId: VICTIM_SUBSCRIPTION.id,
+			priceId: 'price_tss_y'
+		});
+
+		expect(updatedItems()).toEqual([
+			{ id: 'si_plan', price: 'price_tss_y', quantity: 1 },
+			{ id: 'si_sla', price: 'price_sla_y', quantity: 1 }
+		]);
+	});
+
+	test('the SLA alone is refused while the plan is still billed per seat', async () => {
+		const { owner, org } = await orgWith(1, 'cus_victim');
+		stripe.subscriptions.retrieve.mockResolvedValue({
+			...VICTIM_SUBSCRIPTION,
+			items: {
+				data: [
+					item('si_base', 'price_ss_base', PRODUCTS.ssBase),
+					item('si_seat', 'price_tss_frozen', PRODUCTS.tss, 3)
+				]
+			}
+		});
+
+		const response = await changePlan(owner, {
+			orgId: org.id,
+			subscriptionId: VICTIM_SUBSCRIPTION.id,
+			sla: true
+		});
+
+		expect(statusOf(response)).toBe(409);
+		expect(stripe.subscriptions.update).not.toHaveBeenCalled();
+	});
+
 	test('removing the SLA deletes its item', async () => {
 		const { owner, org } = await orgWith(1, 'cus_victim');
 		stripe.subscriptions.retrieve.mockResolvedValue({

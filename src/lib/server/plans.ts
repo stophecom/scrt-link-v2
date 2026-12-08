@@ -127,21 +127,37 @@ export const getPlansFromStripe = async (): Promise<Plan[]> => {
 /** How long a function instance reuses the plans before asking Stripe again. */
 export const PLANS_CACHE_TTL_MS = 10 * 60 * 1000;
 
+/** How long an incomplete plan list (a price missing in Stripe) is reused: short, so
+ *  prices created after a deploy (bin/flat-pricing.js setup) show up within seconds. */
+export const INCOMPLETE_PLANS_CACHE_TTL_MS = 30 * 1000;
+
+/** Whether every plan, and the SLA add-on, has its prices in Stripe. */
+export const arePlansComplete = (plans: Plan[]) =>
+	plans.length === Object.keys(PLAN_LOOKUP_KEYS).length &&
+	plans.every((plan) => plan.name !== SLA_PLAN || plan.addons?.sla);
+
 let cached: { plans: ReturnType<typeof getPlansFromStripe>; expiresAt: number } | null = null;
 
 /**
  * The plans, cached in memory for PLANS_CACHE_TTL_MS: they change only when prices are
  * edited in Stripe. Concurrent callers share one pending request; a failed request is
- * not cached.
+ * not cached, and an incomplete one only for INCOMPLETE_PLANS_CACHE_TTL_MS.
  */
 export const getPlans = () => {
 	if (cached && cached.expiresAt > Date.now()) return cached.plans;
 
 	const plans = getPlansFromStripe();
 	cached = { plans, expiresAt: Date.now() + PLANS_CACHE_TTL_MS };
-	plans.catch(() => {
-		if (cached?.plans === plans) cached = null;
-	});
+	plans.then(
+		(list) => {
+			if (cached?.plans === plans && !arePlansComplete(list)) {
+				cached.expiresAt = Date.now() + INCOMPLETE_PLANS_CACHE_TTL_MS;
+			}
+		},
+		() => {
+			if (cached?.plans === plans) cached = null;
+		}
+	);
 	return plans;
 };
 
