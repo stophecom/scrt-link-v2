@@ -5,12 +5,13 @@ import { eq } from 'drizzle-orm';
 import { AuditAction } from '$lib/data/audit';
 import { InviteStatus } from '$lib/data/enums.js';
 import { redirectLocalized } from '$lib/i18n';
+import { m } from '$lib/paraglide/messages.js';
 import { auditRequestContext, tryRecordAuditEvent } from '$lib/server/audit';
 import * as auth from '$lib/server/auth';
 import { syncOrganizationMembers } from '$lib/server/crm';
 import { db } from '$lib/server/db/index.js';
 import { invite, membership, organization } from '$lib/server/db/schema.js';
-import { syncOrgSeatCount } from '$lib/server/organization.js';
+import { getOrgMemberUsage } from '$lib/server/organization.js';
 import { createOrUpdateUser } from '$lib/server/user.js';
 
 import type { Actions, RequestEvent } from './$types';
@@ -69,6 +70,15 @@ export const actions: Actions = {
 
 		const existingInvite = await getValidInvite(otpToken);
 
+		// Invites are only sent within the member limit, but the plan may have
+		// changed since: joining must not take the organization over its limit.
+		if (existingInvite.organizationId) {
+			const { members, limit } = await getOrgMemberUsage(existingInvite.organizationId);
+			if (limit !== null && members >= limit) {
+				error(403, m.invite_org_full());
+			}
+		}
+
 		let passwordHash: string | null | undefined;
 
 		try {
@@ -87,7 +97,6 @@ export const actions: Actions = {
 					organizationId: existingInvite.organizationId,
 					role: existingInvite.membershipRole
 				});
-				syncOrgSeatCount(existingInvite.organizationId).catch(console.error);
 
 				await tryRecordAuditEvent({
 					organizationId: existingInvite.organizationId,
@@ -97,7 +106,7 @@ export const actions: Actions = {
 					context: auditRequestContext(event),
 					metadata: { role: existingInvite.membershipRole }
 				});
-				// Seats changed for everyone; this includes the new member.
+				// Member counts changed for everyone; this includes the new member.
 				await syncOrganizationMembers(existingInvite.organizationId);
 			}
 

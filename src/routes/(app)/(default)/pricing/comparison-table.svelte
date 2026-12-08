@@ -4,6 +4,8 @@
 
 	import Markdown from '$lib/components/ui/markdown/markdown.svelte';
 	import * as Table from '$lib/components/ui/table';
+	import { TierOptions } from '$lib/data/enums';
+	import { ORG_MEMBER_LIMITS } from '$lib/data/plans';
 	import { GB, MB } from '$lib/data/units';
 	import { formatBytes } from '$lib/i18n';
 	import { m } from '$lib/paraglide/messages.js';
@@ -44,6 +46,13 @@
 	];
 
 	const businessRows: FeatureRow[] = [
+		{
+			label: m.comparison_team_members(),
+			values: [
+				m.comparison_up_to({ count: ORG_MEMBER_LIMITS[TierOptions.SECRET_SERVICE]! }),
+				m.comparison_up_to({ count: ORG_MEMBER_LIMITS[TierOptions.TOP_SECRET_SERVICE]! })
+			]
+		},
 		{ label: m.slim_dark_ant_work(), values: [formatBytes(1 * GB), formatBytes(100 * GB)] },
 		{ label: m.loose_chunky_duck_intend(), values: [true, true] },
 		{ label: m.long_tired_monkey_rest(), values: [true, true] },
@@ -57,7 +66,7 @@
 		{ label: m.bold_slim_ram_roam(), values: [true, true] },
 		{ label: m.wild_inner_fox_honor(), values: [true, true] },
 		{ label: m.bold_stat_log_feat(), values: [false, true] },
-		{ label: m.swift_bold_hawk_soar(), values: [false, true] },
+		{ label: m.swift_bold_hawk_soar(), values: [false, m.pricing_addon()] },
 		{
 			label: m.keen_warm_eel_swim(),
 			values: [m.tired_new_mantis_buy(), m.still_busy_starfish_dare()]

@@ -15,8 +15,6 @@
 	type Props = {
 		name: string;
 		priceUnitAmount?: number;
-		monthlyPriceUnitAmount?: number;
-		seatPriceUnitAmount?: number;
 		currency?: SupportedCurrency;
 		billingInfo?: string;
 		showYearlyPrice?: boolean;
@@ -25,13 +23,13 @@
 		priceLabel?: string;
 		priceSublabel?: string;
 		children?: Snippet;
+		/** Shown at the bottom of the card, below the feature list. */
+		footer?: Snippet;
 	};
 
 	let {
 		name,
 		priceUnitAmount,
-		monthlyPriceUnitAmount,
-		seatPriceUnitAmount,
 		currency,
 		billingInfo,
 		showYearlyPrice,
@@ -40,6 +38,7 @@
 		priceLabel,
 		priceSublabel,
 		children,
+		footer,
 		...rest
 	}: Props & SvelteHTMLElements['div'] = $props();
 
@@ -78,23 +77,10 @@
 	<planContent.icon class={cn('absolute top-4 right-4', isActiveProduct ? 'text-primary' : '')} />
 	<div>
 		{#if priceUnitAmount && currency}
-			<div class="flex items-baseline gap-2">
-				{@render renderPrice(priceUnitAmount, currency)}
-				{#if showYearlyPrice && monthlyPriceUnitAmount}
-					<span class="text-muted-foreground text-sm line-through">
-						{formatCurrency(monthlyPriceUnitAmount / 100, currency)}
-					</span>
-				{/if}
-			</div>
+			{@render renderPrice(priceUnitAmount, currency)}
 			<div class="text-sm">
 				{m.sunny_such_cod_shine()}
 			</div>
-			{#if seatPriceUnitAmount && currency}
-				<div class="text-sm">
-					+ {formatCurrency(seatPriceUnitAmount / 100 / (showYearlyPrice ? 12 : 1), currency)}
-					{m.slim_keen_ant_bill()}
-				</div>
-			{/if}
 		{:else}
 			<div class="text-3xl font-bold">{priceLabel ?? m.inner_pretty_raven_dine()}</div>
 			<div class="text-sm">{priceSublabel ?? m.weak_witty_alligator_foster()}</div>
@@ -108,7 +94,7 @@
 		{@render children?.()}
 	</div>
 
-	<div>
+	<div class="flex flex-col">
 		<h5 class="mb-3 text-xs font-semibold uppercase">{planContent.title}</h5>
 		<ul>
 			{#each contents as item, i (i)}
@@ -135,5 +121,10 @@
 				</li>
 			{/each}
 		</ul>
+		{#if footer}
+			<div class="border-border mt-auto border-t pt-4">
+				{@render footer()}
+			</div>
+		{/if}
 	</div>
 </div>

@@ -7,7 +7,6 @@ import { createOrganization, createUser, sessionUser } from '$test/integration/f
 // Fake the Stripe client itself, so the real helpers in $lib/server/stripe run.
 const stripe = vi.hoisted(() => ({
 	customers: { retrieve: vi.fn() },
-	products: { list: vi.fn() },
 	prices: { list: vi.fn(), retrieve: vi.fn() },
 	billingPortal: { sessions: { create: vi.fn() } }
 }));
@@ -24,9 +23,15 @@ const PRICES = [
 	{
 		id: 'price_m',
 		product: 'prod_secret',
+		lookup_key: 'secret_monthly',
 		recurring: { interval: 'month', usage_type: 'licensed' }
 	},
-	{ id: 'price_y', product: 'prod_secret', recurring: { interval: 'year', usage_type: 'licensed' } }
+	{
+		id: 'price_y',
+		product: 'prod_secret',
+		lookup_key: 'secret_yearly',
+		recurring: { interval: 'year', usage_type: 'licensed' }
+	}
 ];
 
 const activeSubscription = (id: string) => ({
@@ -37,9 +42,6 @@ const activeSubscription = (id: string) => ({
 
 beforeEach(() => {
 	clearPlansCache();
-	stripe.products.list.mockReset().mockResolvedValue({
-		data: [{ id: 'prod_secret', name: 'Secret' }]
-	});
 	stripe.prices.list.mockReset().mockResolvedValue({ data: PRICES });
 	stripe.prices.retrieve
 		.mockReset()

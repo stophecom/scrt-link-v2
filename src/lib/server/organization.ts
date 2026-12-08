@@ -1,9 +1,9 @@
 import { sha256Hash } from '@scrt-link/core';
-import { and, eq, or } from 'drizzle-orm';
+import { and, eq, gt, or } from 'drizzle-orm';
 
 import { generateBase64Token } from '$lib/crypto';
 import { InviteStatus, MembershipRole, TierOptions } from '$lib/data/enums';
-import { combineTiers } from '$lib/data/plans';
+import { combineTiers, getOrgMemberLimit } from '$lib/data/plans';
 import { DAY } from '$lib/data/units';
 
 import type { OwnedOrganizationState } from './account-deletion';
@@ -17,7 +17,6 @@ import {
 	type User,
 	user
 } from './db/schema';
-import stripeInstance, { getActiveSubscription } from './stripe';
 import { sendOrganisationInvitationEmail } from './transactional-email';
 
 type GetOrganizationById = {
@@ -32,31 +31,38 @@ export const getOrganizationById = async ({ organizationId }: GetOrganizationByI
 	return result;
 };
 
-export const syncOrgSeatCount = async (organizationId: string) => {
-	const [org] = await db
-		.select()
-		.from(organization)
-		.where(eq(organization.id, organizationId))
-		.limit(1);
+/**
+ * Seats an organization uses against its plan's member limit: members plus
+ * pending, unexpired invites (an invite holds a seat until it is accepted,
+ * revoked or expires).
+ */
+export const countOrgSeatsInUse = async (organizationId: Organization['id']) => {
+	const [members, invites] = await Promise.all([
+		db.$count(membership, eq(membership.organizationId, organizationId)),
+		db.$count(
+			invite,
+			and(
+				eq(invite.organizationId, organizationId),
+				eq(invite.status, InviteStatus.PENDING),
+				gt(invite.expiresAt, new Date())
+			)
+		)
+	]);
+	return { members, invites, total: members + invites };
+};
 
-	if (!org?.stripeCustomerId) return;
-
-	const subscription = await getActiveSubscription(org.stripeCustomerId);
-	if (!subscription) return;
-
-	const members = await getMembersByOrganizationId(organizationId);
-	const quantity = Math.max(members.length, 1);
-
-	const seatItem = subscription.items.data.find((i) => !i.price.lookup_key?.includes('_base_'));
-	if (!seatItem) return;
-
-	try {
-		await stripeInstance.subscriptions.update(subscription.id, {
-			items: [{ id: seatItem.id, quantity }]
-		});
-	} catch (e) {
-		console.error('[syncOrgSeatCount] Failed to update Stripe quantity:', e);
-	}
+/** The org's member limit (from its plan) and seats in use. `limit` is null
+ *  when the org has no business plan. */
+export const getOrgMemberUsage = async (organizationId: Organization['id']) => {
+	const [[org], usage] = await Promise.all([
+		db
+			.select({ tier: organization.subscriptionTier })
+			.from(organization)
+			.where(eq(organization.id, organizationId))
+			.limit(1),
+		countOrgSeatsInUse(organizationId)
+	]);
+	return { ...usage, limit: getOrgMemberLimit(org?.tier) };
 };
 
 export const getOrganizationsByUserId = async (userId: User['id']) =>
