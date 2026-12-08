@@ -4,11 +4,21 @@
 //   node bin/flat-pricing.js migrate [--apply]   move per-seat org subscriptions to flat prices
 //
 // Both commands print what they would do and change nothing unless --apply is passed.
-// They use STRIPE_SECRET_KEY from the environment or .env, so the key decides between
-// test mode and live mode: run against a test key first.
+// They run locally and only call the Stripe API. They use STRIPE_SECRET_KEY: a key set in
+// the shell wins over .env (which holds the test key), and the first line printed says
+// "Stripe LIVE mode" or "Stripe test mode". Run against a test key first.
 //
-// Order for a release: `setup --apply`, deploy the code, then `migrate --apply` right
-// away (the old code would set a flat item's quantity to the member count).
+// Order for a release:
+//   1. Deploy the code to production. Not before: the old code shows the newest active
+//      price of each plan and would sell the new flat price per seat.
+//   2. Right after, from a checkout of main (after `pnpm install`):
+//        read -rs STRIPE_SECRET_KEY && export STRIPE_SECRET_KEY   # paste the live key
+//        node bin/flat-pricing.js setup --apply
+//        node bin/flat-pricing.js migrate          # dry run: check the list and notes
+//        node bin/flat-pricing.js migrate --apply
+//        unset STRIPE_SECRET_KEY
+//   A restricted key (rk_live_…) with write access to Products, Prices and Subscriptions
+//   is enough.
 
 import fs from 'node:fs';
 
