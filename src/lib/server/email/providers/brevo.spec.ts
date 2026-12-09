@@ -9,7 +9,9 @@ const contacts = vi.hoisted(() => ({
 	importContacts: vi.fn(),
 	removeContactFromList: vi.fn(),
 	createAttribute: vi.fn(),
-	getAttributes: vi.fn()
+	getAttributes: vi.fn(),
+	getContacts: vi.fn(),
+	getContactInfo: vi.fn()
 }));
 
 vi.mock('@getbrevo/brevo', async (importOriginal) => {
@@ -91,6 +93,18 @@ describe('brevo provider: upsert', () => {
 		);
 	});
 
+	test('an explicit opt-in lifts the blacklist; routine syncs leave it alone', async () => {
+		await audiences.upsert(contact({ newsletter: true }));
+		expect(contacts.updateContact.mock.calls[0][0]).not.toHaveProperty('emailBlacklisted');
+
+		await audiences.upsert(contact({ newsletter: true, resubscribe: true }));
+		expect(contacts.updateContact.mock.calls[1][0]).toMatchObject({ emailBlacklisted: false });
+
+		contacts.updateContact.mockRejectedValueOnce(notFound());
+		await audiences.upsert(contact({ newsletter: true, resubscribe: true }));
+		expect(contacts.createContact.mock.calls[0][0]).toMatchObject({ emailBlacklisted: false });
+	});
+
 	test('other errors are thrown, not turned into a create', async () => {
 		contacts.updateContact.mockRejectedValueOnce(
 			new BrevoError({ message: 'Too many requests', statusCode: 429 })
@@ -154,5 +168,58 @@ describe('brevo provider: defineAttributes', () => {
 		await expect(
 			audiences.defineAttributes([{ name: 'ORG_SEATS', type: 'float' }])
 		).rejects.toThrow('Invalid type');
+	});
+});
+
+describe('brevo provider: unsubscribes', () => {
+	const brevoContact = (email: string, overrides = {}) => ({
+		email,
+		emailBlacklisted: false,
+		listIds: [2],
+		listUnsubscribed: [],
+		...overrides
+	});
+
+	test('lists blacklisted contacts and those unsubscribed from our lists, across pages', async () => {
+		const fullPage = Array.from({ length: 1000 }, (_, i) => brevoContact(`user${i}@acme.example`));
+		fullPage[5] = brevoContact('Blacklisted@Acme.example', { emailBlacklisted: true });
+		contacts.getContacts.mockResolvedValueOnce({ contacts: fullPage }).mockResolvedValueOnce({
+			contacts: [
+				brevoContact('newsletter@acme.example', { listUnsubscribed: [7] }),
+				brevoContact('other-list@acme.example', { listUnsubscribed: [99] })
+			]
+		});
+
+		expect(await audiences.unsubscribed()).toEqual([
+			'blacklisted@acme.example',
+			'newsletter@acme.example'
+		]);
+		// Oldest first, with a bounded timeout.
+		expect(contacts.getContacts).toHaveBeenNthCalledWith(
+			2,
+			{ limit: 1000, offset: 1000, sort: 'asc' },
+			{ timeoutInSeconds: 20, maxRetries: 1 }
+		);
+		expect(audiences.listIds).toEqual([2, 7]);
+	});
+
+	test('the time of the latest unsubscribe, by the contact or an admin', async () => {
+		contacts.getContactInfo.mockResolvedValueOnce({
+			statistics: {
+				unsubscriptions: {
+					userUnsubscription: [{ campaignId: 1, eventTime: '2026-03-01T10:00:00.000Z' }],
+					adminUnsubscription: [{ eventTime: '2026-05-01T10:00:00.000Z' }]
+				}
+			}
+		});
+		expect(await audiences.unsubscribedAt('jane@acme.example')).toEqual(
+			new Date('2026-05-01T10:00:00.000Z')
+		);
+
+		contacts.getContactInfo.mockResolvedValueOnce({ statistics: {} });
+		expect(await audiences.unsubscribedAt('jane@acme.example')).toBeNull();
+
+		contacts.getContactInfo.mockRejectedValueOnce(notFound());
+		expect(await audiences.unsubscribedAt('gone@acme.example')).toBeNull();
 	});
 });

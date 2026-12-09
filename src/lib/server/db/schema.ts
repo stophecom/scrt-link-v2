@@ -267,6 +267,8 @@ export const emailVerificationRequest = pgTable('email_verification_request', {
 	id: uuid('id').defaultRandom().primaryKey(),
 	email: text('email').notNull(),
 	codeHash: text('code_hash').notNull(),
+	// Wrong guesses so far. Claimed atomically before each check; see checkEmailVerificationCode.
+	attempts: integer('attempts').notNull().default(0),
 	expiresAt: timestamp('expires_at', { withTimezone: true, mode: 'date' }).notNull()
 });
 

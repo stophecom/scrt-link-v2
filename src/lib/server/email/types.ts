@@ -17,6 +17,11 @@ export type CrmContact = {
 	attributes: Record<string, ContactAttributeValue>;
 	/** Consent to marketing email: the contact is on the newsletter list only when true. */
 	newsletter: boolean;
+	/**
+	 * The user just opted in again: lift an earlier unsubscribe in the CRM. Only on an
+	 * explicit opt-in, never on routine syncs, which would undo a pending unsubscribe.
+	 */
+	resubscribe?: boolean;
 };
 
 export interface EmailProvider {
@@ -30,6 +35,8 @@ export interface EmailProvider {
 	audiences?: {
 		/** False when the CRM is not set up here (e.g. no list id): every method is a no-op. */
 		configured: boolean;
+		/** The ids of the CRM lists we manage (every user, the newsletter). */
+		listIds: number[];
 		/** Create or update one contact, its attributes and list membership. */
 		upsert(contact: CrmContact): Promise<void>;
 		/** Delete a contact. A contact that does not exist is not an error. */
@@ -38,5 +45,12 @@ export interface EmailProvider {
 		import(contacts: CrmContact[]): Promise<void>;
 		/** Create the attributes that do not exist yet. */
 		defineAttributes(attributes: { name: string; type: ContactAttributeType }[]): Promise<void>;
+		/**
+		 * Emails of every contact that unsubscribed from marketing email in the CRM
+		 * (the link in an email, a spam complaint, or by an admin), lower-cased.
+		 */
+		unsubscribed(): Promise<string[]>;
+		/** When the contact last unsubscribed, or null if unknown (or no such contact). */
+		unsubscribedAt(email: string): Promise<Date | null>;
 	};
 }
