@@ -63,7 +63,10 @@ describe('marketing prompt', () => {
 
 		expect(result).toEqual({ marketingOptIn: true });
 		expect(await stateOf(account)).toEqual({ optIn: true, promptedAt: expect.any(Date) });
-		expect(crm.upsert).toHaveBeenCalledWith(expect.objectContaining({ newsletter: true }));
+		// Lifts an unsubscribe made from an email, if any.
+		expect(crm.upsert).toHaveBeenCalledWith(
+			expect.objectContaining({ newsletter: true, resubscribe: true })
+		);
 		expect(await promptShownTo(account)).toBe(false);
 	});
 

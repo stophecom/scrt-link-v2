@@ -49,7 +49,10 @@ describe('marketing opt-in', () => {
 		const consent = await consentOf(account.id);
 		expect(consent.optIn).toBe(true);
 		expect(consent.changedAt).toBeInstanceOf(Date);
-		expect(crm.upsert).toHaveBeenCalledWith(expect.objectContaining({ newsletter: true }));
+		// Opting in lifts an unsubscribe made from an email; opting out does not touch it.
+		expect(crm.upsert).toHaveBeenCalledWith(
+			expect.objectContaining({ newsletter: true, resubscribe: true })
+		);
 
 		await invoke(setMarketingOptIn, {
 			superform: { marketingOptIn: false },
@@ -57,6 +60,7 @@ describe('marketing opt-in', () => {
 		});
 		expect((await consentOf(account.id)).optIn).toBe(false);
 		expect(crm.upsert).toHaveBeenLastCalledWith(expect.objectContaining({ newsletter: false }));
+		expect(crm.upsert.mock.lastCall?.[0]).not.toHaveProperty('resubscribe');
 	});
 
 	test('Settings: saving the current value changes nothing', async () => {
@@ -78,6 +82,9 @@ describe('marketing opt-in', () => {
 			locals: { user: await signedIn(checked) }
 		});
 		expect((await consentOf(checked.id)).optIn).toBe(true);
+		expect(crm.upsert).toHaveBeenLastCalledWith(
+			expect.objectContaining({ newsletter: true, resubscribe: true })
+		);
 
 		const unchecked = await createUser();
 		await invoke(saveWelcomeProfile, {
@@ -85,6 +92,7 @@ describe('marketing opt-in', () => {
 			locals: { user: await signedIn(unchecked) }
 		});
 		expect(await consentOf(unchecked.id)).toEqual({ optIn: false, changedAt: null });
+		expect(crm.upsert.mock.lastCall?.[0]).not.toHaveProperty('resubscribe');
 	});
 
 	test('the profile form leaves consent alone', async () => {

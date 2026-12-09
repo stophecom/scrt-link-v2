@@ -383,12 +383,13 @@ export const saveWelcomeProfile: Action = async (event) => {
 
 	const { name, marketingOptIn } = form.data;
 
+	const change = marketingOptInChange(user, marketingOptIn);
 	await db
 		.update(userSchema)
-		.set({ name, ...marketingOptInChange(user, marketingOptIn) })
+		.set({ name, ...change })
 		.where(eq(userSchema.id, user.id));
 
-	await syncContact(user.id);
+	await syncContact(user.id, { resubscribe: 'marketingOptIn' in change && change.marketingOptIn });
 
 	return message(form, {
 		status: 'success',
@@ -411,7 +412,8 @@ export const setMarketingOptIn: Action = async (event) => {
 	const change = marketingOptInChange(user, form.data.marketingOptIn);
 	await db.update(userSchema).set(change).where(eq(userSchema.id, user.id));
 	if ('marketingOptIn' in change) {
-		await syncContact(user.id);
+		// Opting in again lifts an unsubscribe made from an email.
+		await syncContact(user.id, { resubscribe: change.marketingOptIn });
 	}
 
 	return message(form, {
@@ -436,7 +438,8 @@ export const answerMarketingPrompt: Action = async (event) => {
 
 	await db.update(userSchema).set(change).where(eq(userSchema.id, user.id));
 	if ('marketingOptIn' in change) {
-		await syncContact(user.id);
+		// Opting in again lifts an unsubscribe made from an email.
+		await syncContact(user.id, { resubscribe: change.marketingOptIn });
 	}
 
 	return { marketingOptIn: answer === 'true' };
