@@ -130,6 +130,7 @@ export async function validateSessionToken(token: string) {
 				preferences: table.user.preferences,
 				encryptionEnabled: table.user.encryptionEnabled,
 				marketingOptIn: table.user.marketingOptIn,
+				marketingPromptedAt: table.user.marketingPromptedAt,
 				hasPassword: sql<boolean>`${table.user.passwordHash} IS NOT NULL`.as('has_password'),
 				mfaEnabled: sql<boolean>`${table.userMfa.enabledAt} IS NOT NULL`.as('mfa_enabled')
 			},

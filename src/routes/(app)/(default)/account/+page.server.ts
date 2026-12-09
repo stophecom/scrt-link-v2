@@ -1,5 +1,5 @@
 import { redirectLocalized } from '$lib/i18n';
-import { logout } from '$lib/server/form/actions';
+import { answerMarketingPrompt, logout } from '$lib/server/form/actions';
 
 import type { Actions, PageServerLoad } from './$types';
 
@@ -13,5 +13,6 @@ export const load: PageServerLoad = async ({ locals }) => {
 };
 
 export const actions: Actions = {
-	logout
+	logout,
+	answerMarketingPrompt
 };

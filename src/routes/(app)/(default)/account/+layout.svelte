@@ -16,6 +16,7 @@
 	import { enhance } from '$app/forms';
 	import { page } from '$app/state';
 	import { clearMasterKey, isKeyUnlocked, tryRestoreKey } from '$lib/client/key-manager';
+	import MarketingPrompt from '$lib/components/blocks/marketing-prompt.svelte';
 	import PageTitle from '$lib/components/blocks/page-title.svelte';
 	import PageWrapper from '$lib/components/blocks/page-wrapper.svelte';
 	import WelcomeWizard from '$lib/components/blocks/welcome-wizard.svelte';
@@ -44,6 +45,8 @@
 	// display, which flips page.data.showWelcomeWizard to false on the next load. Reading
 	// it reactively would unmount the overlay mid-flow, so we snapshot the initial value.
 	const showWelcomeWizard = page.data.showWelcomeWizard === true;
+	// Same: answering it flips the flag, which would otherwise unmount it mid-animation.
+	const showMarketingPrompt = page.data.showMarketingPrompt === true;
 	const welcomeUserForm = page.data.welcomeUserForm;
 	const welcomeOrganizationForm = page.data.welcomeOrganizationForm;
 	const welcomeInviteForm = page.data.welcomeInviteForm;
@@ -299,5 +302,7 @@
 			organizationForm={welcomeOrganizationForm}
 			inviteForm={welcomeInviteForm}
 		/>
+	{:else if showMarketingPrompt}
+		<MarketingPrompt />
 	{/if}
 </QueryClientProvider>

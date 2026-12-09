@@ -56,6 +56,9 @@ export const user = pgTable('user', {
 	// when it was last changed, as a record of consent.
 	marketingOptIn: boolean('marketing_opt_in').notNull().default(false),
 	marketingOptInChangedAt: timestamp('marketing_opt_in_changed_at', { mode: 'date' }),
+	// When the user was last asked for that consent (welcome wizard, the in-app prompt or
+	// a change in Settings). The in-app prompt only shows to users never asked.
+	marketingPromptedAt: timestamp('marketing_prompted_at', { mode: 'date' }),
 	createdAt: timestamp('created_at', { mode: 'date' }).defaultNow().notNull(),
 	updatedAt: timestamp('updated_at', { mode: 'date' })
 		.notNull()
