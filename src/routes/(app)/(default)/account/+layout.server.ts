@@ -54,6 +54,11 @@ export const load: LayoutServerLoad = async ({ locals }) => {
 			}
 		: {};
 
+	// One-time newsletter prompt for users never asked (accounts from before the wizard
+	// asked). Not alongside the wizard, which asks itself.
+	const showMarketingPrompt =
+		!showWelcomeWizard && !user.marketingOptIn && user.marketingPromptedAt === null;
+
 	return {
 		user: user,
 		userOrganization: userOrganization,
@@ -63,6 +68,7 @@ export const load: LayoutServerLoad = async ({ locals }) => {
 		isPersistentHeader: true,
 		headerBreadcrumb: m.novel_proud_anaconda_zoom(),
 		showWelcomeWizard,
+		showMarketingPrompt,
 		...welcomeForms
 	};
 };

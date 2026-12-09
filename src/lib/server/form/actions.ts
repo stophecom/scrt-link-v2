@@ -279,7 +279,9 @@ export const dismissWelcomeWizard: Action = async (event) => {
 	await db
 		.update(userSchema)
 		.set({
-			preferences: { ...user.preferences, showWelcomeWizard: false }
+			preferences: { ...user.preferences, showWelcomeWizard: false },
+			// Its first step asks for marketing consent: don't ask again in the prompt.
+			marketingPromptedAt: user.marketingPromptedAt ?? new Date()
 		})
 		.where(eq(userSchema.id, user.id));
 
@@ -357,11 +359,14 @@ export const saveUser: Action = async (event) => {
 	});
 };
 
-// The changed-at timestamp records when consent was given or withdrawn.
-const marketingOptInChange = (user: NonNullable<App.Locals['user']>, marketingOptIn: boolean) =>
-	marketingOptIn === user.marketingOptIn
-		? {}
-		: { marketingOptIn, marketingOptInChangedAt: new Date() };
+// The changed-at timestamp records when consent was given or withdrawn. Every answer
+// also counts as having been asked, so the in-app prompt won't ask again.
+const marketingOptInChange = (user: NonNullable<App.Locals['user']>, marketingOptIn: boolean) => {
+	const now = new Date();
+	return marketingOptIn === user.marketingOptIn
+		? { marketingPromptedAt: now }
+		: { marketingOptIn, marketingOptInChangedAt: now, marketingPromptedAt: now };
+};
 
 // Welcome wizard, step 1: name and marketing consent.
 export const saveWelcomeProfile: Action = async (event) => {
@@ -404,8 +409,8 @@ export const setMarketingOptIn: Action = async (event) => {
 	}
 
 	const change = marketingOptInChange(user, form.data.marketingOptIn);
+	await db.update(userSchema).set(change).where(eq(userSchema.id, user.id));
 	if ('marketingOptIn' in change) {
-		await db.update(userSchema).set(change).where(eq(userSchema.id, user.id));
 		await syncContact(user.id);
 	}
 
@@ -413,6 +418,28 @@ export const setMarketingOptIn: Action = async (event) => {
 		status: 'success',
 		title: form.data.marketingOptIn ? m.marketing_opt_in_on() : m.marketing_opt_in_off()
 	});
+};
+
+// In-app newsletter prompt, shown once to users never asked (see the account layout).
+// `marketingOptIn` is "true" or "false"; without it (dialog closed) only "asked" is recorded.
+export const answerMarketingPrompt: Action = async (event) => {
+	const user = event.locals.user;
+	if (!user) {
+		return redirectLocalized(307, '/signup');
+	}
+
+	const answer = (await event.request.formData()).get('marketingOptIn');
+	const change =
+		answer === 'true' || answer === 'false'
+			? marketingOptInChange(user, answer === 'true')
+			: { marketingPromptedAt: new Date() };
+
+	await db.update(userSchema).set(change).where(eq(userSchema.id, user.id));
+	if ('marketingOptIn' in change) {
+		await syncContact(user.id);
+	}
+
+	return { marketingOptIn: answer === 'true' };
 };
 
 export const createOrganization: Action = async (event) => {
