@@ -142,6 +142,16 @@ type HandleFileEncryptionAndUpload = {
 	semaphore?: UploadSemaphore;
 	progressCallback: (progress: number) => void;
 };
+
+/**
+ * Split a file into chunks, encrypt each chunk and upload it to S3.
+ *
+ * Each chunk is encrypted with the secret's master password (`masterKey`, the
+ * part of the link after `#`; not the account Master Key) and stored under
+ * `sha256(randomName)`. The random name is signed with the secret's ECDSA
+ * private key so the server can authorize the download later (see getSignedChunkUrl).
+ * Returns the chunk list (name, signature, plaintext size) for the secret's content.
+ */
 export const handleFileEncryptionAndUpload = async ({
 	controllers,
 	uploadId,
@@ -222,6 +232,9 @@ type UploadFileToS3Params = {
 	progressCallback: (progress: number) => void;
 } & PresignedPostResponse;
 
+/**
+ * Upload an (already encrypted) blob to S3 with a presigned POST, reporting progress.
+ */
 export const uploadFileToS3 = async ({
 	signal,
 	url,
@@ -256,6 +269,11 @@ export const uploadFileToS3 = async ({
 	});
 };
 
+/**
+ * Fetch one encrypted chunk from S3.
+ * Asks the server for a presigned GET by presenting the chunk's name and its
+ * signature; the server checks it against the stored public key.
+ */
 const chunkDownload = async ({
 	secretIdHash,
 	requestIdHash,
@@ -284,7 +302,12 @@ const chunkDownload = async ({
 	return response;
 };
 
-// Function runs in Service Worker, which means no access to DOM, etc.
+/**
+ * Download and decrypt a file's chunks in order, as one ReadableStream of plaintext.
+ * Each chunk is decrypted with the secret's master password (`decryptionKey`).
+ * Updates `file.progress` (0..1) as encrypted bytes arrive.
+ * Runs in the service worker: no access to the DOM.
+ */
 export const handleFileChunksDownload = (file: SecretFile) => {
 	const { secretIdHash, requestIdHash, chunks, bucket, decryptionKey } = file;
 
