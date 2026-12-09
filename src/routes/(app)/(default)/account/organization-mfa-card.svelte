@@ -81,7 +81,7 @@
 		<ShieldCheck class="text-primary mt-0.5 h-5 w-5 shrink-0" />
 		<div class="text-muted-foreground text-sm leading-normal">
 			<p>
-				{requireMfa ? m.org_mfa_description_on() : m.org_mfa_description_off()}
+				{requireMfa ? m.org_mfa_status_required() : m.org_mfa_status_optional()}
 			</p>
 			<p class="mt-2" data-testid="org-mfa-count">
 				{m.org_mfa_enrolled_count({ enrolled: enrolledCount, total: members.length })}
