@@ -4,7 +4,7 @@
 	import Container from '$lib/components/ui/container/container.svelte';
 </script>
 
-<Page title={`${page.status}`} lead={page.error?.message || 'Unexpected error.'}>
+<Page title={`${page.status}`} lead={page.error?.message || 'Unexpected error.'} leadAsHtml={false}>
 	<Container>
 		<span class="text-9xl">😥</span>
 	</Container>

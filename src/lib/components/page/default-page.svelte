@@ -17,6 +17,8 @@
 	type Props = {
 		title: string;
 		lead?: string | Snippet;
+		/** Render a string lead as HTML. Turn off for text that may carry user input. */
+		leadAsHtml?: boolean;
 		metaTitle?: string;
 		metaDescription?: string;
 		metaKeywords?: string;
@@ -28,6 +30,7 @@
 	let {
 		title,
 		lead,
+		leadAsHtml = true,
 		metaTitle,
 		metaDescription = m.elegant_muddy_wren_value(),
 		metaKeywords = m.wise_honest_otter_jump(),
@@ -66,7 +69,7 @@
 		<PageTitle {title} />
 
 		{#if lead}
-			<PageLead {lead} renderAsHtml />
+			<PageLead {lead} renderAsHtml={leadAsHtml} />
 		{/if}
 
 		{#if markNotTranslated && getLocale() !== 'en'}

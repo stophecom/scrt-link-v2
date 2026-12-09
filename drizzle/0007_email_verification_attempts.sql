@@ -1,0 +1,1 @@
+ALTER TABLE "email_verification_request" ADD COLUMN "attempts" integer DEFAULT 0 NOT NULL;
