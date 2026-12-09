@@ -1,4 +1,6 @@
 import { VERCEL_API_TOKEN, VERCEL_PROJECT_ID, VERCEL_TEAM_ID } from '$env/static/private';
+import { PUBLIC_PRODUCTION_URL } from '$env/static/public';
+import { isOriginalHostname } from '$lib/app-routing';
 import {
 	type DomainConfigResponse,
 	type DomainResponse,
@@ -116,3 +118,22 @@ export const getApexDomain = (url: string) => {
 export const validDomainRegex = new RegExp(
 	/^([a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)+[a-zA-Z]{2,}$/
 );
+
+/** Lowercase, trimmed, without a trailing dot: the form domains are stored and compared in. */
+export const normalizeDomain = (domain: string) => domain.trim().toLowerCase().replace(/\.$/, '');
+
+/**
+ * Hosts a white-label site may never claim: the app's own domains and anything
+ * on vercel.app. Saving one would let the domain switch remove it from the project.
+ */
+export const isReservedDomain = (domain: string) => {
+	const host = normalizeDomain(domain);
+	const production = PUBLIC_PRODUCTION_URL.toLowerCase();
+	return (
+		isOriginalHostname(host) ||
+		host === production ||
+		host.endsWith(`.${production}`) ||
+		host === 'vercel.app' ||
+		host.endsWith('.vercel.app')
+	);
+};

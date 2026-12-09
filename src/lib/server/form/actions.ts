@@ -1,6 +1,6 @@
 import { type Action, error, fail, isRedirect, type RequestEvent } from '@sveltejs/kit';
 import { timingSafeEqual } from 'crypto';
-import { and, desc, eq, isNotNull, isNull } from 'drizzle-orm';
+import { and, eq, isNotNull, isNull, ne, sql } from 'drizzle-orm';
 import { message, setError, superValidate } from 'sveltekit-superforms';
 import { zod4 } from 'sveltekit-superforms/adapters';
 
@@ -9,12 +9,18 @@ import {
 	MAX_API_KEYS_PER_USER,
 	MAX_ORGANIZATIONS_PER_USER
 } from '$lib/constants';
-import { generateBase64Token, scryptHash, verifyPassword } from '$lib/crypto';
+import { generateBase64Token, scryptHash } from '$lib/crypto';
 import { AuditAction } from '$lib/data/audit';
 import { InviteStatus, MembershipRole, ReadReceiptOptions, SecretType } from '$lib/data/enums';
 import { getUserPlanLimits } from '$lib/data/plans';
 import { getExpiresInOptions } from '$lib/data/secretSettings';
-import { addDomainToVercel, removeDomainFromVercelProject, validDomainRegex } from '$lib/domains';
+import {
+	addDomainToVercel,
+	isReservedDomain,
+	normalizeDomain,
+	removeDomainFromVercelProject,
+	validDomainRegex
+} from '$lib/domains';
 import { formatDateTime, redirectLocalized } from '$lib/i18n';
 import { m } from '$lib/paraglide/messages.js';
 import { getLocale, locales } from '$lib/paraglide/runtime';
@@ -24,7 +30,6 @@ import { db } from '$lib/server/db';
 import { getPostgresErrorCode, PG_UNIQUE_VIOLATION } from '$lib/server/db/errors';
 import {
 	apiKey,
-	emailVerificationRequest,
 	invite,
 	membership,
 	organization,
@@ -95,6 +100,7 @@ import {
 	syncWhiteLabelContacts
 } from '../crm';
 import {
+	checkEmailVerificationCode,
 	createEmailVerificationRequest,
 	createEmailVerificationRequestAndRedirect,
 	deleteEmailVerificationRequests
@@ -1362,13 +1368,9 @@ export const verifyEmailVerificationCode: Action = async (event) => {
 	const { code, email } = verificationForm.data;
 
 	try {
-		const [result] = await db
-			.select()
-			.from(emailVerificationRequest)
-			.where(eq(emailVerificationRequest.email, email))
-			.orderBy(desc(emailVerificationRequest.expiresAt));
+		const check = await checkEmailVerificationCode(email, code);
 
-		if (!result) {
+		if (check === 'missing') {
 			return message(
 				verificationForm,
 				{
@@ -1382,7 +1384,7 @@ export const verifyEmailVerificationCode: Action = async (event) => {
 			);
 		}
 
-		if (!(await verifyPassword(code, result.codeHash))) {
+		if (check === 'invalid') {
 			return message(
 				verificationForm,
 				{
@@ -1396,7 +1398,7 @@ export const verifyEmailVerificationCode: Action = async (event) => {
 			);
 		}
 
-		if (result.expiresAt < new Date()) {
+		if (check === 'expired') {
 			return message(
 				verificationForm,
 				{
@@ -1750,13 +1752,9 @@ export const confirmEmailChange: Action = async (event) => {
 	}
 
 	// Verify the OTP for the new email (mirrors verifyEmailVerificationCode).
-	const [request] = await db
-		.select()
-		.from(emailVerificationRequest)
-		.where(eq(emailVerificationRequest.email, email))
-		.orderBy(desc(emailVerificationRequest.expiresAt));
+	const check = await checkEmailVerificationCode(email, code);
 
-	if (!request || !(await verifyPassword(code, request.codeHash))) {
+	if (check === 'missing' || check === 'invalid') {
 		return message(
 			form,
 			{
@@ -1768,7 +1766,7 @@ export const confirmEmailChange: Action = async (event) => {
 		);
 	}
 
-	if (request.expiresAt < new Date()) {
+	if (check === 'expired') {
 		return message(
 			form,
 			{ status: 'error', title: m.upper_simple_sheep_grip(), description: m.flat_plane_frog_tap() },
@@ -2017,13 +2015,14 @@ export const saveWhiteLabelDomain: Action = async (event) => {
 		return redirectLocalized(307, '/signup');
 	}
 
-	const { customDomain, name, organizationId } = form.data;
+	const { name, organizationId } = form.data;
+	const customDomain = normalizeDomain(form.data.customDomain);
 
 	if (!(await canManageWhiteLabel(user, organizationId))) {
 		return message(form, { status: 'error', title: m.busy_even_hawk_inspire() }, { status: 405 });
 	}
 
-	if (!validDomainRegex.test(customDomain)) {
+	if (!validDomainRegex.test(customDomain) || isReservedDomain(customDomain)) {
 		return message(
 			form,
 			{
@@ -2042,29 +2041,61 @@ export const saveWhiteLabelDomain: Action = async (event) => {
 		}
 	}
 
+	const existing = organizationId
+		? await getWhiteLabelSiteByOrgId(organizationId)
+		: await getWhiteLabelSiteByUserId(user.id);
+	const previousDomain = existing?.customDomain ?? null;
+	const isNewDomain = previousDomain !== customDomain;
+
+	const domainTaken = () =>
+		message(
+			form,
+			{
+				status: 'error',
+				title: m.dizzy_sour_liger_treasure(),
+				description: m.dark_each_pug_value({ customDomain })
+			},
+			{ status: 409 }
+		);
+
+	// Another site holds this domain (in any letter case): refuse before touching Vercel.
+	const [holder] = await db
+		.select({ id: whiteLabelSite.id })
+		.from(whiteLabelSite)
+		.where(
+			and(
+				sql`lower(${whiteLabelSite.customDomain}) = ${customDomain}`,
+				existing ? ne(whiteLabelSite.id, existing.id) : undefined
+			)
+		)
+		.limit(1);
+	if (holder) return domainTaken();
+
+	// Attach the new domain first. The old one is only detached once the new one is saved.
+	let attachedNow = false;
 	try {
-		const existing = organizationId
-			? await getWhiteLabelSiteByOrgId(organizationId)
-			: await getWhiteLabelSiteByUserId(user.id);
-
-		if (existing?.customDomain && existing.customDomain !== customDomain) {
-			await removeDomainFromVercelProject(existing.customDomain);
-		}
-
 		const response = await addDomainToVercel(customDomain);
-
+		attachedNow = !response?.error;
 		if (response?.error) {
-			if (response.error?.code !== 'domain_already_in_use') {
+			// Re-saving our own domain: already attached is fine. A new domain already in
+			// use belongs to someone else (or to this app itself), so it is refused.
+			if (response.error.code !== 'domain_already_in_use') {
+				console.error(response);
 				return message(
 					form,
 					{ status: 'error', title: m.dizzy_sour_liger_treasure() },
 					{ status: 404 }
 				);
 			}
-			throw Error(JSON.stringify(response));
+			if (isNewDomain) return domainTaken();
 		}
 	} catch (e) {
 		console.error(e);
+		return message(
+			form,
+			{ status: 'error', title: m.dizzy_sour_liger_treasure() },
+			{ status: 502 }
+		);
 	}
 
 	try {
@@ -2088,6 +2119,11 @@ export const saveWhiteLabelDomain: Action = async (event) => {
 	} catch (error) {
 		console.error(error);
 
+		// Undo the attach above, so a failed save leaves Vercel as it was.
+		if (attachedNow && isNewDomain) {
+			await removeDomainFromVercelProject(customDomain).catch(console.error);
+		}
+
 		if (getPostgresErrorCode(error) === PG_UNIQUE_VIOLATION) {
 			setError(form, 'customDomain', m.dark_each_pug_value({ customDomain }));
 			return message(
@@ -2106,6 +2142,11 @@ export const saveWhiteLabelDomain: Action = async (event) => {
 			{ status: 'error', title: m.dizzy_sour_liger_treasure(), description: 'DB error' },
 			{ status: 404 }
 		);
+	}
+
+	// The new domain is saved: detach the one this site used before.
+	if (isNewDomain && previousDomain && !isReservedDomain(previousDomain)) {
+		await removeDomainFromVercelProject(previousDomain).catch(console.error);
 	}
 
 	if (organizationId) {
