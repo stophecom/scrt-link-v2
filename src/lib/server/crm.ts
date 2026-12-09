@@ -5,7 +5,7 @@
  * Every sync is best effort: a CRM outage must never fail a signup, a payment or a
  * login, so errors are logged and swallowed. A later sync (or the backfill) repairs it.
  */
-import { and, count, eq, inArray, or } from 'drizzle-orm';
+import { and, count, eq, inArray, or, sql } from 'drizzle-orm';
 
 import { MembershipRole, TierOptions } from '$lib/data/enums';
 import { db } from '$lib/server/db';
@@ -151,11 +151,13 @@ export const buildContactAttributes = (
 	};
 };
 
-export const toCrmContact = (source: ContactSource): CrmContact => ({
+export const toCrmContact = (source: ContactSource, { resubscribe = false } = {}): CrmContact => ({
 	email: source.user.email,
 	externalId: source.user.id,
 	attributes: buildContactAttributes(source),
-	newsletter: source.user.marketingOptIn
+	newsletter: source.user.marketingOptIn,
+	// Only lift an unsubscribe for a user who is opted in now.
+	...(resubscribe && source.user.marketingOptIn ? { resubscribe: true } : {})
 });
 
 const whiteLabelState = (published: boolean | null): WhiteLabelState =>
@@ -269,8 +271,13 @@ const SYNC_CONCURRENCY = 5;
 const logFailure = (what: string, error: unknown) =>
 	console.error(`[crm] ${what} failed`, error instanceof Error ? error.message : error);
 
+type SyncOptions = {
+	/** The users just opted in to marketing email: lift an earlier unsubscribe in the CRM. */
+	resubscribe?: boolean;
+};
+
 /** Pushes the users' current state to the CRM. Never throws. */
-export const syncContacts = async (userIds: string[]) => {
+export const syncContacts = async (userIds: string[], options: SyncOptions = {}) => {
 	const audiences = getAudiences();
 	// Not set up here (e.g. no list id): skip the queries, and don't log a sync that didn't happen.
 	if (!audiences?.configured || userIds.length === 0) return;
@@ -281,7 +288,7 @@ export const syncContacts = async (userIds: string[]) => {
 			await Promise.all(
 				sources
 					.slice(i, i + SYNC_CONCURRENCY)
-					.map((source) => audiences.upsert(toCrmContact(source)))
+					.map((source) => audiences.upsert(toCrmContact(source, options)))
 			);
 		}
 		if (sources.length) console.log(`[crm] synced ${sources.length} contact(s)`);
@@ -290,7 +297,8 @@ export const syncContacts = async (userIds: string[]) => {
 	}
 };
 
-export const syncContact = (userId: string) => syncContacts([userId]);
+export const syncContact = (userId: string, options: SyncOptions = {}) =>
+	syncContacts([userId], options);
 
 /** Syncs every member of an organization (plan, name, seats or white-label changed). */
 export const syncOrganizationMembers = async (organizationId: string) => {
@@ -350,24 +358,84 @@ export const defineContactAttributes = async () => {
 	);
 };
 
+// --- Unsubscribes from the CRM ---
+
 const SYNC_ALL_BATCH = 1000;
+
+/**
+ * Withdraws the marketing consent of the user with this email, after they unsubscribed
+ * in the CRM at `unsubscribedAt` (null: unknown, treated as now). A user who opted in
+ * again after that keeps their consent. Returns the user's id if consent was withdrawn.
+ * Does not sync the contact.
+ */
+export const optOutUnsubscribed = async (email: string, unsubscribedAt: Date | null) => {
+	const at = unsubscribedAt ?? new Date();
+	// Emails from Google sign-in are not lower-cased on the way in.
+	const [row] = await db
+		.select({ id: user.id, changedAt: user.marketingOptInChangedAt })
+		.from(user)
+		.where(and(sql`lower(${user.email}) = ${email.toLowerCase()}`, eq(user.marketingOptIn, true)));
+	if (!row || (row.changedAt && row.changedAt > at)) return null;
+
+	await db
+		.update(user)
+		.set({ marketingOptIn: false, marketingOptInChangedAt: at })
+		.where(eq(user.id, row.id));
+	console.log(`[crm] user ${row.id} unsubscribed from marketing email`);
+	return row.id;
+};
+
+/**
+ * Withdraws the consent of users who unsubscribed in the CRM but are still opted in
+ * here (the webhook missed it). Throws on CRM errors. Returns how many were opted out.
+ */
+export const reconcileUnsubscribes = async () => {
+	const audiences = getAudiences();
+	if (!audiences?.configured) return 0;
+
+	const emails = await audiences.unsubscribed();
+	let optedOut = 0;
+	for (let i = 0; i < emails.length; i += SYNC_ALL_BATCH) {
+		const candidates = await db
+			.select({ email: user.email })
+			.from(user)
+			.where(
+				and(
+					eq(user.marketingOptIn, true),
+					inArray(sql<string>`lower(${user.email})`, emails.slice(i, i + SYNC_ALL_BATCH))
+				)
+			);
+		// Few: most unsubscribed contacts were opted out here already.
+		for (const candidate of candidates) {
+			const unsubscribedAt = await audiences.unsubscribedAt(candidate.email);
+			if (await optOutUnsubscribed(candidate.email, unsubscribedAt)) optedOut++;
+		}
+	}
+	return optedOut;
+};
+
+// --- Nightly sync ---
 
 /**
  * Imports every user into the CRM: defines the attributes, then imports in batches.
  * Runs nightly (cron): the first run fills the CRM, later runs repair whatever the
  * live syncs missed (failed calls, API usage, seats after an account deletion).
- * Throws on the first failed batch. Returns the number of contacts sent.
+ * Unsubscribes made in the CRM are applied here first, so the import can't put an
+ * unsubscribed contact back on the newsletter list.
+ * Throws on the first failure. Returns the number of contacts sent.
  */
 export const syncAllContacts = async () => {
 	const audiences = getAudiences();
 	if (!audiences?.configured) return 0;
+	const optedOut = await reconcileUnsubscribes();
+	if (optedOut) console.log(`[crm] opted out ${optedOut} user(s) who unsubscribed in the CRM`);
 	await defineContactAttributes();
 
 	const ids = (await db.select({ id: user.id }).from(user).orderBy(user.id)).map((row) => row.id);
 	let imported = 0;
 	for (let i = 0; i < ids.length; i += SYNC_ALL_BATCH) {
 		const sources = await loadContactSources(ids.slice(i, i + SYNC_ALL_BATCH));
-		await audiences.import(sources.map(toCrmContact));
+		await audiences.import(sources.map((source) => toCrmContact(source)));
 		imported += sources.length;
 	}
 	return imported;

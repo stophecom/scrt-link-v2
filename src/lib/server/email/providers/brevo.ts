@@ -56,6 +56,13 @@ const isStatus = (error: unknown, ...statuses: number[]) =>
 // the SDK default (60s timeout, 2 retries). The nightly sync repairs what fails.
 const LIVE = { timeoutInSeconds: 5, maxRetries: 0 };
 
+// The most contacts Brevo returns per page.
+const PAGE_SIZE = 1000;
+
+// An explicit opt-in lifts the blacklist an unsubscribe link sets; otherwise the
+// field is left out, so a sync never overrides an unsubscribe.
+const blacklist = (contact: CrmContact) => (contact.resubscribe ? { emailBlacklisted: false } : {});
+
 export const brevoProvider: EmailProvider = {
 	async send({ to, subject, html, replyTo }) {
 		try {
@@ -87,6 +94,7 @@ export const brevoProvider: EmailProvider = {
 						identifierType: 'ext_id',
 						attributes: { ...attributes, EMAIL: contact.email },
 						listIds,
+						...blacklist(contact),
 						...(unlinkListIds.length ? { unlinkListIds } : {})
 					},
 					LIVE
@@ -103,6 +111,7 @@ export const brevoProvider: EmailProvider = {
 					ext_id: contact.externalId,
 					attributes,
 					listIds,
+					...blacklist(contact),
 					updateEnabled: true
 				},
 				LIVE
@@ -169,6 +178,41 @@ export const brevoProvider: EmailProvider = {
 					attributeName: name,
 					type
 				});
+			}
+		},
+
+		async unsubscribed() {
+			if (!usersListId) return [];
+			const ours = new Set([usersListId, newsletterListId]);
+			const emails: string[] = [];
+			// Every contact, not just the Users list: unsubscribing from a list may take
+			// the contact off it.
+			for (let offset = 0; ; offset += PAGE_SIZE) {
+				const { contacts } = await brevo.contacts.getContacts({ limit: PAGE_SIZE, offset });
+				for (const contact of contacts) {
+					// The default unsubscribe link blacklists the contact; a subscription
+					// preferences page unsubscribes it from single lists instead.
+					const unsubscribed =
+						contact.emailBlacklisted || contact.listUnsubscribed?.some((id) => ours.has(id));
+					if (unsubscribed && contact.email) emails.push(contact.email.toLowerCase());
+				}
+				if (contacts.length < PAGE_SIZE) return emails;
+			}
+		},
+
+		async unsubscribedAt(email) {
+			if (!usersListId) return null;
+			try {
+				const { statistics } = await brevo.contacts.getContactInfo({ identifier: email });
+				const events = [
+					...(statistics.unsubscriptions?.userUnsubscription ?? []),
+					...(statistics.unsubscriptions?.adminUnsubscription ?? [])
+				];
+				const times = events.map((event) => Date.parse(event.eventTime)).filter(Number.isFinite);
+				return times.length ? new Date(Math.max(...times)) : null;
+			} catch (error) {
+				if (isStatus(error, 404)) return null;
+				throw error;
 			}
 		}
 	}

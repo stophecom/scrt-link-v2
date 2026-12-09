@@ -14,7 +14,9 @@ const crm = vi.hoisted(() => ({
 	upsert: vi.fn<(contact: CrmContact) => Promise<void>>(async () => {}),
 	delete: vi.fn(async () => {}),
 	import: vi.fn<(contacts: CrmContact[]) => Promise<void>>(async () => {}),
-	defineAttributes: vi.fn(async () => {})
+	defineAttributes: vi.fn(async () => {}),
+	unsubscribed: vi.fn<() => Promise<string[]>>(async () => []),
+	unsubscribedAt: vi.fn<(email: string) => Promise<Date | null>>(async () => null)
 }));
 vi.mock('$lib/server/email', () => ({ getAudiences: () => crm }));
 
@@ -31,6 +33,8 @@ beforeEach(() => {
 	crm.configured = true;
 	for (const fn of [crm.upsert, crm.delete, crm.import, crm.defineAttributes]) fn.mockClear();
 	crm.upsert.mockImplementation(async () => {});
+	crm.unsubscribed.mockReset().mockResolvedValue([]);
+	crm.unsubscribedAt.mockReset().mockResolvedValue(null);
 });
 
 const attributesOf = async (userId: string) => {
@@ -205,5 +209,59 @@ describe('crm: sync', () => {
 		expect(await syncAllContacts()).toBe(0);
 		expect(crm.defineAttributes).not.toHaveBeenCalled();
 		expect(crm.import).not.toHaveBeenCalled();
+	});
+
+	test('the nightly sync opts out users who unsubscribed in the CRM before importing', async () => {
+		const DAY = 24 * 60 * 60 * 1000;
+		const unsubscribed = await createUser({
+			email: 'Jane@Acme.example',
+			marketingOptIn: true,
+			marketingOptInChangedAt: new Date(Date.now() - 10 * DAY)
+		});
+		// Unsubscribed earlier, then opted in again in Settings.
+		const optedInAgain = await createUser({
+			marketingOptIn: true,
+			marketingOptInChangedAt: new Date(Date.now() - DAY)
+		});
+		const subscribed = await createUser({ marketingOptIn: true });
+		const unsubscribedAt = new Date(Date.now() - 2 * DAY);
+		crm.unsubscribed.mockResolvedValue(['jane@acme.example', optedInAgain.email]);
+		crm.unsubscribedAt.mockResolvedValue(unsubscribedAt);
+
+		await syncAllContacts();
+
+		const consent = async (id: string) => (await db.select().from(user).where(eq(user.id, id)))[0];
+		expect(await consent(unsubscribed.id)).toMatchObject({
+			marketingOptIn: false,
+			marketingOptInChangedAt: unsubscribedAt
+		});
+		expect((await consent(optedInAgain.id)).marketingOptIn).toBe(true);
+		expect((await consent(subscribed.id)).marketingOptIn).toBe(true);
+		const newsletter = Object.fromEntries(
+			crm.import.mock.calls.flatMap(([contacts]) => contacts.map((c) => [c.email, c.newsletter]))
+		);
+		expect(newsletter).toEqual({
+			[unsubscribed.email]: false,
+			[optedInAgain.email]: true,
+			[subscribed.email]: true
+		});
+	});
+
+	test('the nightly sync imports nothing when the unsubscribes cannot be read', async () => {
+		await createUser({ marketingOptIn: true });
+		crm.unsubscribed.mockRejectedValue(new Error('Brevo is down'));
+
+		await expect(syncAllContacts()).rejects.toThrow('Brevo is down');
+		expect(crm.import).not.toHaveBeenCalled();
+	});
+
+	test('only an explicit opt-in lifts an unsubscribe', async () => {
+		const account = await createUser({ marketingOptIn: true });
+
+		await syncContact(account.id);
+		expect(crm.upsert.mock.calls[0][0]).not.toHaveProperty('resubscribe');
+
+		await syncContact(account.id, { resubscribe: true });
+		expect(crm.upsert.mock.calls[1][0]).toMatchObject({ newsletter: true, resubscribe: true });
 	});
 });
