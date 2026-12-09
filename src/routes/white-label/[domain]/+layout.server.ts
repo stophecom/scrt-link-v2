@@ -1,6 +1,7 @@
 import { error, redirect } from '@sveltejs/kit';
 
 import { PUBLIC_IMGIX_CDN_URL } from '$env/static/public';
+import { isAllowedWithoutMfa, mfaSetupPath } from '$lib/server/mfa-guard';
 import { getWhiteLabelSiteOwnerTier } from '$lib/server/whiteLabelSite';
 import type { Theme } from '$lib/types';
 
@@ -32,8 +33,17 @@ export const load: LayoutServerLoad = async ({ locals, url, params }) => {
 	const { name, logo, logoDarkMode, appIcon, ogImage, theme, enableSecretRequests } = whiteLabel;
 	const ownerTier = await getWhiteLabelSiteOwnerTier(whiteLabel);
 
-	// Enforce mandatory encryption setup for authenticated white-label users
 	const user = locals.user;
+
+	// An organization of the user requires two-factor authentication (see hooks.server.ts).
+	if (user?.mfaSetupRequired) {
+		const prefix = `/white-label/${hostNameFromUrl}`;
+		const relative = new URL(url);
+		relative.pathname = url.pathname.replace(prefix, '') || '/';
+		if (!isAllowedWithoutMfa(relative)) redirect(302, mfaSetupPath(true));
+	}
+
+	// Enforce mandatory encryption setup for authenticated white-label users
 	if (user && !user.encryptionEnabled) {
 		// Strip the /white-label/domain prefix and any locale prefix (e.g. /en, /de)
 		const prefix = `/white-label/${hostNameFromUrl}`;

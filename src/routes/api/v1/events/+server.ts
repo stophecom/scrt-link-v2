@@ -11,6 +11,7 @@ import {
 } from '$lib/server/audit-log';
 import { db } from '$lib/server/db';
 import { apiKey, membership, organization } from '$lib/server/db/schema';
+import { isMfaRequiredButMissing } from '$lib/server/mfa';
 
 const MAX_LIMIT = 500;
 
@@ -33,6 +34,7 @@ export const GET: RequestHandler = async ({ request, url }) => {
 	const [row] = await db
 		.select({
 			organizationId: apiKey.organizationId,
+			creatorId: apiKey.userId,
 			tier: organization.subscriptionTier,
 			creatorRole: membership.role
 		})
@@ -50,6 +52,14 @@ export const GET: RequestHandler = async ({ request, url }) => {
 	// Personal keys have no organization, so the inner join drops them too.
 	if (!row?.organizationId) {
 		return json({ error: 'An organization API key is required.' }, { status: 403 });
+	}
+
+	// See api/v1/secrets: keys of members who must, but don't, use two-factor authentication.
+	if (row.creatorId && (await isMfaRequiredButMissing(row.creatorId))) {
+		return json(
+			{ error: 'The owner of this API key must turn on two-factor authentication.' },
+			{ status: 403 }
+		);
 	}
 
 	// Like the activity page, the log is for owners only: admins can create org

@@ -13,14 +13,17 @@ if (isLocalTest) process.loadEnvFile('.env');
 // and is skipped whenever E2E_WHITE_LABEL_URL is unset.
 const whiteLabelURL = process.env.E2E_WHITE_LABEL_URL;
 const whiteLabelTests = /white-label\.test\.ts/;
+// Signs in with its own account (E2E_MFA_USER_*), so it doesn't need the shared login.
+const twoFactorTests = /two-factor\.test\.ts/;
 
 const sharedProjects = (): PlaywrightTestConfig['projects'] => [
 	{ name: 'setup', testMatch: /global\.setup\.ts/ },
 	{
 		name: 'e2e',
 		dependencies: ['setup'],
-		testIgnore: [/global\.setup\.ts/, whiteLabelTests]
+		testIgnore: [/global\.setup\.ts/, whiteLabelTests, twoFactorTests]
 	},
+	{ name: 'two-factor', testMatch: twoFactorTests },
 	// The white-label project authenticates nobody: every test in it asserts that
 	// an outsider is turned away, so it must not depend on the `setup` login.
 	...(whiteLabelURL

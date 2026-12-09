@@ -10,6 +10,8 @@ import {
 	manageOrganizationMember,
 	removeOrganizationMember
 } from '$lib/server/form/actions';
+import { setOrganizationRequireMfa } from '$lib/server/form/mfa-actions';
+import { getOrganizationMfaOverview } from '$lib/server/mfa';
 import { getMembersAndInvitesByOrganization } from '$lib/server/organization';
 import { getBillingSubscription } from '$lib/server/stripe';
 import {
@@ -33,7 +35,8 @@ export const load: PageServerLoad = async ({ locals, parent }) => {
 		organizationForm,
 		inviteOrganizationMemberForm,
 		manageOrganizationMemberForm,
-		deleteOrganizationForm
+		deleteOrganizationForm,
+		mfaMembers
 	] = await Promise.all([
 		// Only owners and admins see the subscription (the seat count in the members card).
 		(isOrgOwner || isOrgAdmin) && org.stripeCustomerId
@@ -47,7 +50,9 @@ export const load: PageServerLoad = async ({ locals, parent }) => {
 		superValidate({ role: MembershipRole.MEMBER }, zod4(manageOrganizationMemberFormSchema()), {
 			errors: false
 		}),
-		superValidate({ organizationId: org.id }, zod4(deleteOrganizationSchema()), { errors: false })
+		superValidate({ organizationId: org.id }, zod4(deleteOrganizationSchema()), { errors: false }),
+		// Who has two-factor authentication on: for owners and admins, who can require it.
+		isOrgOwner || isOrgAdmin ? getOrganizationMfaOverview(org.id) : null
 	]);
 
 	return {
@@ -58,6 +63,7 @@ export const load: PageServerLoad = async ({ locals, parent }) => {
 		inviteOrganizationMemberForm,
 		manageOrganizationMemberForm,
 		deleteOrganizationForm,
+		mfa: mfaMembers ? { requireMfa: org.requireMfa, members: mfaMembers } : null,
 		pageTitle: org.name
 	};
 };
@@ -67,5 +73,6 @@ export const actions: Actions = {
 	editOrganization,
 	addMemberToOrganization,
 	manageOrganizationMember,
-	removeOrganizationMember
+	removeOrganizationMember,
+	setOrganizationRequireMfa
 };

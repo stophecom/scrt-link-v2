@@ -52,6 +52,10 @@ jobs:
           # database: the checkout test opens a test-mode Checkout and stops there
           # (no payment). Never set it for production.
           E2E_STRIPE_CHECKOUT: '1'
+          # Its own account: the two-factor test turns it on and off again.
+          # Unset, the test is skipped.
+          E2E_MFA_USER_EMAIL: ${{ vars.E2E_MFA_USER_EMAIL }}
+          E2E_MFA_USER_PASSWORD: ${{ secrets.E2E_MFA_USER_PASSWORD }}
           DEBUG: pw:api
       - name: Run tests on production PR
         if: github.event.deployment_status.environment == 'Production'

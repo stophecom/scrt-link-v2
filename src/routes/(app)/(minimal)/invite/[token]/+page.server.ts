@@ -80,6 +80,7 @@ export const actions: Actions = {
 		}
 
 		let passwordHash: string | null | undefined;
+		let mfaRequired = false;
 
 		try {
 			const result = await createOrUpdateUser({
@@ -111,14 +112,19 @@ export const actions: Actions = {
 			}
 
 			await db.delete(invite).where(eq(invite.id, existingInvite.id));
-			await auth.createSession(event, result.userId);
-
 			passwordHash = result.passwordHash;
+
+			// An invite link signs in an existing account too: with two-factor
+			// authentication on, it is the first factor only.
+			({ mfaRequired } = await auth.createSession(event, result.userId, {
+				next: passwordHash ? '/account/secrets' : '/set-password'
+			}));
 		} catch (e) {
 			console.error(e);
 			error(500, 'Failed to accept invitation.');
 		}
 
+		if (mfaRequired) return redirectLocalized(303, '/login/mfa');
 		return redirectLocalized(303, passwordHash ? '/account/secrets' : '/set-password');
 	}
 };

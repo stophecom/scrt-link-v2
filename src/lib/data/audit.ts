@@ -25,6 +25,8 @@ export const AuditAction = {
 	MEMBER_ROLE_CHANGED: 'member.role_changed',
 	MEMBER_REMOVED: 'member.removed',
 	MEMBER_SIGNED_IN: 'member.signed_in',
+	MEMBER_MFA_ENABLED: 'member.mfa_enabled',
+	MEMBER_MFA_DISABLED: 'member.mfa_disabled',
 
 	API_KEY_CREATED: 'api_key.created',
 	API_KEY_REVOKED: 'api_key.revoked',
@@ -37,7 +39,9 @@ export const AuditAction = {
 	ORGANIZATION_BILLING_CONTACT_CHANGED: 'organization.billing_contact_changed',
 	ORGANIZATION_PLAN_CHANGED: 'organization.plan_changed',
 	ORGANIZATION_IP_LOGGING_ENABLED: 'organization.ip_logging_enabled',
-	ORGANIZATION_IP_LOGGING_DISABLED: 'organization.ip_logging_disabled'
+	ORGANIZATION_IP_LOGGING_DISABLED: 'organization.ip_logging_disabled',
+	ORGANIZATION_MFA_REQUIRED: 'organization.mfa_required',
+	ORGANIZATION_MFA_NOT_REQUIRED: 'organization.mfa_not_required'
 } as const;
 
 export type AuditAction = (typeof AuditAction)[keyof typeof AuditAction];

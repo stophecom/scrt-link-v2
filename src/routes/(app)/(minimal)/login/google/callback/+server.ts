@@ -54,9 +54,6 @@ export async function GET(event: RequestEvent): Promise<Response> {
 
 		await welcomeNewUser({ email: googleUser.email, name, isNewUser });
 
-		// Create session
-		await auth.createSession(event, userId);
-
 		// Determine redirect based on encryption status
 		let location = '/account/secrets';
 		if (!encryptionEnabled && !passwordHash) {
@@ -69,6 +66,10 @@ export async function GET(event: RequestEvent): Promise<Response> {
 			// Encryption enabled — need to unlock MK with password
 			location = '/encryption';
 		}
+
+		// With two-factor authentication on, Google is the first factor only.
+		const { mfaRequired } = await auth.createSession(event, userId, { next: location });
+		if (mfaRequired) location = '/login/mfa';
 
 		return new Response(null, {
 			status: 302,

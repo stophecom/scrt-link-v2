@@ -18,6 +18,7 @@ import {
 import { syncContact } from '$lib/server/crm';
 import { db } from '$lib/server/db';
 import * as table from '$lib/server/db/schema';
+import { clearMfaChallengeCookie, createMfaChallenge, isMfaEnabled } from '$lib/server/mfa';
 import { effectiveTierFromMemberships } from '$lib/server/organization';
 
 const DAY_IN_MS = 1000 * 60 * 60 * 24;
@@ -41,15 +42,35 @@ export const preferencesSchema = z
 // "wrong password" error until their session expired.
 export const sessionCookieName = 'auth-session-v2';
 
-export async function createSession(event: RequestEvent, userId: string) {
+export type CreateSessionResult = { mfaRequired: boolean };
+
+/**
+ * Signs the user in after a first factor (password, email code, Google, invite).
+ *
+ * With two-factor authentication on, no session is created: a pending sign-in is
+ * stored instead and the caller must send the user to `/login/mfa` (`mfaRequired`),
+ * which continues to `next` once a code is accepted. A caller that ignores the result
+ * leaves the user signed out, never signed in without the second factor.
+ */
+export async function createSession(
+	event: RequestEvent,
+	userId: string,
+	options: { next?: string; passwordVerified?: boolean; secondFactorVerified?: boolean } = {}
+): Promise<CreateSessionResult> {
+	if (!options.secondFactorVerified && (await isMfaEnabled(userId))) {
+		await createMfaChallenge(event, userId, options.next ?? '/account', options.passwordVerified);
+		return { mfaRequired: true };
+	}
+	clearMfaChallengeCookie(event);
+
 	const sessionToken = generateBase64Token();
 	const hash = await sha256Hash(sessionToken);
 	const sessionId = hash;
-	const session: table.Session = {
+	const session = {
 		id: sessionId,
 		userId,
 		expiresAt: new Date(Date.now() + DAY_IN_MS * 30)
-	};
+	} satisfies table.Session;
 	await db.insert(table.session).values(session);
 	const [previous] = await db
 		.select({ lastLoginAt: table.user.lastLoginAt })
@@ -83,6 +104,8 @@ export async function createSession(event: RequestEvent, userId: string) {
 			}))
 		);
 	}
+
+	return { mfaRequired: false };
 }
 
 /**
@@ -107,17 +130,20 @@ export async function validateSessionToken(token: string) {
 				preferences: table.user.preferences,
 				encryptionEnabled: table.user.encryptionEnabled,
 				marketingOptIn: table.user.marketingOptIn,
-				hasPassword: sql<boolean>`${table.user.passwordHash} IS NOT NULL`.as('has_password')
+				hasPassword: sql<boolean>`${table.user.passwordHash} IS NOT NULL`.as('has_password'),
+				mfaEnabled: sql<boolean>`${table.userMfa.enabledAt} IS NOT NULL`.as('mfa_enabled')
 			},
 			session: table.session,
 			// One row per membership (or one row with nulls when the user has none).
 			membership: {
 				role: table.membership.role,
-				subscriptionTier: table.organization.subscriptionTier
+				subscriptionTier: table.organization.subscriptionTier,
+				requireMfa: table.organization.requireMfa
 			}
 		})
 		.from(table.session)
 		.innerJoin(table.user, eq(table.session.userId, table.user.id))
+		.leftJoin(table.userMfa, eq(table.userMfa.userId, table.user.id))
 		.leftJoin(table.membership, eq(table.membership.userId, table.user.id))
 		.leftJoin(table.organization, eq(table.membership.organizationId, table.organization.id))
 		.where(eq(table.session.id, sessionId));
@@ -143,16 +169,20 @@ export async function validateSessionToken(token: string) {
 			.where(eq(table.session.id, session.id));
 	}
 
+	const memberships = rows.map((row) => row.membership).filter((membership) => membership !== null);
 	const effectiveTier = effectiveTierFromMemberships(
 		user.subscriptionTier ?? TierOptions.CONFIDENTIAL,
-		rows.map((row) => row.membership).filter((membership) => membership !== null)
+		memberships
 	);
 
 	return {
 		session,
 		user: {
 			...user,
-			preferences: preferencesSchema.parse(user.preferences || undefined)
+			preferences: preferencesSchema.parse(user.preferences || undefined),
+			// An organization the user belongs to requires two-factor authentication and
+			// the user hasn't turned it on: hooks.server.ts allows only the setup page.
+			mfaSetupRequired: !user.mfaEnabled && memberships.some((membership) => membership.requireMfa)
 		},
 		effectiveTier
 	};

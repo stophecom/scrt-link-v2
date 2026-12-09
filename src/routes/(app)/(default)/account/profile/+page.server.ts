@@ -11,7 +11,14 @@ import {
 	setupRecoveryKey,
 	verifyCurrentPassword
 } from '$lib/server/form/actions';
+import {
+	confirmMfaSetup,
+	disableMfa,
+	regenerateMfaBackupCodes,
+	startMfaSetup
+} from '$lib/server/form/mfa-actions';
 import { userFormValidator } from '$lib/server/form/validators';
+import { getMfaStatus, getOrganizationsRequiringMfa } from '$lib/server/mfa';
 import stripeInstance, { getBillingSubscription, getOrgInvoices } from '$lib/server/stripe';
 import { getUserEncryptionKeyStore } from '$lib/server/user';
 import {
@@ -36,7 +43,11 @@ export const load: PageServerLoad = async ({ locals }) => {
 		return redirectLocalized(307, '/signup');
 	}
 
-	const keyStore = user.encryptionEnabled ? await getUserEncryptionKeyStore(user.id) : null;
+	const [keyStore, mfaStatus, mfaRequiredBy] = await Promise.all([
+		user.encryptionEnabled ? getUserEncryptionKeyStore(user.id) : null,
+		getMfaStatus(user.id),
+		getOrganizationsRequiringMfa(user.id)
+	]);
 
 	let subscription: import('stripe').Stripe.Subscription | null = null;
 	let invoices: import('stripe').Stripe.Invoice[] = [];
@@ -86,7 +97,9 @@ export const load: PageServerLoad = async ({ locals }) => {
 		subscription,
 		invoices,
 		stripePortalUrl,
-		planName
+		planName,
+		mfaStatus,
+		mfaRequiredBy
 	};
 };
 
@@ -95,5 +108,9 @@ export const actions: Actions = {
 	verifyCurrentPassword,
 	setupRecoveryKey,
 	requestEmailChange,
-	confirmEmailChange
+	confirmEmailChange,
+	startMfaSetup,
+	confirmMfaSetup,
+	disableMfa,
+	regenerateMfaBackupCodes
 };

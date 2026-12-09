@@ -11,6 +11,7 @@ import { syncContactOnMilestone } from '$lib/server/crm';
 import { db } from '$lib/server/db';
 import { apiKey } from '$lib/server/db/schema';
 import { user } from '$lib/server/db/schema';
+import { isMfaRequiredButMissing } from '$lib/server/mfa';
 import {
 	getEffectiveTierForUser,
 	getOrganizationById,
@@ -63,6 +64,16 @@ export const POST: RequestHandler = async (event) => {
 	}
 
 	const userId = userWithApiKey.user?.id;
+
+	// A key stops working while its creator is in an organization that requires two-factor
+	// authentication and hasn't turned it on (the account itself is locked to setup then).
+	if (userId && (await isMfaRequiredButMissing(userId))) {
+		return jsonWithCors(
+			{ error: 'The owner of this API key must turn on two-factor authentication.' },
+			{ status: 403 }
+		);
+	}
+
 	const userTier = userWithApiKey.user?.subscriptionTier ?? undefined;
 	const keyOrganizationId = userWithApiKey.api_key.organizationId;
 

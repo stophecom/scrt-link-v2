@@ -1,8 +1,10 @@
 import { render } from 'svelte/server';
 
 import { emailSupport } from '$lib/data/app';
+import type { MfaAlertKind } from '$lib/data/mfa';
 import { wrapEmailDocument } from '$lib/emails/document';
 import EmailContact from '$lib/emails/email-contact.svelte';
+import EmailMfaAlert from '$lib/emails/email-mfa-alert.svelte';
 import EmailOrganizationInvitation from '$lib/emails/email-organization-invitation.svelte';
 import EmailOtpVerification from '$lib/emails/email-otp-verification.svelte';
 import EmailReadReceipt from '$lib/emails/email-read-receipt.svelte';
@@ -97,4 +99,37 @@ export const sendOrganisationInvitationEmail = async (
 		html: wrapEmailDocument(head, body)
 	});
 	devLog(`To ${email}:  Invitation OTP-token is ${token}`);
+};
+
+/** Tells the user about a change to, or an event on, their two-factor authentication. */
+export const sendMfaAlertEmail = async (
+	email: string,
+	kind: MfaAlertKind,
+	backupCodesLeft?: number
+) => {
+	const subjects: Record<MfaAlertKind, () => string> = {
+		enabled: m.mfa_email_enabled_title,
+		disabled: m.mfa_email_disabled_title,
+		backup_codes_regenerated: m.mfa_email_backup_codes_regenerated_title,
+		backup_code_used: m.mfa_email_backup_code_used_title,
+		locked: m.mfa_email_locked_title
+	};
+	const { head, body } = render(EmailMfaAlert, { props: { kind, backupCodesLeft } });
+	await sendTransactionalEmail({
+		subject: subjects[kind](),
+		to: email,
+		html: wrapEmailDocument(head, body)
+	});
+	devLog(`To ${email}: two-factor authentication alert (${kind}).`);
+};
+
+/** Best effort: a failed notification must not fail the change it reports. */
+export const trySendMfaAlertEmail = async (
+	...args: Parameters<typeof sendMfaAlertEmail>
+): Promise<void> => {
+	try {
+		await sendMfaAlertEmail(...args);
+	} catch (e) {
+		console.error('[mfa] Failed to send alert email:', args[1], e);
+	}
 };
