@@ -72,6 +72,8 @@
 		[AuditAction.MEMBER_ROLE_CHANGED]: m.audit_action_member_role_changed,
 		[AuditAction.MEMBER_REMOVED]: m.audit_action_member_removed,
 		[AuditAction.MEMBER_SIGNED_IN]: m.audit_action_member_signed_in,
+		[AuditAction.MEMBER_MFA_ENABLED]: m.audit_action_member_mfa_enabled,
+		[AuditAction.MEMBER_MFA_DISABLED]: m.audit_action_member_mfa_disabled,
 		[AuditAction.API_KEY_CREATED]: m.audit_action_api_key_created,
 		[AuditAction.API_KEY_REVOKED]: m.audit_action_api_key_revoked,
 		[AuditAction.WHITE_LABEL_UPDATED]: m.audit_action_white_label_updated,
@@ -82,7 +84,9 @@
 			m.audit_action_organization_billing_contact_changed,
 		[AuditAction.ORGANIZATION_PLAN_CHANGED]: m.audit_action_organization_plan_changed,
 		[AuditAction.ORGANIZATION_IP_LOGGING_ENABLED]: m.audit_action_organization_ip_logging_enabled,
-		[AuditAction.ORGANIZATION_IP_LOGGING_DISABLED]: m.audit_action_organization_ip_logging_disabled
+		[AuditAction.ORGANIZATION_IP_LOGGING_DISABLED]: m.audit_action_organization_ip_logging_disabled,
+		[AuditAction.ORGANIZATION_MFA_REQUIRED]: m.audit_action_organization_mfa_required,
+		[AuditAction.ORGANIZATION_MFA_NOT_REQUIRED]: m.audit_action_organization_mfa_not_required
 	};
 
 	const categoryLabels: Record<AuditCategory, () => string> = {

@@ -6,6 +6,7 @@ import { isOriginalHostname } from '$lib/app-routing';
 import { ThemeOptions } from '$lib/data/enums';
 import { paraglideMiddleware } from '$lib/paraglide/server';
 import * as auth from '$lib/server/auth.js';
+import { handleMfaRequirement } from '$lib/server/mfa-guard';
 import { applyFrameHeaders } from '$lib/server/security-headers';
 import { getWhiteLabelSiteByHost } from '$lib/server/whiteLabelSite';
 
@@ -142,6 +143,7 @@ const handleSecurityHeaders: Handle = async ({ event, resolve }) => {
 export const handle: Handle = sequence(
 	handleSecurityHeaders,
 	handleAuth,
+	handleMfaRequirement,
 	handleWhiteLabelSite,
 	handleGuards,
 	paraglideHandle,
