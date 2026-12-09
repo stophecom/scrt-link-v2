@@ -385,6 +385,9 @@ export async function generateNewRecoveryKey(masterKey: CryptoKey): Promise<Reco
 
 // --- Helpers ---
 
+/**
+ * Decode a hex string (e.g. the stored PDK salt) to bytes.
+ */
 function hexToBytes(hex: string): Uint8Array {
 	const bytes = new Uint8Array(hex.length / 2);
 	for (let i = 0; i < hex.length; i += 2) {

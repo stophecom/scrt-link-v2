@@ -22,6 +22,11 @@ sw.addEventListener('activate', (event) => {
 	event.waitUntil(sw.clients.claim()); // Become available to all pages
 });
 
+/**
+ * Respond to a download request with the file decrypted on the fly.
+ * The page first posts the file's info (`file_info` message), then clicks a link to
+ * DOWNLOAD_URL with the download key in the hash, which this worker intercepts.
+ */
 async function decryptStream(downloadKey: string) {
 	const file = map.get(downloadKey);
 

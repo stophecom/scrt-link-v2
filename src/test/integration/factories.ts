@@ -51,6 +51,7 @@ export const sessionUser = (row: User): NonNullable<App.Locals['user']> => ({
 	preferences: preferencesSchema.parse(row.preferences || undefined),
 	encryptionEnabled: row.encryptionEnabled,
 	marketingOptIn: row.marketingOptIn,
+	marketingPromptedAt: row.marketingPromptedAt,
 	hasPassword: row.passwordHash !== null,
 	// Tests that need these set them on the returned object.
 	mfaEnabled: false,
