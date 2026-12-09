@@ -98,7 +98,9 @@
 	{/if}
 
 	{#if error}
-		<Alert variant="destructive" title={m.mfa_error_title()} class="mb-4">{error}</Alert>
+		<Alert variant="destructive" title={m.mfa_error_title()} class="mb-4" data-testid="mfa-error">
+			{error}
+		</Alert>
 	{/if}
 
 	{#if step === 'codes'}
@@ -123,11 +125,12 @@
 			checked={savedCodes}
 			onCheckedChange={(v) => (savedCodes = v === true)}
 			class="mb-4 flex cursor-pointer items-center gap-3"
+			data-testid="mfa-codes-saved"
 		>
 			<CheckboxUi checked={savedCodes} />
 			<span class="text-sm">{m.mfa_backup_codes_saved()}</span>
 		</Checkbox.Root>
-		<Button class="w-full" size="lg" disabled={!savedCodes} onclick={finish}>
+		<Button class="w-full" size="lg" disabled={!savedCodes} onclick={finish} data-testid="mfa-done">
 			{m.mfa_done()}
 		</Button>
 	{:else if status.enabled}
@@ -169,6 +172,7 @@
 					<Label for="mfa-disable-password">{m.yummy_fair_gazelle_link()}</Label>
 					<Input
 						id="mfa-disable-password"
+						data-testid="input-mfa-disable-password"
 						name="password"
 						type="password"
 						autocomplete="current-password"
@@ -180,6 +184,7 @@
 					<Label for="mfa-disable-code">{m.mfa_code_or_backup_code_label()}</Label>
 					<Input
 						id="mfa-disable-code"
+						data-testid="input-mfa-disable-code"
 						name="code"
 						autocomplete="one-time-code"
 						required
@@ -187,7 +192,12 @@
 					/>
 				</div>
 				<div class="flex gap-2 py-2">
-					<Button type="submit" variant="destructive" disabled={submitting}>
+					<Button
+						type="submit"
+						variant="destructive"
+						disabled={submitting}
+						data-testid="submit-mfa-disable"
+					>
 						{m.mfa_disable_button()}
 					</Button>
 					<Button type="button" variant="ghost" onclick={() => go('idle')}>{m.mfa_cancel()}</Button>

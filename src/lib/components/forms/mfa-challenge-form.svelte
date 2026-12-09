@@ -38,7 +38,7 @@
 </script>
 
 {#if error}
-	<Alert variant="destructive" title={m.mfa_error_title()} class="mb-4">
+	<Alert variant="destructive" title={m.mfa_error_title()} class="mb-4" data-testid="mfa-error">
 		{error}
 		{#if restart}
 			<a href={localizeHref('/login')} class="mt-2 block underline">{m.mfa_sign_in_again()}</a>
@@ -122,6 +122,7 @@
 	<button
 		type="button"
 		class="text-muted-foreground hover:text-foreground underline"
+		data-testid="mfa-toggle-backup-code"
 		onclick={() => {
 			useBackupCode = !useBackupCode;
 			code = '';

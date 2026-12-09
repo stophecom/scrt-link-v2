@@ -17,7 +17,12 @@ import {
 	userMfaBackupCode
 } from '$lib/server/db/schema';
 import { makeEvent } from '$test/integration/event';
-import { createOrganization, createUser, sessionUser } from '$test/integration/factories';
+import {
+	createOrganization,
+	createUser,
+	createWhiteLabelSite,
+	sessionUser
+} from '$test/integration/factories';
 
 vi.mock('$lib/server/transactional-email', async (importOriginal) => ({
 	...(await importOriginal<typeof import('$lib/server/transactional-email')>()),
@@ -30,6 +35,11 @@ const mfa = await import('$lib/server/mfa');
 const { trySendMfaAlertEmail } = await import('$lib/server/transactional-email');
 const { handleMfaRequirement } = await import('$lib/server/mfa-guard');
 const secretsApi = await import('../../routes/api/v1/secrets/+server');
+const eventsApi = await import('../../routes/api/v1/events/+server');
+const passwordPage = await import('../../routes/(app)/(minimal)/login/password/+page.server');
+const mfaPage = await import('../../routes/(app)/(minimal)/login/mfa/+page.server');
+const appLayout = await import('../../routes/(app)/+layout.server');
+const whiteLabelLayout = await import('../../routes/white-label/[domain]/+layout.server');
 
 // The client sends a 64-char auth verifier in place of the password.
 const VERIFIER = 'a'.repeat(64);
@@ -37,12 +47,12 @@ const VERIFIER = 'a'.repeat(64);
 type Jar = Map<string, string>;
 
 /** Runs a handler with a cookie jar that carries over between steps, like a browser. */
-async function run<T>(
-	handler: (event: RequestEvent) => T,
+async function run<E, T>(
+	handler: (event: E) => T,
 	init: Parameters<typeof makeEvent>[0] & { jar?: Jar } = {}
 ) {
 	const { jar = new Map(), ...rest } = init;
-	const { event, cookies } = makeEvent<RequestEvent>({ ...rest, cookies: Object.fromEntries(jar) });
+	const { event, cookies } = makeEvent<E>({ ...rest, cookies: Object.fromEntries(jar) });
 	let result: Awaited<T> | { redirect: string; status: number };
 	try {
 		result = await handler(event);
@@ -411,4 +421,214 @@ test('user rows are untouched by sign-in attempts that stop at the second factor
 	const [row] = await db.select().from(userTable).where(eq(userTable.id, account.id));
 	// lastLoginAt and the sign-in audit event are recorded only once a session exists.
 	expect(row.lastLoginAt).toBeNull();
+});
+
+describe('the code step', () => {
+	test('after the password, the sign-in continues on the code page', async () => {
+		const { account } = await createMfaUser();
+		const { jar } = await signInWithPassword(account.email);
+
+		// The password page re-runs its load after the action; it must hand over, not bounce.
+		const fromPassword = await run(passwordPage.load, {
+			jar,
+			url: 'http://localhost:5173/login/password'
+		});
+		expect(fromPassword.result).toMatchObject({ redirect: '/login/mfa', status: 303 });
+
+		const codePage = await run(mfaPage.load, { jar, url: 'http://localhost:5173/login/mfa' });
+		expect(codePage.result).toHaveProperty('pageTitle');
+	});
+
+	test('the code page needs a pending sign-in', async () => {
+		const { result } = await run(mfaPage.load, { url: 'http://localhost:5173/login/mfa' });
+		expect(result).toMatchObject({ redirect: '/login', status: 307 });
+	});
+
+	test('an expired sign-in starts over', async () => {
+		const { account, secret } = await createMfaUser();
+		const { jar } = await signInWithPassword(account.email);
+		await db.update(mfaChallenge).set({ expiresAt: new Date(Date.now() - 1000) });
+
+		const { result } = await run(mfaActions.verifyMfa, { jar, form: { code: codeFor(secret, 1) } });
+
+		expect(failureData(result)?.restart).toBe(true);
+		expect(await sessionsOf(account.id)).toHaveLength(0);
+	});
+
+	test('turning it off elsewhere makes a pending sign-in start over', async () => {
+		const { account, secret } = await createMfaUser();
+		const { jar } = await signInWithPassword(account.email);
+		const code = codeFor(secret, 1);
+		await mfa.disableMfa(account.id);
+
+		const { result } = await run(mfaActions.verifyMfa, { jar, form: { code } });
+
+		expect(failureData(result)?.restart).toBe(true);
+		expect(await sessionsOf(account.id)).toHaveLength(0);
+	});
+
+	test('a sign-in without the password continues where it was headed, without key material', async () => {
+		const { account, secret } = await createMfaUser();
+		const { createSession } = await import('$lib/server/auth');
+		const { jar } = await run((event: RequestEvent) =>
+			createSession(event, account.id, { next: '/recover-encryption' })
+		);
+
+		const { result } = await run(mfaActions.verifyMfa, { jar, form: { code: codeFor(secret, 1) } });
+
+		expect(result).toEqual({ redirect: '/recover-encryption' });
+		expect(await sessionsOf(account.id)).toHaveLength(1);
+	});
+});
+
+describe('backup codes and setup', () => {
+	test('a wrong first code does not turn it on', async () => {
+		const account = await createUser({ passwordHash: await scryptHash(VERIFIER), authVersion: 2 });
+		await mfa.startMfaSetup(account.id, account.email);
+
+		const { result } = await run(mfaActions.confirmMfaSetup, {
+			form: { code: '000000' },
+			locals: { user: sessionUser(account) }
+		});
+
+		expect(result).toMatchObject({ status: 400 });
+		expect(await mfa.isMfaEnabled(account.id)).toBe(false);
+		expect(await db.select().from(userMfaBackupCode)).toHaveLength(0);
+	});
+
+	test('new backup codes replace the old ones and need a current code', async () => {
+		const { account, secret, backupCodes } = await createMfaUser();
+		const locals = { user: { ...sessionUser(account), mfaEnabled: true } };
+
+		const refused = await run(mfaActions.regenerateMfaBackupCodes, {
+			form: { code: '000000' },
+			locals
+		});
+		expect(refused.result).toMatchObject({ status: 400 });
+
+		const { result } = await run(mfaActions.regenerateMfaBackupCodes, {
+			form: { code: codeFor(secret, 1) },
+			locals
+		});
+		const fresh = (result as { backupCodes: string[] }).backupCodes;
+		expect(fresh).toHaveLength(10);
+		expect(trySendMfaAlertEmail).toHaveBeenCalledWith(account.email, 'backup_codes_regenerated');
+
+		expect(await mfa.verifySecondFactor(account.id, backupCodes[0])).toMatchObject({
+			status: 'invalid'
+		});
+		expect(await mfa.verifySecondFactor(account.id, fresh[0])).toMatchObject({
+			status: 'valid',
+			method: 'backup_code'
+		});
+	});
+});
+
+describe('white-label sites', () => {
+	test('a member of the site organization signs in with a code', async () => {
+		const { account, secret } = await createMfaUser();
+		const org = await createOrganization([{ userId: account.id, role: MembershipRole.MEMBER }]);
+		const site = await createWhiteLabelSite({ organizationId: org.id, published: true });
+		const { jar } = await signInWithPassword(account.email);
+
+		const { result } = await run(mfaActions.verifyMfa, {
+			jar,
+			form: { code: codeFor(secret, 1) },
+			locals: { whiteLabelSite: site }
+		});
+
+		expect(result).toMatchObject({ userId: account.id });
+		expect(await sessionsOf(account.id)).toHaveLength(1);
+	});
+
+	test('someone not allowed on the site is turned away before a session exists', async () => {
+		const { account, secret } = await createMfaUser();
+		const otherOrg = await createOrganization([]);
+		const site = await createWhiteLabelSite({ organizationId: otherOrg.id, published: true });
+		const { jar } = await signInWithPassword(account.email);
+
+		const { result } = await run(mfaActions.verifyMfa, {
+			jar,
+			form: { code: codeFor(secret, 1) },
+			locals: { whiteLabelSite: site }
+		});
+
+		expect(result).toMatchObject({ status: 403 });
+		expect(failureData(result)?.restart).toBe(true);
+		expect(await sessionsOf(account.id)).toHaveLength(0);
+		expect(await db.select().from(mfaChallenge)).toHaveLength(0);
+	});
+
+	test('members who must set it up are sent to the site settings page', async () => {
+		const member = await createUser({ encryptionEnabled: true });
+		const org = await createOrganization([{ userId: member.id, role: MembershipRole.MEMBER }], {
+			requireMfa: true
+		});
+		const site = await createWhiteLabelSite({ organizationId: org.id, published: true });
+		const user = { ...sessionUser(member), encryptionEnabled: true, mfaSetupRequired: true };
+		const base = `http://localhost:5173/white-label/${site.customDomain}`;
+		const init = { params: { domain: site.customDomain! }, locals: { user, whiteLabelSite: site } };
+
+		const elsewhere = await run(whiteLabelLayout.load, { ...init, url: `${base}/account/secrets` });
+		expect(elsewhere.result).toMatchObject({ redirect: '/account/settings', status: 302 });
+
+		const setupPage = await run(whiteLabelLayout.load, {
+			...init,
+			url: `${base}/account/settings`
+		});
+		expect(setupPage.result).toHaveProperty('name', site.name);
+	});
+});
+
+describe('organization requirement, beyond actions', () => {
+	test('members who must set it up are sent to their profile', async () => {
+		const member = await createUser({ encryptionEnabled: true });
+		const user = { ...sessionUser(member), encryptionEnabled: true, mfaSetupRequired: true };
+
+		const elsewhere = await run(appLayout.load, {
+			url: 'http://localhost:5173/account/secrets',
+			locals: { user }
+		});
+		expect(elsewhere.result).toMatchObject({ redirect: '/account/profile', status: 302 });
+
+		const profile = await run(appLayout.load, {
+			url: 'http://localhost:5173/account/profile',
+			locals: { user }
+		});
+		expect(profile.result).toHaveProperty('user');
+	});
+
+	test('the activity log API refuses keys of members without it', async () => {
+		const owner = await createUser();
+		const org = await createOrganization([{ userId: owner.id, role: MembershipRole.OWNER }], {
+			requireMfa: true
+		});
+		await db.insert(apiKey).values({ key: 'org-key', userId: owner.id, organizationId: org.id });
+
+		const response = await eventsApi.GET(
+			makeEvent<Parameters<typeof eventsApi.GET>[0]>({
+				url: 'http://localhost:5173/api/v1/events',
+				headers: { authorization: 'Bearer org-key' }
+			}).event
+		);
+
+		expect(response.status).toBe(403);
+		expect(await response.json()).toMatchObject({ error: expect.stringMatching(/two-factor/) });
+	});
+
+	test('the overview shows who has it on', async () => {
+		const { account: enrolled } = await createMfaUser();
+		const missing = await createUser();
+		const org = await createOrganization([
+			{ userId: enrolled.id, role: MembershipRole.OWNER },
+			{ userId: missing.id, role: MembershipRole.MEMBER }
+		]);
+
+		const overview = await mfa.getOrganizationMfaOverview(org.id);
+
+		expect(Object.fromEntries(overview.map((row) => [row.userId, row.mfaEnabled]))).toEqual({
+			[enrolled.id]: true,
+			[missing.id]: false
+		});
+	});
 });
