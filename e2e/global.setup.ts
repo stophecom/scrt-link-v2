@@ -36,5 +36,20 @@ setup('authenticate', async ({ page }) => {
 		page.getByTestId('submit-login').click()
 	]);
 
+	// The one-time newsletter prompt opens over /account pages 1.5 s after load, for a
+	// user never asked, and would swallow clicks in slower tests. Closing it records the
+	// answer, so it shows at most once per database (dev, preview, production).
+	const prompt = page.getByTestId('marketing-prompt');
+	const shown = await prompt
+		.waitFor({ state: 'visible', timeout: 5000 })
+		.then(() => true)
+		.catch(() => false);
+	if (shown) {
+		const answered = page.waitForResponse((r) => r.url().includes('?/answerMarketingPrompt'));
+		await page.keyboard.press('Escape');
+		await answered;
+		await expect(prompt).toBeHidden();
+	}
+
 	await page.context().storageState({ path: authFile });
 });
