@@ -146,6 +146,16 @@ Vitest projects are defined in `vite.config.ts` (`test.projects`); tests live ne
 - `.github/workflows/ci.yml` (on PRs): lint, `svelte-check` (non-blocking until existing errors are fixed), unit + browser, integration.
 - `playwright-tests-published.yml`: e2e against each Vercel deployment.
 
+## Code Comments
+
+Follow `packages/core/src/key-management.ts` and `rsa.ts`:
+
+- **File header**: a `//` block saying what the module does and where it runs (browser, service worker, server, Node version).
+- **Sections**: group related functions under `// --- Section name ---`.
+- **Exported functions**: a `/** */` JSDoc with a one-line summary. For crypto, state input/output encoding and byte layout (e.g. "Returns base64-encoded IV || ciphertext"), and any compatibility constraint (formats or parameters that existing data depends on).
+- **Inline `//`**: explain _why_ (security reasoning, browser quirks, compatibility), not what the next line does.
+- Remove stale comments and commented-out code instead of leaving them.
+
 ## Rules
 
 - **Never modify translation files** (`messages/*.json`) unless explicitly adding new keys to `messages/en.json`. Prettier converts Unicode escapes (`\u00e9`) to UTF-8 characters which creates noisy diffs. Only touch `en.json` for new keys.
