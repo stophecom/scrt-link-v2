@@ -1,6 +1,7 @@
 import { getBaseUrl } from '$lib/constants';
 import { redirectLocalized } from '$lib/i18n';
 import { hasNeedsRecoveryCookie } from '$lib/server/cookies';
+import { isAllowedWithoutMfa, mfaSetupPath } from '$lib/server/mfa-guard';
 
 import type { LayoutServerLoad } from './$types';
 
@@ -44,6 +45,11 @@ export const load: LayoutServerLoad = async (event) => {
 		if (!isAllowed && !path.startsWith('/api/')) {
 			return redirectLocalized(302, '/recover-encryption');
 		}
+	}
+
+	// An organization of the user requires two-factor authentication (see hooks.server.ts).
+	if (user.mfaSetupRequired && !isAllowedWithoutMfa(event.url)) {
+		return redirectLocalized(302, mfaSetupPath(false));
 	}
 
 	// Enforce mandatory encryption setup for authenticated users

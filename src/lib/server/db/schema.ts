@@ -123,7 +123,9 @@ export const organization = pgTable('organization', {
 	billingOwnerId: uuid('billing_owner_id').references(() => user.id, { onDelete: 'set null' }),
 	// Opt-in: audit events also store the IP address and full user agent (members
 	// and recipients). Off by default; turning it off erases them from past events.
-	auditIpLogging: boolean('audit_ip_logging').notNull().default(false)
+	auditIpLogging: boolean('audit_ip_logging').notNull().default(false),
+	// Members must have two-factor authentication (TOTP) on to use their account.
+	requireMfa: boolean('require_mfa').notNull().default(false)
 });
 
 export const membershipRole = pgEnum('membership_role', [
@@ -207,6 +209,54 @@ export const session = pgTable('session', {
 	userId: uuid('user_id')
 		.notNull()
 		.references(() => user.id, { onDelete: 'cascade' }),
+	expiresAt: timestamp('expires_at', { withTimezone: true, mode: 'date' }).notNull()
+});
+
+// Two-factor authentication (TOTP). One row per user who started or finished setup.
+export const userMfa = pgTable('user_mfa', {
+	userId: uuid('user_id')
+		.primaryKey()
+		.references(() => user.id, { onDelete: 'cascade' }),
+	// TOTP secret, AES-256-GCM with the server key MFA_ENCRYPTION_KEY (see $lib/server/mfa).
+	encryptedSecret: text('encrypted_secret').notNull(),
+	// Null while setup is unconfirmed: the secret is not enforced until a first code is accepted.
+	enabledAt: timestamp('enabled_at', { withTimezone: true, mode: 'date' }),
+	// TOTP time step of the last accepted code. A code is accepted only for a later step,
+	// so a code can't be used twice (replay).
+	lastUsedCounter: integer('last_used_counter').notNull().default(0),
+	// Wrong codes since the last correct one, across all sign-ins; locks verification.
+	failedAttempts: integer('failed_attempts').notNull().default(0),
+	lockedUntil: timestamp('locked_until', { withTimezone: true, mode: 'date' }),
+	createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow()
+});
+
+// Single-use backup codes for when the authenticator is lost. Stored hashed.
+export const userMfaBackupCode = pgTable(
+	'user_mfa_backup_code',
+	{
+		id: uuid('id').defaultRandom().primaryKey(),
+		userId: uuid('user_id')
+			.notNull()
+			.references(() => user.id, { onDelete: 'cascade' }),
+		codeHash: text('code_hash').notNull(),
+		usedAt: timestamp('used_at', { withTimezone: true, mode: 'date' })
+	},
+	(table) => [index('user_mfa_backup_code_user_idx').on(table.userId)]
+);
+
+// A sign-in that passed its first factor and waits for the second. Kept apart from
+// `session` (with its own cookie) so nothing that reads sessions can mistake it for one.
+export const mfaChallenge = pgTable('mfa_challenge', {
+	// SHA-256 of the token in the challenge cookie.
+	id: text('id').primaryKey(),
+	userId: uuid('user_id')
+		.notNull()
+		.references(() => user.id, { onDelete: 'cascade' }),
+	// Where the sign-in continues once the second factor is accepted. Set by the server.
+	next: text('next').notNull(),
+	// The first factor was the password: the encryption setup after sign-in may rely on it.
+	passwordVerified: boolean('password_verified').notNull().default(false),
+	attempts: integer('attempts').notNull().default(0),
 	expiresAt: timestamp('expires_at', { withTimezone: true, mode: 'date' }).notNull()
 });
 
@@ -437,3 +487,5 @@ export type SecretRequest = typeof secretRequest.$inferSelect;
 export type Stats = typeof stats.$inferSelect;
 export type StripeWebhookEvent = typeof stripeWebhookEvent.$inferSelect;
 export type AuditEvent = typeof auditEvent.$inferSelect;
+export type UserMfa = typeof userMfa.$inferSelect;
+export type MfaChallenge = typeof mfaChallenge.$inferSelect;

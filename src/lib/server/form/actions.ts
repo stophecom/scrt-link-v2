@@ -1240,10 +1240,22 @@ export const loginWithPassword: Action = async (event) => {
 				.where(eq(userSchema.id, user.id));
 		}
 
-		// Create session
-		await auth.createSession(event, user.id);
+		// Where the sign-in continues. With encryption on, the client unlocks the master key first.
+		const next = user.encryptionEnabled ? '/account/secrets' : '/encryption';
+
+		const { mfaRequired } = await auth.createSession(event, user.id, {
+			next,
+			passwordVerified: true
+		});
 
 		deleteEmailVerificationCookie(event);
+
+		// Two-factor authentication: no session yet, and no key material before the second
+		// factor. The client keeps the password in memory for /login/mfa to unlock with.
+		if (mfaRequired) {
+			return { form, mfaRequired: true, redirect: '/login/mfa' };
+		}
+
 		setVerificationCookie(event, PASSWORD_VERIFIED_COOKIE, user.id);
 
 		// If user has encryption enabled, return key store data for client-side key derivation
@@ -1390,22 +1402,29 @@ export const verifyEmailVerificationCode: Action = async (event) => {
 		// This is only triggered, if new user
 		await welcomeNewUser({ email, name, isNewUser });
 
-		// Create session
-		await auth.createSession(event, userId);
-
-		// Cleanup DB and Cookies
-		await deleteEmailVerificationRequests(email);
-		deleteEmailVerificationCookie(event);
-
 		// Check if user has encryption enabled — redirect to recovery flow
 		const [existingUser] = await db
 			.select({ encryptionEnabled: userSchema.encryptionEnabled })
 			.from(userSchema)
 			.where(eq(userSchema.id, userId))
 			.limit(1);
+		const next = existingUser?.encryptionEnabled ? '/recover-encryption' : '/set-password';
+
+		// The email code is a first factor only: with two-factor authentication on, it leads
+		// to /login/mfa, not into the account.
+		const { mfaRequired } = await auth.createSession(event, userId, { next });
+
+		// Cleanup DB and Cookies
+		await deleteEmailVerificationRequests(email);
+		deleteEmailVerificationCookie(event);
 
 		if (existingUser?.encryptionEnabled) {
 			setNeedsRecoveryCookie(event, userId);
+		}
+		if (mfaRequired) {
+			return redirectLocalized(303, '/login/mfa');
+		}
+		if (existingUser?.encryptionEnabled) {
 			return redirectLocalized(303, '/recover-encryption');
 		}
 	} catch (e) {

@@ -8,6 +8,7 @@
 
 	import OrganizationCard from '../../organization-card.svelte';
 	import OrganizationMembersCard from '../../organization-members-card.svelte';
+	import OrganizationMfaCard from '../../organization-mfa-card.svelte';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
@@ -21,6 +22,14 @@
 	inviteOrganizationMemberForm={data.inviteOrganizationMemberForm}
 	manageOrganizationMemberForm={data.manageOrganizationMemberForm}
 />
+
+{#if data.mfa}
+	<OrganizationMfaCard
+		requireMfa={data.mfa.requireMfa}
+		viewerMfaEnabled={data.user.mfaEnabled}
+		members={data.mfa.members}
+	/>
+{/if}
 
 <OrganizationCard
 	organization={data.orgWithMembers}
