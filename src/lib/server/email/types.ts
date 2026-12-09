@@ -35,6 +35,8 @@ export interface EmailProvider {
 	audiences?: {
 		/** False when the CRM is not set up here (e.g. no list id): every method is a no-op. */
 		configured: boolean;
+		/** The ids of the CRM lists we manage (every user, the newsletter). */
+		listIds: number[];
 		/** Create or update one contact, its attributes and list membership. */
 		upsert(contact: CrmContact): Promise<void>;
 		/** Delete a contact. A contact that does not exist is not an error. */

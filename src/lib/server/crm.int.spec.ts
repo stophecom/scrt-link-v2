@@ -11,6 +11,7 @@ import { createOrganization, createUser, createWhiteLabelSite } from '$test/inte
 
 const crm = vi.hoisted(() => ({
 	configured: true,
+	listIds: [2, 7],
 	upsert: vi.fn<(contact: CrmContact) => Promise<void>>(async () => {}),
 	delete: vi.fn(async () => {}),
 	import: vi.fn<(contacts: CrmContact[]) => Promise<void>>(async () => {}),
@@ -237,6 +238,11 @@ describe('crm: sync', () => {
 		});
 		expect((await consent(optedInAgain.id)).marketingOptIn).toBe(true);
 		expect((await consent(subscribed.id)).marketingOptIn).toBe(true);
+		// The live sync that lifted their unsubscribe may have failed: lifted again.
+		expect(crm.upsert).toHaveBeenCalledTimes(1);
+		expect(crm.upsert).toHaveBeenCalledWith(
+			expect.objectContaining({ externalId: optedInAgain.id, resubscribe: true })
+		);
 		const newsletter = Object.fromEntries(
 			crm.import.mock.calls.flatMap(([contacts]) => contacts.map((c) => [c.email, c.newsletter]))
 		);
@@ -245,6 +251,24 @@ describe('crm: sync', () => {
 			[optedInAgain.email]: true,
 			[subscribed.email]: true
 		});
+	});
+
+	test('an unsubscribe of unknown time never overrides a recorded opt-in', async () => {
+		// E.g. blocked after a hard bounce: Brevo has no unsubscribe on record.
+		const optedIn = await createUser({ marketingOptIn: true, marketingOptInChangedAt: new Date() });
+		// Opted in before consent changes were recorded.
+		const legacy = await createUser({ marketingOptIn: true, marketingOptInChangedAt: null });
+		crm.unsubscribed.mockResolvedValue([optedIn.email, legacy.email]);
+		crm.unsubscribedAt.mockResolvedValue(null);
+
+		await syncAllContacts();
+
+		const optIn = async (id: string) =>
+			(await db.select().from(user).where(eq(user.id, id)))[0].marketingOptIn;
+		expect(await optIn(optedIn.id)).toBe(true);
+		expect(await optIn(legacy.id)).toBe(false);
+		// Not lifted either: there is no unsubscribe the opt-in is known to be newer than.
+		expect(crm.upsert).not.toHaveBeenCalled();
 	});
 
 	test('the nightly sync imports nothing when the unsubscribes cannot be read', async () => {

@@ -9,6 +9,7 @@ import { createUser } from '$test/integration/factories';
 
 const crm = vi.hoisted(() => ({
 	configured: true,
+	listIds: [2, 7],
 	upsert: vi.fn<(contact: CrmContact) => Promise<void>>(async () => {}),
 	delete: vi.fn(async () => {}),
 	import: vi.fn(async () => {}),
@@ -86,6 +87,68 @@ describe('brevo webhook', () => {
 		expect(await (response as Response).json()).toEqual({ received: 2, optedOut: 1 });
 		expect((await consentOf(spam.id)).optIn).toBe(false);
 		expect((await consentOf(opened.id)).optIn).toBe(true);
+	});
+
+	test('the "complaint" name counts too; ts_event may be a string', async () => {
+		const account = await createUser({ marketingOptIn: true });
+		const at = new Date(Math.floor(Date.now() / 1000) * 1000);
+
+		await deliver({
+			event: 'complaint',
+			email: account.email,
+			ts_event: String(at.getTime() / 1000)
+		});
+
+		expect(await consentOf(account.id)).toEqual({ optIn: false, changedAt: at });
+	});
+
+	test('without ts_event the event is taken as now', async () => {
+		const account = await createUser({ marketingOptIn: true });
+		const before = Date.now();
+
+		await deliver({
+			event: 'unsubscribe',
+			email: account.email,
+			date_event: '2020-01-01 10:00:00'
+		});
+
+		const { optIn, changedAt } = await consentOf(account.id);
+		expect(optIn).toBe(false);
+		expect(changedAt!.getTime()).toBeGreaterThanOrEqual(before - 1000);
+	});
+
+	test('an unsubscribe from a list we do not manage is ignored', async () => {
+		const other = await createUser({ marketingOptIn: true });
+		const ours = await createUser({ marketingOptIn: true });
+		const everyList = await createUser({ marketingOptIn: true });
+
+		await deliver([
+			{ ...unsubscribe(other.email), list_id: [42] },
+			{ ...unsubscribe(ours.email), list_id: [42, 2] },
+			{ event: 'unsubscribe', email: everyList.email }
+		]);
+
+		expect((await consentOf(other.id)).optIn).toBe(true);
+		expect((await consentOf(ours.id)).optIn).toBe(false);
+		expect((await consentOf(everyList.id)).optIn).toBe(false);
+	});
+
+	test('every account with the address is opted out, whatever its case', async () => {
+		const google = await createUser({ email: 'Jane@Acme.example', marketingOptIn: true });
+		const form = await createUser({ email: 'jane@acme.example', marketingOptIn: true });
+
+		const response = await deliver(unsubscribe('JANE@acme.example'));
+
+		expect(await (response as Response).json()).toEqual({ received: 1, optedOut: 2 });
+		expect((await consentOf(google.id)).optIn).toBe(false);
+		expect((await consentOf(form.id)).optIn).toBe(false);
+	});
+
+	test('rejects a body that is not JSON', async () => {
+		const response = await orHttpError(
+			invoke(POST, { method: 'POST', headers: { authorization: `Bearer ${WEBHOOK_SECRET}` } })
+		);
+		expect(response.status).toBe(400);
 	});
 
 	test('an opt-in newer than the unsubscribe is kept', async () => {

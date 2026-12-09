@@ -362,42 +362,57 @@ export const defineContactAttributes = async () => {
 
 const SYNC_ALL_BATCH = 1000;
 
-/**
- * Withdraws the marketing consent of the user with this email, after they unsubscribed
- * in the CRM at `unsubscribedAt` (null: unknown, treated as now). A user who opted in
- * again after that keeps their consent. Returns the user's id if consent was withdrawn.
- * Does not sync the contact.
- */
-export const optOutUnsubscribed = async (email: string, unsubscribedAt: Date | null) => {
-	const at = unsubscribedAt ?? new Date();
-	// Emails from Google sign-in are not lower-cased on the way in.
-	const [row] = await db
-		.select({ id: user.id, changedAt: user.marketingOptInChangedAt })
-		.from(user)
-		.where(and(sql`lower(${user.email}) = ${email.toLowerCase()}`, eq(user.marketingOptIn, true)));
-	if (!row || (row.changedAt && row.changedAt > at)) return null;
+// Emails from Google sign-in are not lower-cased on the way in, and `user.email` is
+// unique only case-sensitively: match every account with the address.
+const emailMatches = (email: string) => sql`lower(${user.email}) = ${email.toLowerCase()}`;
 
+const withdrawConsent = async (userIds: string[], at: Date) => {
+	if (userIds.length === 0) return;
 	await db
 		.update(user)
 		.set({ marketingOptIn: false, marketingOptInChangedAt: at })
-		.where(eq(user.id, row.id));
-	console.log(`[crm] user ${row.id} unsubscribed from marketing email`);
-	return row.id;
+		.where(inArray(user.id, userIds));
+	console.log(`[crm] ${userIds.length} user(s) unsubscribed from marketing email`);
 };
 
 /**
- * Withdraws the consent of users who unsubscribed in the CRM but are still opted in
- * here (the webhook missed it). Throws on CRM errors. Returns how many were opted out.
+ * Withdraws the marketing consent of the users with this email, who unsubscribed in the
+ * CRM at `unsubscribedAt`. A user who opted in again after that keeps their consent.
+ * Returns the ids of the users whose consent was withdrawn. Does not sync the contacts.
+ */
+export const optOutUnsubscribed = async (email: string, unsubscribedAt: Date) => {
+	const rows = await db
+		.select({ id: user.id, changedAt: user.marketingOptInChangedAt })
+		.from(user)
+		.where(and(emailMatches(email), eq(user.marketingOptIn, true)));
+	const ids = rows
+		.filter((row) => !row.changedAt || row.changedAt <= unsubscribedAt)
+		.map((row) => row.id);
+	await withdrawConsent(ids, unsubscribedAt);
+	return ids;
+};
+
+/**
+ * Brings consent here in line with unsubscribes in the CRM, for users still opted in
+ * here whose contact is unsubscribed there:
+ * - unsubscribed after their last opt-in (the webhook missed it): consent is withdrawn;
+ * - opted in after unsubscribing (the live sync that lifts the unsubscribe failed):
+ *   the unsubscribe is lifted again;
+ * - no unsubscribe on record (e.g. blocked after a hard bounce): consent is withdrawn
+ *   only if the user never gave or changed it here, since an unknown time can't be
+ *   compared with an opt-in.
+ * Throws on CRM errors. Returns how many users were opted out.
  */
 export const reconcileUnsubscribes = async () => {
 	const audiences = getAudiences();
 	if (!audiences?.configured) return 0;
 
 	const emails = await audiences.unsubscribed();
-	let optedOut = 0;
+	const optOuts = new Map<number, string[]>();
+	const resubscribes: string[] = [];
 	for (let i = 0; i < emails.length; i += SYNC_ALL_BATCH) {
 		const candidates = await db
-			.select({ email: user.email })
+			.select({ id: user.id, email: user.email, changedAt: user.marketingOptInChangedAt })
 			.from(user)
 			.where(
 				and(
@@ -408,10 +423,24 @@ export const reconcileUnsubscribes = async () => {
 		// Few: most unsubscribed contacts were opted out here already.
 		for (const candidate of candidates) {
 			const unsubscribedAt = await audiences.unsubscribedAt(candidate.email);
-			if (await optOutUnsubscribed(candidate.email, unsubscribedAt)) optedOut++;
+			if (unsubscribedAt && candidate.changedAt && candidate.changedAt > unsubscribedAt) {
+				resubscribes.push(candidate.id);
+			} else if (unsubscribedAt || !candidate.changedAt) {
+				const at = (unsubscribedAt ?? new Date()).getTime();
+				optOuts.set(at, [...(optOuts.get(at) ?? []), candidate.id]);
+			}
 		}
 	}
-	return optedOut;
+
+	for (const [at, ids] of optOuts) await withdrawConsent(ids, new Date(at));
+	await syncContacts(resubscribes, { resubscribe: true });
+	return [...optOuts.values()].flat().length;
+};
+
+/** Whether an unsubscribe from these CRM lists concerns us (empty: from every list). */
+export const isOwnListUnsubscribe = (listIds: number[]) => {
+	const own = getAudiences()?.listIds ?? [];
+	return listIds.length === 0 || listIds.some((id) => own.includes(id));
 };
 
 // --- Nightly sync ---

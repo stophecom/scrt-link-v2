@@ -194,7 +194,13 @@ describe('brevo provider: unsubscribes', () => {
 			'blacklisted@acme.example',
 			'newsletter@acme.example'
 		]);
-		expect(contacts.getContacts).toHaveBeenNthCalledWith(2, { limit: 1000, offset: 1000 });
+		// Oldest first, with a bounded timeout.
+		expect(contacts.getContacts).toHaveBeenNthCalledWith(
+			2,
+			{ limit: 1000, offset: 1000, sort: 'asc' },
+			{ timeoutInSeconds: 20, maxRetries: 1 }
+		);
+		expect(audiences.listIds).toEqual([2, 7]);
 	});
 
 	test('the time of the latest unsubscribe, by the contact or an admin', async () => {

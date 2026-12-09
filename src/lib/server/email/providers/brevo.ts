@@ -18,6 +18,7 @@ const listId = (value: string | undefined) => {
 const usersListId = listId(BREVO_MQL_LIST_ID);
 // Only users who consented to marketing email. Optional.
 const newsletterListId = listId(env.BREVO_NEWSLETTER_LIST_ID);
+const ownListIds = [usersListId, newsletterListId].filter((id): id is number => id !== undefined);
 
 const toRecipients = (to: string | string[]) =>
 	(Array.isArray(to) ? to : [to]).map((email) => ({ email }));
@@ -59,6 +60,9 @@ const LIVE = { timeoutInSeconds: 5, maxRetries: 0 };
 // The most contacts Brevo returns per page.
 const PAGE_SIZE = 1000;
 
+// Reads in the nightly sync: bounded, so a slow Brevo can't use up the cron's 300 s.
+const NIGHTLY = { timeoutInSeconds: 20, maxRetries: 1 };
+
 // An explicit opt-in lifts the blacklist an unsubscribe link sets; otherwise the
 // field is left out, so a sync never overrides an unsubscribe.
 const blacklist = (contact: CrmContact) => (contact.resubscribe ? { emailBlacklisted: false } : {});
@@ -80,6 +84,8 @@ export const brevoProvider: EmailProvider = {
 
 	audiences: {
 		configured: usersListId !== undefined,
+
+		listIds: ownListIds,
 
 		async upsert(contact) {
 			if (!usersListId) return;
@@ -183,12 +189,17 @@ export const brevoProvider: EmailProvider = {
 
 		async unsubscribed() {
 			if (!usersListId) return [];
-			const ours = new Set([usersListId, newsletterListId]);
+			const ours = new Set(ownListIds);
 			const emails: string[] = [];
 			// Every contact, not just the Users list: unsubscribing from a list may take
 			// the contact off it.
 			for (let offset = 0; ; offset += PAGE_SIZE) {
-				const { contacts } = await brevo.contacts.getContacts({ limit: PAGE_SIZE, offset });
+				// Oldest first: contacts created while paging land on the last page instead
+				// of shifting the others.
+				const { contacts } = await brevo.contacts.getContacts(
+					{ limit: PAGE_SIZE, offset, sort: 'asc' },
+					NIGHTLY
+				);
 				for (const contact of contacts) {
 					// The default unsubscribe link blacklists the contact; a subscription
 					// preferences page unsubscribes it from single lists instead.
@@ -203,7 +214,7 @@ export const brevoProvider: EmailProvider = {
 		async unsubscribedAt(email) {
 			if (!usersListId) return null;
 			try {
-				const { statistics } = await brevo.contacts.getContactInfo({ identifier: email });
+				const { statistics } = await brevo.contacts.getContactInfo({ identifier: email }, NIGHTLY);
 				const events = [
 					...(statistics.unsubscriptions?.userUnsubscription ?? []),
 					...(statistics.unsubscriptions?.adminUnsubscription ?? [])

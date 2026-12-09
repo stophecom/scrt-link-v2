@@ -82,6 +82,9 @@ describe('marketing opt-in', () => {
 			locals: { user: await signedIn(checked) }
 		});
 		expect((await consentOf(checked.id)).optIn).toBe(true);
+		expect(crm.upsert).toHaveBeenLastCalledWith(
+			expect.objectContaining({ newsletter: true, resubscribe: true })
+		);
 
 		const unchecked = await createUser();
 		await invoke(saveWelcomeProfile, {
@@ -89,6 +92,7 @@ describe('marketing opt-in', () => {
 			locals: { user: await signedIn(unchecked) }
 		});
 		expect(await consentOf(unchecked.id)).toEqual({ optIn: false, changedAt: null });
+		expect(crm.upsert.mock.lastCall?.[0]).not.toHaveProperty('resubscribe');
 	});
 
 	test('the profile form leaves consent alone', async () => {
