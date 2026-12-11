@@ -13,10 +13,11 @@
 	"automergeType": "pr",
 	"osvVulnerabilityAlerts": true,
 	"vulnerabilityAlerts": {
+		"description": "Security fixes open at any time. No automerge here: it would override packageRules and merge majors too; packageRules automerge the patch/minor ones. One group, so fixes don't keep conflicting on the lockfile (separateMajorMinor splits majors into their own PR).",
 		"labels": ["dependencies", "security"],
 		"schedule": ["at any time"],
 		"minimumReleaseAge": null,
-		"automerge": true
+		"groupName": "security updates"
 	},
 	"lockFileMaintenance": {
 		"enabled": true,
