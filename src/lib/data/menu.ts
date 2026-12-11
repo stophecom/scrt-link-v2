@@ -61,7 +61,7 @@ export const secretMenu = (): MenuItem[] => [
 	},
 	{
 		icon: ConciergeBell,
-		href: '/account/requests',
+		href: '/request',
 		label: m.keen_swift_heron_ask(),
 		badge: m.heavy_inclusive_yak_skip()
 	}

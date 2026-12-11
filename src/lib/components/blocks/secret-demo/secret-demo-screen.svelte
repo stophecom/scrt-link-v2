@@ -6,6 +6,7 @@
 		FileText,
 		Flame,
 		Lock,
+		Send,
 		Share2,
 		Sun,
 		UploadCloud,
@@ -16,7 +17,7 @@
 	import { SecretType } from '$lib/data/enums';
 	import { m } from '$lib/paraglide/messages.js';
 
-	import { demoFile, demoTimer, type DemoType, demoUrl, type ScreenView } from './scenes';
+	import { demoFile, demoTimer, type DemoType, demoUrl, REQUEST, type ScreenView } from './scenes';
 
 	type Props = {
 		type: DemoType;
@@ -43,6 +44,12 @@
 		outro?: number;
 		/** 0 → 1: the revealed secret burns away. */
 		burn?: number;
+		/** Secret Request: the responder's typed answer. */
+		answer?: string;
+		/** Secret Request: the response is being submitted. */
+		sending?: boolean;
+		/** Secret Request: the requester's browser is decrypting the response. */
+		decrypting?: boolean;
 		createEl?: HTMLElement | null;
 		copyEl?: HTMLElement | null;
 		actionEl?: HTMLElement | null;
@@ -66,6 +73,9 @@
 		remaining = 1,
 		outro = 0,
 		burn = 0,
+		answer = '',
+		sending = false,
+		decrypting = false,
 		createEl = $bindable(null),
 		copyEl = $bindable(null),
 		actionEl = $bindable(null),
@@ -79,13 +89,25 @@
 		const line = m.red_glad_samuel_grip();
 		return line.slice(0, Math.round(line.length * outro));
 	});
-	const domain = $derived(
-		view === 'visited'
-			? new URL(demoUrl).host
-			: view === 'compose' || view === 'link'
-				? `scrt.link/${type}`
-				: 'scrt.link/s#2Bq9xW7hTn4k'
+	const isRequest = $derived(type === REQUEST);
+	const shareUrl = $derived(
+		isRequest ? 'https://scrt.link/r/3f9ac81e#Lq7xRm2Y' : 'https://scrt.link/s#2Bq9xW7hTn4kVpR'
 	);
+	const domain = $derived.by(() => {
+		switch (view) {
+			case 'visited':
+				return new URL(demoUrl).host;
+			case 'compose':
+			case 'link':
+				return `scrt.link/${type}`;
+			case 'respond':
+				return 'scrt.link/r/3f9ac81e#Lq7x';
+			case 'inbox':
+				return 'scrt.link/account/requests';
+			default:
+				return 'scrt.link/s#2Bq9xW7hTn4k';
+		}
+	});
 </script>
 
 {#snippet ember(k: number)}
@@ -162,6 +184,48 @@
 					<Flame class="h-6 w-6" />
 					<p>{m.pretty_swift_parrot_ask()}</p>
 				</div>
+			{:else if view === 'respond'}
+				<!-- The responder's page (/r/…): the requester's note, then the encrypted reply form. -->
+				<p class="title">{m.brave_kind_lamb_give()}</p>
+				<p class="lead">{m.warm_safe_dove_tell()}</p>
+				<div class="card">
+					<p class="note">{revealText}</p>
+					<div class="field short">
+						{#if answer}
+							<span class="value">{answer}</span>
+						{:else}
+							<span class="placeholder">{m.pale_soft_wren_hint()}</span>
+						{/if}
+						<span class="caret" class:on={showCaret}></span>
+					</div>
+					<span
+						class="btn primary block"
+						class:is-pressed={pressed === 'action'}
+						bind:this={actionEl}
+					>
+						{#if sending}<span class="spinner"></span>{:else}<Send
+								class="h-3.5 w-3.5"
+							/>{m.bold_true_ram_send()}{/if}
+					</span>
+				</div>
+			{:else if view === 'inbox'}
+				<!-- Back in the requester's account: the response decrypts with their key. -->
+				<p class="title">{m.safe_deep_wolf_read()}</p>
+				<p class="lead">{m.secret_demo_request_received()}</p>
+				<div class="card reveal">
+					<p
+						class="muted mb-2 flex items-center gap-2"
+						style:visibility={decrypting ? 'visible' : 'hidden'}
+					>
+						<span class="spinner small"></span>{m.slow_calm_newt_spin()}
+					</p>
+					<p class="secret">{revealText}</p>
+					<div class="actions">
+						<span class="btn primary"
+							><Copy class="h-3.5 w-3.5" />{m.knotty_fuzzy_scallop_fall()}</span
+						>
+					</div>
+				</div>
 			{:else if view === 'reveal'}
 				<p class="title">{m.each_light_mare_bump()}</p>
 				<p class="lead">{m.warm_clean_horse_seek()}</p>
@@ -224,8 +288,8 @@
 				{#if view === 'link'}
 					<div class="card link">
 						<Check class="check h-6 w-6" />
-						<h2>{m.fluffy_vivid_mare_flow()}</h2>
-						<p class="url">https://scrt.link/s#2Bq9xW7hTn4kVpR</p>
+						<h2>{isRequest ? m.proud_vivid_hawk_cheer() : m.fluffy_vivid_mare_flow()}</h2>
+						<p class="url">{shareUrl}</p>
 						<p class="muted">{m.real_actual_cockroach_type({ time: '24h' })}</p>
 						<div class="actions">
 							<span class="btn ghost"
@@ -267,7 +331,11 @@
 									<span class="value">{text}</span>
 								{:else}
 									<span class="placeholder">
-										{type === SecretType.REDIRECT ? 'https://' : m.tiny_mean_marmot_cheer()}
+										{type === SecretType.REDIRECT
+											? 'https://'
+											: isRequest
+												? m.grand_male_jackal_persist()
+												: m.tiny_mean_marmot_cheer()}
 									</span>
 								{/if}
 								<span class="caret" class:on={showCaret}></span>
@@ -286,7 +354,8 @@
 							class:is-pressed={pressed === 'create'}
 							bind:this={createEl}
 						>
-							{#if loading}<span class="spinner"></span>{:else}{m.lazy_mealy_vole_harbor()}{/if}
+							{#if loading}<span class="spinner"
+								></span>{:else if isRequest}{m.keen_bold_falcon_send()}{:else}{m.lazy_mealy_vole_harbor()}{/if}
 						</span>
 					</div>
 				{/if}
@@ -419,6 +488,19 @@
 	.field.single {
 		height: auto;
 		min-height: 42px;
+	}
+	.field.short {
+		height: 64px;
+		margin-bottom: 12px;
+	}
+	.note {
+		min-height: 44px;
+		margin-bottom: 12px;
+		padding: 10px 12px;
+		border-radius: 6px;
+		font-size: 13.5px;
+		background: oklch(from var(--d-fg) l c h / 0.06);
+		overflow-wrap: anywhere;
 	}
 	.placeholder,
 	.muted {
