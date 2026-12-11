@@ -3,8 +3,18 @@
 import { SecretType } from '$lib/data/enums';
 
 import { prog, scramble, typed, window4 } from '../white-label-demo/timeline';
-export type DemoType = SecretType;
-export type ScreenView = 'compose' | 'link' | 'reveal' | 'visited' | 'destroyed';
+/** Secret Requests run the other way round, so they are a demo type but not a SecretType. */
+export const REQUEST = 'request';
+export type DemoType = SecretType | typeof REQUEST;
+export type ScreenView =
+	| 'compose'
+	| 'link'
+	| 'reveal'
+	| 'visited'
+	| 'destroyed'
+	/** Secret Request: the responder's page, then the requester reading the answer. */
+	| 'respond'
+	| 'inbox';
 
 export const DURATION = 15;
 
@@ -19,6 +29,8 @@ export const steps: { id: StepId; start: number }[] = [
 export const demoUrl = 'https://meet.example.com/x7k-29q';
 export const demoFile = { name: 'contract-final.pdf', image: 'IMG_0412.jpg', size: '2.4 MB' };
 export const demoTimer = 3;
+/** What the responder sends back to a Secret Request. */
+export const demoAnswer = 'Xk7#mQ2v!pR9-staging';
 
 type CursorTrack = {
 	/** [time, target] pairs. Targets are elements measured in the screen, or 'offBottom'. */
@@ -68,7 +80,8 @@ export const cursorTracks: Record<DemoType, CursorTrack> = {
 	[SecretType.FILE]: merge(pick, createAndCopy, revealAction(8.6, 9.4)),
 	[SecretType.SNAP]: merge(pick, createAndCopy),
 	[SecretType.REDIRECT]: createAndCopy,
-	[SecretType.NEOGRAM]: createAndCopy
+	[SecretType.NEOGRAM]: createAndCopy,
+	[REQUEST]: merge(createAndCopy, revealAction(9.9, 10.8))
 };
 
 /** Moments the screen cuts to another page (sender → recipient, redirect → destination). */
@@ -77,7 +90,9 @@ const cuts: Record<DemoType, number[]> = {
 	[SecretType.FILE]: [7.8],
 	[SecretType.SNAP]: [7.8],
 	[SecretType.REDIRECT]: [7.8, 9.8, 12.4],
-	[SecretType.NEOGRAM]: [7.8]
+	[SecretType.NEOGRAM]: [7.8],
+	// Requester → responder → back to the requester's account.
+	[REQUEST]: [7.8, 11.8]
 };
 
 /** A representative still per step, used when motion is reduced. */
@@ -86,7 +101,8 @@ export const posters: Record<DemoType, Record<StepId, number>> = {
 	[SecretType.FILE]: { create: 3.0, share: 6.6, reveal: 10.2 },
 	[SecretType.SNAP]: { create: 3.0, share: 6.6, reveal: 9.2 },
 	[SecretType.REDIRECT]: { create: 3.0, share: 6.6, reveal: 10.6 },
-	[SecretType.NEOGRAM]: { create: 3.0, share: 6.6, reveal: 11.4 }
+	[SecretType.NEOGRAM]: { create: 3.0, share: 6.6, reveal: 11.4 },
+	[REQUEST]: { create: 3.0, share: 6.6, reveal: 13.8 }
 };
 
 const countdown = (t: number, start: number) =>
@@ -114,7 +130,13 @@ export function sceneAt(type: DemoType, t: number, secret: string) {
 		remaining: 1,
 		/** 0 → 1: the neogram's closing line types out. */
 		outro: 0,
-		burn: 0
+		burn: 0,
+		/** Secret Request: the responder's typed answer. */
+		answer: '',
+		/** Secret Request: the response is being encrypted and submitted. */
+		sending: false,
+		/** Secret Request: the requester's browser is decrypting the response. */
+		decrypting: false
 	};
 	const press = (at: number) => t >= at && t < at + 0.2;
 	if (press(3.8)) base.pressed = 'create';
@@ -124,6 +146,21 @@ export function sceneAt(type: DemoType, t: number, secret: string) {
 
 	if (view === 'reveal') {
 		switch (type) {
+			case REQUEST:
+				if (t < 11.8) {
+					view = 'respond';
+					// The note decrypts from the link fragment, then the responder types the answer.
+					base.revealText = scramble(secret, prog(t, 8.1, 8.9), Math.floor(t * 20));
+					base.answer = typed(demoAnswer, t, 9.0, 10.2);
+					base.showCaret = t > 8.9 && t < 10.5;
+					if (press(10.8)) base.pressed = 'action';
+					base.sending = t >= 10.95;
+				} else {
+					view = 'inbox';
+					base.revealText = scramble(demoAnswer, prog(t, 12.3, 13.3), Math.floor(t * 20));
+					base.decrypting = t < 13.3;
+				}
+				break;
 			case SecretType.TEXT:
 				base.revealText = scramble(secret, prog(t, 8.2, 9.2), Math.floor(t * 20));
 				if (press(10.8)) base.pressed = 'action';
