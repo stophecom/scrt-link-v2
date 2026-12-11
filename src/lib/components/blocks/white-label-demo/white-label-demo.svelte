@@ -611,7 +611,7 @@
 		padding: 4px 0;
 		text-align: left;
 		font-size: 12px;
-		opacity: 0.6;
+		opacity: 0.7;
 		transition: opacity 0.2s ease;
 	}
 	.chapter:hover,

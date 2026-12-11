@@ -105,6 +105,7 @@
 						<Tooltip.Root delayDuration={0}>
 							<Tooltip.Trigger
 								class="-m-2 ml-0 inline-flex shrink-0 cursor-help p-2"
+								aria-label={item.tooltip}
 								onclick={(e: MouseEvent) => {
 									e.preventDefault();
 									const trigger = e.currentTarget as HTMLElement;

@@ -267,7 +267,11 @@
 		<div class="xs:flex items-center py-4">
 			<div class="flex items-center text-sm">
 				{m.noisy_late_mouse_amaze()}
-				<Switch bind:checked={showYearlyPrice} class="mx-2" />
+				<Switch
+					bind:checked={showYearlyPrice}
+					class="mx-2"
+					aria-label={m.day_even_beaver_cry({ percentage: yearlyPlanSavings || 0 })}
+				/>
 				{m.day_even_beaver_cry({ percentage: yearlyPlanSavings || 0 })}
 			</div>
 		</div>

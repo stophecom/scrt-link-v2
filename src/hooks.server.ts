@@ -71,7 +71,9 @@ type Theme = { light: ThemeVars; dark: ThemeVars };
 const THEME_MAP: Record<ThemeOptions, Theme> = {
 	[ThemeOptions.NAVY]: {
 		light: { primary: '#1a2942', primaryFg: '#ffffff', accent: '#d92f2f' },
-		dark: { primary: '#3a5a92', primaryFg: '#ffffff', accent: '#e85555' }
+		// Matches --primary in app.css. Dark text: white on a blue this light fails WCAG
+		// contrast, and a darker blue fails as text on the dark background.
+		dark: { primary: '#6990c3', primaryFg: '#0c121d', accent: '#e85555' }
 	},
 	[ThemeOptions.PINK]: {
 		light: { primary: '#e60077', primaryFg: '#ffffff', accent: '#2c1b55' },
