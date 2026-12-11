@@ -8,7 +8,7 @@
 	import { m } from '$lib/paraglide/messages.js';
 
 	import CipherBackground from './cipher-background.svelte';
-	import { type DemoType, DURATION, posters, type StepId, steps } from './scenes';
+	import { type DemoType, DURATION, posters, REQUEST, type StepId, steps } from './scenes';
 	import SecretDemo from './secret-demo.svelte';
 
 	type Props = {
@@ -28,7 +28,15 @@
 		};
 		const byType: Record<
 			DemoType,
-			{ page: [string, string]; lead: string; secret: string; create: Copy; reveal: Copy }
+			{
+				page: [string, string];
+				lead: string;
+				secret: string;
+				create: Copy;
+				/** Defaults to sharing a secret link. */
+				share?: Copy;
+				reveal: Copy;
+			}
 		> = {
 			[SecretType.TEXT]: {
 				page: [m.secret_page_text_title(), m.secret_page_text_lead()],
@@ -94,10 +102,30 @@
 					title: m.secret_how_neogram_reveal_title(),
 					description: m.secret_how_neogram_reveal_description()
 				}
+			},
+			[REQUEST]: {
+				page: [m.secret_page_request_title(), m.secret_page_request_lead()],
+				lead: m.secret_how_request_lead(),
+				secret: m.secret_demo_request_note(),
+				create: {
+					title: m.secret_how_request_create_title(),
+					description: m.secret_how_request_create_description()
+				},
+				share: {
+					title: m.secret_how_request_share_title(),
+					description: m.secret_how_request_share_description()
+				},
+				reveal: {
+					title: m.secret_how_request_reply_title(),
+					description: m.secret_how_request_reply_description()
+				}
 			}
 		};
 		const c = byType[type];
-		return { ...c, steps: { create: c.create, share, reveal: c.reveal } as Record<StepId, Copy> };
+		return {
+			...c,
+			steps: { create: c.create, share: c.share ?? share, reveal: c.reveal } as Record<StepId, Copy>
+		};
 	});
 
 	let t = $state(0);

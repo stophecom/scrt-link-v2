@@ -62,3 +62,12 @@ const typeFaq = (type: SecretType): FaqItem[] => {
 			return [];
 	}
 };
+
+// FAQ shown on /request: request-specific, then encryption.
+export const secretRequestFaq = (): FaqItem[] => [
+	{ heading: m.faq_request_what_heading(), body: m.faq_request_what_body() },
+	{ heading: m.faq_request_responder_heading(), body: m.faq_request_responder_body() },
+	{ heading: m.faq_request_plan_heading(), body: m.faq_request_plan_body() },
+	{ heading: m.faq_request_after_heading(), body: m.faq_request_after_body() },
+	...encryptionFaq()
+];
