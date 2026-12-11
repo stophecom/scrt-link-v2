@@ -3,6 +3,7 @@
 	import LockKeyhole from '@lucide/svelte/icons/lock-keyhole';
 
 	import CreateSecretRequest from '$lib/components/blocks/create-secret-request.svelte';
+	import EncryptionGate from '$lib/components/blocks/encryption-gate.svelte';
 	import FaqSection from '$lib/components/blocks/faq-section.svelte';
 	import { REQUEST } from '$lib/components/blocks/secret-demo/scenes';
 	import SecretHowItWorks from '$lib/components/blocks/secret-demo/secret-how-it-works.svelte';
@@ -28,7 +29,9 @@
 >
 	<Container>
 		{#if data.isSignedIn}
-			<CreateSecretRequest form={data.secretRequestForm} subscriptionTier={data.effectiveTier} />
+			<EncryptionGate>
+				<CreateSecretRequest form={data.secretRequestForm} subscriptionTier={data.effectiveTier} />
+			</EncryptionGate>
 			<div class="mt-2 flex justify-end">
 				<Button variant="ghost" size="sm" href={localizeHref('/account/requests')}>
 					{m.secret_page_request_view_all()}<ArrowRight class="ml-2 h-4 w-4" />
