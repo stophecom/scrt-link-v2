@@ -23,6 +23,7 @@
 	import * as Form from '$lib/components/ui/form';
 	import { m } from '$lib/paraglide/messages';
 	import { localizeHref } from '$lib/paraglide/runtime';
+	import { getSafeReturnPath } from '$lib/return-path';
 	import { type PasswordFormSchema, passwordFormSchema } from '$lib/validators/formSchemas';
 
 	interface Props {
@@ -37,6 +38,11 @@
 
 	let { passwordForm: passwordFormData, encryptionEnabled, keyStore }: Props = $props();
 
+	// Where to go once the keys are unlocked: back to the page that sent the user here,
+	// if it passed a same-origin ?return= path (already localized), else the dashboard.
+	const destination =
+		getSafeReturnPath(page.url.searchParams.get('return')) ?? localizeHref('/account/secrets');
+
 	type Step = 'loading' | 'unlock' | 'password' | 'recovery';
 	let step = $state<Step>(encryptionEnabled ? 'loading' : 'password');
 
@@ -47,7 +53,7 @@
 			tryRestoreKey(userId).then((restored) => {
 				if (step === 'loading') {
 					if (restored) {
-						goto(localizeHref('/account/secrets'));
+						goto(destination);
 					} else {
 						step = 'unlock';
 					}
@@ -165,7 +171,7 @@
 			const pdk = await derivePDK($pwFormData.password, pdkSalt, pdkIterations);
 			const masterKey = await unwrapMasterKey(encryptedMasterKey, pdk);
 			setMasterKey(userId, masterKey);
-			goto(localizeHref('/account/secrets'));
+			goto(destination);
 		} catch {
 			unlockError = m.keen_calm_puma_glow();
 		} finally {
@@ -276,7 +282,7 @@
 								if (userId) setMasterKey(userId, pendingMasterKey);
 								pendingMasterKey = null;
 							}
-							goto(localizeHref('/account/secrets'));
+							goto(destination);
 						} else {
 							console.error('[encryption] Server result:', result);
 							encError = {
