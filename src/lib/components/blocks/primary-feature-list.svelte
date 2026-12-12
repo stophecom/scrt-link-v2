@@ -1,9 +1,9 @@
 <script lang="ts">
-	import { type Icon as IconType } from '@lucide/svelte';
+	import type { LucideIcon } from '@lucide/svelte';
 
 	type Props = {
 		items: {
-			icon: typeof IconType;
+			icon: LucideIcon;
 			text: string;
 		}[];
 	};
