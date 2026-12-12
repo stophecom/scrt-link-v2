@@ -17,8 +17,16 @@ const PAYLOADS = [
 ];
 
 // Strips Svelte's hydration markers (`<!--[-->` etc.) so assertions see plain HTML.
-const renderBody = (props: { markdown: string; format?: boolean; formatCode?: boolean }) =>
-	render(Markdown, { props }).body.replace(/<!--[\s\S]*?-->/g, '');
+// Repeats until nothing changes, so a removal can't leave a new `<!--` behind.
+const renderBody = (props: { markdown: string; format?: boolean; formatCode?: boolean }) => {
+	let body = render(Markdown, { props }).body;
+	let previous;
+	do {
+		previous = body;
+		body = body.replace(/<!--[\s\S]*?-->/g, '');
+	} while (body !== previous);
+	return body;
+};
 
 describe('Markdown', () => {
 	test('renders markdown as HTML', () => {
