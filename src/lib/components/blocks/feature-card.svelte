@@ -1,12 +1,12 @@
 <script lang="ts">
-	import { type Icon as IconType } from '@lucide/svelte';
+	import type { LucideIcon } from '@lucide/svelte';
 
 	import { cn } from '#lib/client/utils.ts';
 
 	import Markdown from '../ui/markdown';
 
 	type Props = {
-		Icon: typeof IconType;
+		Icon: LucideIcon;
 		title: string;
 		description: string;
 		class?: string;
