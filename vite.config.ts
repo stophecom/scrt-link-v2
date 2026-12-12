@@ -46,7 +46,11 @@ export default defineConfig({
 					name: 'unit',
 					environment: 'node',
 					include: ['src/**/*.spec.ts', 'packages/*/src/**/*.spec.ts'],
-					exclude: ['src/**/*.browser.spec.ts', 'src/**/*.int.spec.ts']
+					exclude: [
+						'src/**/*.browser.spec.ts',
+						'packages/*/src/**/*.browser.spec.ts',
+						'src/**/*.int.spec.ts'
+					]
 				}
 			},
 			{

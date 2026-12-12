@@ -45,7 +45,7 @@
 		/* Functional colors */
 		--destructive: hsl(0 68% 42%);
 		--success: hsl(142 60% 32%);
-		--info: hsl(199 92% 36%);
+		--info: hsl(199 92% 32%); /* 4.5:1 as text on bg-info/5 (Alert) */
 
 		/* Illustration colors — original palette of the SVG illustrations
 		   (alps/home/safe). Red reuses --accent. */
