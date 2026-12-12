@@ -156,7 +156,7 @@ Vitest projects are defined in `vite.config.ts` (`test.projects`); tests live ne
 
 - Fonts render differently per OS, so screenshots are only taken in the official Playwright Docker image (`mcr.microsoft.com/playwright:v<@playwright/test version>-noble`, x86-64): locally via `pnpm test:visual`, in CI as the `visual` job. The config refuses to run outside it.
 - It runs against a local production build (adapter-node, `.env.test`), not a preview deployment: no network, no staging data, no Vercel toolbar. `/pricing` is left out (its plans come from Stripe).
-- Animations are frozen by `reducedMotion: 'reduce'` (the demos render a poster frame) and `animations: 'disabled'`; the copyright year is masked. A new animated or time-dependent element must respect `prefers-reduced-motion` or be masked in the test.
+- Animations are frozen by `reducedMotion: 'reduce'` (the demos render a poster frame) and `animations: 'disabled'`; the copyright year is masked. `IntersectionObserver` is stubbed to report everything on screen, so scroll-triggered reveals always end visible, whenever the page hydrates. A new animated or time-dependent element must respect `prefers-reduced-motion` or be masked in the test.
 - **Updating baselines** after an intended UI change: `pnpm test:visual:update` (needs Docker; slow on Apple silicon, which emulates x86-64), review the changed PNGs in `git diff`, commit them. When the CI job fails, its `visual-regression-report` artifact has expected/actual/diff images.
 - Bumping `@playwright/test` needs the same tag in the `visual` job's `container.image` (Renovate groups them) and usually new baselines.
 

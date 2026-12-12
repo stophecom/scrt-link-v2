@@ -19,25 +19,45 @@ const pages = [
 	{ path: '/signup', name: 'signup' }
 ];
 
+/**
+ * Replaces IntersectionObserver with one that reports every observed element as
+ * on screen, at once. A full-page screenshot doesn't scroll, so sections that
+ * reveal themselves on scroll would stay hidden; and scrolling through first
+ * isn't reliable either: a component that hydrates after the scroll pass
+ * observes its section off screen and hides it for good.
+ */
+const showEverything = () => {
+	window.IntersectionObserver = class {
+		readonly root = null;
+		readonly rootMargin = '0px';
+		readonly thresholds = [0];
+		constructor(private callback: IntersectionObserverCallback) {}
+		observe(target: Element) {
+			const rect = target.getBoundingClientRect();
+			const entry = {
+				target,
+				isIntersecting: true,
+				intersectionRatio: 1,
+				boundingClientRect: rect,
+				intersectionRect: rect,
+				rootBounds: null,
+				time: performance.now()
+			} as IntersectionObserverEntry;
+			queueMicrotask(() => this.callback([entry], this as unknown as IntersectionObserver));
+		}
+		unobserve() {}
+		disconnect() {}
+		takeRecords() {
+			return [];
+		}
+	};
+};
+
 /** Waits until nothing on the page is still loading or about to change. */
 const settle = async (page: Page) => {
 	await page.waitForLoadState('networkidle');
-	// A full-page screenshot is taken without scrolling, so sections that reveal
-	// themselves on scroll (IntersectionObserver) would stay hidden, and lazy
-	// images below the fold would load or not depending on timing.
+	// Lazy images below the fold would load or not depending on timing.
 	await page.evaluate(async () => {
-		const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
-		// 'instant': the page may set `scroll-behavior: smooth`, and a header that
-		// reacts to scrolling must be back in place before the screenshot.
-		for (let y = 0; y < document.documentElement.scrollHeight; y += window.innerHeight / 2) {
-			window.scrollTo({ top: y, behavior: 'instant' });
-			await frame();
-			await frame();
-		}
-		window.scrollTo({ top: 0, behavior: 'instant' });
-		while (window.scrollY !== 0) await frame();
-		await frame();
-
 		const images = [...document.images];
 		for (const img of images) img.loading = 'eager';
 		await Promise.all(
@@ -56,6 +76,7 @@ const settle = async (page: Page) => {
 
 for (const { path, name } of pages) {
 	test(`${name} (${path})`, async ({ page }) => {
+		await page.addInitScript(showEverything);
 		await page.goto(path);
 		await settle(page);
 

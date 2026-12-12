@@ -39,9 +39,10 @@ export default defineConfig({
 			animations: 'disabled',
 			caret: 'hide',
 			scale: 'css',
-			// Same image, same build: pixels should match exactly. This leaves room
-			// for a few anti-aliased edges, not for a moved or restyled element.
-			maxDiffPixelRatio: 0.002
+			// Same image, same build: pixels should match exactly. An absolute count,
+			// not a ratio: on a 5000 px tall page even 0.2% hid a recoloured button.
+			// This leaves room for a few anti-aliased edges, not a restyled element.
+			maxDiffPixels: 50
 		}
 	},
 	use: {
