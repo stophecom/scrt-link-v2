@@ -44,9 +44,9 @@
 		</Form.Field>
 
 		<div class="py-4">
-			<Form.Button variant="destructive" delayed={$delayed} class="w-full" size="lg"
-				>{m.flat_warm_org_delete_btn()}</Form.Button
-			>
+			<Form.Button variant="destructive" delayed={$delayed} class="w-full" size="lg">
+				{m.flat_warm_org_delete_btn()}
+			</Form.Button>
 		</div>
 
 		<input type="hidden" name="organizationId" bind:value={$formData.organizationId} />

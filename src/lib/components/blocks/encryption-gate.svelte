@@ -45,8 +45,9 @@
 			<p class="text-muted-foreground mb-4">{m.dim_quiet_raven_lock()}</p>
 			<Button
 				href={withReturnPath(localizeHref('/encryption'), page.url.pathname + page.url.search)}
-				>{m.maroon_heavy_lemur_emerge()}</Button
 			>
+				{m.maroon_heavy_lemur_emerge()}
+			</Button>
 		</div>
 	</Card>
 {:else}

@@ -207,8 +207,9 @@
 				</div>
 				<div class="flex items-center justify-end pt-2">
 					<Button href={localizeHref('/')} class="mr-2" size="sm" variant="ghost">
-						<Flame class="mr-2 h-4 w-4" /> {m.left_cool_raven_zap()}</Button
-					>
+						<Flame class="mr-2 h-4 w-4" />
+						{m.left_cool_raven_zap()}
+					</Button>
 
 					<CopyButton text={content} />
 				</div>
@@ -246,8 +247,10 @@
 							data-testid="revelation-form-submit"
 							delayed={$delayed}
 							class="w-full"
-							size="lg">{m.same_gaudy_iguana_bend()}</Form.Button
+							size="lg"
 						>
+							{m.same_gaudy_iguana_bend()}
+						</Form.Button>
 					</div>
 				</form>
 			</FormWrapper>
@@ -256,9 +259,9 @@
 
 	{#if content}
 		<div class="pt-2">
-			<Button href={localizeHref('/')} variant="ghost"
-				><Reply class="mr-2 h-4 w-4" />{m.giant_smug_lobster_clasp()}</Button
-			>
+			<Button href={localizeHref('/')} variant="ghost">
+				<Reply class="mr-2 h-4 w-4" />{m.giant_smug_lobster_clasp()}
+			</Button>
 		</div>
 	{/if}
 {/if}

@@ -62,9 +62,9 @@
 
 <!-- KPI Cards -->
 <div>
-	<Button variant="outline" class="mb-6" href={localizeHref('/account/admin/email-previews')}
-		>Email Previews</Button
-	>
+	<Button variant="outline" class="mb-6" href={localizeHref('/account/admin/email-previews')}>
+		Email Previews
+	</Button>
 </div>
 <div class="mb-8 grid grid-cols-2 gap-4 md:grid-cols-4">
 	<Card>
@@ -237,9 +237,9 @@
 		{#if data.secretRequestStats.total > 0}
 			<div>
 				<span class="text-muted-foreground">Response rate:</span>
-				<span class="font-medium"
-					>{formatPercent(data.secretRequestStats.responded / data.secretRequestStats.total)}</span
-				>
+				<span class="font-medium">
+					{formatPercent(data.secretRequestStats.responded / data.secretRequestStats.total)}
+				</span>
 			</div>
 		{/if}
 	</div>
@@ -283,9 +283,9 @@
 				<Table.Row>
 					<Table.Cell>{tier.tier}</Table.Cell>
 					<Table.Cell class="text-right">{tier.count}</Table.Cell>
-					<Table.Cell class="text-right"
-						>{formatPercent(tier.count / data.totalOrganizations)}</Table.Cell
-					>
+					<Table.Cell class="text-right">
+						{formatPercent(tier.count / data.totalOrganizations)}
+					</Table.Cell>
 				</Table.Row>
 			{/each}
 		</Table.Body>

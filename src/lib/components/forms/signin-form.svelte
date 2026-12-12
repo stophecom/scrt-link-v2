@@ -164,17 +164,17 @@
 				data-testid="input-password"
 			/>
 
-			<Form.Description
-				><Link class="text-xs" href={localizeHref('/reset-password')}
-					>{m.less_free_osprey_buzz()}</Link
-				></Form.Description
-			>
+			<Form.Description>
+				<Link class="text-xs" href={localizeHref('/reset-password')}>
+					{m.less_free_osprey_buzz()}
+				</Link>
+			</Form.Description>
 		</Form.Field>
 
 		<div class="py-4">
-			<Form.Button delayed={$delayed} class="flex w-full" size="lg" data-testid="submit-login"
-				>{m.legal_weak_jay_bless()}</Form.Button
-			>
+			<Form.Button delayed={$delayed} class="flex w-full" size="lg" data-testid="submit-login">
+				{m.legal_weak_jay_bless()}
+			</Form.Button>
 		</div>
 	</form>
 </FormWrapper>

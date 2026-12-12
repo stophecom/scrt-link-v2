@@ -206,16 +206,18 @@
 		</div>
 
 		<div class="flex flex-col items-stretch sm:flex-row">
-			<Toggle bind:pressed={isOptionsVisible}
-				>{isOptionsVisible ? m.teal_wide_owl_arise() : m.main_direct_salmon_savor()}
-				<ChevronDown class="ml-2 h-4 w-4 {isOptionsVisible ? 'rotate-180' : ''}" /></Toggle
-			>
+			<Toggle bind:pressed={isOptionsVisible}>
+				{isOptionsVisible ? m.teal_wide_owl_arise() : m.main_direct_salmon_savor()}
+				<ChevronDown class="ml-2 h-4 w-4 {isOptionsVisible ? 'rotate-180' : ''}" />
+			</Toggle>
 			<Form.Button
 				class="sm:ml-auto"
 				delayed={$delayed}
 				disabled={!keysReady}
-				data-testid="submit-request">{m.keen_bold_falcon_send()}</Form.Button
+				data-testid="submit-request"
 			>
+				{m.keen_bold_falcon_send()}
+			</Form.Button>
 		</div>
 	</form>
 </FormWrapper>

@@ -25,8 +25,9 @@
 				{#if menuItem?.badge}
 					<span
 						class="bg-foreground text-background ms-1 inline-flex rounded-full px-[5px] py-[1px] text-[9px] font-semibold uppercase"
-						>{menuItem.badge}</span
 					>
+						{menuItem.badge}
+					</span>
 				{/if}
 			</li>
 		{/each}
