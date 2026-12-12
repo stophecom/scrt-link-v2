@@ -1,6 +1,6 @@
 <script lang="ts">
 	import Check from '@lucide/svelte/icons/check-circle';
-	import { Stripe } from 'stripe';
+	import type { Stripe } from 'stripe';
 	import { toast } from 'svelte-sonner';
 
 	import { api } from '#lib/api.ts';

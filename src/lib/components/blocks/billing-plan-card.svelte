@@ -8,6 +8,7 @@
 	import { formatCurrency, formatDate } from '#lib/i18n.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { localizeHref } from '#lib/paraglide/runtime.js';
+	import { getNextRenewal } from '#lib/subscription.ts';
 
 	type Props = {
 		subscription: Stripe.Subscription | null;
@@ -58,6 +59,8 @@
 	const isPaymentFailed = $derived(
 		subscription?.status === 'past_due' || subscription?.status === 'unpaid'
 	);
+
+	const renewsAt = $derived(subscription ? getNextRenewal(subscription) : null);
 </script>
 
 <Card title={m.flat_warm_plan_current()} class={className}>
@@ -106,9 +109,9 @@
 						{m.flat_warm_fox_cancel({
 							date: formatDate(new Date(subscription.cancel_at * 1000))
 						})}
-					{:else}
+					{:else if renewsAt}
 						{m.flat_warm_fox_renew({
-							date: formatDate(new Date(subscription.current_period_end * 1000))
+							date: formatDate(new Date(renewsAt * 1000))
 						})}
 					{/if}
 				</p>
