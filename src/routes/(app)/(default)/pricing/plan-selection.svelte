@@ -1,13 +1,13 @@
 <script lang="ts">
 	import Check from '@lucide/svelte/icons/check-circle';
 	import { PersistedState } from 'runed';
-	import { Stripe } from 'stripe';
+	import type { Stripe } from 'stripe';
 	import { toast } from 'svelte-sonner';
 
 	import { api } from '#lib/api.ts';
 	import PoweredByStripe from '#lib/assets/images/PoweredByStripe.svg?component';
 	import { TRIAL_PERIOD_DAYS } from '#lib/client/constants.ts';
-	import getStripe from '#lib/client/stripe.ts';
+	import { redirectToCheckout } from '#lib/client/stripe.ts';
 	import Alert from '#lib/components/ui/alert/alert.svelte';
 	import { type Variant } from '#lib/components/ui/alert/index.ts';
 	import BigSwitch from '#lib/components/ui/big-switch/big-switch.svelte';
@@ -98,6 +98,7 @@
 	const handleSubmit = async (priceId: string) => {
 		if (!user) {
 			await goto(resolve('signup'));
+			return;
 		}
 		try {
 			// If customer has a subscription, update it.
@@ -113,24 +114,14 @@
 				await refreshAll();
 			} else {
 				// Create a Checkout Session.
-				const response = await api<Stripe.Subscription>(
+				const response = await api<Stripe.Checkout.Session>(
 					`/plans/checkout`,
 					{ method: 'POST' },
 					{ priceId, currency: currency.current }
 				);
 
-				// Redirect to Checkout.
-				const stripe = await getStripe();
-				const { error } = await stripe!.redirectToCheckout({
-					// Make the id field from the Checkout Session creation API response
-					// available to this file, so you can provide it as parameter here
-					// instead of the {{CHECKOUT_SESSION_ID}} placeholder.
-					sessionId: response.id
-				});
-
-				if (error) {
-					throw new Error(error.message as string);
-				}
+				// Redirect to Stripe-hosted Checkout.
+				redirectToCheckout(response);
 			}
 		} catch (e) {
 			console.error(e);

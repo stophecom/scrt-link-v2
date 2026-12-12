@@ -10,8 +10,6 @@
  * the user locks after LOCK_THRESHOLD wrong codes, for longer each time, until a code
  * is accepted. Counters are reserved atomically in SQL before a code is checked.
  */
-import { decodeBase64, encodeBase32UpperCaseNoPadding, encodeBase64 } from '@oslojs/encoding';
-import { createTOTPKeyURI, verifyHOTP } from '@oslojs/otp';
 import { sha256Hash } from '@scrt-link/core';
 import type { RequestEvent } from '@sveltejs/kit';
 import { and, eq, gt, isNotNull, isNull, ne, sql } from 'drizzle-orm';
@@ -20,6 +18,7 @@ import { renderSVG } from 'uqr';
 import { generateBase64Token } from '#lib/crypto.ts';
 import { db } from '#lib/server/db/index.ts';
 import * as table from '#lib/server/db/schema.ts';
+import { createTOTPKeyURI, encodeBase32, totpCounter, verifyHOTP } from '#lib/server/totp.ts';
 import { dev } from '$app/env';
 import { MFA_ENCRYPTION_KEY } from '$app/env/private';
 
@@ -44,13 +43,21 @@ const CIPHERTEXT_VERSION = 'v1';
 
 let cachedKey: { raw: string; key: CryptoKey } | null = null;
 
+// Buffer.from(…, 'base64') skips characters it doesn't know; a misconfigured key or a
+// mangled row should fail loudly instead, as it did with @oslojs/encoding.
+function decodeBase64Strict(encoded: string): Uint8Array<ArrayBuffer> {
+	const bytes = Buffer.from(encoded, 'base64');
+	if (bytes.toString('base64') !== encoded) throw new Error('Invalid base64.');
+	return Uint8Array.from(bytes);
+}
+
 async function getEncryptionKey(): Promise<CryptoKey> {
 	const raw = MFA_ENCRYPTION_KEY;
 	if (!raw) {
 		throw new Error('MFA_ENCRYPTION_KEY is not set (32 random bytes, base64). See .env.example.');
 	}
 	if (cachedKey?.raw === raw) return cachedKey.key;
-	const bytes = new Uint8Array(decodeBase64(raw));
+	const bytes = decodeBase64Strict(raw);
 	if (bytes.byteLength !== 32) {
 		throw new Error('MFA_ENCRYPTION_KEY must be 32 bytes, base64-encoded.');
 	}
@@ -72,7 +79,7 @@ export async function encryptTotpSecret(userId: string, secret: Uint8Array): Pro
 	const out = new Uint8Array(iv.byteLength + ciphertext.byteLength);
 	out.set(iv, 0);
 	out.set(new Uint8Array(ciphertext), iv.byteLength);
-	return `${CIPHERTEXT_VERSION}:${encodeBase64(out)}`;
+	return `${CIPHERTEXT_VERSION}:${Buffer.from(out).toString('base64')}`;
 }
 
 export async function decryptTotpSecret(userId: string, stored: string): Promise<Uint8Array> {
@@ -80,7 +87,7 @@ export async function decryptTotpSecret(userId: string, stored: string): Promise
 	if (version !== CIPHERTEXT_VERSION || !payload) {
 		throw new Error('Unknown TOTP secret format.');
 	}
-	const bytes = new Uint8Array(decodeBase64(payload));
+	const bytes = decodeBase64Strict(payload);
 	const plaintext = await crypto.subtle.decrypt(
 		{ name: 'AES-GCM', iv: bytes.slice(0, 12), additionalData: additionalData(userId) },
 		await getEncryptionKey(),
@@ -91,8 +98,7 @@ export async function decryptTotpSecret(userId: string, stored: string): Promise
 
 // --- TOTP ---
 
-export const currentTotpCounter = (now = Date.now()) =>
-	Math.floor(now / 1000 / TOTP_PERIOD_SECONDS);
+export const currentTotpCounter = (now = Date.now()) => totpCounter(TOTP_PERIOD_SECONDS, now);
 
 /**
  * The time step a code belongs to, if it is valid for the current step or one either
@@ -108,7 +114,7 @@ export function matchTotpCounter(
 	let matched: number | null = null;
 	// Check every candidate, without stopping early, so timing doesn't reveal which matched.
 	for (const counter of [current - 1, current, current + 1]) {
-		const valid = verifyHOTP(secret, BigInt(counter), TOTP_DIGITS, code);
+		const valid = verifyHOTP(secret, counter, TOTP_DIGITS, code);
 		if (valid && counter > lastUsedCounter && matched === null) matched = counter;
 	}
 	return matched;
@@ -224,7 +230,7 @@ export async function startMfaSetup(userId: string, email: string): Promise<MfaS
 
 	const uri = createTOTPKeyURI(TOTP_ISSUER, email, secret, TOTP_PERIOD_SECONDS, TOTP_DIGITS);
 	return {
-		secret: encodeBase32UpperCaseNoPadding(secret).replace(/(.{4})(?=.)/g, '$1 '),
+		secret: encodeBase32(secret).replace(/(.{4})(?=.)/g, '$1 '),
 		uri,
 		qrCodeSvg: renderSVG(uri, { border: 1 })
 	};
