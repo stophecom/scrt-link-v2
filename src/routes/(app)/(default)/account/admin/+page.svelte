@@ -17,11 +17,7 @@
 	// Organizations table sorting
 	type Organization = PageData['organizationSizes'][number];
 	type OrganizationSortKey =
-		| 'name'
-		| 'tier'
-		| 'memberCount'
-		| 'totalSecrets'
-		| 'totalSecretRequests';
+		'name' | 'tier' | 'memberCount' | 'totalSecrets' | 'totalSecretRequests';
 
 	const tierOrder: (TierOptions | null)[] = [null, ...Object.values(TierOptions)];
 	const organizationColumns: { key: OrganizationSortKey; label: string; numeric: boolean }[] = [
