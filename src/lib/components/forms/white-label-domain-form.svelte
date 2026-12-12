@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { RefreshCcw, Save, SquareArrowUpRight } from '@lucide/svelte';
 	import { createQuery, useQueryClient } from '@tanstack/svelte-query';
-	import { derived } from 'svelte/store';
 	import { superForm, type SuperValidated } from 'sveltekit-superforms';
 	import { zod4Client } from 'sveltekit-superforms/adapters';
 
@@ -13,6 +12,7 @@
 		type WhiteLabelDomainSchema,
 		whiteLabelDomainSchema
 	} from '#lib/validators/formSchemas.ts';
+	import { browser } from '$app/env';
 
 	import type { DomainStatusResponse } from '../../../routes/api/v1/domain-status/[name]/+server';
 	import Alert from '../ui/alert/alert.svelte';
@@ -54,19 +54,17 @@
 
 	const queryClient = useQueryClient();
 
-	const queryResult = createQuery(
-		derived(formData, ($formData) => ({
-			queryKey: ['domain-verification'],
-			queryFn: async () => {
-				const data = await api<DomainStatusResponse>(
-					`/domain-status/${$formData.customDomain || null}`,
-					{ method: 'GET' }
-				);
-				return data;
-			},
-			enabled: !!whiteLabelDomain
-		}))
-	);
+	// The key stays constant: the form's submit handler and the refresh button refetch it
+	// by key. The domain is read when the query runs, so it is the one currently in the form.
+	const queryResult = createQuery(() => ({
+		queryKey: ['domain-verification'],
+		queryFn: () =>
+			api<DomainStatusResponse>(`/domain-status/${$formData.customDomain || null}`, {
+				method: 'GET'
+			}),
+		// Replaces the client's default `enabled: browser`, so it has to repeat it: no fetch during SSR.
+		enabled: browser && !!whiteLabelDomain
+	}));
 </script>
 
 <FormWrapper message={$message}>
@@ -97,15 +95,15 @@
 		{#if whiteLabelDomain}
 			<Alert
 				class="relative"
-				title={$queryResult.data?.message || m.awful_house_lizard_pick()}
-				variant={$queryResult.isError ? 'destructive' : 'default'}
+				title={queryResult.data?.message || m.awful_house_lizard_pick()}
+				variant={queryResult.isError ? 'destructive' : 'default'}
 			>
 				{#if !Object.values($errors).length}
 					<div class="grid grid-cols-[1fr_min-content] gap-4">
 						<div>
-							{#if $queryResult.isError}
-								{$queryResult.error.message}
-							{:else if !$queryResult.data?.verified && $queryResult?.data?.instructions}
+							{#if queryResult.isError}
+								{queryResult.error.message}
+							{:else if !queryResult.data?.verified && queryResult?.data?.instructions}
 								<div class="mb-4">{m.blue_weird_osprey_ask()}</div>
 
 								<div class="grid grid-cols-[min-content_min-content_1fr] gap-x-4">
@@ -113,7 +111,7 @@
 									<div class="font-semibold">Name</div>
 									<div class="font-semibold">Value</div>
 
-									{#each $queryResult.data.instructions as item (item.value)}
+									{#each queryResult.data.instructions as item (item.value)}
 										<div>{item.type}</div>
 										<div class="whitespace-pre-wrap">{item.domain}</div>
 										<div class="break-all">{item.value}</div>
@@ -123,11 +121,11 @@
 						</div>
 						<div class="content-end">
 							<Spinner
-								class="absolute top-5 right-4 h-4 w-4 self-start transition-opacity {$queryResult.isFetching
+								class="absolute top-5 right-4 h-4 w-4 self-start transition-opacity {queryResult.isFetching
 									? 'opacity-100'
 									: 'opacity-0'}"
 							/>
-							{#if !$queryResult.data?.verified && whiteLabelDomain}
+							{#if !queryResult.data?.verified && whiteLabelDomain}
 								<Button
 									variant="outline"
 									size="sm"
@@ -147,7 +145,7 @@
 			>
 		</div>
 
-		{#if $queryResult.data?.verified}
+		{#if queryResult.data?.verified}
 			<Separator class="my-4" />
 			<div class="flex items-center">
 				<Button variant="ghost" href={`https://${$formData.customDomain}`}
