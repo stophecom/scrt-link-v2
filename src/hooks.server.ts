@@ -9,7 +9,13 @@ import { handleMfaRequirement } from '#lib/server/mfa-guard.ts';
 import { applyFrameHeaders } from '#lib/server/security-headers.ts';
 import { getWhiteLabelSiteByHost } from '#lib/server/whiteLabelSite.ts';
 
-const guards = import.meta.glob('./routes/**/-guard.*');
+// Route guards: each `-guard.ts` covers its own route directory and everything nested
+// under it, parent guard first. A guard that returns false gets the default 403; guards
+// that should redirect throw `redirect()` themselves. svelte-guard throws on a `-guard`
+// file without a `guard` export, so a typo fails closed instead of leaving a route open.
+// The glob lists every extension svelte-guard accepts: a guard file it misses is never
+// imported, and its route silently loses that check.
+const guards = import.meta.glob('./routes/**/-guard.{ts,js,mts,cts,mjs,cjs}');
 export const handleGuards = createGuardHook(guards);
 
 export const handleAuth: Handle = async ({ event, resolve }) => {
