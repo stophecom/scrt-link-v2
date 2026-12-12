@@ -63,6 +63,7 @@
 				onblur={() => (logoActive = false)}
 			>
 				<AnimatedLogo class="h-28 w-28 md:h-32 md:w-32" active={logoActive} sparkScale={2} />
+				<span class="sr-only">{m.red_trite_turkey_flip()}</span>
 			</a>
 		</div>
 
