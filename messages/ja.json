@@ -529,8 +529,6 @@
 	"pretty_aloof_owl_yell": "アップグレードありがとうございます！",
 	"grand_proud_otter_cheer": "アンロックされた機能を見る",
 	"few_away_tadpole_hope": "API アクセス",
-	"wide_zany_piranha_flow": "稼働率 99.9%",
-	"loved_awful_okapi_revive": "このサービスは業界をリードするインフラ上で稼働しています。詳しくは {SLA} をご覧ください。",
 	"large_due_javelina_engage": "サービスレベル契約",
 	"topical_jumpy_gazelle_cook": "巨人の肩の上に立つ。",
 	"this_sleek_toucan_radiate": "API ドキュメントを見る",
@@ -1416,5 +1414,7 @@
 	"faq_request_after_heading": "リクエストに回答があるとどうなりますか？",
 	"faq_request_after_body": "各リクエストに回答できるのは 1 回だけです。メールが届き、回答はアカウントの Secret Requests に表示されます。回答のないリクエストは、選択した期間が過ぎると期限切れになります。",
 	"secret_demo_request_note": "ステージング環境のデータベースのパスワードを送ってください。",
-	"secret_demo_request_received": "あなたのパスワードを使ってブラウザ内で復号されました。"
+	"secret_demo_request_received": "あなたのパスワードを使ってブラウザ内で復号されました。",
+	"business_uptime_title": "最大 99.99% の稼働率",
+	"business_uptime_description": "このサービスは業界をリードするインフラ上で稼働しており、Availability SLA アドオンにより 99.99% の可用性が保証されます。詳しくは {SLA} をご覧ください。"
 }

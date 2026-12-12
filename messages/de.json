@@ -529,8 +529,6 @@
 	"pretty_aloof_owl_yell": "Danke für dein Upgrade!",
 	"grand_proud_otter_cheer": "Freigeschaltete Funktionen entdecken",
 	"few_away_tadpole_hope": "API-Zugang",
-	"wide_zany_piranha_flow": "99,9% Betriebszeit",
-	"loved_awful_okapi_revive": "Der Dienst läuft auf branchenführender Infrastruktur. Weitere Informationen findest du unter {SLA}.",
 	"large_due_javelina_engage": "Service-Level-Vereinbarung",
 	"topical_jumpy_gazelle_cook": "Auf den Schultern von Giganten.",
 	"this_sleek_toucan_radiate": "API-Dokumentation anzeigen",
@@ -1416,5 +1414,7 @@
 	"faq_request_after_heading": "Was passiert, nachdem die Anfrage beantwortet wurde?",
 	"faq_request_after_body": "Jede Anfrage kann einmal beantwortet werden. Es kommt eine E-Mail, und die Antwort erscheint im Konto unter Secret Requests. Unbeantwortete Anfragen laufen nach der gewählten Zeit ab.",
 	"secret_demo_request_note": "Bitte das Passwort der Staging-Datenbank senden.",
-	"secret_demo_request_received": "Im Browser mit dem eigenen Passwort entschlüsselt."
+	"secret_demo_request_received": "Im Browser mit dem eigenen Passwort entschlüsselt.",
+	"business_uptime_title": "Bis zu 99,99 % Betriebszeit",
+	"business_uptime_description": "Der Dienst läuft auf branchenführender Infrastruktur, mit 99,99 % Verfügbarkeit, garantiert durch das Add-on „Availability SLA“. Weitere Informationen unter {SLA}."
 }

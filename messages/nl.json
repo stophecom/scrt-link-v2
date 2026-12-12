@@ -529,8 +529,6 @@
 	"pretty_aloof_owl_yell": "Bedankt voor het upgraden!",
 	"grand_proud_otter_cheer": "Ontdek ontgrendelde functies",
 	"few_away_tadpole_hope": "API-toegang",
-	"wide_zany_piranha_flow": "99,9% uptime",
-	"loved_awful_okapi_revive": "De dienst draait op toonaangevende infrastructuur. Zie {SLA} voor meer info.",
 	"large_due_javelina_engage": "Service Level Agreement",
 	"topical_jumpy_gazelle_cook": "Op de schouders van reuzen.",
 	"this_sleek_toucan_radiate": "Bekijk de API-documentatie",
@@ -1416,5 +1414,7 @@
 	"faq_request_after_heading": "Wat gebeurt er nadat het verzoek is beantwoord?",
 	"faq_request_after_body": "Elk verzoek kan één keer worden beantwoord. Je krijgt een e-mail en het antwoord verschijnt onder Secret Requests in je account. Onbeantwoorde verzoeken verlopen na de gekozen tijd.",
 	"secret_demo_request_note": "Stuur alsjeblieft het wachtwoord van de staging-database.",
-	"secret_demo_request_received": "Ontsleuteld in je browser met je wachtwoord."
+	"secret_demo_request_received": "Ontsleuteld in je browser met je wachtwoord.",
+	"business_uptime_title": "Tot 99,99% uptime",
+	"business_uptime_description": "De dienst draait op toonaangevende infrastructuur, met 99,99% beschikbaarheid gegarandeerd door de add-on Availability SLA. Zie {SLA} voor meer info."
 }

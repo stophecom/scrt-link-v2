@@ -529,8 +529,6 @@
 	"pretty_aloof_owl_yell": "Tak fordi du opgraderede!",
 	"grand_proud_otter_cheer": "Udforsk oplåste funktioner",
 	"few_away_tadpole_hope": "API-adgang",
-	"wide_zany_piranha_flow": "99,9 % oppetid",
-	"loved_awful_okapi_revive": "Tjenesten kører på branchens førende infrastruktur. Se {SLA} for mere info.",
 	"large_due_javelina_engage": "Service Level Agreement",
 	"topical_jumpy_gazelle_cook": "På skuldrene af giganter.",
 	"this_sleek_toucan_radiate": "Se API-dokumentation",
@@ -1416,5 +1414,7 @@
 	"faq_request_after_heading": "Hvad sker der, når anmodningen er besvaret?",
 	"faq_request_after_body": "Hver anmodning kan besvares én gang. Du får en e-mail, og svaret vises under Secret Requests på din konto. Ubesvarede anmodninger udløber efter den tid, du valgte.",
 	"secret_demo_request_note": "Send venligst adgangskoden til staging-databasen.",
-	"secret_demo_request_received": "Dekrypteret i din browser med din adgangskode."
+	"secret_demo_request_received": "Dekrypteret i din browser med din adgangskode.",
+	"business_uptime_title": "Op til 99,99 % oppetid",
+	"business_uptime_description": "Tjenesten kører på branchens førende infrastruktur, med 99,99 % tilgængelighed garanteret af tilføjelsen Availability SLA. Se {SLA} for mere info."
 }

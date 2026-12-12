@@ -529,8 +529,6 @@
 	"pretty_aloof_owl_yell": "Dziękujemy za ulepszenie!",
 	"grand_proud_otter_cheer": "Odkryj odblokowane funkcje",
 	"few_away_tadpole_hope": "Dostęp przez API",
-	"wide_zany_piranha_flow": "99,9% dostępności",
-	"loved_awful_okapi_revive": "Usługa działa na wiodącej w branży infrastrukturze. Więcej informacji w {SLA}.",
 	"large_due_javelina_engage": "Umowa o poziomie usług (SLA)",
 	"topical_jumpy_gazelle_cook": "Stojąc na ramionach gigantów.",
 	"this_sleek_toucan_radiate": "Zobacz dokumentację API",
@@ -1416,5 +1414,7 @@
 	"faq_request_after_heading": "Co się dzieje po odpowiedzi na prośbę?",
 	"faq_request_after_body": "Na każdą prośbę można odpowiedzieć tylko raz. Dostajesz e-mail, a odpowiedź pojawia się w sekcji Secret Requests na Twoim koncie. Prośby bez odpowiedzi wygasają po wybranym czasie.",
 	"secret_demo_request_note": "Proszę o hasło do bazy danych staging.",
-	"secret_demo_request_received": "Odszyfrowano w Twojej przeglądarce Twoim hasłem."
+	"secret_demo_request_received": "Odszyfrowano w Twojej przeglądarce Twoim hasłem.",
+	"business_uptime_title": "Do 99,99% dostępności",
+	"business_uptime_description": "Usługa działa na wiodącej w branży infrastrukturze, a dostępność 99,99% gwarantuje dodatek Availability SLA. Więcej informacji w {SLA}."
 }

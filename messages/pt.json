@@ -529,8 +529,6 @@
 	"pretty_aloof_owl_yell": "Obrigado por fazer upgrade!",
 	"grand_proud_otter_cheer": "Explorar os recursos desbloqueados",
 	"few_away_tadpole_hope": "Acesso API",
-	"wide_zany_piranha_flow": "99,9% de uptime",
-	"loved_awful_okapi_revive": "O serviço funciona em infraestrutura de ponta. Veja {SLA} para mais informação.",
 	"large_due_javelina_engage": "Acordo de Nível de Serviço",
 	"topical_jumpy_gazelle_cook": "Apoiado por gigantes.",
 	"this_sleek_toucan_radiate": "Ver Documentação da API",
@@ -1416,5 +1414,7 @@
 	"faq_request_after_heading": "O que acontece depois de o pedido ser respondido?",
 	"faq_request_after_body": "Cada pedido só pode ser respondido uma vez. Recebe um e-mail e a resposta aparece em Secret Requests na sua conta. Os pedidos sem resposta expiram após o tempo escolhido.",
 	"secret_demo_request_note": "Por favor, envie a palavra-passe da base de dados de staging.",
-	"secret_demo_request_received": "Desencriptado no seu navegador com a sua palavra-passe."
+	"secret_demo_request_received": "Desencriptado no seu navegador com a sua palavra-passe.",
+	"business_uptime_title": "Até 99,99 % de uptime",
+	"business_uptime_description": "O serviço funciona em infraestrutura de ponta, com 99,99 % de disponibilidade garantida pelo complemento Availability SLA. Veja {SLA} para mais informação."
 }

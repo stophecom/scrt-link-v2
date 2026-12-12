@@ -529,8 +529,6 @@
 	"pretty_aloof_owl_yell": "感谢您的升级！",
 	"grand_proud_otter_cheer": "探索已解锁的功能",
 	"few_away_tadpole_hope": "API 访问",
-	"wide_zany_piranha_flow": "99.9% 正常运行时间",
-	"loved_awful_okapi_revive": "该服务运行在行业领先的基础设施上。有关详细信息，请参阅 {SLA}。",
 	"large_due_javelina_engage": "服务级别协议",
 	"topical_jumpy_gazelle_cook": "站在巨人的肩膀上。",
 	"this_sleek_toucan_radiate": "查看API文档",
@@ -1416,5 +1414,7 @@
 	"faq_request_after_heading": "请求得到回复后会怎样？",
 	"faq_request_after_body": "每个请求只能回复一次。你会收到邮件，回复会显示在账户的 Secret Requests 中。未回复的请求会在你选择的时间后过期。",
 	"secret_demo_request_note": "请发送预发布环境数据库的密码。",
-	"secret_demo_request_received": "已在你的浏览器中用你的密码解密。"
+	"secret_demo_request_received": "已在你的浏览器中用你的密码解密。",
+	"business_uptime_title": "高达 99.99% 正常运行时间",
+	"business_uptime_description": "该服务运行在行业领先的基础设施上，Availability SLA 附加服务保证 99.99% 的可用性。有关详细信息，请参阅 {SLA}。"
 }
