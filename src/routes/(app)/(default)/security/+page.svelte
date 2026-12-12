@@ -149,7 +149,7 @@
 					</div>
 
 					<SquareArrowOutUpRight class="text-muted-foreground ms-2 h-4 w-4" />
-					<div class="bg-info/20 text-info rounded p-2 text-lg font-bold">{scan.grade}</div>
+					<div class="bg-info/20 text-info rounded p-2 text-xl font-bold">{scan.grade}</div>
 				</a>
 			{/each}
 		</div>

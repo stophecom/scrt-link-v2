@@ -321,11 +321,7 @@
 		</div>
 
 		<div class="flex flex-col items-stretch sm:flex-row">
-			<Toggle
-				data-testid="secret-form-more-options"
-				class="mb-1"
-				bind:pressed={isOptionsVisible}
-				aria-label={m.topical_zany_grebe_exhale()}
+			<Toggle data-testid="secret-form-more-options" class="mb-1" bind:pressed={isOptionsVisible}
 				>{isOptionsVisible ? m.teal_wide_owl_arise() : m.main_direct_salmon_savor()}
 				<ChevronDown class="ml-2 h-4 w-4 {isOptionsVisible ? 'rotate-180' : ''}" /></Toggle
 			>

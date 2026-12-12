@@ -100,6 +100,7 @@
 	"business_setup_step_publish_title": "カスタマイズして公開",
 	"business_setup_step_publish_description": "ロゴをアップロードし、カラーを設定し、文言を調整したら公開。自社ブランドのサービスが自社ドメインで公開されます。",
 	"business_setup_step_publish_duration": "8分",
+	"business_setup_demo_alt": "デスクトップ画面のアニメーションデモ：アカウントと組織を作成し、カスタムドメインを追加して DNS レコードで認証します。その後、ウェブサイトエディターでロゴ、メインカラー、ダークモード、タイトルを設定し、独自ドメインでサイトを公開します。",
 	"business_faq_domain_heading": "独自ドメインはどうやって接続しますか？",
 	"business_faq_domain_body": "ホワイトラベル設定で使用したいドメインを入力します。通常は `share.yourcompany.com` のようなサブドメインです。その後、DNSプロバイダーで追加すべき正確なDNSレコードを表示します。サブドメインの場合は `CNAME` レコード、Apexドメインの場合は `A` レコードです。レコードが反映されると（多くの場合は数分以内）、ドメインの検証とSSL証明書の発行が自動的に行われます。お客様側でインストールやホスティングを行う必要はありません。",
 	"social_follow_heading": "フォローする",
@@ -417,7 +418,6 @@
 	"hour_royal_moose_kiss": "プライマリとは異なるメールアドレスを使用できます。",
 	"agent_smart_dragonfly_dream": "すべてエンドツーエンド暗号化",
 	"seemly_loud_falcon_pave": "受信者がリダイレクトされる URL。",
-	"topical_zany_grebe_exhale": "オプションを切り替え",
 	"ideal_brave_eagle_trust": "シークレットを作成",
 	"such_bright_panther_rush": "知ることが少ないほど良い。",
 	"polite_misty_jan_hint": "概要",
@@ -529,8 +529,6 @@
 	"pretty_aloof_owl_yell": "アップグレードありがとうございます！",
 	"grand_proud_otter_cheer": "アンロックされた機能を見る",
 	"few_away_tadpole_hope": "API アクセス",
-	"wide_zany_piranha_flow": "稼働率 99.9%",
-	"loved_awful_okapi_revive": "このサービスは業界をリードするインフラ上で稼働しています。詳しくは {SLA} をご覧ください。",
 	"large_due_javelina_engage": "サービスレベル契約",
 	"topical_jumpy_gazelle_cook": "巨人の肩の上に立つ。",
 	"this_sleek_toucan_radiate": "API ドキュメントを見る",
@@ -1416,5 +1414,7 @@
 	"faq_request_after_heading": "リクエストに回答があるとどうなりますか？",
 	"faq_request_after_body": "各リクエストに回答できるのは 1 回だけです。メールが届き、回答はアカウントの Secret Requests に表示されます。回答のないリクエストは、選択した期間が過ぎると期限切れになります。",
 	"secret_demo_request_note": "ステージング環境のデータベースのパスワードを送ってください。",
-	"secret_demo_request_received": "あなたのパスワードを使ってブラウザ内で復号されました。"
+	"secret_demo_request_received": "あなたのパスワードを使ってブラウザ内で復号されました。",
+	"business_uptime_title": "最大 99.99% の稼働率",
+	"business_uptime_description": "このサービスは業界をリードするインフラ上で稼働しており、Availability SLA アドオンにより 99.99% の可用性が保証されます。詳しくは {SLA} をご覧ください。"
 }

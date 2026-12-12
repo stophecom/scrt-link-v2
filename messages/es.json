@@ -100,6 +100,7 @@
 	"business_setup_step_publish_title": "Personaliza y publica",
 	"business_setup_step_publish_description": "Sube tu logo, define tus colores, ajusta los textos y publica. Tu servicio con tu marca estará en línea en tu dominio.",
 	"business_setup_step_publish_duration": "8 min",
+	"business_setup_demo_alt": "Demo animada en una pantalla de escritorio: se crean una cuenta y una organización, se añade un dominio propio y se verifica con un registro DNS; después se configuran el logotipo, el color principal, el modo oscuro y el título en el editor del sitio, y el sitio se publica en su propio dominio.",
 	"business_faq_domain_heading": "¿Cómo conecto mi propio dominio?",
 	"business_faq_domain_body": "En los ajustes de marca blanca introduces el dominio que quieras usar, normalmente un subdominio como `share.yourcompany.com`. Después te mostramos los registros DNS exactos que debes añadir en tu proveedor de DNS: un registro `CNAME` para un subdominio o registros `A` para un dominio raíz. En cuanto se propaguen los registros, a menudo en cuestión de minutos, verificamos el dominio y emitimos un certificado SSL automáticamente. No hay nada que instalar ni alojar por tu parte.",
 	"social_follow_heading": "Síguenos",
@@ -417,7 +418,6 @@
 	"hour_royal_moose_kiss": "Puedes usar una dirección de correo electrónico diferente a la principal.",
 	"agent_smart_dragonfly_dream": "Todo cifrado de extremo a extremo",
 	"seemly_loud_falcon_pave": "La URL a la que se redirigirá al destinatario.",
-	"topical_zany_grebe_exhale": "Alternar opciones",
 	"ideal_brave_eagle_trust": "Crear un secreto",
 	"such_bright_panther_rush": "Cuanto menos sepamos, mejor.",
 	"polite_misty_jan_hint": "Acerca de",
@@ -529,8 +529,6 @@
 	"pretty_aloof_owl_yell": "¡Gracias por actualizar!",
 	"grand_proud_otter_cheer": "Explora las funciones desbloqueadas",
 	"few_away_tadpole_hope": "Acceso a la API",
-	"wide_zany_piranha_flow": "99,9% de tiempo de actividad",
-	"loved_awful_okapi_revive": "El servicio funciona sobre infraestructura líder en la industria. Consulta {SLA} para más información.",
 	"large_due_javelina_engage": "Acuerdo de Nivel de Servicio",
 	"topical_jumpy_gazelle_cook": "A hombros de gigantes.",
 	"this_sleek_toucan_radiate": "Ver documentación de la API",
@@ -1416,5 +1414,7 @@
 	"faq_request_after_heading": "¿Qué pasa cuando se responde la solicitud?",
 	"faq_request_after_body": "Cada solicitud se puede responder una sola vez. Recibes un correo y la respuesta aparece en Secret Requests dentro de tu cuenta. Las solicitudes sin respuesta caducan tras el tiempo elegido.",
 	"secret_demo_request_note": "Por favor, envía la contraseña de la base de datos de staging.",
-	"secret_demo_request_received": "Descifrado en tu navegador con tu contraseña."
+	"secret_demo_request_received": "Descifrado en tu navegador con tu contraseña.",
+	"business_uptime_title": "Hasta un 99,99 % de tiempo de actividad",
+	"business_uptime_description": "El servicio funciona sobre infraestructura líder en la industria, con un 99,99 % de disponibilidad garantizado por el complemento Availability SLA. Consulta {SLA} para más información."
 }

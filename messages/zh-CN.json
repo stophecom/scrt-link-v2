@@ -100,6 +100,7 @@
 	"business_setup_step_publish_title": "自定义并发布",
 	"business_setup_step_publish_description": "上传徽标、设置配色、调整文案，然后点击发布。您的品牌服务即在您的域名上线。",
 	"business_setup_step_publish_duration": "8 分钟",
+	"business_setup_demo_alt": "桌面屏幕上的动画演示：创建账户和组织，添加自定义域名并通过 DNS 记录完成验证，然后在网站编辑器中设置徽标、主色、深色模式和标题，并将网站发布到自己的域名上。",
 	"business_faq_domain_heading": "如何连接我自己的域名？",
 	"business_faq_domain_body": "在白标设置中输入您想使用的域名——通常是类似 `share.yourcompany.com` 的子域名。随后我们会显示需要在您的 DNS 服务商处添加的具体记录：子域名使用 `CNAME` 记录，根域名使用 `A` 记录。记录生效后（通常只需几分钟），我们会验证域名并自动签发 SSL 证书。您无需安装或托管任何东西。",
 	"social_follow_heading": "关注我们",
@@ -417,7 +418,6 @@
 	"hour_royal_moose_kiss": "您可以使用与主邮箱不同的电子邮件地址。",
 	"agent_smart_dragonfly_dream": "所有内容均为端到端加密",
 	"seemly_loud_falcon_pave": "接收方将被重定向到的 URL。",
-	"topical_zany_grebe_exhale": "切换选项",
 	"ideal_brave_eagle_trust": "创建一个秘密",
 	"such_bright_panther_rush": "我们知道的越少越好。",
 	"polite_misty_jan_hint": "关于",
@@ -529,8 +529,6 @@
 	"pretty_aloof_owl_yell": "感谢您的升级！",
 	"grand_proud_otter_cheer": "探索已解锁的功能",
 	"few_away_tadpole_hope": "API 访问",
-	"wide_zany_piranha_flow": "99.9% 正常运行时间",
-	"loved_awful_okapi_revive": "该服务运行在行业领先的基础设施上。有关详细信息，请参阅 {SLA}。",
 	"large_due_javelina_engage": "服务级别协议",
 	"topical_jumpy_gazelle_cook": "站在巨人的肩膀上。",
 	"this_sleek_toucan_radiate": "查看API文档",
@@ -1416,5 +1414,7 @@
 	"faq_request_after_heading": "请求得到回复后会怎样？",
 	"faq_request_after_body": "每个请求只能回复一次。你会收到邮件，回复会显示在账户的 Secret Requests 中。未回复的请求会在你选择的时间后过期。",
 	"secret_demo_request_note": "请发送预发布环境数据库的密码。",
-	"secret_demo_request_received": "已在你的浏览器中用你的密码解密。"
+	"secret_demo_request_received": "已在你的浏览器中用你的密码解密。",
+	"business_uptime_title": "高达 99.99% 正常运行时间",
+	"business_uptime_description": "该服务运行在行业领先的基础设施上，Availability SLA 附加服务保证 99.99% 的可用性。有关详细信息，请参阅 {SLA}。"
 }

@@ -478,7 +478,7 @@
 	</div>
 
 	{#if controls}
-		<figcaption class="controls">
+		<figcaption class="controls bg-background">
 			<button
 				type="button"
 				class="play border-border hover:bg-muted"
@@ -583,6 +583,10 @@
 		letter-spacing: -0.01em;
 	}
 	.controls {
+		/* Above the stage, on an opaque background: the zoomed camera overflows the stage
+		   and only clip-path hides it, which axe ignores when it measures label contrast. */
+		position: relative;
+		z-index: 1;
 		display: flex;
 		align-items: center;
 		gap: 12px;
@@ -611,7 +615,7 @@
 		padding: 4px 0;
 		text-align: left;
 		font-size: 12px;
-		opacity: 0.6;
+		opacity: 0.7;
 		transition: opacity 0.2s ease;
 	}
 	.chapter:hover,
