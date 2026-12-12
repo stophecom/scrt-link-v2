@@ -34,9 +34,21 @@ const pages = {
 // score dropped.
 const floors = {
 	accessibility: 0.85, // lowest: 0.86 (/text, /file, /request)
-	'best-practices': 0.9, // lowest: 0.93 (/text, /file); /pricing overridden below
-	seo: 0.9 // 1.0 everywhere (is-crawlable skipped, see below)
+	'best-practices': 0.9 // lowest: 0.93 (/text, /file); /pricing overridden below
 };
+
+// SEO audits, asserted one by one: is-crawlable is skipped (see `skipAudits`),
+// which leaves Lighthouse without an SEO category score. robots-txt is a
+// site-wide file, not a page property. All of these pass on every page today.
+const seoAudits = [
+	'document-title',
+	'meta-description',
+	'http-status-code',
+	'link-text',
+	'crawlable-anchors',
+	'hreflang',
+	'canonical'
+];
 
 // A path's URL, with or without a trailing slash or query string.
 const urlPattern = (path) =>
@@ -51,7 +63,7 @@ const assertionsFor = (path) => ({
 		// Stripe.js sets third-party cookies and logs browser issues: 0.79.
 		{ minScore: path === '/pricing' ? 0.75 : floors['best-practices'] }
 	],
-	'categories:seo': ['error', { minScore: floors.seo }],
+	...Object.fromEntries(seoAudits.map((id) => [id, ['error', { minScore: 1 }]])),
 	'resource-summary:script:size': ['error', { maxNumericValue: pages[path] }],
 	// Everything a page transfers (fonts, images, CSS, JS). Only a warning:
 	// images legitimately change with content. Heaviest page: 875 KB.
@@ -66,13 +78,22 @@ module.exports = {
 			// bytes) are deterministic; only performance is noisy, and it only warns.
 			numberOfRuns: 1,
 			settings: {
-				...(bypassSecret ? { extraHeaders: { 'x-vercel-protection-bypass': bypassSecret } } : {}),
+				...(bypassSecret
+					? {
+							extraHeaders: {
+								'x-vercel-protection-bypass': bypassSecret,
+								// Chrome fetches service-worker.js without extraHeaders; the
+								// cookie Vercel sets in return lets it through, instead of a
+								// redirect to Vercel login and a console error.
+								'x-vercel-set-bypass-cookie': 'true'
+							}
+						}
+					: {}),
 				// Vercel injects its toolbar into preview deployments only. Blocked, a
 				// preview loads what production loads, so the budgets apply to both.
 				blockedUrlPatterns: ['*vercel.live*'],
 				// Every non-production deployment is `noindex` (meta tag and Vercel's
-				// X-Robots-Tag), and so are /login and /signup in production. Skipped, the
-				// audit drops out of the SEO score; every other SEO audit still counts.
+				// X-Robots-Tag), and so are /login and /signup in production.
 				skipAudits: ['is-crawlable'],
 				chromeFlags: '--no-sandbox --headless=new'
 			}
