@@ -528,8 +528,6 @@
 	"pretty_aloof_owl_yell": "Grazie per l'upgrade!",
 	"grand_proud_otter_cheer": "Esplora le funzionalità sbloccate",
 	"few_away_tadpole_hope": "Accesso API",
-	"wide_zany_piranha_flow": "99,9% di uptime",
-	"loved_awful_okapi_revive": "Il servizio gira su infrastruttura leader del settore. Vedi {SLA} per maggiori informazioni.",
 	"large_due_javelina_engage": "Service Level Agreement",
 	"topical_jumpy_gazelle_cook": "Sulle spalle dei giganti.",
 	"this_sleek_toucan_radiate": "Visualizza la documentazione API",
@@ -1415,5 +1413,7 @@
 	"faq_request_after_heading": "Cosa succede dopo che la richiesta riceve risposta?",
 	"faq_request_after_body": "Ogni richiesta può ricevere una sola risposta. Ricevi un’email e la risposta compare in Secret Requests nel tuo account. Le richieste senza risposta scadono dopo il tempo scelto.",
 	"secret_demo_request_note": "Per favore, invia la password del database di staging.",
-	"secret_demo_request_received": "Decifrato nel tuo browser con la tua password."
+	"secret_demo_request_received": "Decifrato nel tuo browser con la tua password.",
+	"business_uptime_title": "Fino al 99,99% di uptime",
+	"business_uptime_description": "Il servizio gira su infrastruttura leader del settore, con disponibilità del 99,99% garantita dal componente aggiuntivo Availability SLA. Vedi {SLA} per maggiori informazioni."
 }

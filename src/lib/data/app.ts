@@ -83,8 +83,8 @@ export const businessTrustFeatures = () => [
 		description: m.proof_every_gadfly_edit()
 	},
 	{
-		title: m.wide_zany_piranha_flow(),
+		title: m.business_uptime_title(),
 		icon: Zap,
-		description: m.loved_awful_okapi_revive({ SLA: `[SLA](${localizeHref('/sla')})` })
+		description: m.business_uptime_description({ SLA: `[SLA](${localizeHref('/sla')})` })
 	}
 ];

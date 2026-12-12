@@ -528,8 +528,6 @@
 	"pretty_aloof_owl_yell": "Thanks for upgrading!",
 	"grand_proud_otter_cheer": "Explore unlocked features",
 	"few_away_tadpole_hope": "API access",
-	"wide_zany_piranha_flow": "99.9% Uptime",
-	"loved_awful_okapi_revive": "The service runs on industry-leading infrastructure. See {SLA} for more info.",
 	"large_due_javelina_engage": "Service Level Agreement",
 	"topical_jumpy_gazelle_cook": "Standing on the shoulders of Giants.",
 	"this_sleek_toucan_radiate": "View API documentation",
@@ -1415,5 +1413,7 @@
 	"faq_request_after_heading": "What happens after the request is answered?",
 	"faq_request_after_body": "Each request can be answered once. You get an email, and the answer appears under Secret Requests in your account. Requests that aren’t answered expire after the time you chose.",
 	"secret_demo_request_note": "Please send the staging database password.",
-	"secret_demo_request_received": "Decrypted in your browser with your password."
+	"secret_demo_request_received": "Decrypted in your browser with your password.",
+	"business_uptime_title": "Up to 99.99% Uptime",
+	"business_uptime_description": "The service runs on industry-leading infrastructure, with 99.99% availability guaranteed by the Availability SLA add-on. See {SLA} for more info."
 }
