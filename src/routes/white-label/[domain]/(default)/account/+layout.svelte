@@ -188,14 +188,16 @@
 								href={withReturnPath(
 									localizeHref('/encryption'),
 									page.url.pathname + page.url.search
-								)}>{m.maroon_heavy_lemur_emerge()}</Button
+								)}
 							>
+								{m.maroon_heavy_lemur_emerge()}
+							</Button>
 						</div>
 					</Card>
 				{:else}
 					{@render children()}
 				{/if}
 			</div>
-		</div></Container
-	>
+		</div>
+	</Container>
 </PageWrapper>

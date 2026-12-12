@@ -31,9 +31,10 @@
 
 	<div class="flex py-1">
 		{@render renderLabel(m.mild_noble_orangutan_compose())}
-		<span class="inline-flex cursor-not-allowed items-center p-1"
-			>{user?.email} <BadgeCheck class="text-muted-foreground ms-2 h-4 w-4" /></span
-		>
+		<span class="inline-flex cursor-not-allowed items-center p-1">
+			{user?.email}
+			<BadgeCheck class="text-muted-foreground ms-2 h-4 w-4" />
+		</span>
 	</div>
 
 	{#if organizationName}

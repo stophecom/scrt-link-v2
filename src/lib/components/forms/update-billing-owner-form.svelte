@@ -47,9 +47,9 @@
 			</Form.Field>
 			<input type="hidden" name="billingOwnerId" bind:value={$formData.billingOwnerId} />
 			<input type="hidden" name="organizationId" bind:value={$formData.organizationId} />
-			<Form.Button delayed={$delayed} class="mt-6" variant="outline"
-				>{m.caring_light_tiger_taste()}</Form.Button
-			>
+			<Form.Button delayed={$delayed} class="mt-6" variant="outline">
+				{m.caring_light_tiger_taste()}
+			</Form.Button>
 		</div>
 	</form>
 </FormWrapper>

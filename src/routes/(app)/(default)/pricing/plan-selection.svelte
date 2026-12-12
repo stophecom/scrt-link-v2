@@ -218,8 +218,10 @@
 						<Button
 							class="w-full"
 							data-testid="select-plan-{plan.name}"
-							onclick={() => handleSubmit(priceId)}>{m.noisy_safe_moth_mop()}</Button
+							onclick={() => handleSubmit(priceId)}
 						>
+							{m.noisy_safe_moth_mop()}
+						</Button>
 						<div class="py-1 text-center text-xs">
 							{m.early_vexed_slug_mend({ amount: TRIAL_PERIOD_DAYS })}
 						</div>
@@ -236,8 +238,10 @@
 						<Button
 							class="w-full"
 							data-testid="select-plan-{plan.name}"
-							onclick={() => handleSubmit(priceId)}>Select plan</Button
+							onclick={() => handleSubmit(priceId)}
 						>
+							Select plan
+						</Button>
 						<div class="py-1 text-center text-xs">
 							{m.civil_formal_firefox_surge({ planName: plan.name })}
 						</div>

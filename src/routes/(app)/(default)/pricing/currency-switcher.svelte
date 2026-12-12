@@ -33,9 +33,9 @@
 				}}
 			>
 				{#each Object.values(SupportedCurrency) as currency (currency)}
-					<DropdownMenu.RadioItem value={currency} class="uppercase"
-						>{currency}</DropdownMenu.RadioItem
-					>
+					<DropdownMenu.RadioItem value={currency} class="uppercase">
+						{currency}
+					</DropdownMenu.RadioItem>
 				{/each}
 			</DropdownMenu.RadioGroup>
 		</DropdownMenu.Group>

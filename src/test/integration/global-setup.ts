@@ -15,7 +15,8 @@ export default async function setup() {
 	} catch (e) {
 		throw new Error(
 			`Integration test database unreachable at ${new URL(url).host}. ` +
-				`Start it with \`pnpm db:test:start\`.\n${(e as Error).message}`
+				`Start it with \`pnpm db:test:start\`.\n${(e as Error).message}`,
+			{ cause: e }
 		);
 	} finally {
 		await sql.end();
