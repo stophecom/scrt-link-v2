@@ -55,9 +55,11 @@
 <FormWrapper message={$verificationFormMessage || $resendFormMessage}>
 	<form method="POST" action="?/verifyEmailVerificationCode" use:enhance>
 		<Form.Field form={verificationForm} name="code" class="py-4">
-			<Form.Control let:attrs>
-				<Form.Label>{m.few_lime_kudu_imagine()}</Form.Label>
-				<Input {...attrs} bind:value={$formData.code} {...$constraints.code} />
+			<Form.Control>
+				{#snippet children({ props })}
+					<Form.Label>{m.few_lime_kudu_imagine()}</Form.Label>
+					<Input {...props} bind:value={$formData.code} {...$constraints.code} />
+				{/snippet}
 			</Form.Control>
 			<Form.FieldErrors />
 		</Form.Field>

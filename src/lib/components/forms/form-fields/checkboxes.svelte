@@ -28,11 +28,13 @@
 		{@const checked = value.includes(item.value)}
 
 		<div class="flex flex-row items-center space-x-1">
-			<Form.Control let:attrs>
-				<Checkbox {...attrs} {checked} value={item.value} />
-				<Form.Label class="font-normal">
-					{item.label}
-				</Form.Label>
+			<Form.Control>
+				{#snippet children({ props })}
+					<Checkbox {...props} {checked} value={item.value} />
+					<Form.Label class="font-normal">
+						{item.label}
+					</Form.Label>
+				{/snippet}
 			</Form.Control>
 		</div>
 	{/each}

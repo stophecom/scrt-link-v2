@@ -45,27 +45,31 @@
 <FormWrapper message={$message}>
 	<form method="POST" use:enhance action={formAction}>
 		<Form.Field {form} name="name" class="py-4">
-			<Form.Control let:attrs>
-				<Form.Label>{m.crazy_solid_cow_cuddle()} ({m.busy_brief_beaver_favor()})</Form.Label>
-				<Input
-					{...attrs}
-					bind:value={$formData.name}
-					{...$constraints.name}
-					type="text"
-					placeholder="Jane Doe"
-				/>
+			<Form.Control>
+				{#snippet children({ props })}
+					<Form.Label>{m.crazy_solid_cow_cuddle()} ({m.busy_brief_beaver_favor()})</Form.Label>
+					<Input
+						{...props}
+						bind:value={$formData.name}
+						{...$constraints.name}
+						type="text"
+						placeholder="Jane Doe"
+					/>
+				{/snippet}
 			</Form.Control>
 			<Form.FieldErrors />
 		</Form.Field>
 		<Form.Field {form} name="email" class="py-4">
-			<Form.Control let:attrs>
-				<Form.Label>{m.clear_lost_goose_beam()}</Form.Label>
-				<Input
-					{...attrs}
-					bind:value={$formData.email}
-					{...stripPattern($constraints.email)}
-					type="email"
-				/>
+			<Form.Control>
+				{#snippet children({ props })}
+					<Form.Label>{m.clear_lost_goose_beam()}</Form.Label>
+					<Input
+						{...props}
+						bind:value={$formData.email}
+						{...stripPattern($constraints.email)}
+						type="email"
+					/>
+				{/snippet}
 			</Form.Control>
 			<Form.FieldErrors />
 		</Form.Field>

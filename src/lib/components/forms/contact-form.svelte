@@ -59,14 +59,16 @@
 <FormWrapper message={$message}>
 	<form method="POST" action="?/contact" use:enhance>
 		<Form.Field {form} name="email" class="py-4">
-			<Form.Control let:attrs>
-				<Form.Label>{m.clear_lost_goose_beam()}</Form.Label>
-				<Input
-					{...attrs}
-					bind:value={$formData.email}
-					{...stripPattern($constraints.email)}
-					type="email"
-				/>
+			<Form.Control>
+				{#snippet children({ props })}
+					<Form.Label>{m.clear_lost_goose_beam()}</Form.Label>
+					<Input
+						{...props}
+						bind:value={$formData.email}
+						{...stripPattern($constraints.email)}
+						type="email"
+					/>
+				{/snippet}
 			</Form.Control>
 			<Form.FieldErrors />
 		</Form.Field>

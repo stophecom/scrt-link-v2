@@ -89,69 +89,71 @@
 	});
 </script>
 
-<Form.Control let:attrs>
-	<Form.Label>{label}</Form.Label>
-	<div>
-		{#if imageSrc}
-			<div class="grid grid-cols-[min-content_min-content] gap-2">
-				<div class="relative">
-					<img
-						class={cn('max-h-full max-w-full object-contain', rest.class)}
-						src={imageSrc}
-						alt="Logo"
-					/>
+<Form.Control>
+	{#snippet children({ props })}
+		<Form.Label>{label}</Form.Label>
+		<div>
+			{#if imageSrc}
+				<div class="grid grid-cols-[min-content_min-content] gap-2">
+					<div class="relative">
+						<img
+							class={cn('max-h-full max-w-full object-contain', rest.class)}
+							src={imageSrc}
+							alt="Logo"
+						/>
 
-					{#if loading}
-						<div
-							transition:fade
-							class="border-foreground bg-background text-muted-foreground absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border p-2"
-						>
-							<UploadSpinner />
-						</div>
-					{/if}
+						{#if loading}
+							<div
+								transition:fade
+								class="border-foreground bg-background text-muted-foreground absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border p-2"
+							>
+								<UploadSpinner />
+							</div>
+						{/if}
+					</div>
+
+					<Button
+						size="icon"
+						variant="outline"
+						class="border-destructive"
+						aria-label="Delete"
+						onclick={async () => {
+							value = null;
+							reset();
+							// We need to trigger change event.
+							inputElement.dispatchEvent(new Event('change', { bubbles: true }));
+						}}
+					>
+						<Trash class="text-destructive h-4 w-4" />
+						<span class="sr-only">{m.least_moving_spider_roam()}</span>
+					</Button>
 				</div>
+			{:else}
+				<div class="inline-flex">
+					<DropZone
+						{labelButton}
+						{labelDropzone}
+						maxFileSize={10 * MB}
+						{onDrop}
+						accept="image/*"
+						onError={(e) => {
+							error = e;
+						}}
+					/>
+				</div>
+			{/if}
 
-				<Button
-					size="icon"
-					variant="outline"
-					class="border-destructive"
-					aria-label="Delete"
-					onclick={async () => {
-						value = null;
-						reset();
-						// We need to trigger change event.
-						inputElement.dispatchEvent(new Event('change', { bubbles: true }));
-					}}
-				>
-					<Trash class="text-destructive h-4 w-4" />
-					<span class="sr-only">{m.least_moving_spider_roam()}</span>
-				</Button>
-			</div>
-		{:else}
-			<div class="inline-flex">
-				<DropZone
-					{labelButton}
-					{labelDropzone}
-					maxFileSize={10 * MB}
-					{onDrop}
-					accept="image/*"
-					onError={(e) => {
-						error = e;
-					}}
-				/>
-			</div>
+			{#if error}
+				<div class="text-destructive p-1 text-sm">
+					<Markdown markdown={error} />
+				</div>
+			{/if}
+			<input type="hidden" {...props} bind:this={inputElement} bind:value />
+		</div>
+		{#if description}
+			<Form.Description><Markdown markdown={description} /></Form.Description>
 		{/if}
-
-		{#if error}
-			<div class="text-destructive p-1 text-sm">
-				<Markdown markdown={error} />
-			</div>
-		{/if}
-		<input type="hidden" {...attrs} bind:this={inputElement} bind:value />
-	</div>
-	{#if description}
-		<Form.Description><Markdown markdown={description} /></Form.Description>
-	{/if}
+	{/snippet}
 </Form.Control>
 
 <Form.FieldErrors />
