@@ -4,6 +4,7 @@ import { paraglideVitePlugin } from '@inlang/paraglide-js';
 import svg from '@poppanator/sveltekit-svg';
 import { sveltekit } from '@sveltejs/kit/vite';
 import tailwindcss from '@tailwindcss/vite';
+import { playwright } from '@vitest/browser-playwright';
 import fs from 'fs';
 import { searchForWorkspaceRoot } from 'vite';
 import { defineConfig } from 'vitest/config';
@@ -63,8 +64,8 @@ export default defineConfig({
 					include: ['src/**/*.browser.spec.ts', 'packages/*/src/**/*.browser.spec.ts'],
 					browser: {
 						enabled: true,
-						// CI forces headless mode, which the default `preview` provider rejects.
-						provider: 'playwright',
+						// CI forces headless mode, which the `preview` provider rejects.
+						provider: playwright(),
 						instances: [{ browser: 'chromium' }]
 					}
 				}
@@ -79,9 +80,11 @@ export default defineConfig({
 					include: ['src/**/*.int.spec.ts'],
 					globalSetup: ['src/test/integration/global-setup.ts'],
 					setupFiles: ['src/test/integration/setup.ts'],
-					// One process, files in sequence: tests share (and truncate) one database.
+					// One worker, files in sequence: tests share (and truncate) one database.
+					// Isolation stays on: files `vi.mock` service boundaries before a dynamic
+					// import, and those mocks must not leak into the next file.
 					pool: 'forks',
-					poolOptions: { forks: { singleFork: true } },
+					maxWorkers: 1,
 					testTimeout: 20000,
 					hookTimeout: 60000
 				}
