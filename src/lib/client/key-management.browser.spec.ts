@@ -1,4 +1,3 @@
-/// <reference types="@vitest/browser/providers/playwright" />
 import {
 	decodeRecoveryCode,
 	decryptWithKey,
