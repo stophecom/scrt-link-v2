@@ -87,7 +87,6 @@
 		"@aws-sdk/s3-request-presigner": "^3.1189.0",
 		"@getbrevo/brevo": "^6.2.0",
 		"@scrt-link/core": "workspace:*",
-		"@stripe/stripe-js": "^5.10.0",
 		"@tailwindcss/typography": "^0.5.20",
 		"@tailwindcss/vite": "^4.3.5",
 		"@tanstack/svelte-query": "^6.4.10",

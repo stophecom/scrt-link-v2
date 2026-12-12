@@ -76,7 +76,6 @@ export default defineConfig({
 						// mode-watcher, Vite or Svelte, or changing <ModeWatcher> props.
 						'sha256-Cr3r+iKjDTUxJaxM3r/Iq0ow6clOB9AqoT6j0wMFMIM=',
 						'sha256-94WxU203ItVdYeuHa4UBPQzWANAxvaHV/BgTnRrE/14=',
-						'https://js.stripe.com',
 						'https://vercel.live',
 						'https://www.google.com',
 						'https://www.gstatic.com'
@@ -92,12 +91,7 @@ export default defineConfig({
 					],
 					'media-src': ['self'],
 					'connect-src': ['self', 'data:', 'https://*.os.zrh1.flow.swiss', 'https://plausible.io'],
-					'frame-src': [
-						'self',
-						'https://js.stripe.com',
-						'https://vercel.live',
-						'https://www.google.com'
-					],
+					'frame-src': ['self', 'https://vercel.live', 'https://www.google.com'],
 					'worker-src': ['self'],
 					'object-src': ['none'],
 					'base-uri': ['self'],

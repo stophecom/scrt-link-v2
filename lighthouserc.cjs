@@ -20,7 +20,7 @@ const pages = {
 	'/text': 710 * KB, // 631 KB
 	'/file': 710 * KB, // 631 KB
 	'/request': 650 * KB, // 580 KB
-	'/pricing': 920 * KB, // 820 KB, Stripe.js included
+	'/pricing': 580 * KB, // ~515 KB estimated: 820 KB minus Stripe.js (~305 KB), no longer loaded
 	'/business': 480 * KB, // 425 KB
 	'/security': 470 * KB, // 415 KB
 	'/faq': 490 * KB, // 435 KB
