@@ -33,8 +33,11 @@ const pages = {
 // pages improve; don't lower one to get a PR through without knowing why the
 // score dropped.
 const floors = {
-	accessibility: 0.85, // lowest: 0.86 (/text, /file, /request)
-	'best-practices': 0.9 // lowest: 0.93 (/text, /file); /pricing overridden below
+	accessibility: 0.9, // lowest: 0.94 (/text, /file, /request)
+	// Lowest on previews: 0.89 (/text, /file: 11px text in the cipher background).
+	// Every preview also logs one console error production doesn't: Chrome fetches
+	// site.webmanifest without cookies, so preview protection redirects it.
+	'best-practices': 0.85 // /pricing overridden below
 };
 
 // SEO audits, asserted one by one: is-crawlable is skipped (see `skipAudits`),

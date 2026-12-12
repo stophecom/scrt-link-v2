@@ -40,7 +40,7 @@ export default defineConfig({
 			caret: 'hide',
 			scale: 'css',
 			// Same image, same build: pixels should match exactly. An absolute count,
-			// not a ratio: on a 5000 px tall page even 0.2% hid a recoloured button.
+			// not a ratio: on a tall full-page shot, 0.2% once hid a recoloured button.
 			// This leaves room for a few anti-aliased edges, not a restyled element.
 			maxDiffPixels: 50
 		}
