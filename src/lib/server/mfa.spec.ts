@@ -1,4 +1,3 @@
-import { generateHOTP } from '@oslojs/otp';
 import { describe, expect, test } from 'vitest';
 
 import {
@@ -14,10 +13,11 @@ import {
 	TOTP_DIGITS
 } from './mfa';
 import { isAllowedWithoutMfa } from './mfa-guard';
+import { generateHOTP } from './totp';
 
 const secret = new Uint8Array(20).map((_, i) => i + 1);
 const now = Date.UTC(2026, 11, 8, 12, 0, 0);
-const codeAt = (counter: number) => generateHOTP(secret, BigInt(counter), TOTP_DIGITS);
+const codeAt = (counter: number) => generateHOTP(secret, counter, TOTP_DIGITS);
 
 describe('matchTotpCounter', () => {
 	const current = currentTotpCounter(now);
@@ -78,6 +78,17 @@ describe('TOTP secret encryption', () => {
 		const stored = await encryptTotpSecret('user-a', secret);
 		expect(stored).toMatch(/^v1:/);
 		expect(await decryptTotpSecret('user-a', stored)).toEqual(secret);
+	});
+
+	test('decrypts a secret stored before the switch from @oslojs/encoding', async () => {
+		// Encrypted with the old code under the MFA_ENCRYPTION_KEY of .env.test.
+		const stored = 'v1:oKGio6Slpqeoqaqrmf299jVtOdUGwYBv4HN4CKSW6ktFl4CCP0gVLD8WJgceY7os';
+		expect(await decryptTotpSecret('user-a', stored)).toEqual(secret);
+	});
+
+	test('rejects a stored secret that is not valid base64', async () => {
+		const stored = await encryptTotpSecret('user-a', secret);
+		await expect(decryptTotpSecret('user-a', `${stored}!`)).rejects.toThrow();
 	});
 
 	test('a ciphertext does not decrypt for another user', async () => {

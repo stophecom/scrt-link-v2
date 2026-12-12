@@ -113,8 +113,7 @@ Redirect URI: `/login/google/callback`
 
 We use Stripe as payment provider.
 
-- [Client Side (ES Module)](https://www.npmjs.com/package/@stripe/stripe-js)
-- [Server (Node.js)](https://www.npmjs.com/package/stripe)
+- [Server (Node.js)](https://www.npmjs.com/package/stripe). The browser needs no Stripe.js: it is sent to the Checkout Session's `url`.
 
 ```bash
 # Stripe CLI

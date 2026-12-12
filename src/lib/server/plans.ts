@@ -3,17 +3,10 @@ import { Stripe } from 'stripe';
 import { TierOptions } from '#lib/data/enums.ts';
 import stripeInstance from '#lib/server/stripe.ts';
 
+/** A price as getPlans lists it: product not expanded, `currency_options` expanded. */
 export type PlanPrice = Stripe.Price & {
 	product: string;
-	currency_options: Record<
-		string,
-		{
-			custom_unit_amount: number | null;
-			tax_behavior: Stripe.Price.TaxBehavior | null;
-			unit_amount: number | null;
-			unit_amount_decimal: number | null;
-		}
-	>;
+	currency_options: Record<string, Stripe.Price.CurrencyOptions>;
 };
 
 export type BillingInterval = 'month' | 'year';

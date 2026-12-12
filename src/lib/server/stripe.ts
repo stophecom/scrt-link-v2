@@ -6,7 +6,7 @@ import { STRIPE_SECRET_KEY } from '$app/env/private';
 
 const stripeInstance = new Stripe(STRIPE_SECRET_KEY, {
 	// https://github.com/stripe/stripe-node#configuration
-	apiVersion: '2025-02-24.acacia'
+	apiVersion: '2026-11-18.endive'
 });
 
 type StripeCustomer = Awaited<ReturnType<typeof stripeInstance.customers.retrieve>>;

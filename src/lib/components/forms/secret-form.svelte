@@ -16,7 +16,7 @@
 	import { zod4 } from 'sveltekit-superforms/adapters';
 
 	import { isOriginalHostname } from '#lib/app-routing.ts';
-	import { plausible } from '#lib/client/plausible.ts';
+	import { trackEvent } from '#lib/client/plausible.ts';
 	import Number from '#lib/components/forms/form-fields/number.svelte';
 	import Password from '#lib/components/forms/form-fields/password.svelte';
 	import FileUpload from '#lib/components/forms/form-fields/secret-file-upload.svelte';
@@ -105,17 +105,12 @@
 				viewLimit: $formData.viewLimit
 			};
 
-			if (plausible) {
-				const { trackEvent } = plausible;
-				trackEvent('SecretCreation', {
-					props: {
-						secretType: secretType,
-						whiteLabelDomain: page.url.host,
-						withPassword: !!$formData.password,
-						subscriptionTier: effectiveTier || 'none'
-					}
-				});
-			}
+			trackEvent('SecretCreation', {
+				secretType: secretType,
+				whiteLabelDomain: page.url.host,
+				withPassword: !!$formData.password,
+				subscriptionTier: effectiveTier || 'none'
+			});
 
 			jsonData(jsonPayload);
 		},

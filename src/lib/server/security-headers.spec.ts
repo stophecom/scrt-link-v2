@@ -4,7 +4,7 @@ import { applyFrameHeaders } from './security-headers';
 
 // Mirrors the frame-ancestors directive emitted by SvelteKit's CSP config.
 const BASE_CSP =
-	"default-src 'none'; script-src 'self'; frame-src 'self' https://js.stripe.com; frame-ancestors 'none'; base-uri 'self'";
+	"default-src 'none'; script-src 'self'; frame-src 'self' https://vercel.live; frame-ancestors 'none'; base-uri 'self'";
 
 describe('applyFrameHeaders', () => {
 	describe('non-white-label responses', () => {
@@ -40,7 +40,7 @@ describe('applyFrameHeaders', () => {
 			const headers = new Headers({ 'content-security-policy': BASE_CSP });
 			applyFrameHeaders(headers, true);
 			const csp = headers.get('content-security-policy');
-			expect(csp).toContain("frame-src 'self' https://js.stripe.com");
+			expect(csp).toContain("frame-src 'self' https://vercel.live");
 			expect(csp).toContain("default-src 'none'");
 			expect(csp).toContain("base-uri 'self'");
 		});
