@@ -16,6 +16,8 @@
 		"test:integration": "vitest --project integration",
 		"test": "pnpm run test:unit --run && pnpm run test:e2e",
 		"test:e2e": "playwright test",
+		"test:visual": "bin/visual-docker.sh",
+		"test:visual:update": "bin/visual-docker.sh --update-snapshots",
 		"db:start": "docker compose up",
 		"db:test:start": "docker compose --profile test up -d db-test",
 		"db:generate": "drizzle-kit generate",

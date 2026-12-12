@@ -113,3 +113,54 @@ jobs:
       - run: pnpm vitest run --project integration
         env:
           POSTGRES_URL: postgres://postgres:postgres@localhost:5434/scrt_test
+
+  visual:
+    name: Visual regression
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    # The image `pnpm test:visual` runs locally: same fonts, same browser, so
+    # screenshots compare pixel for pixel with the committed baselines. Keep its
+    # tag equal to @playwright/test (Renovate updates both in one PR).
+    container:
+      image: mcr.microsoft.com/playwright:v1.60.0-noble
+      options: --ipc=host
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      # Builds with .env.test, serves the build on localhost and compares.
+      # Informational for now: a diff warns (annotation, summary, artifact) but
+      # doesn't fail the job, so it never blocks a merge or Renovate's automerge.
+      - name: Compare screenshots
+        id: compare
+        continue-on-error: true
+        run: bin/visual-run.sh
+      - name: Upload report
+        if: steps.compare.outcome == 'failure'
+        id: upload
+        uses: actions/upload-artifact@v7
+        with:
+          name: visual-regression-report
+          path: |
+            playwright-report
+            test-results
+      - name: Report differences
+        if: steps.compare.outcome == 'failure'
+        env:
+          ARTIFACT_URL: ${{ steps.upload.outputs.artifact-url }}
+        run: |
+          echo "::warning title=Visual regression::Screenshots differ from the baselines; see the job summary."
+          {
+            echo '## Visual regression: screenshots differ'
+            echo
+            echo 'Screenshots differ from the baselines in `e2e/__screenshots__` (or the run'
+            echo 'failed before comparing; see the job log). The'
+            echo "[visual-regression-report]($ARTIFACT_URL) artifact has the expected, actual"
+            echo 'and diff images (open `playwright-report/index.html`).'
+            echo
+            echo 'If the change is intended, run `pnpm test:visual:update` (Docker) on this'
+            echo 'branch, review the new baselines and commit them.'
+          } >> "$GITHUB_STEP_SUMMARY"

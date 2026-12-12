@@ -1,0 +1,114 @@
+name: Lighthouse
+
+# Audits the public pages of each Vercel preview deployment, the same way
+# playwright-tests-published.yml runs e2e. Thresholds and budgets live in
+# lighthouserc.cjs.
+on:
+  deployment_status:
+
+permissions:
+  contents: read
+
+jobs:
+  lighthouse:
+    name: Lighthouse CI on preview deployment
+    if: github.event.deployment_status.state == 'success' && github.event.deployment_status.environment != 'Production'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      LHCI_BASE_URL: ${{ github.event.deployment_status.target_url }}
+      VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      # No `pnpm install`: lhci is the only tool needed, and the runner image
+      # ships Google Chrome for it to drive.
+      - name: Collect
+        run: npx -y @lhci/cli@0.15.1 collect
+      - name: Assert
+        id: assert
+        continue-on-error: true
+        run: npx -y @lhci/cli@0.15.1 assert
+      - name: Write reports
+        if: always()
+        run: npx -y @lhci/cli@0.15.1 upload
+      # Lighthouse records extraHeaders (the bypass secret) in every report, and
+      # this repository's artifacts are public.
+      - name: Redact bypass secret from reports
+        if: always()
+        run: |
+          [ -d lhci-reports ] || exit 0
+          if [ -n "$VERCEL_AUTOMATION_BYPASS_SECRET" ]; then
+            find lhci-reports -type f -exec perl -pi -e 's/\Q$ENV{VERCEL_AUTOMATION_BYPASS_SECRET}\E/[redacted]/g' {} +
+            if grep -rqF "$VERCEL_AUTOMATION_BYPASS_SECRET" lhci-reports; then
+              echo "::error::Bypass secret still present in reports; not uploading."
+              rm -rf lhci-reports
+              exit 1
+            fi
+          fi
+      - name: Upload reports
+        id: upload
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: lighthouse-reports
+          path: lhci-reports
+          if-no-files-found: ignore
+      - name: Job summary
+        if: always()
+        env:
+          ARTIFACT_URL: ${{ steps.upload.outputs.artifact-url }}
+          ASSERT_OUTCOME: ${{ steps.assert.outcome }}
+        run: |
+          node --input-type=module <<'EOF' >> "$GITHUB_STEP_SUMMARY"
+          import { existsSync, readFileSync } from 'node:fs';
+
+          const manifestPath = 'lhci-reports/manifest.json';
+          const assertionsPath = '.lighthouseci/assertion-results.json';
+          console.log(`## Lighthouse: ${process.env.LHCI_BASE_URL}\n`);
+          if (!existsSync(manifestPath)) {
+            console.log('No reports were written; see the job log.');
+            process.exit(0);
+          }
+
+          const pct = (score) => (score == null ? '–' : Math.round(score * 100));
+          const kb = (bytes) => `${Math.round(bytes / 1024)} KB`;
+          console.log('| Page | Performance | Accessibility | Best practices | SEO | JS | Total |');
+          console.log('| --- | ---: | ---: | ---: | ---: | ---: | ---: |');
+          for (const run of JSON.parse(readFileSync(manifestPath, 'utf8'))) {
+            const lhr = JSON.parse(readFileSync(run.jsonPath, 'utf8'));
+            const resources = lhr.audits['resource-summary'].details.items;
+            const script = resources.find((item) => item.resourceType === 'script');
+            const s = run.summary;
+            console.log(
+              `| ${new URL(run.url).pathname} | ${pct(s.performance)} | ${pct(s.accessibility)} | ` +
+                `${pct(s['best-practices'])} | ${pct(s.seo)} | ${kb(script?.transferSize ?? 0)} | ` +
+                `${kb(lhr.audits['total-byte-weight'].numericValue)} |`
+            );
+          }
+
+          const results = existsSync(assertionsPath)
+            ? JSON.parse(readFileSync(assertionsPath, 'utf8'))
+            : [];
+          const failed = results.filter((r) => !r.passed);
+          if (failed.length) {
+            console.log('\n### Assertions not met\n');
+            for (const r of failed) {
+              const found = r.auditProperty ? `${r.auditId}.${r.auditProperty}` : r.auditId;
+              console.log(
+                `- **${r.level}** ${new URL(r.url).pathname}: ${found} ` +
+                  `${r.operator} ${r.expected}, found ${r.actual}`
+              );
+            }
+          }
+          if (process.env.ARTIFACT_URL) {
+            console.log(`\nFull reports (HTML, open in a browser): [lighthouse-reports](${process.env.ARTIFACT_URL})`);
+          }
+          EOF
+      - name: Fail on assertion errors
+        if: steps.assert.outcome == 'failure'
+        run: |
+          echo "::error::Lighthouse assertions failed; see the job summary."
+          exit 1

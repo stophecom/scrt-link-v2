@@ -82,6 +82,11 @@
 		{
 			"groupName": "github actions",
 			"matchManagers": ["github-actions"]
+		},
+		{
+			"description": "The visual job runs in the Playwright image (ci.yml), whose browsers must match @playwright/test. Last, so the image leaves the github actions group. A new browser can shift pixels: if the visual job fails, run `pnpm test:visual:update` on the branch and commit the baselines.",
+			"groupName": "playwright",
+			"matchPackageNames": ["@playwright/test", "mcr.microsoft.com/playwright"]
 		}
 	]
 }

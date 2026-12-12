@@ -40,6 +40,8 @@ pnpm test:unit          # Vitest unit (Node) + browser (Chromium) tests
 pnpm run db:test:start  # Start throwaway test Postgres (port 5434)
 pnpm test:integration   # Vitest integration tests (needs db:test:start)
 pnpm test:e2e           # Playwright e2e tests
+pnpm test:visual        # Visual regression tests (Docker)
+pnpm test:visual:update # Rewrite the visual baselines (Docker)
 pnpm check              # Svelte type checking
 pnpm build              # Production build
 ```
@@ -120,12 +122,13 @@ Schema changes ship as SQL migrations in `./drizzle` (drizzle-kit), never via `d
 
 Vitest projects are defined in `vite.config.ts` (`test.projects`); tests live next to the code they test, and the file suffix picks the project:
 
-| Suffix              | Project       | Runs                                                                                           |
-| ------------------- | ------------- | ---------------------------------------------------------------------------------------------- |
-| `*.spec.ts`         | `unit`        | Node, with the SvelteKit plugin (`$app/*`, `$env/*`, `$lib` resolve). Also `packages/*/src/**` |
-| `*.browser.spec.ts` | `browser`     | Chromium via Vitest browser mode (framework-free code, e.g. crypto)                            |
-| `*.int.spec.ts`     | `integration` | Node against a real Postgres                                                                   |
-| `e2e/*.test.ts`     | Playwright    | Real browser against a running/deployed app                                                    |
+| Suffix               | Project       | Runs                                                                                           |
+| -------------------- | ------------- | ---------------------------------------------------------------------------------------------- |
+| `*.spec.ts`          | `unit`        | Node, with the SvelteKit plugin (`$app/*`, `$env/*`, `$lib` resolve). Also `packages/*/src/**` |
+| `*.browser.spec.ts`  | `browser`     | Chromium via Vitest browser mode (framework-free code, e.g. crypto)                            |
+| `*.int.spec.ts`      | `integration` | Node against a real Postgres                                                                   |
+| `e2e/*.test.ts`      | Playwright    | Real browser against a running/deployed app                                                    |
+| `e2e/visual.test.ts` | Playwright    | Screenshots of the core app screens (own config, `playwright.visual.config.ts`)                |
 
 ### Integration tests
 
@@ -143,8 +146,19 @@ Vitest projects are defined in `vite.config.ts` (`test.projects`); tests live ne
 
 ### CI
 
-- `.github/workflows/ci.yml` (on PRs): lint, `svelte-check` (non-blocking until existing errors are fixed), unit + browser, integration.
+- `.github/workflows/ci.yml` (on PRs): lint, `svelte-check` (non-blocking until existing errors are fixed), unit + browser, integration, visual regression (informational: a diff warns, never fails).
 - `playwright-tests-published.yml`: e2e against each Vercel deployment.
+- `lighthouse.yml`: Lighthouse CI against each preview deployment (config: `lighthouserc.cjs`). Accessibility, best practices and SEO floors and a per-page JavaScript budget fail the check; performance only warns. A deliberate increase in a page's JS means raising its budget in `lighthouserc.cjs` in the same PR. Reports: the `lighthouse-reports` artifact, linked from the job summary.
+
+### Visual regression
+
+`e2e/visual.test.ts` screenshots the core app screens on load (`/`, `/text`, `/file`, `/request`, `/login`, `/signup`; desktop and mobile, light and dark) and compares them with the baselines committed in `e2e/__screenshots__/`. Marketing pages are deliberately left out: their copy changes too often for baselines to keep up. The CI job only warns on a diff (annotation, job summary, artifact); it doesn't block merges.
+
+- Fonts render differently per OS, so screenshots are only taken in the official Playwright Docker image (`mcr.microsoft.com/playwright:v<@playwright/test version>-noble`, x86-64): locally via `pnpm test:visual`, in CI as the `visual` job. The config refuses to run outside it.
+- It runs against a local production build (adapter-node, `.env.test`), not a preview deployment: no network, no staging data, no Vercel toolbar.
+- Animations are frozen by `reducedMotion: 'reduce'` (the demos render a poster frame) and `animations: 'disabled'`. `IntersectionObserver` is stubbed to report everything on screen, so scroll-triggered reveals always end visible, whenever the page hydrates. A new animated or time-dependent element must respect `prefers-reduced-motion` or be masked (`mask` option) in the test.
+- **Updating baselines** after an intended change to one of these screens: `pnpm test:visual:update` (needs Docker; slow on Apple silicon, which emulates x86-64), review the changed PNGs in `git diff`, commit them. When the CI job warns, its `visual-regression-report` artifact has expected/actual/diff images.
+- Bumping `@playwright/test` needs the same tag in the `visual` job's `container.image` (Renovate groups them) and usually new baselines.
 
 ## Code Comments
 
