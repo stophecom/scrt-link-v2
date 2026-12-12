@@ -100,6 +100,7 @@
 	"business_setup_step_publish_title": "Anpassen und veröffentlichen",
 	"business_setup_step_publish_description": "Logo hochladen, Farben festlegen, Texte anpassen – dann veröffentlichen. Der gebrandete Dienst geht auf der eigenen Domain live.",
 	"business_setup_step_publish_duration": "8 Min.",
+	"business_setup_demo_alt": "Animierte Demo auf einem Desktop-Bildschirm: Ein Konto und eine Organisation werden erstellt, eine eigene Domain wird hinzugefügt und per DNS-Eintrag verifiziert, dann werden Logo, Primärfarbe, Dark Mode und Titel im Website-Editor festgelegt und die Website wird auf der eigenen Domain veröffentlicht.",
 	"business_faq_domain_heading": "Wie lässt sich eine eigene Domain verbinden?",
 	"business_faq_domain_body": "In den White-Label-Einstellungen wird die gewünschte Domain eingetragen – meist eine Subdomain wie `share.yourcompany.com`. Anschließend werden die genauen DNS-Einträge angezeigt, die beim DNS-Anbieter hinzugefügt werden müssen: ein `CNAME`-Eintrag für eine Subdomain oder `A`-Einträge für eine Apex-Domain. Sobald die Einträge propagiert sind – oft innerhalb weniger Minuten – wird die Domain verifiziert und automatisch ein SSL-Zertifikat ausgestellt. Eine Installation oder ein eigenes Hosting ist nicht erforderlich.",
 	"social_follow_heading": "Folge uns",

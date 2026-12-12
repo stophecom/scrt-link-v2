@@ -1,11 +1,11 @@
 <script lang="ts">
-	import { MessageCircleQuestion, Sparkles } from '@lucide/svelte';
+	import { MessageCircle, MessageCircleQuestion, Sparkles } from '@lucide/svelte';
 
 	import FaqSection from '$lib/components/blocks/faq-section.svelte';
 	import FeatureCard from '$lib/components/blocks/feature-card.svelte';
 	import Hero from '$lib/components/blocks/hero.svelte';
 	import PageWrapper from '$lib/components/blocks/page-wrapper.svelte';
-	import SetupSteps from '$lib/components/blocks/setup-steps.svelte';
+	import SetupDemo from '$lib/components/blocks/setup-demo/setup-demo.svelte';
 	import UseCasesSection from '$lib/components/blocks/use-cases-section.svelte';
 	import WhiteLabelDemo from '$lib/components/blocks/white-label-demo/white-label-demo.svelte';
 	import WhiteLabelShowcase from '$lib/components/blocks/white-label-showcase.svelte';
@@ -64,18 +64,16 @@
 		</div>
 	</Section>
 
-	<Section variant="muted" wide title={m.business_setup_title()} lead={m.business_setup_lead()}>
-		<SetupSteps />
-
-		<div class="mt-8 flex flex-wrap items-center gap-2">
-			<Button size="lg" variant="default" href={pricingHref}>
-				<Sparkles class="me-2 h-4 w-4" />
-				{m.early_keen_eagle_trial()}
-			</Button>
-		</div>
+	<Section wide title={m.business_setup_title()} lead={m.business_setup_lead()}>
+		<SetupDemo />
 	</Section>
 
-	<Section wide title={m.business_security_title()} lead={m.business_security_lead()}>
+	<Section
+		wide
+		variant="card"
+		title={m.business_security_title()}
+		lead={m.business_security_lead()}
+	>
 		<IntersectionObserver top={-50} once={true}>
 			{#snippet children(intersecting)}
 				<div class="grid grid-rows-4 gap-4 sm:grid-cols-2 sm:grid-rows-2">
@@ -94,9 +92,9 @@
 		</IntersectionObserver>
 	</Section>
 
-	<UseCasesSection />
+	<UseCasesSection variant="default" />
 
-	<FaqSection />
+	<FaqSection variant="card" />
 
 	<Section
 		wide
@@ -105,18 +103,13 @@
 		title={m.same_tidy_macaw_sail()}
 		lead={m.least_gross_midge_thrive()}
 	>
-		<div class="flex flex-wrap gap-2">
-			<Button
-				size="lg"
-				href={pricingHref}
-				class="bg-background text-foreground hover:bg-background/90"
-			>
-				<Sparkles class="me-2 h-4 w-4" />
-				{m.early_keen_eagle_trial()}
-			</Button>
-			<Button size="lg" variant="outline" href={localizeHref('/contact')}>
-				{m.acidic_extra_vulture_enchant()}
-			</Button>
-		</div>
+		<Button
+			size="lg"
+			href={localizeHref('/contact')}
+			class="bg-background text-foreground hover:bg-background/90"
+		>
+			<MessageCircle class="me-2 h-4 w-4" />
+			{m.acidic_extra_vulture_enchant()}
+		</Button>
 	</Section>
 </PageWrapper>

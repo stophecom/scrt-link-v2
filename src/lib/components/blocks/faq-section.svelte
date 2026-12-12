@@ -23,7 +23,9 @@
 
 <section {...rest} class={cn(sectionVariants({ variant }), rest.class)}>
 	<Container variant="wide" class="grid gap-4 md:grid-cols-[160px_1fr]">
-		<h2 class="font-display mt-3 mb-4 text-3xl font-bold sm:text-4xl">
+		<h2
+			class="font-display mt-3 mb-4 text-3xl leading-tight font-bold tracking-tight text-balance sm:text-4xl"
+		>
 			<abbr title={m.stock_keen_marten_commend()}>{m.few_awful_chipmunk_trust()}</abbr>
 		</h2>
 		<div class="flex flex-col gap-4">

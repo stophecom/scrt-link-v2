@@ -100,6 +100,7 @@
 	"business_setup_step_publish_title": "Dostosuj i opublikuj",
 	"business_setup_step_publish_description": "Wgraj logo, ustaw kolory, dopasuj teksty — i opublikuj. Twój markowy serwis ruszy w Twojej domenie.",
 	"business_setup_step_publish_duration": "8 min",
+	"business_setup_demo_alt": "Animowane demo na ekranie komputera: zostaje utworzone konto i organizacja, dodana i zweryfikowana rekordem DNS własna domena, następnie w edytorze strony ustawiane są logo, kolor główny, tryb ciemny i tytuł, a strona zostaje opublikowana we własnej domenie.",
 	"business_faq_domain_heading": "Jak podłączyć własną domenę?",
 	"business_faq_domain_body": "W ustawieniach white-label podajesz domenę, której chcesz używać — zwykle subdomenę taką jak `share.yourcompany.com`. Następnie pokazujemy dokładne rekordy DNS do dodania u Twojego dostawcy DNS: rekord `CNAME` dla subdomeny lub rekordy `A` dla domeny głównej. Gdy tylko rekordy się rozpropagują — często w kilka minut — weryfikujemy domenę i automatycznie wystawiamy certyfikat SSL. Po Twojej stronie nie ma nic do instalowania ani hostowania.",
 	"social_follow_heading": "Obserwuj nas",
