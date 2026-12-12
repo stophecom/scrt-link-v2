@@ -169,16 +169,18 @@
 			<form method="POST" use:encEnhance action="?/setPassword">
 				{#if !isRecoveryFlow}
 					<Form.Field form={encryptionForm} name="currentPassword" class="py-4">
-						<Form.Control let:attrs>
-							<Form.Label>{m.yummy_fair_gazelle_link()} {m.neat_proud_crow_label()}</Form.Label>
-							<Input
-								type="password"
-								placeholder={m.yummy_fair_gazelle_link()}
-								bind:value={$encFormData.currentPassword}
-								{...$encConstraints.currentPassword}
-								{...attrs}
-								autocomplete="current-password"
-							/>
+						<Form.Control>
+							{#snippet children({ props })}
+								<Form.Label>{m.yummy_fair_gazelle_link()} {m.neat_proud_crow_label()}</Form.Label>
+								<Input
+									type="password"
+									placeholder={m.yummy_fair_gazelle_link()}
+									bind:value={$encFormData.currentPassword}
+									{...$encConstraints.currentPassword}
+									{...props}
+									autocomplete="current-password"
+								/>
+							{/snippet}
 						</Form.Control>
 						<Form.FieldErrors />
 					</Form.Field>

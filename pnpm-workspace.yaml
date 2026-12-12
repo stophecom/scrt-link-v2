@@ -29,3 +29,10 @@ overrides:
   js-cookie: ^3.0.7
   kysely: ^0.28.17
   esbuild: ^0.28.1
+
+# sveltekit-rate-limiter 0.8 imports nanoid without declaring it; it only resolved
+# while another package (formsnap 1) happened to install it.
+packageExtensions:
+  sveltekit-rate-limiter:
+    dependencies:
+      nanoid: ^5.1.6

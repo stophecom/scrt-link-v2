@@ -3,16 +3,15 @@
 
 	import { cn } from '#lib/client/utils.js';
 
-	type $$Props = FormPrimitive.LegendProps;
-
-	let className: $$Props['class'] = undefined;
-	export { className as class };
+	let {
+		ref = $bindable(null),
+		class: className,
+		...restProps
+	}: FormPrimitive.LegendProps = $props();
 </script>
 
 <FormPrimitive.Legend
-	{...$$restProps}
-	class={cn('data-fs-error:text-destructive pt-2 text-sm  font-medium', className)}
-	let:legendAttrs
->
-	<slot {legendAttrs} />
-</FormPrimitive.Legend>
+	bind:ref
+	{...restProps}
+	class={cn('data-fs-error:text-destructive pt-2 text-sm font-medium', className)}
+/>

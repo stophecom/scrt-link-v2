@@ -284,15 +284,17 @@
 								>
 									<div class="flex items-start gap-2">
 										<Form.Field form={memberForm} name="email" class="flex-1 py-0">
-											<Form.Control let:attrs>
-												<Form.Label class="sr-only">{m.clear_lost_goose_beam()}</Form.Label>
-												<Input
-													{...attrs}
-													bind:value={$memberData.email}
-													{...stripPattern($memberConstraints.email)}
-													type="email"
-													placeholder="teammate@example.com"
-												/>
+											<Form.Control>
+												{#snippet children({ props })}
+													<Form.Label class="sr-only">{m.clear_lost_goose_beam()}</Form.Label>
+													<Input
+														{...props}
+														bind:value={$memberData.email}
+														{...stripPattern($memberConstraints.email)}
+														type="email"
+														placeholder="teammate@example.com"
+													/>
+												{/snippet}
 											</Form.Control>
 											<Form.FieldErrors />
 										</Form.Field>

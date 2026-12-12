@@ -3,25 +3,29 @@
 
 	import { cn } from '#lib/client/utils.js';
 
-	type $$Props = FormPrimitive.FieldErrorsProps & {
+	let {
+		ref = $bindable(null),
+		class: className,
+		errorClasses,
+		children: childrenProp,
+		...restProps
+	}: Omit<FormPrimitive.FieldErrorsProps, 'child'> & {
 		errorClasses?: string | undefined | null;
-	};
-
-	let className: $$Props['class'] = undefined;
-	export { className as class };
-	export let errorClasses: $$Props['class'] = undefined;
+	} = $props();
 </script>
 
 <FormPrimitive.FieldErrors
+	bind:ref
 	class={cn('text-destructive text-sm font-medium', className)}
-	{...$$restProps}
-	let:errors
-	let:fieldErrorsAttrs
-	let:errorAttrs
+	{...restProps}
 >
-	<slot {errors} {fieldErrorsAttrs} {errorAttrs}>
-		{#each errors as error, i (i)}
-			<div {...errorAttrs} class={cn(errorClasses)}>{error}</div>
-		{/each}
-	</slot>
+	{#snippet children({ errors, errorProps })}
+		{#if childrenProp}
+			{@render childrenProp({ errors, errorProps })}
+		{:else}
+			{#each errors as error, i (i)}
+				<div {...errorProps} class={cn(errorClasses)}>{error}</div>
+			{/each}
+		{/if}
+	{/snippet}
 </FormPrimitive.FieldErrors>

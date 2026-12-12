@@ -20,11 +20,13 @@
 	}: Props & HTMLInputAttributes = $props();
 </script>
 
-<Form.Control let:attrs>
-	<Form.Label class={isHiddenLabel ? 'sr-only' : ''}>{label}</Form.Label>
-	<Input {...attrs} type="number" bind:value {...rest} />
-	{#if description}
-		<Form.Description><Markdown markdown={description} /></Form.Description>
-	{/if}
+<Form.Control>
+	{#snippet children({ props })}
+		<Form.Label class={isHiddenLabel ? 'sr-only' : ''}>{label}</Form.Label>
+		<Input {...props} type="number" bind:value {...rest} />
+		{#if description}
+			<Form.Description><Markdown markdown={description} /></Form.Description>
+		{/if}
+	{/snippet}
 </Form.Control>
 <Form.FieldErrors />
