@@ -130,8 +130,10 @@
 									variant="outline"
 									size="sm"
 									onclick={() => queryClient.fetchQuery({ queryKey: ['domain-verification'] })}
-									><RefreshCcw class="me-2 h-4 w-4" /> {m.ago_equal_nuthatch_expand()}</Button
 								>
+									<RefreshCcw class="me-2 h-4 w-4" />
+									{m.ago_equal_nuthatch_expand()}
+								</Button>
 							{/if}
 						</div>
 					</div>
@@ -140,17 +142,19 @@
 		{/if}
 
 		<div class="pt-4">
-			<Form.Button variant="outline" delayed={$delayed}
-				><Save class="me-2 h-4 w-4" /> {m.caring_light_tiger_taste()}</Form.Button
-			>
+			<Form.Button variant="outline" delayed={$delayed}>
+				<Save class="me-2 h-4 w-4" />
+				{m.caring_light_tiger_taste()}
+			</Form.Button>
 		</div>
 
 		{#if queryResult.data?.verified}
 			<Separator class="my-4" />
 			<div class="flex items-center">
-				<Button variant="ghost" href={`https://${$formData.customDomain}`}
-					>{$formData.customDomain} <SquareArrowUpRight class="ms-2 h-5 w-5" /></Button
-				>
+				<Button variant="ghost" href={`https://${$formData.customDomain}`}>
+					{$formData.customDomain}
+					<SquareArrowUpRight class="ms-2 h-5 w-5" />
+				</Button>
 			</div>
 		{/if}
 	</form>

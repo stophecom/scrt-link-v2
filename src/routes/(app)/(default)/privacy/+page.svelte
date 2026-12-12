@@ -155,7 +155,8 @@
 									target="_blank"
 									rel="noopener noreferrer"
 									class="group hover:text-primary inline-flex items-center"
-									><span class="underline">{p.name}</span><SquareArrowOutUpRight
+								>
+									<span class="underline">{p.name}</span><SquareArrowOutUpRight
 										class="text-muted-foreground ms-2 h-4 w-4"
 									/>
 								</a>

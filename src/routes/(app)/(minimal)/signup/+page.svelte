@@ -27,9 +27,9 @@
 		<Separator decorative />
 	</div>
 
-	<Button class="w-full" size="lg" variant="outline" href="/login/google"
-		><Google class="mr-3" />{m.gross_tiny_raven_read()}</Button
-	>
+	<Button class="w-full" size="lg" variant="outline" href="/login/google">
+		<Google class="mr-3" />{m.gross_tiny_raven_read()}
+	</Button>
 
 	<div class="py-5">
 		<Separator />

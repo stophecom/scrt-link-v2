@@ -75,12 +75,14 @@
 	{#if canChangeEmail}
 		<div class="flex items-center py-1">
 			{@render renderLabel(m.mild_noble_orangutan_compose())}
-			<span class="inline-flex items-center p-1"
-				>{user?.email} <BadgeCheck class="text-muted-foreground ms-2 h-4 w-4" /></span
-			>
+			<span class="inline-flex items-center p-1">
+				{user?.email}
+				<BadgeCheck class="text-muted-foreground ms-2 h-4 w-4" />
+			</span>
 			<Dialog.Root bind:open={emailOpen}>
-				(<Dialog.Trigger class="inline-block underline">{m.aloof_such_mare_dance()}</Dialog.Trigger
-				>)
+				(<Dialog.Trigger class="inline-block underline">
+					{m.aloof_such_mare_dance()}
+				</Dialog.Trigger>)
 				<Dialog.Content class="sm:max-w-[425px]">
 					<Dialog.Header>
 						<Dialog.Title>{m.change_email_dialog_title()}</Dialog.Title>
@@ -105,9 +107,10 @@
 			<Tooltip.Trigger>
 				<div class="flex py-1">
 					{@render renderLabel(m.mild_noble_orangutan_compose())}
-					<span class="inline-flex cursor-not-allowed items-center p-1"
-						>{user?.email} <BadgeCheck class="text-muted-foreground ms-2 h-4 w-4" /></span
-					>
+					<span class="inline-flex cursor-not-allowed items-center p-1">
+						{user?.email}
+						<BadgeCheck class="text-muted-foreground ms-2 h-4 w-4" />
+					</span>
 				</div>
 			</Tooltip.Trigger>
 			<Tooltip.Content>
@@ -118,12 +121,12 @@
 
 	<Separator class="my-6" />
 	<div class="flex flex-wrap">
-		<Button class="mr-2 mb-2" variant="outline" href={localizeHref('/set-password')}
-			>{m.jumpy_factual_mole_hunt()}</Button
-		>
+		<Button class="mr-2 mb-2" variant="outline" href={localizeHref('/set-password')}>
+			{m.jumpy_factual_mole_hunt()}
+		</Button>
 
-		<Button variant="ghost" href={localizeHref('/delete-account')} class="text-destructive"
-			>{m.home_sharp_jackdaw_endure()}</Button
-		>
+		<Button variant="ghost" href={localizeHref('/delete-account')} class="text-destructive">
+			{m.home_sharp_jackdaw_endure()}
+		</Button>
 	</div>
 </Card>

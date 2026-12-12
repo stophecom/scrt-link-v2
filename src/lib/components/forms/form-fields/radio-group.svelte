@@ -29,8 +29,10 @@
 						class={cn(
 							'ml-0 cursor-pointer pl-2 font-normal',
 							option.disabled ? 'text-muted-foreground' : undefined
-						)}>{option.label}</Form.Label
+						)}
 					>
+						{option.label}
+					</Form.Label>
 				{/snippet}
 			</Form.Control>
 		</div>

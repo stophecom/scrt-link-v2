@@ -55,9 +55,13 @@
 				{/each}
 				<span class="text-nowrap">
 					<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-					<a class="hover:text-foreground py-2 pe-0 underline" target="_blank" href={uptimerobotUrl}
-						>{m.real_proud_dolphin_attend()}</a
+					<a
+						class="hover:text-foreground py-2 pe-0 underline"
+						target="_blank"
+						href={uptimerobotUrl}
 					>
+						{m.real_proud_dolphin_attend()}
+					</a>
 					<span class="text-success ps-1 text-[0.7rem]">●</span>
 				</span>
 			</div>

@@ -106,8 +106,9 @@
 				<li>{m.dpa_howto_step_2()}</li>
 				<li>{m.dpa_howto_step_3()}</li>
 				<li>
-					{howtoStep4Parts[0]}<a class="underline" href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a
-					>{howtoStep4Parts[1] ?? ''}
+					{howtoStep4Parts[0]}<a class="underline" href="mailto:{CONTACT_EMAIL}">
+						{CONTACT_EMAIL}
+					</a>{howtoStep4Parts[1] ?? ''}
 				</li>
 				<li>{m.dpa_howto_step_5()}</li>
 			</ol>
