@@ -23,7 +23,7 @@ import {
 } from '$lib/server/db/schema';
 
 // Needs up to 300 s (the nightly CRM sync imports every user). That limit is set for
-// the whole app in svelte.config.js: don't add a route-level `export const config`.
+// the whole app in vite.config.ts: don't add a route-level `export const config`.
 
 const BucketName = PUBLIC_S3_BUCKET;
 const client = s3Client;
