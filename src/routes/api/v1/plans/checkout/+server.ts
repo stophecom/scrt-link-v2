@@ -232,7 +232,8 @@ export const POST = async ({ locals, request }: RequestEvent) => {
  * ends up with exactly one plan item (quantity 1) and, if asked for, one SLA
  * item on the same interval; any other item (e.g. a per-seat base fee) is
  * removed. Without `priceId` (orgs only) the plan item is kept as it is and
- * only the SLA is added or removed. Changes are prorated.
+ * only the SLA is added or removed. Changes are prorated; a change of interval
+ * is invoiced right away.
  */
 export const PUT = async ({ locals, request }: RequestEvent) => {
 	if (!locals.user) {
@@ -317,9 +318,16 @@ export const PUT = async ({ locals, request }: RequestEvent) => {
 		itemUpdates.push({ id: slaItem.id, deleted: true });
 	}
 
+	// A change of interval starts a new billing period now. Classic billing mode
+	// invoices it at once, but flexible mode (the default for subscriptions created
+	// since API version 2025-09-30.clover) would leave the proration pending until
+	// the next renewal, a year away on a yearly plan. Invoice it now in both modes.
+	// On the same interval, the difference is billed at the next renewal.
+	const changesInterval = !!planItem && planItem.price.recurring?.interval !== interval;
+
 	await stripeInstance.subscriptions.update(subscriptionId, {
 		cancel_at_period_end: false,
-		proration_behavior: 'create_prorations',
+		proration_behavior: changesInterval ? 'always_invoice' : 'create_prorations',
 		items: itemUpdates
 	});
 

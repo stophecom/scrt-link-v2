@@ -177,6 +177,6 @@ Follow `packages/core/src/key-management.ts` and `rsa.ts`:
 
 ## Environment
 
-Key env vars (declared in `src/env.ts`, imported from `$app/env/private|public`, all documented in `.env.example`): `POSTGRES_URL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `BREVO_API`, `BREVO_MQL_LIST_ID`, `BREVO_NEWSLETTER_LIST_ID`, `PUBLIC_STRIPE_PUBLISHABLE_KEY`, `STRIPE_SECRET_KEY`, `PUBLIC_S3_ENDPOINT`, `S3_ACCESS_KEY`
+Key env vars (declared in `src/env.ts`, imported from `$app/env/private|public`, all documented in `.env.example`): `POSTGRES_URL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `BREVO_API`, `BREVO_MQL_LIST_ID`, `BREVO_NEWSLETTER_LIST_ID`, `STRIPE_SECRET_KEY`, `PUBLIC_S3_ENDPOINT`, `S3_ACCESS_KEY`
 
 Adapters: Vercel (default) or Node (`ADAPTER=node` for Docker)

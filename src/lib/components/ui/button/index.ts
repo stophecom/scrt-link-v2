@@ -12,7 +12,7 @@ const buttonVariants = tv({
 			outline: 'hover:bg-current/10 border border-current/30',
 			secondary: 'bg-secondary text-secondary-foreground hover:bg-secondary/80',
 			ghost: 'hover:bg-current/10',
-			link: 'text-current underline-offset-4 underline !px-0 !h-auto ',
+			link: 'text-current underline-offset-4 underline px-0! h-auto!',
 			rainbow: 'rainbow-button rounded-full'
 		},
 		size: {

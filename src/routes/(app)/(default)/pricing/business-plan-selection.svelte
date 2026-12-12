@@ -1,11 +1,11 @@
 <script lang="ts">
 	import Check from '@lucide/svelte/icons/check-circle';
-	import { Stripe } from 'stripe';
+	import type { Stripe } from 'stripe';
 	import { toast } from 'svelte-sonner';
 
 	import { api } from '#lib/api.ts';
 	import { TRIAL_PERIOD_DAYS } from '#lib/client/constants.ts';
-	import getStripe from '#lib/client/stripe.ts';
+	import { redirectToCheckout } from '#lib/client/stripe.ts';
 	import Button from '#lib/components/ui/button/button.svelte';
 	import CheckboxUi from '#lib/components/ui/checkbox/checkbox.svelte';
 	import { SupportedCurrency, TierOptions } from '#lib/data/enums.ts';
@@ -83,9 +83,7 @@
 					{ method: 'POST' },
 					{ priceId, currency, orgId, sla }
 				);
-				const stripe = await getStripe();
-				const { error } = await stripe!.redirectToCheckout({ sessionId: response.id });
-				if (error) throw new Error(error.message as string);
+				redirectToCheckout(response);
 			}
 		} catch (e) {
 			console.error(e);

@@ -92,6 +92,7 @@ const statusOf = (response: unknown) => (isHttpError(response) ? response.status
 
 const sessionParams = () => stripe.checkout.sessions.create.mock.calls[0]?.[0];
 const updatedItems = () => stripe.subscriptions.update.mock.calls[0]?.[1].items;
+const prorationBehavior = () => stripe.subscriptions.update.mock.calls[0]?.[1].proration_behavior;
 
 /** An org with `members` members (the first is the owner) and optional Stripe customer. */
 const orgWith = async (members = 1, stripeCustomerId?: string) => {
@@ -230,6 +231,40 @@ describe('PUT /api/v1/plans/checkout (change plan)', () => {
 			{ id: 'si_seat', price: 'price_tss', quantity: 1 },
 			{ id: 'si_base', deleted: true }
 		]);
+	});
+
+	test('a plan change on the same interval bills the difference at the next renewal', async () => {
+		const { owner, org } = await orgWith(1, 'cus_victim');
+
+		await changePlan(owner, {
+			orgId: org.id,
+			subscriptionId: VICTIM_SUBSCRIPTION.id,
+			priceId: 'price_tss'
+		});
+
+		expect(prorationBehavior()).toBe('create_prorations');
+	});
+
+	// Flexible billing mode (the default for subscriptions created since API version
+	// 2025-09-30.clover) starts the new period at once but leaves the proration
+	// pending until the next renewal: on a yearly plan, a year of unpaid service.
+	test.each([
+		['monthly to yearly', 'price_ss', 'price_tss_y'],
+		['yearly to monthly', 'price_ss_y', 'price_tss']
+	])('a plan change from %s is invoiced right away', async (_, fromPrice, toPrice) => {
+		const { owner, org } = await orgWith(1, 'cus_victim');
+		stripe.subscriptions.retrieve.mockResolvedValue({
+			...VICTIM_SUBSCRIPTION,
+			items: { data: [item('si_plan', fromPrice, PRODUCTS.ss)] }
+		});
+
+		await changePlan(owner, {
+			orgId: org.id,
+			subscriptionId: VICTIM_SUBSCRIPTION.id,
+			priceId: toPrice
+		});
+
+		expect(prorationBehavior()).toBe('always_invoice');
 	});
 
 	test('the SLA comes with the interval of the new plan', async () => {
