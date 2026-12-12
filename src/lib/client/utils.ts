@@ -149,7 +149,7 @@ function punycodeDecodeLabel(input: string): string {
 		output.push(input.charCodeAt(j));
 	}
 
-	for (let index = basic > 0 ? basic + 1 : 0; index < input.length; ) {
+	for (let index = basic > 0 ? basic + 1 : 0; index < input.length;) {
 		const oldi = i;
 		for (let w = 1, k = base; ; k += base) {
 			const digit = decodeDigit(input.charCodeAt(index++));
