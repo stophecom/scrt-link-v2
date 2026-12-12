@@ -220,9 +220,7 @@
 			title,
 			published: t >= 19.0,
 			focus: (t >= 12.9 && t < 14.3 ? 'domain' : t >= 17.6 && t < 18.6 ? 'title' : null) as
-				| 'domain'
-				| 'title'
-				| null
+				'domain' | 'title' | null
 		};
 	});
 
