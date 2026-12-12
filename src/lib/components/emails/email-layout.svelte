@@ -37,9 +37,9 @@
 		<p style={styles.footer}>
 			©{new Date().getFullYear()}
 			{appName} -
-			<a style={styles.footerLink} href="{getBaseUrl()}/privacy-policy"
-				>{m.crazy_jumpy_mouse_hush()}</a
-			>
+			<a style={styles.footerLink} href="{getBaseUrl()}/privacy-policy">
+				{m.crazy_jumpy_mouse_hush()}
+			</a>
 		</p>
 	{/if}
 </div>

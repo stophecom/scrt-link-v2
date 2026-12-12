@@ -265,9 +265,9 @@
 			</div>
 			<div class="min-w-0 text-sm">
 				<p class="text-muted-foreground mb-1">{m.mfa_setup_manual_key()}</p>
-				<code class="block font-mono break-all select-all" data-testid="mfa-secret"
-					>{setup.secret}</code
-				>
+				<code class="block font-mono break-all select-all" data-testid="mfa-secret">
+					{setup.secret}
+				</code>
 			</div>
 		</div>
 		<form method="POST" action="?/confirmMfaSetup" use:enhance={submit(showBackupCodes)}>

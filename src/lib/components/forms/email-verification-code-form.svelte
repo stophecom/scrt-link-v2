@@ -67,18 +67,18 @@
 		<input name="email" type="hidden" bind:value={$formData.email} />
 
 		<div class="py-4">
-			<Form.Button delayed={$verificationFormDelayed} class="w-full" size="lg"
-				>{m.flat_moving_finch_assure()}</Form.Button
-			>
+			<Form.Button delayed={$verificationFormDelayed} class="w-full" size="lg">
+				{m.flat_moving_finch_assure()}
+			</Form.Button>
 		</div>
 	</form>
 
 	<form method="POST" action="?/resend" use:enhanceResendForm>
 		<input type="hidden" name="email" value={$formData.email} />
 		<div class="py-4">
-			<Button type="submit" delayed={$resendFormDelayed} variant="outline"
-				>{m.shy_dizzy_jay_embrace()}</Button
-			>
+			<Button type="submit" delayed={$resendFormDelayed} variant="outline">
+				{m.shy_dizzy_jay_embrace()}
+			</Button>
 		</div>
 	</form>
 </FormWrapper>

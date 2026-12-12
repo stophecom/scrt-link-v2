@@ -59,9 +59,10 @@
 			/>
 		{/if}
 		<div class="flex justify-center">
-			<Button size="sm" variant="outline" href="#compare-plans"
-				><ListCheck class="me-2 h-4 w-4" /> {m.calm_thin_moth_view()}</Button
-			>
+			<Button size="sm" variant="outline" href="#compare-plans">
+				<ListCheck class="me-2 h-4 w-4" />
+				{m.calm_thin_moth_view()}
+			</Button>
 		</div>
 	</Container>
 
@@ -84,9 +85,9 @@
 		</IntersectionObserver>
 	</Section>
 
-	<Section id="compare-plans" wide title={m.calm_thin_moth_view()}
-		><ComparisonTable {showBusiness} /></Section
-	>
+	<Section id="compare-plans" wide title={m.calm_thin_moth_view()}>
+		<ComparisonTable {showBusiness} />
+	</Section>
 
 	<Section wide variant="card">
 		<Quote

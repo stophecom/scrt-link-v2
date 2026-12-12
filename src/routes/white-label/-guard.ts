@@ -11,7 +11,7 @@ import { isUserAllowedOnWhiteLabelSite } from '#lib/server/whiteLabelSite.ts';
 // rather than in a `load`: a POST executes the action before load functions run
 // (and `use:enhance` requests never run them), so a check that only lives in a
 // load function does not protect the action behind it.
-export const guard: Guard = async (event) => {
+export const guard: Guard<'/white-label'> = async (event) => {
 	const { params, locals, url } = event;
 	const hostNameFromParams = params.domain;
 

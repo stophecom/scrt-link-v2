@@ -30,9 +30,9 @@
 </script>
 
 <div class="relative inline-flex {rest?.class}">
-	<Button data-testid="copy-link" {...rest} onclick={copy}
-		><Copy class="mr-2 h-4 w-4" />{m.knotty_fuzzy_scallop_fall()}</Button
-	>
+	<Button data-testid="copy-link" {...rest} onclick={copy}>
+		<Copy class="mr-2 h-4 w-4" />{m.knotty_fuzzy_scallop_fall()}
+	</Button>
 	<div
 		role="tooltip"
 		class="{visible

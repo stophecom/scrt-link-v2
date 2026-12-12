@@ -49,8 +49,9 @@
 		{organization.name}
 		{#if isOwner}
 			<Dialog.Root bind:open={openDialogEdit}>
-				(<Dialog.Trigger class="inline-block underline">{m.aloof_such_mare_dance()}</Dialog.Trigger
-				>)
+				(<Dialog.Trigger class="inline-block underline">
+					{m.aloof_such_mare_dance()}
+				</Dialog.Trigger>)
 				<Dialog.Content class="sm:max-w-[425px]">
 					<Dialog.Header>
 						<Dialog.Title>{m.patchy_polite_wombat_bump()}</Dialog.Title>
@@ -76,9 +77,9 @@
 
 	<div class="flex py-1">
 		{@render renderLabel(m.flat_warm_org_plan_label() + ':')}
-		<span class="inline-block p-1"
-			>{organization.subscriptionTier ?? m.vivid_super_husky_mend()}</span
-		>
+		<span class="inline-block p-1">
+			{organization.subscriptionTier ?? m.vivid_super_husky_mend()}
+		</span>
 	</div>
 
 	{#if isOwner}

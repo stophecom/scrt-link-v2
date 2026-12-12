@@ -497,10 +497,9 @@
 							aria-current={chapter.active ? 'step' : undefined}
 							onclick={() => seek(chapter.start)}
 						>
-							<span class="bar bg-border"
-								><span class="fill bg-primary" style="transform:scaleX({chapter.progress})"
-								></span></span
-							>
+							<span class="bar bg-border">
+								<span class="fill bg-primary" style="transform:scaleX({chapter.progress})"></span>
+							</span>
 							<span class="label">{chapterLabels[chapter.id]()}</span>
 						</button>
 					</li>
