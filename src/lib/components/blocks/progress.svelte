@@ -15,7 +15,7 @@
 				lg: 'h-1.5'
 			},
 			color: {
-				theme: 'bg-gradient-to-bl from-[var(--color-primary)] to-[var(--color-primary)]'
+				theme: 'bg-linear-to-bl from-[var(--color-primary)] to-[var(--color-primary)]'
 			}
 		},
 		defaultVariants: {
