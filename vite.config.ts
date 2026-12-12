@@ -111,8 +111,10 @@ export default defineConfig({
 		tailwindcss()
 	],
 	test: {
-		// Every project extends this config, so the SvelteKit plugin resolves
-		// `$app/*`, `$env/*`, `#lib` and `.svelte.ts` runes in tests too.
+		// The unit and integration projects extend this config, so the SvelteKit
+		// plugin resolves `$app/*`, `$env/*`, `#lib` and `.svelte.ts` runes in
+		// tests too. The browser project opts out (see below).
+		// Vitest 5 clears mock call history before every test (`clearMocks`).
 		// Vitest runs in mode `test`, which loads `.env.test` over `.env`.
 		projects: [
 			{
@@ -132,7 +134,9 @@ export default defineConfig({
 				// Browser specs exercise framework-free crypto, so they skip the
 				// SvelteKit plugin (its SSR dev server slows startup and logs
 				// teardown errors in browser mode). `#lib` still resolves through
-				// the `imports` field in package.json.
+				// the `imports` field in package.json. Vitest 5 makes inline projects
+				// extend the root config by default, so opt out explicitly.
+				extends: false,
 				test: {
 					name: 'browser',
 					include: ['src/**/*.browser.spec.ts', 'packages/*/src/**/*.browser.spec.ts'],
