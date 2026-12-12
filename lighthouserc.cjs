@@ -1,0 +1,93 @@
+// Lighthouse CI configuration (@lhci/cli), run by .github/workflows/lighthouse.yml
+// against each Vercel preview deployment. Runs in Node (CommonJS: lhci loads
+// its rc file with require()).
+//
+// LHCI_BASE_URL: the deployment to audit (default: a local `pnpm preview`).
+// VERCEL_AUTOMATION_BYPASS_SECRET: sent as `x-vercel-protection-bypass`, since
+// preview deployments sit behind Vercel login without it. Lighthouse copies
+// extraHeaders into every report, so the workflow redacts it before uploading.
+
+const baseUrl = (process.env.LHCI_BASE_URL || 'http://localhost:4173').replace(/\/$/, '');
+const bypassSecret = process.env.VERCEL_AUTOMATION_BYPASS_SECRET;
+
+const KB = 1024;
+
+// The public pages, each with its bundle-size budget: transferred (compressed)
+// JavaScript, about 12% over what the page loaded when this was set up. A
+// deliberate increase means raising the number here, in the same PR.
+const pages = {
+	'/': 770 * KB, // 681 KB
+	'/text': 710 * KB, // 631 KB
+	'/file': 710 * KB, // 631 KB
+	'/request': 650 * KB, // 580 KB
+	'/pricing': 920 * KB, // 820 KB, Stripe.js included
+	'/business': 480 * KB, // 425 KB
+	'/security': 470 * KB, // 415 KB
+	'/faq': 490 * KB, // 435 KB
+	'/login': 440 * KB, // 388 KB
+	'/signup': 440 * KB // 389 KB
+};
+
+// Category floors sit just under the lowest page's score when this was set up,
+// so a regression fails the check but run-to-run noise doesn't. Raise them as
+// pages improve; don't lower one to get a PR through without knowing why the
+// score dropped.
+const floors = {
+	accessibility: 0.85, // lowest: 0.86 (/text, /file, /request)
+	'best-practices': 0.9, // lowest: 0.93 (/text, /file); /pricing overridden below
+	seo: 0.9 // 1.0 everywhere (is-crawlable skipped, see below)
+};
+
+// A path's URL, with or without a trailing slash or query string.
+const urlPattern = (path) =>
+	`^https?://[^/]+${path === '/' ? '' : path.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}/?(\\?.*)?$`;
+
+const assertionsFor = (path) => ({
+	// Preview-deployment timings are noisy: performance only ever warns.
+	'categories:performance': ['warn', { minScore: 0.7 }],
+	'categories:accessibility': ['error', { minScore: floors.accessibility }],
+	'categories:best-practices': [
+		'error',
+		// Stripe.js sets third-party cookies and logs browser issues: 0.79.
+		{ minScore: path === '/pricing' ? 0.75 : floors['best-practices'] }
+	],
+	'categories:seo': ['error', { minScore: floors.seo }],
+	'resource-summary:script:size': ['error', { maxNumericValue: pages[path] }],
+	// Everything a page transfers (fonts, images, CSS, JS). Only a warning:
+	// images legitimately change with content. Heaviest page: 875 KB.
+	'total-byte-weight': ['warn', { maxNumericValue: 1000 * KB }]
+});
+
+module.exports = {
+	ci: {
+		collect: {
+			url: Object.keys(pages).map((path) => `${baseUrl}${path}`),
+			// One run per page: the hard checks (categories other than performance,
+			// bytes) are deterministic; only performance is noisy, and it only warns.
+			numberOfRuns: 1,
+			settings: {
+				...(bypassSecret ? { extraHeaders: { 'x-vercel-protection-bypass': bypassSecret } } : {}),
+				// Vercel injects its toolbar into preview deployments only. Blocked, a
+				// preview loads what production loads, so the budgets apply to both.
+				blockedUrlPatterns: ['*vercel.live*'],
+				// Every non-production deployment is `noindex` (meta tag and Vercel's
+				// X-Robots-Tag), and so are /login and /signup in production. Skipped, the
+				// audit drops out of the SEO score; every other SEO audit still counts.
+				skipAudits: ['is-crawlable'],
+				chromeFlags: '--no-sandbox --headless=new'
+			}
+		},
+		assert: {
+			assertMatrix: Object.keys(pages).map((path) => ({
+				matchingUrlPattern: urlPattern(path),
+				assertions: assertionsFor(path)
+			}))
+		},
+		upload: {
+			// Not temporary-public-storage: reports carry the bypass secret (see
+			// above), and the workflow redacts it from these files before upload.
+			target: 'filesystem',
+			outputDir: './lhci-reports'
+		}
+	}
+};
