@@ -101,7 +101,7 @@
 		"highlight.js": "^11.11.1",
 		"jwt-decode": "^4.0.0",
 		"plausible-tracker": "^0.3.9",
-		"postgres": "^3.4.5",
+		"postgres": "^4.3.0",
 		"pretty-bytes": "^6.1.1",
 		"rehype-highlight": "^7.0.2",
 		"remark-gfm": "^4.0.1",
