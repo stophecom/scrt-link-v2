@@ -39,9 +39,9 @@
 		/>
 		<Separator class="my-6" />
 		<section class="flex">
-			<Button variant="ghost" href={localizeHref('/blog')}
-				><ArrowLeft class="mr-2" />{m.royal_dull_baboon_advise()}</Button
-			>
+			<Button variant="ghost" href={localizeHref('/blog')}>
+				<ArrowLeft class="mr-2" />{m.royal_dull_baboon_advise()}
+			</Button>
 		</section>
 	</Container>
 </Page>

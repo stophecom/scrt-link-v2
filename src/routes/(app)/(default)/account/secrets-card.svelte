@@ -86,10 +86,10 @@
 
 <Card class="mb-6" title="My Secret Links">
 	<Table.Root>
-		<Table.Caption
-			><strong>{m.polite_weird_chicken_buy()}</strong>
-			{m.zesty_caring_jurgen_support()}</Table.Caption
-		>
+		<Table.Caption>
+			<strong>{m.polite_weird_chicken_buy()}</strong>
+			{m.zesty_caring_jurgen_support()}
+		</Table.Caption>
 		<Table.Header>
 			<Table.Row>
 				<Table.Head>{m.true_knotty_canary_work()}</Table.Head>
@@ -101,11 +101,11 @@
 		<Table.Body>
 			{#each filteredSecrets as secret, i (i)}
 				<Table.Row>
-					<Table.Cell class="font-medium"
-						><span class="inline-block p-1 font-mono">{secret.receiptId}</span></Table.Cell
-					>
-					<Table.Cell
-						>{#if secret.publicNote}{secret.publicNote}{:else}
+					<Table.Cell class="font-medium">
+						<span class="inline-block p-1 font-mono">{secret.receiptId}</span>
+					</Table.Cell>
+					<Table.Cell>
+						{#if secret.publicNote}{secret.publicNote}{:else}
 							<em>{m.true_careful_turtle_fold()}</em>
 						{/if}
 					</Table.Cell>
@@ -143,13 +143,15 @@
 				</Dialog.Description>
 			</Dialog.Header>
 			<Dialog.Footer>
-				<Dialog.Close class={buttonVariants({ variant: 'outline' })}
-					>{m.big_due_warthog_rest()}</Dialog.Close
-				>
+				<Dialog.Close class={buttonVariants({ variant: 'outline' })}>
+					{m.big_due_warthog_rest()}
+				</Dialog.Close>
 				<Button
 					onclick={() => deleteSecretByReceiptId(selectedSecretForDeletion?.receiptId ?? null)}
-					class="max-sm:mb-2">{m.simple_active_cowfish_spur()}</Button
+					class="max-sm:mb-2"
 				>
+					{m.simple_active_cowfish_spur()}
+				</Button>
 			</Dialog.Footer>
 		</Dialog.Content>
 	</Dialog.Root>
@@ -158,7 +160,9 @@
 	<div class="inline-flex items-center">
 		<Switch id="expired-switch" bind:checked={showExpired} /><label
 			for="expired-switch"
-			class="ms-2 cursor-pointer">{m.mild_brave_dolphin_dart()}</label
+			class="ms-2 cursor-pointer"
 		>
+			{m.mild_brave_dolphin_dart()}
+		</label>
 	</div>
 </Card>

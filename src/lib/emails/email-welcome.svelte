@@ -30,7 +30,8 @@
 		<a
 			style={styles.buttonOutline}
 			href={`${getBaseUrl()}/pricing?utm_source=email&utm_medium=welcome&utm_campaign=new_signup`}
-			>{m.antsy_moving_hare_bloom()}</a
 		>
+			{m.antsy_moving_hare_bloom()}
+		</a>
 	</p>
 </EmailLayout>

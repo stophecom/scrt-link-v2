@@ -333,9 +333,9 @@
 										</span>
 									{/if}
 								</div>
-								<code class="text-muted-foreground font-mono text-[11px] whitespace-nowrap"
-									>{event.action}</code
-								>
+								<code class="text-muted-foreground font-mono text-[11px] whitespace-nowrap">
+									{event.action}
+								</code>
 								{#if formatMetadata(event.metadata)}
 									<div class="text-muted-foreground text-xs">{formatMetadata(event.metadata)}</div>
 								{/if}

@@ -40,9 +40,9 @@
 				</h2>
 				<p class="mb-4 text-lg leading-normal text-pretty md:text-xl">{m.royal_odd_ox_read()}</p>
 				<p class="text-muted-foreground mb-6 text-pretty">{m.equal_elegant_herring_yell()}</p>
-				<Button variant="outline" href={localizeHref('/security')}
-					>{m.happy_plain_panther_fry()}<ArrowRight class="ms-2 h-4 w-4" /></Button
-				>
+				<Button variant="outline" href={localizeHref('/security')}>
+					{m.happy_plain_panther_fry()}<ArrowRight class="ms-2 h-4 w-4" />
+				</Button>
 			</div>
 			<EncryptionDemo />
 		</Container>
