@@ -26,7 +26,8 @@
 		<a
 			style={styles.buttonPrimary}
 			href={`${getBaseUrl()}?utm_source=email&utm_medium=subscription&utm_campaign=new_subscription`}
-			>{m.watery_caring_crab_trim()}</a
 		>
+			{m.watery_caring_crab_trim()}
+		</a>
 	</p>
 </EmailLayout>

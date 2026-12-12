@@ -88,9 +88,9 @@
 		<div>
 			<Avatar.Root class="me-2 h-8 w-8">
 				<Avatar.Image src={picture} alt={memberName} />
-				<Avatar.Fallback class="border-foreground bg-foreground text-background border uppercase"
-					>{Array.from(email)[0]}</Avatar.Fallback
-				>
+				<Avatar.Fallback class="border-foreground bg-foreground text-background border uppercase">
+					{Array.from(email)[0]}
+				</Avatar.Fallback>
 			</Avatar.Root>
 		</div>
 		<div>
@@ -102,8 +102,9 @@
 				{#if isBillingContact}
 					<span
 						class="bg-muted text-muted-foreground rounded-full px-1.5 py-px text-[10px] leading-none font-medium"
-						>{m.misty_teal_hawk_glow()}</span
 					>
+						{m.misty_teal_hawk_glow()}
+					</span>
 				{/if}
 			</div>
 			<div class="text-xs">{email}</div>
@@ -153,8 +154,8 @@
 				{/each}
 			</Table.Body>
 			{#if (organization.role === MembershipRole.OWNER || organization.role === MembershipRole.ADMIN) && orgSubscription && ['active', 'trialing'].includes(orgSubscription.status) && memberLimit}
-				<Table.Caption class="mt-6 px-4 text-balance"
-					>{m.org_members_caption({ count: seatsInUse, limit: memberLimit })}
+				<Table.Caption class="mt-6 px-4 text-balance">
+					{m.org_members_caption({ count: seatsInUse, limit: memberLimit })}
 				</Table.Caption>
 			{/if}
 		</Table.Root>
@@ -162,9 +163,9 @@
 		{#if organization.role === MembershipRole.OWNER || organization.role === MembershipRole.ADMIN}
 			<Separator class="my-6" />
 			<Dialog.Root bind:open={openDialogInvite}>
-				<Dialog.Trigger class={buttonVariants({ variant: 'default' })}
-					>{m.spare_lazy_jackal_slide()}</Dialog.Trigger
-				>
+				<Dialog.Trigger class={buttonVariants({ variant: 'default' })}>
+					{m.spare_lazy_jackal_slide()}
+				</Dialog.Trigger>
 				<Dialog.Content class="sm:max-w-[425px]">
 					<Dialog.Header>
 						<Dialog.Title>{m.mealy_few_mantis_absorb()}</Dialog.Title>

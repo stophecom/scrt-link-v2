@@ -73,8 +73,9 @@
 			</p>
 		</Card>
 	{:else if error}
-		<Alert data-testid="alert-error" class="my-6" title="Error" variant="destructive">{error}</Alert
-		>
+		<Alert data-testid="alert-error" class="my-6" title="Error" variant="destructive">
+			{error}
+		</Alert>
 	{:else}
 		<RevealSecretForm
 			{form}

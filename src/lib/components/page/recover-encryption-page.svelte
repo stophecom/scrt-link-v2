@@ -163,9 +163,9 @@
 					</Form.Field>
 
 					<div class="py-2">
-						<Form.Button variant="destructive" delayed={$resetDelayed} class="w-full" size="lg"
-							>{m.glad_fresh_wombat_reset()}</Form.Button
-						>
+						<Form.Button variant="destructive" delayed={$resetDelayed} class="w-full" size="lg">
+							{m.glad_fresh_wombat_reset()}
+						</Form.Button>
 					</div>
 				</form>
 			</FormWrapper>

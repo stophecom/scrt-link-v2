@@ -30,10 +30,10 @@
 	>
 		<div class="xs:items-start flex flex-col items-center py-2 sm:flex-row">
 			<small class="pe-4">©{new Date().getFullYear()} {data.name}</small>
-			<small
-				>{m.empty_spicy_firefox_fade()}
-				<a class="underline" href="https://scrt.link">scrt.link</a></small
-			>
+			<small>
+				{m.empty_spicy_firefox_fade()}
+				<a class="underline" href="https://scrt.link">scrt.link</a>
+			</small>
 		</div>
 		<div class="ms-auto flex items-center justify-center gap-4 py-2 sm:justify-end">
 			<DarkModeSwitcher />

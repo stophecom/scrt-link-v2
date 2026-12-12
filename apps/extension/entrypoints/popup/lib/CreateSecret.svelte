@@ -96,8 +96,7 @@
 				rows="4"
 				placeholder="Type or paste the secret you want to share…"
 				bind:value={secret}
-				oninput={() => (error = '')}
-			></textarea>
+				oninput={() => (error = '')}></textarea>
 		</label>
 
 		<button class="link-button" type="button" onclick={() => (showOptions = !showOptions)}>

@@ -45,8 +45,9 @@
 				</Alert>
 				<div class="mt-6 flex flex-wrap gap-2">
 					<Button href={localizeHref('/signup')}>{m.loved_legal_clownfish_kiss()}</Button>
-					<Button variant="outline" href={localizeHref('/login')}>{m.legal_weak_jay_bless()}</Button
-					>
+					<Button variant="outline" href={localizeHref('/login')}>
+						{m.legal_weak_jay_bless()}
+					</Button>
 				</div>
 			</Card>
 		{/if}
