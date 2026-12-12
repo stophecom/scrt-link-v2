@@ -1,10 +1,10 @@
 <script lang="ts">
-	import Button from '$lib/components/ui/button/button.svelte';
-	import Card from '$lib/components/ui/card/card.svelte';
-	import { Separator } from '$lib/components/ui/separator';
-	import * as Table from '$lib/components/ui/table';
-	import { TierOptions } from '$lib/data/enums';
-	import { localizeHref } from '$lib/paraglide/runtime';
+	import Button from '#lib/components/ui/button/button.svelte';
+	import Card from '#lib/components/ui/card/card.svelte';
+	import { Separator } from '#lib/components/ui/separator/index.ts';
+	import * as Table from '#lib/components/ui/table/index.ts';
+	import { TierOptions } from '#lib/data/enums.ts';
+	import { localizeHref } from '#lib/paraglide/runtime.js';
 
 	import type { PageData } from './$types';
 

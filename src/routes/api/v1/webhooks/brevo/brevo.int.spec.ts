@@ -1,11 +1,11 @@
 import { eq } from 'drizzle-orm';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 
-import { db } from '$lib/server/db';
-import { user } from '$lib/server/db/schema';
-import type { CrmContact } from '$lib/server/email/types';
-import { invoke, orHttpError } from '$test/integration/event';
-import { createUser } from '$test/integration/factories';
+import { db } from '#lib/server/db/index.ts';
+import { user } from '#lib/server/db/schema.ts';
+import type { CrmContact } from '#lib/server/email/types.ts';
+import { invoke, orHttpError } from '#test/integration/event.ts';
+import { createUser } from '#test/integration/factories.ts';
 
 const crm = vi.hoisted(() => ({
 	configured: true,
@@ -17,7 +17,7 @@ const crm = vi.hoisted(() => ({
 	unsubscribed: vi.fn(async () => []),
 	unsubscribedAt: vi.fn(async () => null)
 }));
-vi.mock('$lib/server/email', () => ({ getAudiences: () => crm }));
+vi.mock('#lib/server/email/index.ts', () => ({ getAudiences: () => crm }));
 
 const { POST } = await import('./+server');
 

@@ -2,12 +2,12 @@ import type { RequestHandler } from '@sveltejs/kit';
 import { error, json } from '@sveltejs/kit';
 import { eq } from 'drizzle-orm';
 
-import { AuditAction } from '$lib/data/audit';
-import { m } from '$lib/paraglide/messages.js';
-import { isSecretServedFrom } from '$lib/secret-policy';
-import { auditRequestContext, tryRecordAuditEvent } from '$lib/server/audit';
-import { db } from '$lib/server/db';
-import { secret } from '$lib/server/db/schema';
+import { AuditAction } from '#lib/data/audit.ts';
+import { m } from '#lib/paraglide/messages.js';
+import { isSecretServedFrom } from '#lib/secret-policy.ts';
+import { auditRequestContext, tryRecordAuditEvent } from '#lib/server/audit.ts';
+import { db } from '#lib/server/db/index.ts';
+import { secret } from '#lib/server/db/schema.ts';
 
 export const POST: RequestHandler = async ({ params, locals }) => {
 	const secretId = params.id;

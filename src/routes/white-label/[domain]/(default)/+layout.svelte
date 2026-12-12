@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { type Snippet } from 'svelte';
 
+	import DarkModeSwitcher from '#lib/components/blocks/dark-mode-switcher.svelte';
+	import Container from '#lib/components/ui/container/container.svelte';
+	import LanguageSwitcher from '#lib/components/ui/language-switcher/index.ts';
+	import { m } from '#lib/paraglide/messages.js';
 	import { page } from '$app/state';
-	import DarkModeSwitcher from '$lib/components/blocks/dark-mode-switcher.svelte';
-	import Container from '$lib/components/ui/container/container.svelte';
-	import LanguageSwitcher from '$lib/components/ui/language-switcher';
-	import { m } from '$lib/paraglide/messages.js';
 
 	import Header from '../header.svelte';
 	import type { LayoutData } from './$types';

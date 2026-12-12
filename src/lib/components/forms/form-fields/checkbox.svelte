@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { Checkbox as CheckboxPrimitive } from 'bits-ui';
 
-	import { Checkbox } from '$lib/components/ui/checkbox';
-	import * as Form from '$lib/components/ui/form';
+	import { Checkbox } from '#lib/components/ui/checkbox/index.ts';
+	import * as Form from '#lib/components/ui/form/index.ts';
 
 	type Props = {
 		label: string;

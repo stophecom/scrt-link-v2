@@ -1,9 +1,9 @@
 <script lang="ts">
 	import type { HTMLTextareaAttributes } from 'svelte/elements';
 
-	import * as Form from '$lib/components/ui/form';
-	import { Textarea } from '$lib/components/ui/textarea';
-	import { getLocale } from '$lib/paraglide/runtime';
+	import * as Form from '#lib/components/ui/form/index.ts';
+	import { Textarea } from '#lib/components/ui/textarea/index.ts';
+	import { getLocale } from '#lib/paraglide/runtime.js';
 
 	type Props = {
 		charactersLeft?: number;

@@ -5,8 +5,8 @@
 	import { Pause, Play, RotateCcw } from '@lucide/svelte';
 	import { onMount } from 'svelte';
 
-	import { cn } from '$lib/client/utils';
-	import { m } from '$lib/paraglide/messages.js';
+	import { cn } from '#lib/client/utils.ts';
+	import { m } from '#lib/paraglide/messages.js';
 
 	import { easeOut, prog } from '../white-label-demo/timeline';
 	import { DEMO_DOMAIN, northwind } from './brand';

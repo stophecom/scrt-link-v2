@@ -2,18 +2,18 @@ import { isRedirect } from '@sveltejs/kit';
 import { eq } from 'drizzle-orm';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 
-import { MembershipRole } from '$lib/data/enums';
-import { db } from '$lib/server/db';
-import { organization, user as userTable } from '$lib/server/db/schema';
-import { invoke } from '$test/integration/event';
+import { MembershipRole } from '#lib/data/enums.ts';
+import { db } from '#lib/server/db/index.ts';
+import { organization, user as userTable } from '#lib/server/db/schema.ts';
+import { invoke } from '#test/integration/event.ts';
 import {
 	createOrganization,
 	createUser,
 	sessionUser,
 	type User
-} from '$test/integration/factories';
+} from '#test/integration/factories.ts';
 
-// Fake the Stripe client itself, so the real helpers in $lib/server/stripe run.
+// Fake the Stripe client itself, so the real helpers in #lib/server/stripe run.
 const stripe = vi.hoisted(() => ({
 	customers: { retrieve: vi.fn() },
 	subscriptions: { update: vi.fn(), cancel: vi.fn() }

@@ -2,12 +2,12 @@
 	import { onMount } from 'svelte';
 	import { toast } from 'svelte-sonner';
 
+	import MailboxIllustration from '#lib/components/blocks/mailbox-illustration.svelte';
+	import Button from '#lib/components/ui/button/button.svelte';
+	import * as Dialog from '#lib/components/ui/dialog/index.ts';
+	import Markdown from '#lib/components/ui/markdown/index.ts';
+	import { m } from '#lib/paraglide/messages.js';
 	import { enhance } from '$app/forms';
-	import MailboxIllustration from '$lib/components/blocks/mailbox-illustration.svelte';
-	import Button from '$lib/components/ui/button/button.svelte';
-	import * as Dialog from '$lib/components/ui/dialog';
-	import Markdown from '$lib/components/ui/markdown';
-	import { m } from '$lib/paraglide/messages.js';
 
 	// One-time newsletter prompt for users never asked (see the account layout). Any way
 	// out counts as an answer: yes, no, or closing the dialog ("asked", nothing changes).

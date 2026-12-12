@@ -2,9 +2,9 @@ import { createPresignedPost } from '@aws-sdk/s3-presigned-post';
 import type { Conditions } from '@aws-sdk/s3-presigned-post/dist-types/types';
 import { error, json } from '@sveltejs/kit';
 
-import { PUBLIC_S3_CDN_BUCKET } from '$env/static/public';
-import { s3Client } from '$lib/s3';
-import { buildPublicImageKey } from '$lib/server/public-files';
+import { s3Client } from '#lib/s3.ts';
+import { buildPublicImageKey } from '#lib/server/public-files.ts';
+import { PUBLIC_S3_CDN_BUCKET } from '$app/env/public';
 
 import type { RequestEvent } from './$types';
 

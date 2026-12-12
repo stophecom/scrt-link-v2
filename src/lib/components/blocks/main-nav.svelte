@@ -1,8 +1,8 @@
 <script lang="ts">
-	import * as NavigationMenu from '$lib/components/ui/navigation-menu';
-	import { navigationMenuTriggerStyle } from '$lib/components/ui/navigation-menu';
-	import { mainNav, type MenuItem } from '$lib/data/menu';
-	import { localizeHref } from '$lib/paraglide/runtime';
+	import * as NavigationMenu from '#lib/components/ui/navigation-menu/index.ts';
+	import { navigationMenuTriggerStyle } from '#lib/components/ui/navigation-menu/index.ts';
+	import { mainNav, type MenuItem } from '#lib/data/menu.ts';
+	import { localizeHref } from '#lib/paraglide/runtime.js';
 
 	const nav = $derived(mainNav());
 

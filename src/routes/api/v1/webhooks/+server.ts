@@ -2,18 +2,18 @@ import { json, type RequestHandler } from '@sveltejs/kit';
 import { and, eq, lt, or } from 'drizzle-orm';
 import Stripe from 'stripe';
 
-import { STRIPE_WEBHOOK_SECRET } from '$env/static/private';
-import { AuditAction } from '$lib/data/audit';
-import { TierOptions } from '$lib/data/enums';
-import { tryRecordAuditEvent } from '$lib/server/audit';
-import { syncContact, syncOrganizationMembers } from '$lib/server/crm';
-import { db } from '$lib/server/db';
-import { organization, stripeWebhookEvent, user, whiteLabelSite } from '$lib/server/db/schema';
+import { AuditAction } from '#lib/data/audit.ts';
+import { TierOptions } from '#lib/data/enums.ts';
+import { tryRecordAuditEvent } from '#lib/server/audit.ts';
+import { syncContact, syncOrganizationMembers } from '#lib/server/crm.ts';
+import { db } from '#lib/server/db/index.ts';
+import { organization, stripeWebhookEvent, user, whiteLabelSite } from '#lib/server/db/schema.ts';
 import stripeInstance, {
 	deriveTierFromSubscription,
 	getActiveSubscription
-} from '$lib/server/stripe';
-import { sendSubscriptionTrialStartEmail } from '$lib/server/transactional-email';
+} from '#lib/server/stripe.ts';
+import { sendSubscriptionTrialStartEmail } from '#lib/server/transactional-email.ts';
+import { STRIPE_WEBHOOK_SECRET } from '$app/env/private';
 
 const webhookSecret: string = STRIPE_WEBHOOK_SECRET!;
 

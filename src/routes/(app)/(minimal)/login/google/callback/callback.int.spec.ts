@@ -1,14 +1,14 @@
 import { eq } from 'drizzle-orm';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
-import { google } from '$lib/server/auth';
-import { db } from '$lib/server/db';
-import { session, user } from '$lib/server/db/schema';
-import { invoke } from '$test/integration/event';
-import { createUser } from '$test/integration/factories';
+import { google } from '#lib/server/auth.ts';
+import { db } from '#lib/server/db/index.ts';
+import { session, user } from '#lib/server/db/schema.ts';
+import { invoke } from '#test/integration/event.ts';
+import { createUser } from '#test/integration/factories.ts';
 
-vi.mock('$lib/server/user', async (importOriginal) => ({
-	...(await importOriginal<typeof import('$lib/server/user')>()),
+vi.mock('#lib/server/user.ts', async (importOriginal) => ({
+	...(await importOriginal<typeof import('#lib/server/user.ts')>()),
 	welcomeNewUser: vi.fn()
 }));
 

@@ -9,7 +9,7 @@
 	import { ArrowDown, ArrowLeft, ArrowRight, BellRing, Laptop, Server } from '@lucide/svelte';
 	import type { Component } from 'svelte';
 
-	import { cn } from '$lib/client/utils';
+	import { cn } from '#lib/client/utils.ts';
 
 	type Lane = 'requester' | 'server' | 'responder';
 

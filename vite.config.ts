@@ -1,5 +1,3 @@
-import { fileURLToPath } from 'node:url';
-
 import { paraglideVitePlugin } from '@inlang/paraglide-js';
 import svg from '@poppanator/sveltekit-svg';
 import { sveltekit } from '@sveltejs/kit/vite';
@@ -43,10 +41,6 @@ export default defineConfig({
 			// The runtime contract is the same; only the declared type lags.
 			preprocess: [vitePreprocess(), mdsvex({ extensions: ['.md'] }) as PreprocessorGroup],
 
-			alias: {
-				// Shared test helpers (factories, request-event builder): `$test/...`
-				$test: 'src/test'
-			},
 			adapter:
 				process.env.ADAPTER === 'node'
 					? (await import('@sveltejs/adapter-node')).default()
@@ -74,11 +68,14 @@ export default defineConfig({
 					'default-src': ['none'],
 					'script-src': [
 						'self',
-						// Hash of mode-watcher's inline anti-FOUC `setInitialMode` script in <head>.
-						// SvelteKit doesn't nonce library-injected head scripts, so it must be
-						// allowlisted by hash. Re-check this if mode-watcher is upgraded or its
-						// <ModeWatcher> props change (the inline script content would change).
-						'sha256-cIZByCqcmZEwY5l704mu2OYBzfdBwMjhGZvxBc2yUeE=',
+						// Hashes of mode-watcher's inline anti-FOUC `setInitialMode` script in <head>.
+						// SvelteKit doesn't nonce library-injected head scripts, so it must be allowlisted
+						// by hash. The script is built from `setInitialMode.toString()`, so its text (and
+						// hash) depends on how the bundler prints that function: the first hash is the
+						// production build, the second the dev server. Re-check both after upgrading
+						// mode-watcher, Vite or Svelte, or changing <ModeWatcher> props.
+						'sha256-Cr3r+iKjDTUxJaxM3r/Iq0ow6clOB9AqoT6j0wMFMIM=',
+						'sha256-94WxU203ItVdYeuHa4UBPQzWANAxvaHV/BgTnRrE/14=',
 						'https://js.stripe.com',
 						'https://vercel.live',
 						'https://www.google.com',
@@ -115,7 +112,7 @@ export default defineConfig({
 	],
 	test: {
 		// Every project extends this config, so the SvelteKit plugin resolves
-		// `$app/*`, `$env/*`, `$lib` and `.svelte.ts` runes in tests too.
+		// `$app/*`, `$env/*`, `#lib` and `.svelte.ts` runes in tests too.
 		// Vitest runs in mode `test`, which loads `.env.test` over `.env`.
 		projects: [
 			{
@@ -134,8 +131,8 @@ export default defineConfig({
 			{
 				// Browser specs exercise framework-free crypto, so they skip the
 				// SvelteKit plugin (its SSR dev server slows startup and logs
-				// teardown errors in browser mode) and only need `$lib`.
-				resolve: { alias: { $lib: fileURLToPath(new URL('./src/lib', import.meta.url)) } },
+				// teardown errors in browser mode). `#lib` still resolves through
+				// the `imports` field in package.json.
 				test: {
 					name: 'browser',
 					include: ['src/**/*.browser.spec.ts', 'packages/*/src/**/*.browser.spec.ts'],

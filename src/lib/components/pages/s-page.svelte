@@ -3,13 +3,13 @@
 	import { onMount } from 'svelte';
 	import type { SuperValidated } from 'sveltekit-superforms';
 
-	import { api } from '$lib/api';
-	import RevealSecretForm from '$lib/components/forms/reveal-secret-form.svelte';
-	import Alert from '$lib/components/ui/alert/alert.svelte';
-	import Card from '$lib/components/ui/card';
-	import { Spinner } from '$lib/components/ui/spinner';
-	import { m } from '$lib/paraglide/messages.js';
-	import type { RevealSecretFormSchema } from '$lib/validators/formSchemas';
+	import { api } from '#lib/api.ts';
+	import RevealSecretForm from '#lib/components/forms/reveal-secret-form.svelte';
+	import Alert from '#lib/components/ui/alert/alert.svelte';
+	import Card from '#lib/components/ui/card/index.ts';
+	import { Spinner } from '#lib/components/ui/spinner/index.ts';
+	import { m } from '#lib/paraglide/messages.js';
+	import type { RevealSecretFormSchema } from '#lib/validators/formSchemas.ts';
 
 	let isLoading = $state(true);
 	let error: string = $state('');

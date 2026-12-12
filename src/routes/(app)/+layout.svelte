@@ -1,12 +1,12 @@
 <script lang="ts">
 	import { onMount, type Snippet } from 'svelte';
 
+	import { plausible } from '#lib/client/plausible.ts';
+	import Progress from '#lib/components/blocks/progress.svelte';
+	import { appName } from '#lib/data/app.ts';
+	import { getLocale } from '#lib/paraglide/runtime.js';
+	import { PUBLIC_ENV } from '$app/env/public';
 	import { page } from '$app/state';
-	import { PUBLIC_ENV } from '$env/static/public';
-	import { plausible } from '$lib/client/plausible';
-	import Progress from '$lib/components/blocks/progress.svelte';
-	import { appName } from '$lib/data/app';
-	import { getLocale } from '$lib/paraglide/runtime';
 
 	import type { LayoutData } from './$types';
 

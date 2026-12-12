@@ -1,9 +1,9 @@
 import { error } from '@sveltejs/kit';
 import { and, eq } from 'drizzle-orm';
 
-import { redirectLocalized } from '$lib/i18n';
-import { db } from '$lib/server/db';
-import { membership, organization } from '$lib/server/db/schema';
+import { redirectLocalized } from '#lib/i18n.ts';
+import { db } from '#lib/server/db/index.ts';
+import { membership, organization } from '#lib/server/db/schema.ts';
 
 import type { PageServerLoad } from './$types';
 

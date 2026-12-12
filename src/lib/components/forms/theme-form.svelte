@@ -2,10 +2,10 @@
 	import { type Infer, superForm, type SuperValidated } from 'sveltekit-superforms';
 	import { zod4Client } from 'sveltekit-superforms/adapters';
 
-	import RadioGroupColors from '$lib/components/forms/form-fields/radio-group-colors.svelte';
-	import * as Form from '$lib/components/ui/form';
-	import { m } from '$lib/paraglide/messages.js';
-	import { type ThemeFormSchema, themeFormSchema } from '$lib/validators/formSchemas';
+	import RadioGroupColors from '#lib/components/forms/form-fields/radio-group-colors.svelte';
+	import * as Form from '#lib/components/ui/form/index.ts';
+	import { m } from '#lib/paraglide/messages.js';
+	import { type ThemeFormSchema, themeFormSchema } from '#lib/validators/formSchemas.ts';
 
 	import { getThemeOptions } from '../../data/secretSettings';
 	import FormWrapper from './form-wrapper.svelte';

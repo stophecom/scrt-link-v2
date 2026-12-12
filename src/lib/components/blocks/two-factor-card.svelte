@@ -1,20 +1,19 @@
 <script lang="ts">
 	import ShieldCheck from '@lucide/svelte/icons/shield-check';
 	import { deriveAuthVerifier } from '@scrt-link/core';
-	import type { SubmitFunction } from '@sveltejs/kit';
 	import { Checkbox } from 'bits-ui';
 
-	import { enhance } from '$app/forms';
-	import { invalidateAll } from '$app/navigation';
-	import Alert from '$lib/components/ui/alert/alert.svelte';
-	import Button from '$lib/components/ui/button/button.svelte';
-	import Card from '$lib/components/ui/card';
-	import CheckboxUi from '$lib/components/ui/checkbox/checkbox.svelte';
-	import CopyButton from '$lib/components/ui/copy-button';
-	import { Input } from '$lib/components/ui/input';
-	import { Label } from '$lib/components/ui/label';
-	import { formatDate } from '$lib/i18n';
-	import { m } from '$lib/paraglide/messages.js';
+	import Alert from '#lib/components/ui/alert/alert.svelte';
+	import Button from '#lib/components/ui/button/button.svelte';
+	import Card from '#lib/components/ui/card/index.ts';
+	import CheckboxUi from '#lib/components/ui/checkbox/checkbox.svelte';
+	import CopyButton from '#lib/components/ui/copy-button/index.ts';
+	import { Input } from '#lib/components/ui/input/index.ts';
+	import { Label } from '#lib/components/ui/label/index.ts';
+	import { formatDate } from '#lib/i18n.ts';
+	import { m } from '#lib/paraglide/messages.js';
+	import { enhance, type SubmitFunction } from '$app/forms';
+	import { refreshAll } from '$app/navigation';
 
 	type Props = {
 		email: string;
@@ -86,7 +85,7 @@
 		backupCodes = [];
 		setup = null;
 		go('idle');
-		await invalidateAll();
+		await refreshAll();
 	};
 </script>
 

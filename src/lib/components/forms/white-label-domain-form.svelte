@@ -5,11 +5,14 @@
 	import { superForm, type SuperValidated } from 'sveltekit-superforms';
 	import { zod4Client } from 'sveltekit-superforms/adapters';
 
-	import { api } from '$lib/api';
-	import Text from '$lib/components/forms/form-fields/text.svelte';
-	import * as Form from '$lib/components/ui/form';
-	import { m } from '$lib/paraglide/messages.js';
-	import { type WhiteLabelDomainSchema, whiteLabelDomainSchema } from '$lib/validators/formSchemas';
+	import { api } from '#lib/api.ts';
+	import Text from '#lib/components/forms/form-fields/text.svelte';
+	import * as Form from '#lib/components/ui/form/index.ts';
+	import { m } from '#lib/paraglide/messages.js';
+	import {
+		type WhiteLabelDomainSchema,
+		whiteLabelDomainSchema
+	} from '#lib/validators/formSchemas.ts';
 
 	import type { DomainStatusResponse } from '../../../routes/api/v1/domain-status/[name]/+server';
 	import Alert from '../ui/alert/alert.svelte';

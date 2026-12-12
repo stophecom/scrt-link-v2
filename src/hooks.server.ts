@@ -1,14 +1,13 @@
-import type { Handle } from '@sveltejs/kit';
-import { sequence } from '@sveltejs/kit/hooks';
+import { type Handle, sequence } from '@sveltejs/kit/hooks';
 import { createGuardHook } from 'svelte-guard';
 
-import { isOriginalHostname } from '$lib/app-routing';
-import { ThemeOptions } from '$lib/data/enums';
-import { paraglideMiddleware } from '$lib/paraglide/server';
-import * as auth from '$lib/server/auth.js';
-import { handleMfaRequirement } from '$lib/server/mfa-guard';
-import { applyFrameHeaders } from '$lib/server/security-headers';
-import { getWhiteLabelSiteByHost } from '$lib/server/whiteLabelSite';
+import { isOriginalHostname } from '#lib/app-routing.ts';
+import { ThemeOptions } from '#lib/data/enums.ts';
+import { paraglideMiddleware } from '#lib/paraglide/server.js';
+import * as auth from '#lib/server/auth.js';
+import { handleMfaRequirement } from '#lib/server/mfa-guard.ts';
+import { applyFrameHeaders } from '#lib/server/security-headers.ts';
+import { getWhiteLabelSiteByHost } from '#lib/server/whiteLabelSite.ts';
 
 const guards = import.meta.glob('./routes/**/-guard.*');
 export const handleGuards = createGuardHook(guards);
@@ -38,13 +37,17 @@ export const handleAuth: Handle = async ({ event, resolve }) => {
 
 // creating a handle to use the paraglide middleware
 const paraglideHandle: Handle = ({ event, resolve }) =>
-	paraglideMiddleware(event.request, ({ request: localizedRequest, locale }) => {
-		event.request = localizedRequest;
-		return resolve(event, {
-			transformPageChunk: ({ html }) => {
-				return html.replace('%lang%', locale);
+	paraglideMiddleware(event.request, ({ request, locale }) => {
+		// `event.request` is read-only in SvelteKit 3: pass the de-localized request in a
+		// copy of the event (`locals` is shared by reference, so later handles still see it).
+		return resolve(
+			{ ...event, request },
+			{
+				transformPageChunk: ({ html }) => {
+					return html.replace('%lang%', locale);
+				}
 			}
-		});
+		);
 	});
 
 const handleWhiteLabelSite: Handle = async ({ event, resolve }) => {

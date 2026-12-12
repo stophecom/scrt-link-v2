@@ -1,9 +1,9 @@
 <script lang="ts">
 	import type { SvelteHTMLElements } from 'svelte/elements';
 
-	import { cn } from '$lib/client/utils';
-	import { formatDate } from '$lib/i18n';
-	import type { BlogCategory } from '$lib/types';
+	import { cn } from '#lib/client/utils.ts';
+	import { formatDate } from '#lib/i18n.ts';
+	import type { BlogCategory } from '#lib/types.ts';
 
 	let {
 		date,

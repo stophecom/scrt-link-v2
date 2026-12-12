@@ -1,7 +1,7 @@
 import { and, eq, isNull } from 'drizzle-orm';
 
-import { verifyPassword } from '$lib/crypto';
-import type { PartialExcept } from '$lib/typescript-helpers';
+import { verifyPassword } from '#lib/crypto.ts';
+import type { PartialExcept } from '#lib/typescript-helpers.ts';
 
 import { db } from './db';
 import {

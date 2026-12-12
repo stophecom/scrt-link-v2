@@ -1,10 +1,10 @@
 import { pemFooter, pemHeader } from '@scrt-link/core';
 import { z } from 'zod';
 
-import { MembershipRole, ReadReceiptOptions, SecretType, ThemeOptions } from '$lib/data/enums';
-import { defaultExpiresIn, getExpiresInOptions } from '$lib/data/secretSettings';
-import { getSupportedLocales } from '$lib/data/supportedLocales';
-import { m } from '$lib/paraglide/messages.js';
+import { MembershipRole, ReadReceiptOptions, SecretType, ThemeOptions } from '#lib/data/enums.ts';
+import { defaultExpiresIn, getExpiresInOptions } from '#lib/data/secretSettings.ts';
+import { getSupportedLocales } from '#lib/data/supportedLocales.ts';
+import { m } from '#lib/paraglide/messages.js';
 
 // We return functions in order for translations to work as expected.
 export const emailFormSchema = () =>

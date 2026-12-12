@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 
-	import { consumeSignupTracking } from '$lib/client/plausible';
-	import { SetPasswordPage } from '$lib/components/page';
+	import { consumeSignupTracking } from '#lib/client/plausible.ts';
+	import SetPasswordPage from '#lib/components/page/set-password-page.svelte';
 
 	import type { PageData } from './$types';
 

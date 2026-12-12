@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { WhiteLabelPage } from '$lib/components/page';
-	import Card from '$lib/components/ui/card';
-	import { m } from '$lib/paraglide/messages.js';
+	import WhiteLabelPage from '#lib/components/page/white-label-page.svelte';
+	import Card from '#lib/components/ui/card/index.ts';
+	import { m } from '#lib/paraglide/messages.js';
 
 	import type { PageData } from './$types';
 

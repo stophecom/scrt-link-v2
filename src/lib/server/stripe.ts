@@ -1,8 +1,8 @@
 import Stripe from 'stripe';
 
-import { STRIPE_SECRET_KEY } from '$env/static/private';
-import { TierOptions } from '$lib/data/enums';
-import { getEnumFromString } from '$lib/typescript-helpers';
+import { TierOptions } from '#lib/data/enums.ts';
+import { getEnumFromString } from '#lib/typescript-helpers.ts';
+import { STRIPE_SECRET_KEY } from '$app/env/private';
 
 const stripeInstance = new Stripe(STRIPE_SECRET_KEY, {
 	// https://github.com/stripe/stripe-node#configuration
@@ -56,6 +56,7 @@ export const getActiveSubscription = async (stripeCustomerId: string) => {
 export const getBillingSubscription = async (stripeCustomerId: string) => {
 	const stripeCustomer = await getCustomerWithSubscription(stripeCustomerId);
 	const subscriptions = stripeCustomer.subscriptions?.data ?? [];
+
 	return (
 		subscriptions.find((sub) => sub.status === 'active' || sub.status === 'trialing') ??
 		subscriptions.find((sub) => sub.status === 'past_due' || sub.status === 'unpaid') ??

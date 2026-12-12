@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { type Icon as IconType } from '@lucide/svelte';
 
-	import { cn } from '$lib/client/utils';
+	import { cn } from '#lib/client/utils.ts';
 
 	import Markdown from '../ui/markdown';
 

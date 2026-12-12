@@ -2,19 +2,19 @@ import { error, json } from '@sveltejs/kit';
 import { eq } from 'drizzle-orm';
 import type Stripe from 'stripe';
 
-import { TRIAL_PERIOD_DAYS } from '$lib/client/constants';
-import { getBaseUrl } from '$lib/constants';
-import { MembershipRole } from '$lib/data/enums';
-import { getOrgMemberLimit } from '$lib/data/plans';
-import { getAbsoluteLocalizedUrl } from '$lib/i18n';
-import { m } from '$lib/paraglide/messages.js';
-import { db } from '$lib/server/db';
-import { organization, user } from '$lib/server/db/schema';
+import { TRIAL_PERIOD_DAYS } from '#lib/client/constants.ts';
+import { getBaseUrl } from '#lib/constants.ts';
+import { MembershipRole } from '#lib/data/enums.ts';
+import { getOrgMemberLimit } from '#lib/data/plans.ts';
+import { getAbsoluteLocalizedUrl } from '#lib/i18n.ts';
+import { m } from '#lib/paraglide/messages.js';
+import { db } from '#lib/server/db/index.ts';
+import { organization, user } from '#lib/server/db/schema.ts';
 import {
 	countOrgSeatsInUse,
 	getOrganizationsByUserId,
 	getOrgBillingEmail
-} from '$lib/server/organization';
+} from '#lib/server/organization.ts';
 import {
 	type BillingInterval,
 	describePrice,
@@ -23,8 +23,8 @@ import {
 	PERSONAL_PLANS,
 	type PlanTier,
 	SLA_PLAN
-} from '$lib/server/plans';
-import stripeInstance, { isSlaProduct } from '$lib/server/stripe';
+} from '#lib/server/plans.ts';
+import stripeInstance, { isSlaProduct } from '#lib/server/stripe.ts';
 
 import type { RequestEvent } from '../$types';
 

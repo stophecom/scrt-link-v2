@@ -2,13 +2,13 @@
 	import { type Infer, superForm, type SuperValidated } from 'sveltekit-superforms';
 	import { zod4Client } from 'sveltekit-superforms/adapters';
 
-	import Switch from '$lib/components/forms/form-fields/switch.svelte';
-	import * as Form from '$lib/components/ui/form';
-	import { m } from '$lib/paraglide/messages.js';
+	import Switch from '#lib/components/forms/form-fields/switch.svelte';
+	import * as Form from '#lib/components/ui/form/index.ts';
+	import { m } from '#lib/paraglide/messages.js';
 	import {
 		type DeleteOrganizationSchema,
 		deleteOrganizationSchema
-	} from '$lib/validators/formSchemas';
+	} from '#lib/validators/formSchemas.ts';
 
 	import FormWrapper from './form-wrapper.svelte';
 

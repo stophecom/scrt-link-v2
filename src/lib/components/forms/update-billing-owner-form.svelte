@@ -2,14 +2,14 @@
 	import { superForm, type SuperValidated } from 'sveltekit-superforms';
 	import { zod4Client } from 'sveltekit-superforms/adapters';
 
-	import Select from '$lib/components/forms/form-fields/select.svelte';
-	import FormWrapper from '$lib/components/forms/form-wrapper.svelte';
-	import * as Form from '$lib/components/ui/form';
-	import { m } from '$lib/paraglide/messages.js';
+	import Select from '#lib/components/forms/form-fields/select.svelte';
+	import FormWrapper from '#lib/components/forms/form-wrapper.svelte';
+	import * as Form from '#lib/components/ui/form/index.ts';
+	import { m } from '#lib/paraglide/messages.js';
 	import {
 		type UpdateBillingOwnerSchema,
 		updateBillingOwnerSchema
-	} from '$lib/validators/formSchemas';
+	} from '#lib/validators/formSchemas.ts';
 
 	type Member = { userId: string; name: string | null; email: string };
 

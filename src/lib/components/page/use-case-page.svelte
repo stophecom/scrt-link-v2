@@ -1,12 +1,12 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 
-	import Hero from '$lib/components/blocks/hero.svelte';
-	import PageWrapper from '$lib/components/blocks/page-wrapper.svelte';
-	import WhiteLabelDemo from '$lib/components/blocks/white-label-demo/white-label-demo.svelte';
-	import { Button } from '$lib/components/ui/button';
-	import { m } from '$lib/paraglide/messages.js';
-	import { localizeHref } from '$lib/paraglide/runtime';
+	import Hero from '#lib/components/blocks/hero.svelte';
+	import PageWrapper from '#lib/components/blocks/page-wrapper.svelte';
+	import WhiteLabelDemo from '#lib/components/blocks/white-label-demo/white-label-demo.svelte';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import { m } from '#lib/paraglide/messages.js';
+	import { localizeHref } from '#lib/paraglide/runtime.js';
 
 	type Props = {
 		title: string;

@@ -1,17 +1,17 @@
 <script lang="ts">
 	import { ArrowRight, ExternalLink } from '@lucide/svelte';
 
-	import ComparisonTable from '$lib/components/blocks/comparison-table.svelte';
-	import ContactCta from '$lib/components/blocks/contact-cta.svelte';
-	import Page from '$lib/components/page/default-page.svelte';
-	import Accordion from '$lib/components/ui/accordion/accordion-complete.svelte';
-	import Button from '$lib/components/ui/button/button.svelte';
-	import Container from '$lib/components/ui/container/container.svelte';
-	import Markdown from '$lib/components/ui/markdown/markdown.svelte';
-	import { Section } from '$lib/components/ui/section';
-	import { appName } from '$lib/data/app';
-	import { formatDate } from '$lib/i18n';
-	import { localizeHref } from '$lib/paraglide/runtime';
+	import ComparisonTable from '#lib/components/blocks/comparison-table.svelte';
+	import ContactCta from '#lib/components/blocks/contact-cta.svelte';
+	import Page from '#lib/components/page/default-page.svelte';
+	import Accordion from '#lib/components/ui/accordion/accordion-complete.svelte';
+	import Button from '#lib/components/ui/button/button.svelte';
+	import Container from '#lib/components/ui/container/container.svelte';
+	import Markdown from '#lib/components/ui/markdown/markdown.svelte';
+	import { Section } from '#lib/components/ui/section/index.ts';
+	import { appName } from '#lib/data/app.ts';
+	import { formatDate } from '#lib/i18n.ts';
+	import { localizeHref } from '#lib/paraglide/runtime.js';
 
 	let { data } = $props();
 

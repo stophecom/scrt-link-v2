@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { cn } from '$lib/client/utils';
+	import { cn } from '#lib/client/utils.ts';
 
 	type Props = {
 		class?: string;

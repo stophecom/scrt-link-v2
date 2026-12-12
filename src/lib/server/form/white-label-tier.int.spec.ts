@@ -1,21 +1,21 @@
 import { eq } from 'drizzle-orm';
 import { describe, expect, test, vi } from 'vitest';
 
-import { MembershipRole, SecretType, TierOptions } from '$lib/data/enums';
-import { db } from '$lib/server/db';
-import { whiteLabelSite } from '$lib/server/db/schema';
-import { getEffectiveTierForUser } from '$lib/server/organization';
-import { invoke } from '$test/integration/event';
+import { MembershipRole, SecretType, TierOptions } from '#lib/data/enums.ts';
+import { db } from '#lib/server/db/index.ts';
+import { whiteLabelSite } from '#lib/server/db/schema.ts';
+import { getEffectiveTierForUser } from '#lib/server/organization.ts';
+import { invoke } from '#test/integration/event.ts';
 import {
 	createOrganization,
 	createUser,
 	sessionUser,
 	type User
-} from '$test/integration/factories';
+} from '#test/integration/factories.ts';
 
-vi.mock('$lib/server/stripe', () => ({ default: {} }));
-vi.mock('$lib/domains', async (importOriginal) => ({
-	...(await importOriginal<typeof import('$lib/domains')>()),
+vi.mock('#lib/server/stripe.ts', () => ({ default: {} }));
+vi.mock('#lib/domains.ts', async (importOriginal) => ({
+	...(await importOriginal<typeof import('#lib/domains.ts')>()),
 	addDomainToVercel: vi.fn(async () => ({})),
 	removeDomainFromVercelProject: vi.fn(async () => ({}))
 }));

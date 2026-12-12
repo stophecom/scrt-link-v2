@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { ArrowRight, LifeBuoy, Newspaper, Scale, ShieldCheck } from '@lucide/svelte';
 
-	import IntersectionObserver from '$lib/components/helpers/intersection-observer.svelte';
-	import { Section, type Variant } from '$lib/components/ui/section';
-	import { m } from '$lib/paraglide/messages.js';
-	import { localizeHref } from '$lib/paraglide/runtime';
+	import IntersectionObserver from '#lib/components/helpers/intersection-observer.svelte';
+	import { Section, type Variant } from '#lib/components/ui/section/index.ts';
+	import { m } from '#lib/paraglide/messages.js';
+	import { localizeHref } from '#lib/paraglide/runtime.js';
 
 	let { variant = 'card' }: { variant?: Variant } = $props();
 

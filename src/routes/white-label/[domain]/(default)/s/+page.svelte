@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { WhiteLabelPage } from '$lib/components/page';
-	import { SPage } from '$lib/components/pages';
-	import { m } from '$lib/paraglide/messages.js';
+	import WhiteLabelPage from '#lib/components/page/white-label-page.svelte';
+	import { SPage } from '#lib/components/pages/index.ts';
+	import { m } from '#lib/paraglide/messages.js';
 
 	import type { PageData } from './$types';
 

@@ -46,7 +46,11 @@ export const createCookieJar = (initial: Record<string, string> = {}) => {
 		getAll: () => [...jar].map(([name, value]) => ({ name, value })),
 		set: (name, value) => void jar.set(name, value),
 		delete: (name) => void jar.delete(name),
-		serialize: (name, value) => `${name}=${value}`
+		serialize: (name, value) => `${name}=${value}`,
+		// Not used by any handler under test; fail loudly if that changes.
+		parse: () => {
+			throw new Error('cookies.parse is not implemented in the test cookie jar');
+		}
 	};
 	return { cookies, jar };
 };

@@ -10,22 +10,22 @@
 	import { superForm } from 'sveltekit-superforms';
 	import { zod4Client } from 'sveltekit-superforms/adapters';
 
-	import { enhance } from '$app/forms';
-	import { page } from '$app/state';
-	import { setMasterKey } from '$lib/client/key-manager';
-	import Password from '$lib/components/forms/form-fields/password.svelte';
-	import FormWrapper from '$lib/components/forms/form-wrapper.svelte';
-	import Alert from '$lib/components/ui/alert/alert.svelte';
-	import Card from '$lib/components/ui/card';
-	import CheckboxUi from '$lib/components/ui/checkbox/checkbox.svelte';
-	import CopyButton from '$lib/components/ui/copy-button';
-	import * as Form from '$lib/components/ui/form';
-	import { m } from '$lib/paraglide/messages';
+	import { setMasterKey } from '#lib/client/key-manager.ts';
+	import Password from '#lib/components/forms/form-fields/password.svelte';
+	import FormWrapper from '#lib/components/forms/form-wrapper.svelte';
+	import Alert from '#lib/components/ui/alert/alert.svelte';
+	import Card from '#lib/components/ui/card/index.ts';
+	import CheckboxUi from '#lib/components/ui/checkbox/checkbox.svelte';
+	import CopyButton from '#lib/components/ui/copy-button/index.ts';
+	import * as Form from '#lib/components/ui/form/index.ts';
+	import { m } from '#lib/paraglide/messages.js';
 	import {
 		type PasswordFormSchema,
 		passwordFormSchema,
 		type RecoverySetupFormSchema
-	} from '$lib/validators/formSchemas';
+	} from '#lib/validators/formSchemas.ts';
+	import { enhance } from '$app/forms';
+	import { page } from '$app/state';
 
 	type KeyStore = {
 		pdkSalt: string;

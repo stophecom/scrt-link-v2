@@ -7,8 +7,8 @@
  */
 import { and, count, eq, inArray, or, sql } from 'drizzle-orm';
 
-import { MembershipRole, TierOptions } from '$lib/data/enums';
-import { db } from '$lib/server/db';
+import { MembershipRole, TierOptions } from '#lib/data/enums.ts';
+import { db } from '#lib/server/db/index.ts';
 import {
 	apiKey,
 	membership,
@@ -16,13 +16,13 @@ import {
 	stats,
 	user,
 	whiteLabelSite
-} from '$lib/server/db/schema';
-import { getAudiences } from '$lib/server/email';
+} from '#lib/server/db/schema.ts';
+import { getAudiences } from '#lib/server/email/index.ts';
 import type {
 	ContactAttributeType,
 	ContactAttributeValue,
 	CrmContact
-} from '$lib/server/email/types';
+} from '#lib/server/email/types.ts';
 
 export const CONTACT_ATTRIBUTES = {
 	FIRSTNAME: 'text',

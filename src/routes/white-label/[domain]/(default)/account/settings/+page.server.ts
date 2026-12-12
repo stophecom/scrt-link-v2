@@ -1,13 +1,13 @@
-import { redirectLocalized } from '$lib/i18n';
-import { logout, saveUser } from '$lib/server/form/actions';
+import { redirectLocalized } from '#lib/i18n.ts';
+import { logout, saveUser } from '#lib/server/form/actions.ts';
 import {
 	confirmMfaSetup,
 	disableMfa,
 	regenerateMfaBackupCodes,
 	startMfaSetup
-} from '$lib/server/form/mfa-actions';
-import { userFormValidator } from '$lib/server/form/validators';
-import { getMfaStatus, getOrganizationsRequiringMfa } from '$lib/server/mfa';
+} from '#lib/server/form/mfa-actions.ts';
+import { userFormValidator } from '#lib/server/form/validators.ts';
+import { getMfaStatus, getOrganizationsRequiringMfa } from '#lib/server/mfa.ts';
 
 import type { Actions, PageServerLoad } from './$types';
 

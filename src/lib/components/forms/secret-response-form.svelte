@@ -14,14 +14,14 @@
 	import { superForm, type SuperValidated } from 'sveltekit-superforms';
 	import { zod4 } from 'sveltekit-superforms/adapters';
 
-	import SecretFileUpload from '$lib/components/forms/form-fields/secret-file-upload.svelte';
-	import Textarea from '$lib/components/forms/form-fields/textarea.svelte';
-	import * as Form from '$lib/components/ui/form';
-	import { m } from '$lib/paraglide/messages.js';
+	import SecretFileUpload from '#lib/components/forms/form-fields/secret-file-upload.svelte';
+	import Textarea from '#lib/components/forms/form-fields/textarea.svelte';
+	import * as Form from '#lib/components/ui/form/index.ts';
+	import { m } from '#lib/paraglide/messages.js';
 	import {
 		type SecretResponseFormSchema,
 		secretResponseFormSchema
-	} from '$lib/validators/formSchemas';
+	} from '#lib/validators/formSchemas.ts';
 
 	import FormWrapper from './form-wrapper.svelte';
 

@@ -1,9 +1,9 @@
 <script lang="ts">
-	import MarketingForm from '$lib/components/forms/marketing-form.svelte';
-	import SettingsForm from '$lib/components/forms/settings-form.svelte';
-	import ThemeForm from '$lib/components/forms/theme-form.svelte';
-	import Card from '$lib/components/ui/card';
-	import { m } from '$lib/paraglide/messages.js';
+	import MarketingForm from '#lib/components/forms/marketing-form.svelte';
+	import SettingsForm from '#lib/components/forms/settings-form.svelte';
+	import ThemeForm from '#lib/components/forms/theme-form.svelte';
+	import Card from '#lib/components/ui/card/index.ts';
+	import { m } from '#lib/paraglide/messages.js';
 
 	import type { PageData } from './$types';
 

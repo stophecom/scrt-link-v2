@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 
-import { MembershipRole } from '$lib/data/enums';
-import { invoke, orHttpError } from '$test/integration/event';
-import { createOrganization, createUser, sessionUser } from '$test/integration/factories';
+import { MembershipRole } from '#lib/data/enums.ts';
+import { invoke, orHttpError } from '#test/integration/event.ts';
+import { createOrganization, createUser, sessionUser } from '#test/integration/factories.ts';
 
-// Fake the Stripe client itself, so the real helpers in $lib/server/stripe run.
+// Fake the Stripe client itself, so the real helpers in #lib/server/stripe run.
 const stripe = vi.hoisted(() => ({
 	billingPortal: { sessions: { create: vi.fn() } }
 }));

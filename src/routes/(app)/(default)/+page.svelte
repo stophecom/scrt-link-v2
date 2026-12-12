@@ -1,18 +1,18 @@
 <script lang="ts">
 	import ArrowRight from '@lucide/svelte/icons/arrow-right';
 
-	import CreateSecret from '$lib/components/blocks/create-secret.svelte';
-	import EncryptionDemo from '$lib/components/blocks/encryption-demo/encryption-demo.svelte';
-	import FaqSection from '$lib/components/blocks/faq-section.svelte';
-	import SecretHowItWorks from '$lib/components/blocks/secret-demo/secret-how-it-works.svelte';
-	import WhiteLabelTeaser from '$lib/components/blocks/white-label-teaser.svelte';
-	import Page from '$lib/components/page/default-page.svelte';
-	import { Button } from '$lib/components/ui/button';
-	import Container from '$lib/components/ui/container/container.svelte';
-	import { SecretType } from '$lib/data/enums';
-	import { homeFaq } from '$lib/data/faq';
-	import { m } from '$lib/paraglide/messages.js';
-	import { localizeHref } from '$lib/paraglide/runtime';
+	import CreateSecret from '#lib/components/blocks/create-secret.svelte';
+	import EncryptionDemo from '#lib/components/blocks/encryption-demo/encryption-demo.svelte';
+	import FaqSection from '#lib/components/blocks/faq-section.svelte';
+	import SecretHowItWorks from '#lib/components/blocks/secret-demo/secret-how-it-works.svelte';
+	import WhiteLabelTeaser from '#lib/components/blocks/white-label-teaser.svelte';
+	import Page from '#lib/components/page/default-page.svelte';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import Container from '#lib/components/ui/container/container.svelte';
+	import { SecretType } from '#lib/data/enums.ts';
+	import { homeFaq } from '#lib/data/faq/index.ts';
+	import { m } from '#lib/paraglide/messages.js';
+	import { localizeHref } from '#lib/paraglide/runtime.js';
 
 	import type { PageData } from './$types';
 

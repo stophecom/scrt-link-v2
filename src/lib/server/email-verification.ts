@@ -1,8 +1,8 @@
 import { type Action, error } from '@sveltejs/kit';
 import { and, desc, eq, lt, sql } from 'drizzle-orm';
 
-import { redirectLocalized } from '$lib/i18n';
-import { type EmailVerificationRequest, emailVerificationRequest } from '$lib/server/db/schema';
+import { redirectLocalized } from '#lib/i18n.ts';
+import { type EmailVerificationRequest, emailVerificationRequest } from '#lib/server/db/schema.ts';
 
 import { generateOtp, scryptHash, verifyPassword } from '../crypto';
 import { setEmailVerificationCookie } from './cookies';

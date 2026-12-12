@@ -1,13 +1,13 @@
 <script lang="ts">
 	import ArrowLeft from '@lucide/svelte/icons/arrow-left';
 
-	import Page from '$lib/components/page/default-page.svelte';
-	import Button from '$lib/components/ui/button/button.svelte';
-	import Container from '$lib/components/ui/container/container.svelte';
-	import Separator from '$lib/components/ui/separator/separator.svelte';
-	import ShareButton from '$lib/components/ui/share-button';
-	import { m } from '$lib/paraglide/messages.js';
-	import { localizeHref } from '$lib/paraglide/runtime';
+	import Page from '#lib/components/page/default-page.svelte';
+	import Button from '#lib/components/ui/button/button.svelte';
+	import Container from '#lib/components/ui/container/container.svelte';
+	import Separator from '#lib/components/ui/separator/separator.svelte';
+	import ShareButton from '#lib/components/ui/share-button/index.ts';
+	import { m } from '#lib/paraglide/messages.js';
+	import { localizeHref } from '#lib/paraglide/runtime.js';
 
 	import BlogMeta from '../blog-meta.svelte';
 

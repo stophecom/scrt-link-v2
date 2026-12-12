@@ -2,12 +2,12 @@
 	import { mode } from 'mode-watcher';
 	import type { SvelteHTMLElements } from 'svelte/elements';
 
+	import * as Avatar from '#lib/components/ui/avatar/index.ts';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import Container from '#lib/components/ui/container/container.svelte';
+	import { m } from '#lib/paraglide/messages.js';
+	import { localizeHref } from '#lib/paraglide/runtime.js';
 	import { page } from '$app/state';
-	import * as Avatar from '$lib/components/ui/avatar';
-	import { Button } from '$lib/components/ui/button';
-	import Container from '$lib/components/ui/container/container.svelte';
-	import { m } from '$lib/paraglide/messages.js';
-	import { localizeHref } from '$lib/paraglide/runtime';
 
 	let isLoginPage = $derived(page.url.pathname.endsWith('/login'));
 	let isSPage = $derived(page.url.pathname.endsWith('/s'));

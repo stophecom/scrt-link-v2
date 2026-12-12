@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { MessageCircleQuestionMark } from '@lucide/svelte';
 
-	import Button from '$lib/components/ui/button/button.svelte';
-	import { Section } from '$lib/components/ui/section';
-	import { githubUrl } from '$lib/data/app';
-	import { m } from '$lib/paraglide/messages.js';
-	import { localizeHref } from '$lib/paraglide/runtime';
+	import Button from '#lib/components/ui/button/button.svelte';
+	import { Section } from '#lib/components/ui/section/index.ts';
+	import { githubUrl } from '#lib/data/app.ts';
+	import { m } from '#lib/paraglide/messages.js';
+	import { localizeHref } from '#lib/paraglide/runtime.js';
 </script>
 
 <Section

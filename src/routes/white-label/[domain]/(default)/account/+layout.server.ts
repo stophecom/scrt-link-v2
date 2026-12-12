@@ -1,5 +1,5 @@
-import { redirectLocalized } from '$lib/i18n';
-import { getOrganizationsByUserId } from '$lib/server/organization';
+import { redirectLocalized } from '#lib/i18n.ts';
+import { getOrganizationsByUserId } from '#lib/server/organization.ts';
 
 import type { LayoutServerLoad } from './$types';
 

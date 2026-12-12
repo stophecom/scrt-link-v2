@@ -1,5 +1,5 @@
-import { MembershipRole } from '$lib/data/enums';
-import { redirectLocalized } from '$lib/i18n';
+import { MembershipRole } from '#lib/data/enums.ts';
+import { redirectLocalized } from '#lib/i18n.ts';
 
 import type { PageServerLoad } from './$types';
 

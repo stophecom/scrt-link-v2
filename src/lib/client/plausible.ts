@@ -1,6 +1,6 @@
 import Plausible from 'plausible-tracker';
 
-import { browser, dev } from '$app/environment';
+import { browser, dev } from '$app/env';
 
 export const plausible = browser
 	? Plausible({

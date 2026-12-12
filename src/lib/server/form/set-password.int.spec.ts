@@ -1,13 +1,13 @@
 import { eq } from 'drizzle-orm';
 import { describe, expect, test, vi } from 'vitest';
 
-import { scryptHash } from '$lib/crypto';
-import { db } from '$lib/server/db';
-import { user, userEncryptionKey } from '$lib/server/db/schema';
-import { invoke } from '$test/integration/event';
-import { createUser, sessionUser } from '$test/integration/factories';
+import { scryptHash } from '#lib/crypto.ts';
+import { db } from '#lib/server/db/index.ts';
+import { user, userEncryptionKey } from '#lib/server/db/schema.ts';
+import { invoke } from '#test/integration/event.ts';
+import { createUser, sessionUser } from '#test/integration/factories.ts';
 
-vi.mock('$lib/server/stripe', () => ({ default: {} }));
+vi.mock('#lib/server/stripe.ts', () => ({ default: {} }));
 
 const { setPassword } = await import('./actions');
 

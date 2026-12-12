@@ -6,18 +6,21 @@
 	import { superForm, type SuperValidated } from 'sveltekit-superforms';
 	import { zod4Client } from 'sveltekit-superforms/adapters';
 
-	import { FileDownloader } from '$lib/client/file-download.svelte';
-	import Password from '$lib/components/forms/form-fields/password.svelte';
-	import * as Form from '$lib/components/ui/form';
+	import { FileDownloader } from '#lib/client/file-download.svelte.ts';
+	import Password from '#lib/components/forms/form-fields/password.svelte';
+	import * as Form from '#lib/components/ui/form/index.ts';
 	import {
 		type FileReference,
 		type FilesEnvelope,
 		normalizeFileEnvelope
-	} from '$lib/file-transfer';
-	import { m } from '$lib/paraglide/messages.js';
-	import { localizeHref } from '$lib/paraglide/runtime';
-	import { getSafeRedirectUrl, isRedirectAllowed } from '$lib/secret-policy';
-	import { type RevealSecretFormSchema, revealSecretFormSchema } from '$lib/validators/formSchemas';
+	} from '#lib/file-transfer.ts';
+	import { m } from '#lib/paraglide/messages.js';
+	import { localizeHref } from '#lib/paraglide/runtime.js';
+	import { getSafeRedirectUrl, isRedirectAllowed } from '#lib/secret-policy.ts';
+	import {
+		type RevealSecretFormSchema,
+		revealSecretFormSchema
+	} from '#lib/validators/formSchemas.ts';
 
 	import FileRevelationList from '../blocks/file-revelation-list.svelte';
 	import NeogramRevelation from '../blocks/neogram-revelation.svelte';

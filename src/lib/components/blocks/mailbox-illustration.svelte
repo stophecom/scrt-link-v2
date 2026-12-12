@@ -1,6 +1,6 @@
 <script lang="ts">
 	// A mailbox with its flag up ("you've got mail") on a round cream background, in the
-	// flat style and palette of the site illustrations (see $lib/assets/images/alps.svg).
+	// flat style and palette of the site illustrations (see #lib/assets/images/alps.svg).
 	// The background, ground and post are clipped to the circle; the box and its flag are
 	// not, so the flag breaks out of the circle.
 	// `flagDown` lowers the flag ("no mail"), animated: see FLAG_LOWER_MS.

@@ -1,16 +1,16 @@
 import { isHttpError } from '@sveltejs/kit';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 
-import { MembershipRole } from '$lib/data/enums';
-import { clearPlansCache } from '$lib/server/plans';
-import { invoke, orHttpError } from '$test/integration/event';
+import { MembershipRole } from '#lib/data/enums.ts';
+import { clearPlansCache } from '#lib/server/plans.ts';
+import { invoke, orHttpError } from '#test/integration/event.ts';
 import {
 	createInvite,
 	createOrganization,
 	createUser,
 	sessionUser,
 	type User
-} from '$test/integration/factories';
+} from '#test/integration/factories.ts';
 
 const stripe = vi.hoisted(() => ({
 	subscriptions: {
@@ -23,7 +23,7 @@ const stripe = vi.hoisted(() => ({
 	checkout: { sessions: { create: vi.fn() } }
 }));
 // Only the client is faked: the module's helpers (isSlaProduct) stay real.
-vi.mock('$lib/server/stripe', async (importOriginal) => ({
+vi.mock('#lib/server/stripe.ts', async (importOriginal) => ({
 	...(await importOriginal<object>()),
 	default: stripe
 }));

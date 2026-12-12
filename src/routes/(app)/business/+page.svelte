@@ -1,20 +1,20 @@
 <script lang="ts">
 	import { MessageCircle, MessageCircleQuestion, Sparkles } from '@lucide/svelte';
 
-	import FaqSection from '$lib/components/blocks/faq-section.svelte';
-	import FeatureCard from '$lib/components/blocks/feature-card.svelte';
-	import Hero from '$lib/components/blocks/hero.svelte';
-	import PageWrapper from '$lib/components/blocks/page-wrapper.svelte';
-	import SetupDemo from '$lib/components/blocks/setup-demo/setup-demo.svelte';
-	import UseCasesSection from '$lib/components/blocks/use-cases-section.svelte';
-	import WhiteLabelDemo from '$lib/components/blocks/white-label-demo/white-label-demo.svelte';
-	import WhiteLabelShowcase from '$lib/components/blocks/white-label-showcase.svelte';
-	import IntersectionObserver from '$lib/components/helpers/intersection-observer.svelte';
-	import { Button } from '$lib/components/ui/button';
-	import { Section } from '$lib/components/ui/section';
-	import { businessTrustFeatures, whiteLabelDemoWebsite } from '$lib/data/app';
-	import { m } from '$lib/paraglide/messages.js';
-	import { localizeHref } from '$lib/paraglide/runtime';
+	import FaqSection from '#lib/components/blocks/faq-section.svelte';
+	import FeatureCard from '#lib/components/blocks/feature-card.svelte';
+	import Hero from '#lib/components/blocks/hero.svelte';
+	import PageWrapper from '#lib/components/blocks/page-wrapper.svelte';
+	import SetupDemo from '#lib/components/blocks/setup-demo/setup-demo.svelte';
+	import UseCasesSection from '#lib/components/blocks/use-cases-section.svelte';
+	import WhiteLabelDemo from '#lib/components/blocks/white-label-demo/white-label-demo.svelte';
+	import WhiteLabelShowcase from '#lib/components/blocks/white-label-showcase.svelte';
+	import IntersectionObserver from '#lib/components/helpers/intersection-observer.svelte';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import { Section } from '#lib/components/ui/section/index.ts';
+	import { businessTrustFeatures, whiteLabelDemoWebsite } from '#lib/data/app.ts';
+	import { m } from '#lib/paraglide/messages.js';
+	import { localizeHref } from '#lib/paraglide/runtime.js';
 
 	const pricingHref = localizeHref('/pricing') + '?tab=business';
 </script>

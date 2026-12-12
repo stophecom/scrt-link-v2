@@ -1,13 +1,13 @@
 import { type Actions, error, fail } from '@sveltejs/kit';
 
-import { redirectLocalized } from '$lib/i18n';
-import { m } from '$lib/paraglide/messages';
-import { signedInAudit } from '$lib/server/audit';
+import { redirectLocalized } from '#lib/i18n.ts';
+import { m } from '#lib/paraglide/messages.js';
+import { signedInAudit } from '#lib/server/audit.ts';
 import {
 	deleteSecretRequest,
 	getRequestById,
 	markRequestViewed
-} from '$lib/server/secret-requests';
+} from '#lib/server/secret-requests.ts';
 
 import type { PageServerLoad } from './$types';
 

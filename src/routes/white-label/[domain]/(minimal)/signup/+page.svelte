@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { SingleFormPage } from '$lib/components/page';
-	import { Alert } from '$lib/components/ui/alert';
-	import Markdown from '$lib/components/ui/markdown/markdown.svelte';
-	import { m } from '$lib/paraglide/messages.js';
+	import SingleFormPage from '#lib/components/page/single-form-page.svelte';
+	import { Alert } from '#lib/components/ui/alert/index.ts';
+	import Markdown from '#lib/components/ui/markdown/markdown.svelte';
+	import { m } from '#lib/paraglide/messages.js';
 </script>
 
 <SingleFormPage title={m.tough_jumpy_anteater_taste()}>

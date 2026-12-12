@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { RecoverEncryptionPage } from '$lib/components/page';
+	import RecoverEncryptionPage from '#lib/components/page/recover-encryption-page.svelte';
 
 	import type { PageData } from './$types';
 

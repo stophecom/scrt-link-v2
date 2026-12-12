@@ -2,13 +2,13 @@
 	import Check from '@lucide/svelte/icons/check';
 	import X from '@lucide/svelte/icons/x';
 
-	import Markdown from '$lib/components/ui/markdown/markdown.svelte';
-	import * as Table from '$lib/components/ui/table';
-	import { TierOptions } from '$lib/data/enums';
-	import { ORG_MEMBER_LIMITS } from '$lib/data/plans';
-	import { GB, MB } from '$lib/data/units';
-	import { formatBytes } from '$lib/i18n';
-	import { m } from '$lib/paraglide/messages.js';
+	import Markdown from '#lib/components/ui/markdown/markdown.svelte';
+	import * as Table from '#lib/components/ui/table/index.ts';
+	import { TierOptions } from '#lib/data/enums.ts';
+	import { ORG_MEMBER_LIMITS } from '#lib/data/plans.ts';
+	import { GB, MB } from '#lib/data/units.ts';
+	import { formatBytes } from '#lib/i18n.ts';
+	import { m } from '#lib/paraglide/messages.js';
 
 	type Props = { showBusiness?: boolean };
 	let { showBusiness = false }: Props = $props();

@@ -1,8 +1,8 @@
 import { json } from '@sveltejs/kit';
 
-import { arePlansComplete, getPlans } from '$lib/server/plans';
+import { arePlansComplete, getPlans } from '#lib/server/plans.ts';
 
-export type { Plan } from '$lib/server/plans';
+export type { Plan } from '#lib/server/plans.ts';
 
 export const GET = async () => {
 	const plans = await getPlans();

@@ -1,16 +1,16 @@
 <script lang="ts">
 	import { Palette, SparklesIcon } from '@lucide/svelte';
 
-	import AndroidFrame from '$lib/components/blocks/android-frame.svelte';
-	import TeaserCard from '$lib/components/blocks/teaser-card.svelte';
-	import WhiteLabelDomainForm from '$lib/components/forms/white-label-domain-form.svelte';
-	import WhiteLabelForm from '$lib/components/forms/white-label-form.svelte';
-	import Button from '$lib/components/ui/button/button.svelte';
-	import Card from '$lib/components/ui/card';
-	import Stepper from '$lib/components/ui/stepper';
-	import { TierOptions } from '$lib/data/enums';
-	import { m } from '$lib/paraglide/messages.js';
-	import { localizeHref } from '$lib/paraglide/runtime';
+	import AndroidFrame from '#lib/components/blocks/android-frame.svelte';
+	import TeaserCard from '#lib/components/blocks/teaser-card.svelte';
+	import WhiteLabelDomainForm from '#lib/components/forms/white-label-domain-form.svelte';
+	import WhiteLabelForm from '#lib/components/forms/white-label-form.svelte';
+	import Button from '#lib/components/ui/button/button.svelte';
+	import Card from '#lib/components/ui/card/index.ts';
+	import Stepper from '#lib/components/ui/stepper/index.ts';
+	import { TierOptions } from '#lib/data/enums.ts';
+	import { m } from '#lib/paraglide/messages.js';
+	import { localizeHref } from '#lib/paraglide/runtime.js';
 
 	import type { PageData } from './$types';
 

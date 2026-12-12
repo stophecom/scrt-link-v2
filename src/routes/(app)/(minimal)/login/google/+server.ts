@@ -2,8 +2,8 @@ import type { RequestEvent } from '@sveltejs/kit';
 import { redirect } from '@sveltejs/kit';
 import { generateCodeVerifier, generateState } from 'arctic';
 
-import { google } from '$lib/server/auth';
-import { setGoogleOAuthCookies } from '$lib/server/cookies';
+import { google } from '#lib/server/auth.ts';
+import { setGoogleOAuthCookies } from '#lib/server/cookies.ts';
 
 export async function GET(event: RequestEvent): Promise<Response> {
 	const state = generateState();
@@ -13,5 +13,5 @@ export async function GET(event: RequestEvent): Promise<Response> {
 
 	setGoogleOAuthCookies(event, state, codeVerifier);
 
-	redirect(307, url.toString());
+	redirect(307, url.toString(), { external: ['https://accounts.google.com'] });
 }

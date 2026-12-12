@@ -3,17 +3,17 @@ import { eq } from 'drizzle-orm';
 import { fail, message, superValidate } from 'sveltekit-superforms';
 import { zod4 } from 'sveltekit-superforms/adapters';
 
-import { redirectLocalized } from '$lib/i18n';
-import { m } from '$lib/paraglide/messages.js';
-import { planOwnedOrganizationsForAccountDeletion } from '$lib/server/account-deletion';
-import { getOrganizationIdsForMember } from '$lib/server/audit';
-import * as auth from '$lib/server/auth';
-import { deleteContact, syncOrganizationMembers } from '$lib/server/crm';
-import { db } from '$lib/server/db';
-import { organization, user as userSchema } from '$lib/server/db/schema';
-import { getOwnedOrganizationStates } from '$lib/server/organization';
-import { cancelSubscription, getActiveSubscription } from '$lib/server/stripe';
-import { deleteAccountSchema } from '$lib/validators/formSchemas';
+import { redirectLocalized } from '#lib/i18n.ts';
+import { m } from '#lib/paraglide/messages.js';
+import { planOwnedOrganizationsForAccountDeletion } from '#lib/server/account-deletion.ts';
+import { getOrganizationIdsForMember } from '#lib/server/audit.ts';
+import * as auth from '#lib/server/auth.ts';
+import { deleteContact, syncOrganizationMembers } from '#lib/server/crm.ts';
+import { db } from '#lib/server/db/index.ts';
+import { organization, user as userSchema } from '#lib/server/db/schema.ts';
+import { getOwnedOrganizationStates } from '#lib/server/organization.ts';
+import { cancelSubscription, getActiveSubscription } from '#lib/server/stripe.ts';
+import { deleteAccountSchema } from '#lib/validators/formSchemas.ts';
 
 import type { Actions, RequestEvent } from './$types';
 

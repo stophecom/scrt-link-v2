@@ -3,8 +3,8 @@ import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { importPublicKey, sha256Hash, verifyMessageSignature } from '@scrt-link/core';
 import { error } from '@sveltejs/kit';
 
-import { PUBLIC_S3_BUCKET } from '$env/static/public';
-import { s3Client } from '$lib/s3';
+import { s3Client } from '#lib/s3.ts';
+import { PUBLIC_S3_BUCKET } from '$app/env/public';
 
 /**
  * Presigns a short-lived GET for one encrypted file chunk.

@@ -10,8 +10,8 @@ published: true
 ---
 
 <script>
-	import SecretRequestFlow from '$lib/components/blog/secret-request-flow.svelte';
-	import SecretRequestKeychain from '$lib/components/blog/secret-request-keychain.svelte';
+	import SecretRequestFlow from '#lib/components/blog/secret-request-flow.svelte';
+	import SecretRequestKeychain from '#lib/components/blog/secret-request-keychain.svelte';
 </script>
 
 A [secret link](/blog/how-secret-links-work) solves one direction: you have a password and want to give it to someone. Very often the direction is the other way around. You need a client's VPN credentials, a contractor's API token, or a scan of someone's passport, and the person who has it is not a scrt.link user and doesn't want to become one.

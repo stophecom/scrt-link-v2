@@ -1,6 +1,6 @@
 <script lang="ts">
-	import CreateSecret from '$lib/components/blocks/create-secret.svelte';
-	import { m } from '$lib/paraglide/messages.js';
+	import CreateSecret from '#lib/components/blocks/create-secret.svelte';
+	import { m } from '#lib/paraglide/messages.js';
 
 	import SecretsCard from '../../../../../(app)/(default)/account/secrets-card.svelte';
 	import type { PageData } from './$types';

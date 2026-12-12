@@ -3,10 +3,10 @@
 	import EyeOff from '@lucide/svelte/icons/eye-off';
 	import type { HTMLInputAttributes } from 'svelte/elements';
 
-	import Button from '$lib/components/ui/button/button.svelte';
-	import * as Form from '$lib/components/ui/form';
-	import Input from '$lib/components/ui/input/input.svelte';
-	import { m } from '$lib/paraglide/messages.js';
+	import Button from '#lib/components/ui/button/button.svelte';
+	import * as Form from '#lib/components/ui/form/index.ts';
+	import Input from '#lib/components/ui/input/input.svelte';
+	import { m } from '#lib/paraglide/messages.js';
 
 	type Props = {
 		isHiddenLabel?: boolean;

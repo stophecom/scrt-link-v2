@@ -2,9 +2,9 @@
 	import ExternalLink from '@lucide/svelte/icons/external-link';
 	import type { Stripe } from 'stripe';
 
-	import Card from '$lib/components/ui/card';
-	import { formatCurrency, formatDate } from '$lib/i18n';
-	import { m } from '$lib/paraglide/messages.js';
+	import Card from '#lib/components/ui/card/index.ts';
+	import { formatCurrency, formatDate } from '#lib/i18n.ts';
+	import { m } from '#lib/paraglide/messages.js';
 
 	type Props = {
 		invoices: Stripe.Invoice[];

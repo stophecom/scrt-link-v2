@@ -5,7 +5,7 @@
 	import { elasticOut } from 'svelte/easing';
 	import { scale } from 'svelte/transition';
 
-	import { cn } from '$lib/client/utils.js';
+	import { cn } from '#lib/client/utils.js';
 
 	type $$Props = CheckboxPrimitive.RootProps;
 

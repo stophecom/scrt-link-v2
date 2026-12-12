@@ -2,23 +2,23 @@
 	import BadgeCheck from '@lucide/svelte/icons/badge-check';
 	import type { SuperValidated } from 'sveltekit-superforms';
 
-	import { invalidateAll } from '$app/navigation';
-	import { wait } from '$lib/client/utils';
-	import ChangeEmailForm from '$lib/components/forms/change-email-form.svelte';
-	import UserForm from '$lib/components/forms/user-form.svelte';
-	import { Button } from '$lib/components/ui/button';
-	import Card from '$lib/components/ui/card/card.svelte';
-	import * as Dialog from '$lib/components/ui/dialog';
-	import { Separator } from '$lib/components/ui/separator';
-	import * as Tooltip from '$lib/components/ui/tooltip';
-	import { m } from '$lib/paraglide/messages.js';
-	import { localizeHref } from '$lib/paraglide/runtime';
-	import type { User as AuthUser } from '$lib/server/db/schema';
+	import { wait } from '#lib/client/utils.ts';
+	import ChangeEmailForm from '#lib/components/forms/change-email-form.svelte';
+	import UserForm from '#lib/components/forms/user-form.svelte';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import Card from '#lib/components/ui/card/card.svelte';
+	import * as Dialog from '#lib/components/ui/dialog/index.ts';
+	import { Separator } from '#lib/components/ui/separator/index.ts';
+	import * as Tooltip from '#lib/components/ui/tooltip/index.ts';
+	import { m } from '#lib/paraglide/messages.js';
+	import { localizeHref } from '#lib/paraglide/runtime.js';
+	import type { User as AuthUser } from '#lib/server/db/schema.ts';
 	import type {
 		ChangeEmailConfirmFormSchema,
 		ChangeEmailRequestFormSchema,
 		UserFormSchema
-	} from '$lib/validators/formSchemas';
+	} from '#lib/validators/formSchemas.ts';
+	import { refreshAll } from '$app/navigation';
 
 	let {
 		user,
@@ -93,7 +93,7 @@
 								emailOpen = false;
 								// Refresh once the dialog (and its form) is gone, so the reload
 								// can't re-trigger the success toast.
-								await invalidateAll();
+								await refreshAll();
 							});
 						}}
 					/>

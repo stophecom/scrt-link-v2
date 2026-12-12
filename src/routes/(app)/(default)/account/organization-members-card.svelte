@@ -3,27 +3,27 @@
 	import type { Stripe } from 'stripe';
 	import type { SuperValidated } from 'sveltekit-superforms';
 
-	import { goto } from '$app/navigation';
-	import InviteOrganizationMemberForm from '$lib/components/forms/invite-organization-member-form.svelte';
-	import ManageOrganizationMemberForm from '$lib/components/forms/manage-organization-member-form.svelte';
-	import OrganizationForm from '$lib/components/forms/organization-form.svelte';
-	import * as Avatar from '$lib/components/ui/avatar';
-	import { buttonVariants } from '$lib/components/ui/button';
-	import Button from '$lib/components/ui/button/button.svelte';
-	import Card from '$lib/components/ui/card/card.svelte';
-	import * as Dialog from '$lib/components/ui/dialog';
-	import { Separator } from '$lib/components/ui/separator';
-	import * as Table from '$lib/components/ui/table';
-	import { InviteStatus, MembershipRole } from '$lib/data/enums';
-	import { getOrgMemberLimit } from '$lib/data/plans';
-	import { m } from '$lib/paraglide/messages.js';
-	import { localizeHref } from '$lib/paraglide/runtime';
-	import type { MembersAndInvitesByOrganization } from '$lib/server/organization';
+	import InviteOrganizationMemberForm from '#lib/components/forms/invite-organization-member-form.svelte';
+	import ManageOrganizationMemberForm from '#lib/components/forms/manage-organization-member-form.svelte';
+	import OrganizationForm from '#lib/components/forms/organization-form.svelte';
+	import * as Avatar from '#lib/components/ui/avatar/index.ts';
+	import Button from '#lib/components/ui/button/button.svelte';
+	import { buttonVariants } from '#lib/components/ui/button/index.ts';
+	import Card from '#lib/components/ui/card/card.svelte';
+	import * as Dialog from '#lib/components/ui/dialog/index.ts';
+	import { Separator } from '#lib/components/ui/separator/index.ts';
+	import * as Table from '#lib/components/ui/table/index.ts';
+	import { InviteStatus, MembershipRole } from '#lib/data/enums.ts';
+	import { getOrgMemberLimit } from '#lib/data/plans.ts';
+	import { m } from '#lib/paraglide/messages.js';
+	import { localizeHref } from '#lib/paraglide/runtime.js';
+	import type { MembersAndInvitesByOrganization } from '#lib/server/organization.ts';
 	import type {
 		InviteOrganizationMemberFormSchema,
 		ManageOrganizationMemberFormSchema,
 		OrganizationFormSchema
-	} from '$lib/validators/formSchemas';
+	} from '#lib/validators/formSchemas.ts';
+	import { goto } from '$app/navigation';
 
 	let {
 		user,

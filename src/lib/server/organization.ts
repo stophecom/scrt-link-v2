@@ -1,10 +1,10 @@
 import { sha256Hash } from '@scrt-link/core';
 import { and, eq, gt, or } from 'drizzle-orm';
 
-import { generateBase64Token } from '$lib/crypto';
-import { InviteStatus, MembershipRole, TierOptions } from '$lib/data/enums';
-import { combineTiers, getOrgMemberLimit } from '$lib/data/plans';
-import { DAY } from '$lib/data/units';
+import { generateBase64Token } from '#lib/crypto.ts';
+import { InviteStatus, MembershipRole, TierOptions } from '#lib/data/enums.ts';
+import { combineTiers, getOrgMemberLimit } from '#lib/data/plans.ts';
+import { DAY } from '#lib/data/units.ts';
 
 import type { OwnedOrganizationState } from './account-deletion';
 import { db } from './db';

@@ -1,6 +1,6 @@
 import { loadStripe, type Stripe } from '@stripe/stripe-js';
 
-import { PUBLIC_STRIPE_PUBLISHABLE_KEY } from '$env/static/public';
+import { PUBLIC_STRIPE_PUBLISHABLE_KEY } from '$app/env/public';
 
 let stripePromise: Promise<Stripe | null>;
 const getStripe = () => {

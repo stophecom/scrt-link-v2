@@ -1,14 +1,14 @@
 import { error } from '@sveltejs/kit';
 import { render } from 'svelte/server';
 
-import { getBlogPosts } from '$lib/server/blog';
-import type { BlogPostMeta } from '$lib/types.js';
+import { getBlogPosts } from '#lib/server/blog.ts';
+import type { BlogPostMeta } from '#lib/types.js';
 
 import type { EntryGenerator } from './$types';
 
 export async function load({ params }) {
 	try {
-		const post = await import(`$lib/data/blog/${params.slug}.md`);
+		const post = await import(`#lib/data/blog/${params.slug}.md`);
 
 		const rendered = render(post.default);
 

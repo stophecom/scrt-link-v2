@@ -1,14 +1,14 @@
 import { fail, superValidate } from 'sveltekit-superforms';
 import { zod4 } from 'sveltekit-superforms/adapters';
 
-import { MAX_ORGANIZATIONS_PER_USER } from '$lib/constants';
-import { MembershipRole } from '$lib/data/enums';
-import { redirectLocalized } from '$lib/i18n';
-import { m } from '$lib/paraglide/messages.js';
-import { db } from '$lib/server/db';
-import { membership, organization } from '$lib/server/db/schema';
-import { getOrganizationsByUserId } from '$lib/server/organization';
-import { organizationFormSchema } from '$lib/validators/formSchemas';
+import { MAX_ORGANIZATIONS_PER_USER } from '#lib/constants.ts';
+import { MembershipRole } from '#lib/data/enums.ts';
+import { redirectLocalized } from '#lib/i18n.ts';
+import { m } from '#lib/paraglide/messages.js';
+import { db } from '#lib/server/db/index.ts';
+import { membership, organization } from '#lib/server/db/schema.ts';
+import { getOrganizationsByUserId } from '#lib/server/organization.ts';
+import { organizationFormSchema } from '#lib/validators/formSchemas.ts';
 
 import type { Actions, PageServerLoad } from './$types';
 

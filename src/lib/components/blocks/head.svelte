@@ -1,8 +1,8 @@
 <script lang="ts">
+	import { DEFAULT_LOCALE, getAbsoluteLocalizedUrl } from '#lib/i18n.ts';
+	import { m } from '#lib/paraglide/messages.js';
+	import { deLocalizeHref, locales } from '#lib/paraglide/runtime.js';
 	import { page } from '$app/state';
-	import { DEFAULT_LOCALE, getAbsoluteLocalizedUrl } from '$lib/i18n';
-	import { m } from '$lib/paraglide/messages.js';
-	import { deLocalizeHref, locales } from '$lib/paraglide/runtime';
 
 	type Props = {
 		title?: string;

@@ -3,11 +3,11 @@
 	import ChevronsUpDown from '@lucide/svelte/icons/chevrons-up-down';
 	import { Combobox } from 'bits-ui';
 
-	import { cn } from '$lib/client/utils.js';
+	import { cn } from '#lib/client/utils.js';
 
 	// A searchable select for the "Who" filter: fixed entries (everyone, anonymous,
 	// API key, system) first, then the people in the log, narrowed by typing.
-	// Styled like $lib/components/ui/select so it sits with the other filters.
+	// Styled like #lib/components/ui/select so it sits with the other filters.
 	type Option = { value: string; label: string; description?: string | null };
 	type Props = {
 		id: string;

@@ -1,9 +1,9 @@
 <script lang="ts">
 	import type { HTMLInputAttributes } from 'svelte/elements';
 
-	import * as Form from '$lib/components/ui/form';
-	import Input from '$lib/components/ui/input/input.svelte';
-	import Markdown from '$lib/components/ui/markdown';
+	import * as Form from '#lib/components/ui/form/index.ts';
+	import Input from '#lib/components/ui/input/input.svelte';
+	import Markdown from '#lib/components/ui/markdown/index.ts';
 
 	type Props = {
 		label: string;

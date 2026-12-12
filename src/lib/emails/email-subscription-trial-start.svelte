@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { TRIAL_PERIOD_DAYS } from '$lib/client/constants';
-	import EmailLayout from '$lib/components/emails/email-layout.svelte';
-	import { getBaseUrl } from '$lib/constants';
-	import { m } from '$lib/paraglide/messages.js';
+	import { TRIAL_PERIOD_DAYS } from '#lib/client/constants.ts';
+	import EmailLayout from '#lib/components/emails/email-layout.svelte';
+	import { getBaseUrl } from '#lib/constants.ts';
+	import { m } from '#lib/paraglide/messages.js';
 
 	import { styles } from './styles';
 

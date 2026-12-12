@@ -2,9 +2,9 @@ import { createPresignedPost } from '@aws-sdk/s3-presigned-post';
 import type { Conditions as PresignedPostConditions } from '@aws-sdk/s3-presigned-post/dist-types/types';
 import { error, json } from '@sveltejs/kit';
 
-import { PUBLIC_S3_BUCKET } from '$env/static/public';
-import { MAX_ENCRYPTED_CHUNK_SIZE } from '$lib/client/constants';
-import { s3Client } from '$lib/s3';
+import { MAX_ENCRYPTED_CHUNK_SIZE } from '#lib/client/constants.ts';
+import { s3Client } from '#lib/s3.ts';
+import { PUBLIC_S3_BUCKET } from '$app/env/public';
 
 import type { RequestEvent } from './$types';
 
@@ -28,7 +28,7 @@ export const POST = async ({ url }: RequestEvent) => {
 			Bucket,
 			Fields: {
 				acl: 'bucket-owner-full-control',
-				key: key,
+				key,
 				'Content-type': 'application/octet-stream'
 			},
 			Key: key,

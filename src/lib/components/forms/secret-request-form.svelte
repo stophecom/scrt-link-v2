@@ -16,17 +16,17 @@
 	import { intProxy, superForm, type SuperValidated } from 'sveltekit-superforms';
 	import { zod4 } from 'sveltekit-superforms/adapters';
 
-	import { page } from '$app/state';
-	import { getMasterKey, isKeyUnlocked } from '$lib/client/key-manager';
-	import { plausible } from '$lib/client/plausible';
-	import Textarea from '$lib/components/forms/form-fields/textarea.svelte';
-	import * as Form from '$lib/components/ui/form';
-	import type { TierOptions } from '$lib/data/enums';
-	import { m } from '$lib/paraglide/messages.js';
+	import { getMasterKey, isKeyUnlocked } from '#lib/client/key-manager.ts';
+	import { plausible } from '#lib/client/plausible.ts';
+	import Textarea from '#lib/components/forms/form-fields/textarea.svelte';
+	import * as Form from '#lib/components/ui/form/index.ts';
+	import type { TierOptions } from '#lib/data/enums.ts';
+	import { m } from '#lib/paraglide/messages.js';
 	import {
 		type SecretRequestFormSchema,
 		secretRequestFormSchema
-	} from '$lib/validators/formSchemas';
+	} from '#lib/validators/formSchemas.ts';
+	import { page } from '$app/state';
 
 	import { getExpiresInOptions } from '../../data/secretSettings';
 	import UpgradeNotice from '../blocks/upgrade-notice.svelte';

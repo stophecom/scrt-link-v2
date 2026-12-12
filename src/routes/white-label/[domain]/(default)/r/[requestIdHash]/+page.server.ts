@@ -1,9 +1,9 @@
 import { error } from '@sveltejs/kit';
 
-import { postSecretResponse } from '$lib/server/form/actions';
-import { secretResponseFormValidator } from '$lib/server/form/validators';
-import { loadSecretResponsePageData } from '$lib/server/secret-requests';
-import { getWhiteLabelPageTexts } from '$lib/server/whiteLabelSite';
+import { postSecretResponse } from '#lib/server/form/actions.ts';
+import { secretResponseFormValidator } from '#lib/server/form/validators.ts';
+import { loadSecretResponsePageData } from '#lib/server/secret-requests.ts';
+import { getWhiteLabelPageTexts } from '#lib/server/whiteLabelSite.ts';
 
 import type { Actions, PageServerLoad, RequestEvent } from './$types';
 

@@ -1,4 +1,4 @@
-import { PUBLIC_PRODUCTION_URL } from '$env/static/public';
+import { PUBLIC_PRODUCTION_URL } from '$app/env/public';
 
 export const isOriginalHostname = (hostname: string) => {
 	// Handle all possible production domains.

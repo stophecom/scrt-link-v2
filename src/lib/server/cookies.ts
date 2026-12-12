@@ -1,6 +1,6 @@
 import type { RequestEvent } from '@sveltejs/kit';
 
-import { dev } from '$app/environment';
+import { dev } from '$app/env';
 
 // --- Cookie names ---
 
@@ -8,7 +8,7 @@ export const EMAIL_VERIFICATION_COOKIE = 'email_verification';
 export const PASSWORD_VERIFIED_COOKIE = 'password-verified';
 export const RECOVERY_VERIFIED_COOKIE = 'recovery-verified';
 export const NEEDS_RECOVERY_COOKIE = 'needs-recovery';
-// Client-readable; kept in sync with the literal in $lib/client/plausible.ts.
+// Client-readable; kept in sync with the literal in #lib/client/plausible.ts.
 export const SIGNUP_TRACKING_COOKIE = 'signup-tracking';
 const GOOGLE_OAUTH_STATE_COOKIE = 'google_oauth_state';
 const GOOGLE_CODE_VERIFIER_COOKIE = 'google_code_verifier';

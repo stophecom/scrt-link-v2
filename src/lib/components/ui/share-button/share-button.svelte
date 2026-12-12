@@ -1,8 +1,8 @@
 <script lang="ts">
 	import Share from '@lucide/svelte/icons/share-2';
 
-	import { appName } from '$lib/data/app';
-	import { m } from '$lib/paraglide/messages.js';
+	import { appName } from '#lib/data/app.ts';
+	import { m } from '#lib/paraglide/messages.js';
 
 	import type { ButtonProps } from '../button';
 	import Button from '../button/button.svelte';

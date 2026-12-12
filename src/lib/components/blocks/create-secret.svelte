@@ -3,16 +3,16 @@
 	import Reply from '@lucide/svelte/icons/reply';
 	import { fade } from 'svelte/transition';
 
+	import { copyText, originToUnicode } from '#lib/client/utils.ts';
+	import SecretForm, { type SecretFormProps } from '#lib/components/forms/secret-form.svelte';
+	import ScrambleReveal from '#lib/components/helpers/scramble-reveal.svelte';
+	import Card from '#lib/components/ui/card/index.ts';
+	import * as Tabs from '#lib/components/ui/tabs/index.ts';
+	import { privacyFeatures } from '#lib/data/app.ts';
+	import { SecretType, type TierOptions } from '#lib/data/enums.ts';
+	import { m } from '#lib/paraglide/messages.js';
 	import { onNavigate } from '$app/navigation';
 	import { page } from '$app/state';
-	import { copyText, originToUnicode } from '$lib/client/utils';
-	import SecretForm, { type SecretFormProps } from '$lib/components/forms/secret-form.svelte';
-	import ScrambleReveal from '$lib/components/helpers/scramble-reveal.svelte';
-	import Card from '$lib/components/ui/card';
-	import * as Tabs from '$lib/components/ui/tabs';
-	import { privacyFeatures } from '$lib/data/app';
-	import { SecretType, type TierOptions } from '$lib/data/enums';
-	import { m } from '$lib/paraglide/messages.js';
 
 	import { getSecretTypes } from '../../data/secretSettings';
 	import Button from '../ui/button/button.svelte';
@@ -46,8 +46,9 @@
 	let enabledSecretTypes = $derived(
 		getSecretTypes().filter(({ value }) => secretTypes.includes(value))
 	);
+	onNavigate(({ shallow, type }) => {
+		if (shallow && type === 'goto') return;
 
-	onNavigate(() => {
 		// Make sure we force a reset. This causes the SecretForm to mount again which is what we want.
 		successMessage = '';
 	});
@@ -87,9 +88,10 @@
 				<CopyButton class="shrink-0" text={link} />
 			</div>
 		</div>
-		<Button onclick={() => (successMessage = '')} variant="ghost" size="sm"
-			><Reply class="mr-2 h-4 w-4" />{m.trite_fun_starfish_ripple()}</Button
-		>
+
+		<Button onclick={() => (successMessage = '')} variant="ghost" size="sm">
+			<Reply class="mr-2 h-4 w-4" />{m.trite_fun_starfish_ripple()}
+		</Button>
 	{:else}
 		<Card title={cardTitle}>
 			{#if secretTypes.length === 1}
@@ -102,7 +104,7 @@
 				/>
 			{:else}
 				<Tabs.Root bind:value={currentTab}>
-					<Tabs.List class="scrollbar-none max-w-full overflow-x-auto">
+					<Tabs.List class="max-w-full scrollbar-none overflow-x-auto">
 						{#each enabledSecretTypes as secretTypeItem (secretTypeItem.value)}
 							<Tabs.Trigger value={secretTypeItem.value}>{secretTypeItem.label}</Tabs.Trigger>
 						{/each}

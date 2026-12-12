@@ -1,6 +1,6 @@
 // Timeline of the "how it works" demo on the secret-type pages. Like the white-label demo,
 // every visual is derived from a single time `t` (seconds), so steps can seek and loop.
-import { SecretType } from '$lib/data/enums';
+import { SecretType } from '#lib/data/enums.ts';
 
 import { prog, scramble, typed, window4 } from '../white-label-demo/timeline';
 /** Secret Requests run the other way round, so they are a demo type but not a SecretType. */

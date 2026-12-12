@@ -1,18 +1,18 @@
 import { eq } from 'drizzle-orm';
 import { describe, expect, test } from 'vitest';
 
-import { AuditAction } from '$lib/data/audit';
-import { MembershipRole, TierOptions } from '$lib/data/enums';
-import { recordAuditEvent } from '$lib/server/audit';
-import { db } from '$lib/server/db';
-import { auditEvent, organization } from '$lib/server/db/schema';
-import { invoke, orHttpError } from '$test/integration/event';
+import { AuditAction } from '#lib/data/audit.ts';
+import { MembershipRole, TierOptions } from '#lib/data/enums.ts';
+import { recordAuditEvent } from '#lib/server/audit.ts';
+import { db } from '#lib/server/db/index.ts';
+import { auditEvent, organization } from '#lib/server/db/schema.ts';
+import { invoke, orHttpError } from '#test/integration/event.ts';
 import {
 	createOrganization,
 	createUser,
 	createWhiteLabelSite,
 	sessionUser
-} from '$test/integration/factories';
+} from '#test/integration/factories.ts';
 
 const { actions } = await import('./+page.server');
 const { GET: exportLog } = await import('./export/+server');

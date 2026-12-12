@@ -19,10 +19,10 @@ import {
 	type AuditCategory,
 	auditPeriods,
 	isAuditCategory
-} from '$lib/data/audit';
-import { MembershipRole, type TierOptions } from '$lib/data/enums';
-import { getUserPlanLimits } from '$lib/data/plans';
-import { DAY } from '$lib/data/units';
+} from '#lib/data/audit.ts';
+import { MembershipRole, type TierOptions } from '#lib/data/enums.ts';
+import { getUserPlanLimits } from '#lib/data/plans.ts';
+import { DAY } from '#lib/data/units.ts';
 
 import { db } from './db';
 import { auditEvent, membership, organization, user } from './db/schema';

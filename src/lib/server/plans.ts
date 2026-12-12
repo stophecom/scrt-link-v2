@@ -1,7 +1,7 @@
 import { Stripe } from 'stripe';
 
-import { TierOptions } from '$lib/data/enums';
-import stripeInstance from '$lib/server/stripe';
+import { TierOptions } from '#lib/data/enums.ts';
+import stripeInstance from '#lib/server/stripe.ts';
 
 export type PlanPrice = Stripe.Price & {
 	product: string;

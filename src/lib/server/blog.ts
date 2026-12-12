@@ -1,9 +1,9 @@
-import type { BlogPostMeta } from '$lib/types';
+import type { BlogPostMeta } from '#lib/types.ts';
 
 export const getBlogPosts = async () => {
 	let posts: BlogPostMeta[] = [];
 
-	const paths = import.meta.glob('$lib/data/blog/*.md', { eager: true });
+	const paths = import.meta.glob('#lib/data/blog/*.md', { eager: true });
 
 	for (const path in paths) {
 		const file = paths[path];

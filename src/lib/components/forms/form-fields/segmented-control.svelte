@@ -2,7 +2,7 @@
 	import type { Icon as IconType } from '@lucide/svelte';
 	import { RadioGroup as RadioGroupPrimitive } from 'bits-ui';
 
-	import { cn } from '$lib/client/utils';
+	import { cn } from '#lib/client/utils.ts';
 
 	type Option = {
 		value: string;

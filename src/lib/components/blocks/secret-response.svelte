@@ -5,12 +5,12 @@
 	import { onMount } from 'svelte';
 	import { fade } from 'svelte/transition';
 
+	import SecretResponseForm from '#lib/components/forms/secret-response-form.svelte';
+	import Alert from '#lib/components/ui/alert/alert.svelte';
+	import Card from '#lib/components/ui/card/index.ts';
+	import * as Tooltip from '#lib/components/ui/tooltip/index.ts';
+	import { m } from '#lib/paraglide/messages.js';
 	import { page } from '$app/state';
-	import SecretResponseForm from '$lib/components/forms/secret-response-form.svelte';
-	import Alert from '$lib/components/ui/alert/alert.svelte';
-	import Card from '$lib/components/ui/card';
-	import * as Tooltip from '$lib/components/ui/tooltip';
-	import { m } from '$lib/paraglide/messages.js';
 
 	type Props = {
 		data: {

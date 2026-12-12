@@ -1,14 +1,14 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 
-	import { TRIAL_PERIOD_DAYS } from '$lib/client/constants';
-	import { trackSubscription } from '$lib/client/plausible';
-	import Page from '$lib/components/page/default-page.svelte';
-	import { Button } from '$lib/components/ui/button';
-	import Container from '$lib/components/ui/container/container.svelte';
-	import { getPlanContents } from '$lib/data/plans';
-	import { m } from '$lib/paraglide/messages.js';
-	import { localizeHref } from '$lib/paraglide/runtime';
+	import { TRIAL_PERIOD_DAYS } from '#lib/client/constants.ts';
+	import { trackSubscription } from '#lib/client/plausible.ts';
+	import Page from '#lib/components/page/default-page.svelte';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import Container from '#lib/components/ui/container/container.svelte';
+	import { getPlanContents } from '#lib/data/plans.ts';
+	import { m } from '#lib/paraglide/messages.js';
+	import { localizeHref } from '#lib/paraglide/runtime.js';
 
 	let { data } = $props();
 

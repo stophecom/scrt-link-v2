@@ -1,6 +1,6 @@
 import type { Guard } from 'svelte-guard';
 
-import { isUserAllowedOnWhiteLabelSite } from '$lib/server/whiteLabelSite';
+import { isUserAllowedOnWhiteLabelSite } from '#lib/server/whiteLabelSite.ts';
 
 export const guard: Guard = async ({ locals }) => {
 	if (!locals.user) {

@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { Globe, Image, Languages, Palette, SlidersHorizontal, Type } from '@lucide/svelte';
 
-	import FeatureCard from '$lib/components/blocks/feature-card.svelte';
-	import IntersectionObserver from '$lib/components/helpers/intersection-observer.svelte';
-	import { m } from '$lib/paraglide/messages.js';
+	import FeatureCard from '#lib/components/blocks/feature-card.svelte';
+	import IntersectionObserver from '#lib/components/helpers/intersection-observer.svelte';
+	import { m } from '#lib/paraglide/messages.js';
 
 	const options = [
 		{
