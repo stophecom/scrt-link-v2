@@ -198,8 +198,8 @@
 			</div>
 		{/if}
 
-		<Form.Button delayed={$delayed} disabled={isFileUploading} data-testid="submit-response"
-			>{m.bold_true_ram_send()}</Form.Button
-		>
+		<Form.Button delayed={$delayed} disabled={isFileUploading} data-testid="submit-response">
+			{m.bold_true_ram_send()}
+		</Form.Button>
 	</form>
 </FormWrapper>

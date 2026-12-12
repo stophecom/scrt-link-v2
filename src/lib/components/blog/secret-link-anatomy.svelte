@@ -21,14 +21,15 @@
 					class="bg-muted flex min-w-0 flex-1 items-center gap-1.5 rounded-md px-2.5 py-1.5 font-mono text-xs sm:text-sm"
 				>
 					<Lock class="text-muted-foreground h-3.5 w-3.5 shrink-0" />
-					<span class="truncate"
-						>https://scrt.link/s<span class="text-accent font-semibold"
-							>#Xq3v…Tn4k<span
+					<span class="truncate">
+						https://scrt.link/s<span class="text-accent font-semibold">
+							#Xq3v…Tn4k<span
 								class="decoration-accent underline decoration-dotted underline-offset-4"
-								>VpR2Bq9w</span
-							></span
-						></span
-					>
+							>
+								VpR2Bq9w
+							</span>
+						</span>
+					</span>
 				</span>
 			</div>
 		</div>
@@ -96,8 +97,9 @@
 					<p class="text-muted-foreground mt-1 text-sm">
 						SHA-256 of the <span
 							class="decoration-accent underline decoration-dotted underline-offset-4"
-							>last 8 characters</span
-						>. Only this hash is sent.
+						>
+							last 8 characters
+						</span>. Only this hash is sent.
 					</p>
 				</div>
 				<div class="border-border bg-card rounded-lg border p-4 shadow-sm">

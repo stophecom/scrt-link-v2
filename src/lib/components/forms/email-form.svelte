@@ -54,9 +54,9 @@
 		</Form.Field>
 
 		<div class="py-4">
-			<Form.Button delayed={$delayed} class="w-full" size="lg" data-testid="submit-email"
-				>{buttonLabel}</Form.Button
-			>
+			<Form.Button delayed={$delayed} class="w-full" size="lg" data-testid="submit-email">
+				{buttonLabel}
+			</Form.Button>
 		</div>
 	</form>
 </FormWrapper>

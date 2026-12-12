@@ -160,9 +160,9 @@
 					</p>
 				{/if}
 			{:else}
-				<Button class="w-full" onclick={() => handleSubmit(price.id, planSla)}
-					>{m.slim_bold_plan_pick()}</Button
-				>
+				<Button class="w-full" onclick={() => handleSubmit(price.id, planSla)}>
+					{m.slim_bold_plan_pick()}
+				</Button>
 				<div class="py-1 text-center text-xs">
 					{m.civil_formal_firefox_surge({ planName: plan.name })}
 				</div>

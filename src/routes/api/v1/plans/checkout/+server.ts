@@ -243,7 +243,7 @@ export const PUT = async ({ locals, request }: RequestEvent) => {
 	const body = await request.json();
 	const { subscriptionId, priceId, orgId } = body;
 
-	let expectedStripeCustomer: string | null = null;
+	let expectedStripeCustomer: string | null;
 
 	if (orgId) {
 		const userOrgs = await getOrganizationsByUserId(locals.user.id);

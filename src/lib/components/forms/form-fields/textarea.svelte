@@ -46,7 +46,8 @@
 					0
 						? 'text-destructive'
 						: 'text-muted-foreground'}"
-					>{formattedCount}
+				>
+					{formattedCount}
 				</span>
 			{/if}
 		</div>

@@ -14,7 +14,11 @@ fi
 
 cd "$(dirname "$0")/.."
 
-command -v pnpm >/dev/null || COREPACK_ENABLE_DOWNLOAD_PROMPT=0 corepack enable
+# The image's Node (26+) no longer ships corepack, so install the pnpm version that
+# package.json pins in `packageManager`. CI installs pnpm before calling this.
+if ! command -v pnpm >/dev/null; then
+	npm install --global --no-fund --no-audit "$(node -p "require('./package.json').packageManager.split('+')[0]")"
+fi
 pnpm install --frozen-lockfile ${PNPM_STORE_DIR:+--store-dir "$PNPM_STORE_DIR"}
 
 # `$env/static/*` is inlined at build time.

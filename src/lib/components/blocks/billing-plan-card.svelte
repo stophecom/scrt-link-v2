@@ -88,9 +88,9 @@
 						{/if}
 						{#if monthlyAmountCents > 0}
 							<div>
-								<span class="text-foreground font-medium"
-									>{formatCurrency(monthlyAmountCents / 100, currency)}</span
-								>
+								<span class="text-foreground font-medium">
+									{formatCurrency(monthlyAmountCents / 100, currency)}
+								</span>
 								<span class="ml-1">{m.flat_warm_stat_monthly()}</span>
 							</div>
 						{/if}
