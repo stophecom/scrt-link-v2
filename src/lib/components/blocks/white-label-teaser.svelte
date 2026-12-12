@@ -56,7 +56,9 @@
 			class="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_17rem] lg:grid-cols-[minmax(0,1fr)_19rem]"
 		>
 			<div class="flex flex-col justify-center py-16 md:py-20 md:pe-10">
-				<h2 class="font-display mb-4 text-3xl font-bold text-pretty md:text-4xl">
+				<h2
+					class="font-display mb-4 text-3xl leading-tight font-bold tracking-tight text-balance md:text-4xl"
+				>
 					{m.home_white_label_teaser_title()}
 				</h2>
 				<p class="text-muted-foreground mb-8 text-lg leading-normal text-pretty md:text-xl">

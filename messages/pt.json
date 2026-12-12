@@ -100,6 +100,7 @@
 	"business_setup_step_publish_title": "Personalize e publique",
 	"business_setup_step_publish_description": "Envie seu logotipo, defina suas cores, ajuste os textos — e publique. Seu serviço com a sua marca entra no ar no seu domínio.",
 	"business_setup_step_publish_duration": "8 min",
+	"business_setup_demo_alt": "Demonstração animada num ecrã de computador: são criadas uma conta e uma organização, um domínio próprio é adicionado e verificado com um registo DNS; depois, o logótipo, a cor principal, o modo escuro e o título são definidos no editor do site, e o site é publicado no seu próprio domínio.",
 	"business_faq_domain_heading": "Como conecto meu próprio domínio?",
 	"business_faq_domain_body": "Nas configurações de marca branca, você informa o domínio que deseja usar — normalmente um subdomínio como `share.yourcompany.com`. Em seguida, mostramos os registros DNS exatos a adicionar no seu provedor de DNS: um registro `CNAME` para um subdomínio ou registros `A` para um domínio raiz. Assim que os registros se propagarem — muitas vezes em poucos minutos — verificamos o domínio e emitimos um certificado SSL automaticamente. Não há nada para instalar ou hospedar do seu lado.",
 	"social_follow_heading": "Siga-nos",
@@ -528,8 +529,6 @@
 	"pretty_aloof_owl_yell": "Obrigado por fazer upgrade!",
 	"grand_proud_otter_cheer": "Explorar os recursos desbloqueados",
 	"few_away_tadpole_hope": "Acesso API",
-	"wide_zany_piranha_flow": "99,9% de uptime",
-	"loved_awful_okapi_revive": "O serviço funciona em infraestrutura de ponta. Veja {SLA} para mais informação.",
 	"large_due_javelina_engage": "Acordo de Nível de Serviço",
 	"topical_jumpy_gazelle_cook": "Apoiado por gigantes.",
 	"this_sleek_toucan_radiate": "Ver Documentação da API",
@@ -1415,5 +1414,7 @@
 	"faq_request_after_heading": "O que acontece depois de o pedido ser respondido?",
 	"faq_request_after_body": "Cada pedido só pode ser respondido uma vez. Recebe um e-mail e a resposta aparece em Secret Requests na sua conta. Os pedidos sem resposta expiram após o tempo escolhido.",
 	"secret_demo_request_note": "Por favor, envie a palavra-passe da base de dados de staging.",
-	"secret_demo_request_received": "Desencriptado no seu navegador com a sua palavra-passe."
+	"secret_demo_request_received": "Desencriptado no seu navegador com a sua palavra-passe.",
+	"business_uptime_title": "Até 99,99 % de uptime",
+	"business_uptime_description": "O serviço funciona em infraestrutura de ponta, com 99,99 % de disponibilidade garantida pelo complemento Availability SLA. Veja {SLA} para mais informação."
 }

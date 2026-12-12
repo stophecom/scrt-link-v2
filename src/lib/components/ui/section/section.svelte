@@ -36,11 +36,20 @@
 			</div>
 		{/if}
 
-		{#if title}
-			<h2 class="font-display mb-4 text-3xl font-bold md:text-4xl">{title}</h2>
-		{/if}
-		{#if lead}
-			<p class="mb-8 text-lg leading-normal text-pretty md:text-xl">{lead}</p>
+		{#if title || lead}
+			<!-- Header: balanced headline, lead capped at a readable measure (~65ch). -->
+			<header class="mb-10 md:mb-14">
+				{#if title}
+					<h2
+						class="font-display text-3xl leading-tight font-bold tracking-tight text-balance md:text-4xl"
+					>
+						{title}
+					</h2>
+				{/if}
+				{#if lead}
+					<p class="mt-4 max-w-3xl text-lg leading-relaxed text-pretty md:text-xl">{lead}</p>
+				{/if}
+			</header>
 		{/if}
 		{@render children?.()}
 	</Container>
