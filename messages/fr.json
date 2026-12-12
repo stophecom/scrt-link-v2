@@ -100,6 +100,7 @@
 	"business_setup_step_publish_title": "Personnalisez et publiez",
 	"business_setup_step_publish_description": "Importez votre logo, définissez vos couleurs, ajustez les textes — puis publiez. Votre service à votre image est en ligne sur votre domaine.",
 	"business_setup_step_publish_duration": "8 min",
+	"business_setup_demo_alt": "Démo animée sur un écran d’ordinateur : un compte et une organisation sont créés, un domaine personnalisé est ajouté et vérifié par un enregistrement DNS, puis le logo, la couleur principale, le mode sombre et le titre sont définis dans l’éditeur du site, et le site est publié sur son propre domaine.",
 	"business_faq_domain_heading": "Comment connecter mon propre domaine ?",
 	"business_faq_domain_body": "Dans vos paramètres de marque blanche, saisissez le domaine souhaité — généralement un sous-domaine comme `share.yourcompany.com`. Nous vous indiquons ensuite les enregistrements DNS exacts à ajouter chez votre fournisseur DNS : un enregistrement `CNAME` pour un sous-domaine, ou des enregistrements `A` pour un domaine apex. Dès que la propagation est effective — souvent en quelques minutes — nous vérifions le domaine et émettons automatiquement un certificat SSL. Rien à installer ni à héberger de votre côté.",
 	"social_follow_heading": "Suivez-nous",

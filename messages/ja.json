@@ -100,6 +100,7 @@
 	"business_setup_step_publish_title": "カスタマイズして公開",
 	"business_setup_step_publish_description": "ロゴをアップロードし、カラーを設定し、文言を調整したら公開。自社ブランドのサービスが自社ドメインで公開されます。",
 	"business_setup_step_publish_duration": "8分",
+	"business_setup_demo_alt": "デスクトップ画面のアニメーションデモ：アカウントと組織を作成し、カスタムドメインを追加して DNS レコードで認証します。その後、ウェブサイトエディターでロゴ、メインカラー、ダークモード、タイトルを設定し、独自ドメインでサイトを公開します。",
 	"business_faq_domain_heading": "独自ドメインはどうやって接続しますか？",
 	"business_faq_domain_body": "ホワイトラベル設定で使用したいドメインを入力します。通常は `share.yourcompany.com` のようなサブドメインです。その後、DNSプロバイダーで追加すべき正確なDNSレコードを表示します。サブドメインの場合は `CNAME` レコード、Apexドメインの場合は `A` レコードです。レコードが反映されると（多くの場合は数分以内）、ドメインの検証とSSL証明書の発行が自動的に行われます。お客様側でインストールやホスティングを行う必要はありません。",
 	"social_follow_heading": "フォローする",

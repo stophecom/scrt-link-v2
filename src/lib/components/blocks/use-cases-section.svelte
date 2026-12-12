@@ -2,9 +2,11 @@
 	import { ArrowRight, LifeBuoy, Newspaper, Scale, ShieldCheck } from '@lucide/svelte';
 
 	import IntersectionObserver from '$lib/components/helpers/intersection-observer.svelte';
-	import { Section } from '$lib/components/ui/section';
+	import { Section, type Variant } from '$lib/components/ui/section';
 	import { m } from '$lib/paraglide/messages.js';
 	import { localizeHref } from '$lib/paraglide/runtime';
+
+	let { variant = 'card' }: { variant?: Variant } = $props();
 
 	const useCases = () => [
 		{
@@ -34,12 +36,7 @@
 	];
 </script>
 
-<Section
-	variant="card"
-	wide
-	title={m.business_use_cases_title()}
-	lead={m.business_use_cases_lead()}
->
+<Section {variant} wide title={m.business_use_cases_title()} lead={m.business_use_cases_lead()}>
 	<IntersectionObserver top={-50} once={true}>
 		{#snippet children(intersecting: boolean)}
 			<div class="grid gap-4 sm:grid-cols-2">

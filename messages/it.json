@@ -100,6 +100,7 @@
 	"business_setup_step_publish_title": "Personalizza e pubblica",
 	"business_setup_step_publish_description": "Carica il logo, imposta i colori, adatta i testi — poi pubblica. Il tuo servizio brandizzato va online sul tuo dominio.",
 	"business_setup_step_publish_duration": "8 min",
+	"business_setup_demo_alt": "Demo animata su uno schermo desktop: vengono creati un account e un’organizzazione, viene aggiunto un dominio personalizzato e verificato con un record DNS, poi nell’editor del sito si impostano logo, colore principale, modalità scura e titolo, e il sito viene pubblicato sul proprio dominio.",
 	"business_faq_domain_heading": "Come collego il mio dominio?",
 	"business_faq_domain_body": "Nelle impostazioni white-label inserisci il dominio che vuoi usare — di solito un sottodominio come `share.yourcompany.com`. Ti mostriamo poi i record DNS esatti da aggiungere presso il tuo provider DNS: un record `CNAME` per un sottodominio oppure record `A` per un dominio apex. Non appena i record si propagano — spesso in pochi minuti — verifichiamo il dominio ed emettiamo automaticamente un certificato SSL. Non devi installare né ospitare nulla.",
 	"social_follow_heading": "Seguici",

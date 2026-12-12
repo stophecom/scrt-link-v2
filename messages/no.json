@@ -100,6 +100,7 @@
 	"business_setup_step_publish_title": "Tilpass og publiser",
 	"business_setup_step_publish_description": "Last opp logoen din, velg fargene dine, juster tekstene — og publiser. Den merkevarebygde tjenesten din går live på domenet ditt.",
 	"business_setup_step_publish_duration": "8 min",
+	"business_setup_demo_alt": "Animert demo på en dataskjerm: en konto og en organisasjon opprettes, et eget domene legges til og verifiseres med en DNS-post, deretter angis logo, primærfarge, mørk modus og tittel i nettstedsredigereren, og nettstedet publiseres på sitt eget domene.",
 	"business_faq_domain_heading": "Hvordan kobler jeg til mitt eget domene?",
 	"business_faq_domain_body": "I white-label-innstillingene oppgir du domenet du vil bruke — vanligvis et underdomene som `share.yourcompany.com`. Deretter viser vi de nøyaktige DNS-postene du må legge til hos DNS-leverandøren din: en `CNAME`-post for et underdomene, eller `A`-poster for et apex-domene. Så snart postene har spredt seg — ofte i løpet av minutter — verifiserer vi domenet og utsteder et SSL-sertifikat automatisk. Du trenger verken å installere eller hoste noe.",
 	"social_follow_heading": "Følg oss",

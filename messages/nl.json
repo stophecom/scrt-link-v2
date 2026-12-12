@@ -100,6 +100,7 @@
 	"business_setup_step_publish_title": "Pas aan en publiceer",
 	"business_setup_step_publish_description": "Upload je logo, stel je kleuren in, pas de teksten aan — en publiceer. Je dienst met je merk gaat live op je domein.",
 	"business_setup_step_publish_duration": "8 min",
+	"business_setup_demo_alt": "Geanimeerde demo op een desktopscherm: er worden een account en een organisatie aangemaakt, een eigen domein wordt toegevoegd en met een DNS-record geverifieerd, daarna worden logo, primaire kleur, donkere modus en titel ingesteld in de website-editor en wordt de site op het eigen domein gepubliceerd.",
 	"business_faq_domain_heading": "Hoe koppel ik mijn eigen domein?",
 	"business_faq_domain_body": "In je white-labelinstellingen vul je het domein in dat je wilt gebruiken — meestal een subdomein zoals `share.yourcompany.com`. Vervolgens tonen we precies welke DNS-records je bij je DNS-provider moet toevoegen: een `CNAME`-record voor een subdomein, of `A`-records voor een hoofddomein. Zodra de records zijn doorgevoerd — vaak binnen enkele minuten — verifiëren we het domein en geven we automatisch een SSL-certificaat uit. Je hoeft zelf niets te installeren of hosten.",
 	"social_follow_heading": "Volg ons",

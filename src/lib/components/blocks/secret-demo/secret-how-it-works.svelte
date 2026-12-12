@@ -192,7 +192,10 @@
 
 			<!-- Heading: above the demo on small screens, beside it from md. -->
 			<div class="order-1 md:order-none md:col-start-2 md:row-start-2">
-				<h2 id="how-it-works-title" class="font-display mb-3 text-3xl font-bold md:text-4xl">
+				<h2
+					id="how-it-works-title"
+					class="font-display mb-3 text-3xl leading-tight font-bold tracking-tight text-balance md:text-4xl"
+				>
 					{m.secret_how_title()}
 				</h2>
 				<p class="text-base leading-normal text-pretty md:text-lg">{lead ?? content.lead}</p>

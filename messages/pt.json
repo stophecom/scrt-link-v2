@@ -100,6 +100,7 @@
 	"business_setup_step_publish_title": "Personalize e publique",
 	"business_setup_step_publish_description": "Envie seu logotipo, defina suas cores, ajuste os textos — e publique. Seu serviço com a sua marca entra no ar no seu domínio.",
 	"business_setup_step_publish_duration": "8 min",
+	"business_setup_demo_alt": "Demonstração animada num ecrã de computador: são criadas uma conta e uma organização, um domínio próprio é adicionado e verificado com um registo DNS; depois, o logótipo, a cor principal, o modo escuro e o título são definidos no editor do site, e o site é publicado no seu próprio domínio.",
 	"business_faq_domain_heading": "Como conecto meu próprio domínio?",
 	"business_faq_domain_body": "Nas configurações de marca branca, você informa o domínio que deseja usar — normalmente um subdomínio como `share.yourcompany.com`. Em seguida, mostramos os registros DNS exatos a adicionar no seu provedor de DNS: um registro `CNAME` para um subdomínio ou registros `A` para um domínio raiz. Assim que os registros se propagarem — muitas vezes em poucos minutos — verificamos o domínio e emitimos um certificado SSL automaticamente. Não há nada para instalar ou hospedar do seu lado.",
 	"social_follow_heading": "Siga-nos",

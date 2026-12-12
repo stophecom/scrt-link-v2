@@ -100,6 +100,7 @@
 	"business_setup_step_publish_title": "自定义并发布",
 	"business_setup_step_publish_description": "上传徽标、设置配色、调整文案，然后点击发布。您的品牌服务即在您的域名上线。",
 	"business_setup_step_publish_duration": "8 分钟",
+	"business_setup_demo_alt": "桌面屏幕上的动画演示：创建账户和组织，添加自定义域名并通过 DNS 记录完成验证，然后在网站编辑器中设置徽标、主色、深色模式和标题，并将网站发布到自己的域名上。",
 	"business_faq_domain_heading": "如何连接我自己的域名？",
 	"business_faq_domain_body": "在白标设置中输入您想使用的域名——通常是类似 `share.yourcompany.com` 的子域名。随后我们会显示需要在您的 DNS 服务商处添加的具体记录：子域名使用 `CNAME` 记录，根域名使用 `A` 记录。记录生效后（通常只需几分钟），我们会验证域名并自动签发 SSL 证书。您无需安装或托管任何东西。",
 	"social_follow_heading": "关注我们",
