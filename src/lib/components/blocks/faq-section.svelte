@@ -31,8 +31,9 @@
 		<div class="flex flex-col gap-4">
 			<Accordion {items} jsonLd />
 			<div>
-				<Button variant="outline" href={localizeHref('/faq')}>{m.inner_known_mare_breathe()}</Button
-				>
+				<Button variant="outline" href={localizeHref('/faq')}>
+					{m.inner_known_mare_breathe()}
+				</Button>
 			</div>
 		</div>
 	</Container>

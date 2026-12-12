@@ -102,8 +102,9 @@
 					{#if unreadCount > 0}
 						<span
 							class="bg-primary text-primary-foreground ml-1.5 inline-flex items-center rounded-full px-1.5 py-0.5 text-xs font-semibold"
-							>{unreadCount}</span
 						>
+							{unreadCount}
+						</span>
 					{/if}
 				</Tabs.Trigger>
 				<Tabs.Trigger value="pending">{m.still_calm_snail_wait()}</Tabs.Trigger>
@@ -124,9 +125,9 @@
 					{@const config = statusConfig[request.status]}
 					<Table.Row>
 						<Table.Cell class="font-medium">
-							<span class="inline-block p-1 font-mono" data-testid="request-receipt-id"
-								>{request.receiptId ?? '—'}</span
-							>
+							<span class="inline-block p-1 font-mono" data-testid="request-receipt-id">
+								{request.receiptId ?? '—'}
+							</span>
 						</Table.Cell>
 						<Table.Cell>
 							{#if request.hasAttachment}
@@ -219,9 +220,9 @@
 					</Dialog.Description>
 				</Dialog.Header>
 				<Dialog.Footer>
-					<Dialog.Close class={buttonVariants({ variant: 'outline' })}
-						>{m.big_due_warthog_rest()}</Dialog.Close
-					>
+					<Dialog.Close class={buttonVariants({ variant: 'outline' })}>
+						{m.big_due_warthog_rest()}
+					</Dialog.Close>
 					<form
 						method="POST"
 						action="?/deleteRequest"
@@ -246,8 +247,10 @@
 		<div class="inline-flex items-center">
 			<Switch id="expired-requests-switch" bind:checked={showExpired} /><label
 				for="expired-requests-switch"
-				class="ms-2 cursor-pointer">{m.trim_proud_coyote_glow()}</label
+				class="ms-2 cursor-pointer"
 			>
+				{m.trim_proud_coyote_glow()}
+			</label>
 		</div>
 	{/if}
 </Card>

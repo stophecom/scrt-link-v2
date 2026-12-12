@@ -19,9 +19,9 @@
 	<p style={styles.lead}>{m.odd_tense_tuna_list({ name })}</p>
 
 	<p>
-		<a style={styles.buttonPrimary} href={`${getBaseUrl()}/invite/${token}`}
-			>{m.cool_solid_anaconda_fond()}</a
-		>
+		<a style={styles.buttonPrimary} href={`${getBaseUrl()}/invite/${token}`}>
+			{m.cool_solid_anaconda_fond()}
+		</a>
 	</p>
 
 	<p style={styles.muted}>{m.close_awful_snake_offer()}</p>

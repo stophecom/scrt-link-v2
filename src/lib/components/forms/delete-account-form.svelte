@@ -33,9 +33,9 @@
 		</Form.Field>
 
 		<div class="py-4">
-			<Form.Button variant="destructive" delayed={$delayed} class="w-full" size="lg"
-				>{m.home_sharp_jackdaw_endure()}</Form.Button
-			>
+			<Form.Button variant="destructive" delayed={$delayed} class="w-full" size="lg">
+				{m.home_sharp_jackdaw_endure()}
+			</Form.Button>
 		</div>
 	</form>
 </FormWrapper>

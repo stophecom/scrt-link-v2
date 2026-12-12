@@ -195,8 +195,9 @@
 								<DropdownMenu.Group>
 									<DropdownMenu.Label
 										class="text-muted-foreground px-2 py-1 text-xs font-medium tracking-wide uppercase"
-										>{section.title}</DropdownMenu.Label
 									>
+										{section.title}
+									</DropdownMenu.Label>
 									{#each section.items.length ? section.items : section.emptyItem ? [section.emptyItem] : [] as item (item.href)}
 										<DropdownMenu.Item
 											class={currentPath.startsWith(item.href) ? 'bg-muted font-medium' : ''}
@@ -290,8 +291,10 @@
 									href={withReturnPath(
 										localizeHref('/encryption'),
 										page.url.pathname + page.url.search
-									)}>{m.maroon_heavy_lemur_emerge()}</Button
+									)}
 								>
+									{m.maroon_heavy_lemur_emerge()}
+								</Button>
 							</div>
 						</Card>
 					{:else}

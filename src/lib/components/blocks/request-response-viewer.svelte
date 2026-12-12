@@ -194,9 +194,9 @@
 			</Dialog.Description>
 		</Dialog.Header>
 		<Dialog.Footer>
-			<Dialog.Close class={buttonVariants({ variant: 'outline' })}
-				>{m.big_due_warthog_rest()}</Dialog.Close
-			>
+			<Dialog.Close class={buttonVariants({ variant: 'outline' })}>
+				{m.big_due_warthog_rest()}
+			</Dialog.Close>
 			<form
 				method="POST"
 				action="?/deleteRequest"

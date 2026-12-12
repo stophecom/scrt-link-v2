@@ -71,9 +71,9 @@
 				<RoleSelector bind:value={$formData.role} />
 			</Form.Fieldset>
 			{#if userId || inviteId}
-				<Button type="submit" formaction="?/manageOrganizationMember" class="mb-2 w-full"
-					>{m.caring_light_tiger_taste()}</Button
-				>
+				<Button type="submit" formaction="?/manageOrganizationMember" class="mb-2 w-full">
+					{m.caring_light_tiger_taste()}
+				</Button>
 			{/if}
 		{/if}
 
@@ -100,8 +100,10 @@
 				type="submit"
 				formaction="?/removeOrganizationMember"
 				variant="destructive"
-				class="w-full">{m.main_nice_goldfish_flow()}</Button
+				class="w-full"
 			>
+				{m.main_nice_goldfish_flow()}
+			</Button>
 			<input type="hidden" name="inviteId" value={inviteId} />
 		{/if}
 

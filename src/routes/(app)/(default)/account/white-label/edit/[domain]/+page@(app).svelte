@@ -437,7 +437,9 @@
 <Dialog.Root>
 	<Dialog.Trigger
 		class="bg-background border-border fixed bottom-0 left-0 flex h-16 w-full items-center justify-center border-t font-medium shadow-[0_0_10px_0_rgba(0,0,0,0.05)] sm:hidden"
-		>{m.teal_white_mongoose_urge()} <ChevronUp class="ms-2 h-4 w-4" />
+	>
+		{m.teal_white_mongoose_urge()}
+		<ChevronUp class="ms-2 h-4 w-4" />
 	</Dialog.Trigger>
 	<Dialog.Content class="overflow-y-auto sm:max-w-[425px]">
 		<Dialog.Header>

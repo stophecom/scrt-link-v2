@@ -42,13 +42,15 @@
 						<Avatar.Image src={user.picture} alt={user.name} />
 						<Avatar.Fallback
 							class="border-foreground bg-foreground text-background border uppercase"
-							>{Array.from(user.email)[0]}</Avatar.Fallback
 						>
+							{Array.from(user.email)[0]}
+						</Avatar.Fallback>
 					</Avatar.Root>
 				</a>
 			{:else if !isLoginPage && !isSPage}
-				<Button variant="outline" href={localizeHref('/login')}>{m.simple_dry_boar_dazzle()}</Button
-				>
+				<Button variant="outline" href={localizeHref('/login')}>
+					{m.simple_dry_boar_dazzle()}
+				</Button>
 			{/if}
 		</div>
 	</Container>

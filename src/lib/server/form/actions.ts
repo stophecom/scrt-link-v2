@@ -121,8 +121,8 @@ import {
 	submitSecretResponse
 } from '../secret-requests';
 import { saveSecret } from '../secrets';
-import { cancelSubscription, getActiveSubscription } from '../stripe';
 import stripeInstance from '../stripe';
+import { cancelSubscription, getActiveSubscription } from '../stripe';
 import { sendSecretRequestResponseReceiptEmail } from '../transactional-email';
 import {
 	checkIfUserExists,
@@ -2072,7 +2072,7 @@ export const saveWhiteLabelDomain: Action = async (event) => {
 	if (holder) return domainTaken();
 
 	// Attach the new domain first. The old one is only detached once the new one is saved.
-	let attachedNow = false;
+	let attachedNow: boolean;
 	try {
 		const response = await addDomainToVercel(customDomain);
 		attachedNow = !response?.error;

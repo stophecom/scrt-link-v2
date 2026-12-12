@@ -37,9 +37,9 @@
 				}}
 			>
 				{#each locales as tag, i (i)}
-					<DropdownMenu.RadioItem value={tag}
-						>{getSupportedLanguagesMap(tag)}</DropdownMenu.RadioItem
-					>
+					<DropdownMenu.RadioItem value={tag}>
+						{getSupportedLanguagesMap(tag)}
+					</DropdownMenu.RadioItem>
 				{/each}
 			</DropdownMenu.RadioGroup>
 		</DropdownMenu.Group>

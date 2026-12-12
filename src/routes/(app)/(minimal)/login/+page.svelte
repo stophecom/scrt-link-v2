@@ -22,7 +22,7 @@
 		<Separator />
 	</div>
 
-	<Button class="w-full" variant="outline" size="lg" href="/login/google"
-		><Google class="mr-3" />{m.major_noble_snake_drop()}</Button
-	>
+	<Button class="w-full" variant="outline" size="lg" href="/login/google">
+		<Google class="mr-3" />{m.major_noble_snake_drop()}
+	</Button>
 </SingleFormPage>
