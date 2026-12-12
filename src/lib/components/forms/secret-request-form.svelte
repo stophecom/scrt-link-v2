@@ -17,7 +17,7 @@
 	import { zod4 } from 'sveltekit-superforms/adapters';
 
 	import { getMasterKey, isKeyUnlocked } from '#lib/client/key-manager.ts';
-	import { plausible } from '#lib/client/plausible.ts';
+	import { trackEvent } from '#lib/client/plausible.ts';
 	import Textarea from '#lib/components/forms/form-fields/textarea.svelte';
 	import * as Form from '#lib/components/ui/form/index.ts';
 	import type { TierOptions } from '#lib/data/enums.ts';
@@ -96,16 +96,11 @@
 			const hashFragment = noteKey ? `${requestId}.${noteKey}` : requestId;
 			requestLink = `${page.url.origin}/r/${$formData.requestIdHash}#${hashFragment}`;
 
-			if (plausible) {
-				const { trackEvent } = plausible;
-				trackEvent('SecretCreation', {
-					props: {
-						secretType: 'request',
-						whiteLabelDomain: page.url.host,
-						subscriptionTier: tier || 'none'
-					}
-				});
-			}
+			trackEvent('SecretCreation', {
+				secretType: 'request',
+				whiteLabelDomain: page.url.host,
+				subscriptionTier: tier || 'none'
+			});
 
 			jsonData($formData);
 		},

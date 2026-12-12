@@ -1,14 +1,62 @@
-import Plausible from 'plausible-tracker';
+// Plausible Analytics, via Plausible's official npm tracker (@plausible-analytics/tracker).
+// Browser only: every export is a no-op during SSR.
+//
+// The tracker can be initialised only once per page load, and `track()` throws before
+// `init()`. Pageviews are enabled only by the (app) layout; white-label sites send custom
+// events without pageviews. Whichever comes first decides, so the (app) layout must call
+// `enableAutoPageviews()` before any child component tracks an event (see its JSDoc).
+
+import { type CustomProperties, init, track } from '@plausible-analytics/tracker';
 
 import { browser, dev } from '$app/env';
 
-export const plausible = browser
-	? Plausible({
+let initialized = false;
+
+const ensureInitialized = (autoCapturePageviews: boolean) => {
+	if (initialized) return;
+	initialized = true;
+
+	// Analytics must never break the page: this runs while the (app) layout hydrates.
+	try {
+		init({
 			domain: 'scrt.link',
-			trackLocalhost: true,
-			apiHost: dev ? 'https://plausible.io' : location.origin // We rewrite the host to tackle ad blockers. See vercel.json.
-		})
-	: undefined;
+			// In production, events go to our own origin, which vercel.json rewrites to Plausible,
+			// so ad blockers that block plausible.io don't drop them.
+			endpoint: `${dev ? 'https://plausible.io' : location.origin}/api/event`,
+			captureOnLocalhost: true,
+			autoCapturePageviews
+		});
+	} catch (error) {
+		console.warn('Plausible: init failed', error);
+	}
+};
+
+// --- Pageviews ---
+
+/**
+ * Start tracking pageviews: one now, and one per client-side navigation to a new
+ * pathname (the tracker wraps `history.pushState` and listens to `popstate`).
+ * Call from the (app) layout's script body, not `onMount`: children mount first,
+ * and an event they track would otherwise initialise the tracker without pageviews.
+ */
+export const enableAutoPageviews = () => {
+	if (!browser) return;
+	ensureInitialized(true);
+};
+
+// --- Custom events ---
+
+/** Track a Plausible custom event with optional custom properties. */
+export const trackEvent = (eventName: string, props?: CustomProperties) => {
+	if (!browser) return;
+	ensureInitialized(false);
+	// Called from submit handlers (secret creation): a tracking error must not abort them.
+	try {
+		track(eventName, { props });
+	} catch (error) {
+		console.warn('Plausible: track failed', error);
+	}
+};
 
 const SIGNUP_TRACKING_COOKIE = 'signup-tracking';
 
@@ -19,7 +67,7 @@ const SIGNUP_TRACKING_COOKIE = 'signup-tracking';
  * landing page (set-password), not globally.
  */
 export const consumeSignupTracking = () => {
-	if (!plausible) return;
+	if (!browser) return;
 
 	const method = document.cookie
 		.split('; ')
@@ -29,9 +77,7 @@ export const consumeSignupTracking = () => {
 	if (!method) return;
 
 	document.cookie = `${SIGNUP_TRACKING_COOKIE}=; path=/; max-age=0`;
-	plausible.trackEvent('Signup', {
-		props: { method, whiteLabelDomain: window.location.host }
-	});
+	trackEvent('Signup', { method, whiteLabelDomain: window.location.host });
 };
 
 /**
@@ -40,9 +86,6 @@ export const consumeSignupTracking = () => {
  * after a resolvable Stripe checkout.
  */
 export const trackSubscription = (subscriptionTier: string) => {
-	if (!plausible) return;
-
-	plausible.trackEvent('Subscription', {
-		props: { subscriptionTier, whiteLabelDomain: window.location.host }
-	});
+	if (!browser) return;
+	trackEvent('Subscription', { subscriptionTier, whiteLabelDomain: window.location.host });
 };
