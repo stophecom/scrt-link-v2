@@ -1,4 +1,3 @@
-import { generateHOTP } from '@oslojs/otp';
 import { isRedirect, type RequestEvent } from '@sveltejs/kit';
 import { and, eq, isNull } from 'drizzle-orm';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
@@ -16,6 +15,7 @@ import {
 	userMfa,
 	userMfaBackupCode
 } from '#lib/server/db/schema.ts';
+import { encodeBase32, generateHOTP } from '#lib/server/totp.ts';
 import { makeEvent } from '#test/integration/event.ts';
 import {
 	createOrganization,
@@ -87,13 +87,18 @@ async function createMfaUser() {
 	const secret = await mfa.decryptTotpSecret(account.id, row.encryptedSecret);
 	const backupCodes = (await mfa.confirmMfaSetup(account.id, codeFor(secret, -1)))!;
 	expect(setup).not.toBeNull();
+	// The key URI authenticators were enrolled with (format of @oslojs/otp's createTOTPKeyURI).
+	expect(setup!.uri).toBe(
+		`otpauth://totp/scrt.link:${encodeURIComponent(account.email)}?issuer=scrt.link&algorithm=SHA1&secret=${encodeBase32(secret)}&period=30&digits=6`
+	);
+	expect(setup!.secret.replace(/ /g, '')).toBe(encodeBase32(secret));
 	expect(backupCodes).toHaveLength(10);
 	return { account, secret, backupCodes };
 }
 
 /** The TOTP code for the current time step, or one `offset` steps away. */
 const codeFor = (secret: Uint8Array, offset = 0) =>
-	generateHOTP(secret, BigInt(mfa.currentTotpCounter() + offset), mfa.TOTP_DIGITS);
+	generateHOTP(secret, mfa.currentTotpCounter() + offset, mfa.TOTP_DIGITS);
 
 async function signInWithPassword(email: string) {
 	return run(loginWithPassword, {
