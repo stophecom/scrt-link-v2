@@ -2,8 +2,8 @@
 	import { Checkbox as CheckboxBits } from 'bits-ui';
 	import type { HTMLInputAttributes } from 'svelte/elements';
 
-	import Checkbox from '$lib/components/ui/checkbox/checkbox.svelte';
-	import * as Form from '$lib/components/ui/form';
+	import Checkbox from '#lib/components/ui/checkbox/checkbox.svelte';
+	import * as Form from '#lib/components/ui/form/index.ts';
 
 	type CheckboxItem = { value: string; label: string };
 	type Props = {

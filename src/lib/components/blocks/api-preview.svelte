@@ -1,6 +1,6 @@
 <script lang="ts">
-	import clientModule from '$lib/data/docs/client-module.md?raw';
-	import clientModuleResponse from '$lib/data/docs/client-module-response.md?raw';
+	import clientModule from '#lib/data/docs/client-module.md?raw';
+	import clientModuleResponse from '#lib/data/docs/client-module-response.md?raw';
 
 	import Markdown from '../ui/markdown';
 </script>

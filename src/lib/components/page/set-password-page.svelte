@@ -9,24 +9,24 @@
 	import { type Infer, superForm, type SuperValidated } from 'sveltekit-superforms';
 	import { zod4Client } from 'sveltekit-superforms/adapters';
 
-	import { goto } from '$app/navigation';
-	import { page } from '$app/state';
-	import { getMasterKey, setMasterKey } from '$lib/client/key-manager';
-	import { setPendingPassword } from '$lib/client/pending-password';
-	import Password from '$lib/components/forms/form-fields/password.svelte';
-	import FormWrapper from '$lib/components/forms/form-wrapper.svelte';
-	import PasswordForm from '$lib/components/forms/password-form.svelte';
-	import { SingleFormPage } from '$lib/components/page';
-	import Alert from '$lib/components/ui/alert/alert.svelte';
-	import Button from '$lib/components/ui/button/button.svelte';
-	import * as Form from '$lib/components/ui/form';
-	import Input from '$lib/components/ui/input/input.svelte';
-	import { m } from '$lib/paraglide/messages.js';
-	import { localizeHref } from '$lib/paraglide/runtime';
+	import { getMasterKey, setMasterKey } from '#lib/client/key-manager.ts';
+	import { setPendingPassword } from '#lib/client/pending-password.ts';
+	import Password from '#lib/components/forms/form-fields/password.svelte';
+	import FormWrapper from '#lib/components/forms/form-wrapper.svelte';
+	import PasswordForm from '#lib/components/forms/password-form.svelte';
+	import SingleFormPage from '#lib/components/page/single-form-page.svelte';
+	import Alert from '#lib/components/ui/alert/alert.svelte';
+	import Button from '#lib/components/ui/button/button.svelte';
+	import * as Form from '#lib/components/ui/form/index.ts';
+	import Input from '#lib/components/ui/input/input.svelte';
+	import { m } from '#lib/paraglide/messages.js';
+	import { localizeHref } from '#lib/paraglide/runtime.js';
 	import {
 		passwordChangeWithEncryptionFormSchema,
 		type PasswordFormSchema
-	} from '$lib/validators/formSchemas';
+	} from '#lib/validators/formSchemas.ts';
+	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
 
 	type EncPasswordSchema = ReturnType<typeof passwordChangeWithEncryptionFormSchema>;
 

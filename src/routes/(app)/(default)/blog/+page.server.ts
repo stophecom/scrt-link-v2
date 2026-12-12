@@ -1,4 +1,4 @@
-import { getBlogPosts } from '$lib/server/blog';
+import { getBlogPosts } from '#lib/server/blog.ts';
 
 export async function load() {
 	const posts = await getBlogPosts();

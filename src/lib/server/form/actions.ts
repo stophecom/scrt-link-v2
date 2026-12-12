@@ -8,26 +8,26 @@ import {
 	MAX_API_KEYS_PER_ORGANIZATION,
 	MAX_API_KEYS_PER_USER,
 	MAX_ORGANIZATIONS_PER_USER
-} from '$lib/constants';
-import { generateBase64Token, scryptHash } from '$lib/crypto';
-import { AuditAction } from '$lib/data/audit';
-import { InviteStatus, MembershipRole, ReadReceiptOptions, SecretType } from '$lib/data/enums';
-import { getUserPlanLimits } from '$lib/data/plans';
-import { getExpiresInOptions } from '$lib/data/secretSettings';
+} from '#lib/constants.ts';
+import { generateBase64Token, scryptHash } from '#lib/crypto.ts';
+import { AuditAction } from '#lib/data/audit.ts';
+import { InviteStatus, MembershipRole, ReadReceiptOptions, SecretType } from '#lib/data/enums.ts';
+import { getUserPlanLimits } from '#lib/data/plans.ts';
+import { getExpiresInOptions } from '#lib/data/secretSettings.ts';
 import {
 	addDomainToVercel,
 	isReservedDomain,
 	normalizeDomain,
 	removeDomainFromVercelProject,
 	validDomainRegex
-} from '$lib/domains';
-import { formatDateTime, redirectLocalized } from '$lib/i18n';
-import { m } from '$lib/paraglide/messages.js';
-import { getLocale, locales } from '$lib/paraglide/runtime';
-import { exceededSecretOptionLimit, isSecretTypeAllowed } from '$lib/secret-policy';
-import * as auth from '$lib/server/auth';
-import { db } from '$lib/server/db';
-import { getPostgresErrorCode, PG_UNIQUE_VIOLATION } from '$lib/server/db/errors';
+} from '#lib/domains.ts';
+import { formatDateTime, redirectLocalized } from '#lib/i18n.ts';
+import { m } from '#lib/paraglide/messages.js';
+import { getLocale, locales } from '#lib/paraglide/runtime.js';
+import { exceededSecretOptionLimit, isSecretTypeAllowed } from '#lib/secret-policy.ts';
+import * as auth from '#lib/server/auth.ts';
+import { getPostgresErrorCode, PG_UNIQUE_VIOLATION } from '#lib/server/db/errors.ts';
+import { db } from '#lib/server/db/index.ts';
 import {
 	apiKey,
 	invite,
@@ -38,9 +38,9 @@ import {
 	userEncryptionKey,
 	userSettings,
 	whiteLabelSite
-} from '$lib/server/db/schema';
-import type { LocalizedWhiteLabelMessage, Theme } from '$lib/types';
-import { dropUndefinedValuesFromObject } from '$lib/utils';
+} from '#lib/server/db/schema.ts';
+import type { LocalizedWhiteLabelMessage, Theme } from '#lib/types.ts';
+import { dropUndefinedValuesFromObject } from '#lib/utils.ts';
 import {
 	apiKeyFormSchema,
 	changeEmailConfirmFormSchema,
@@ -70,7 +70,7 @@ import {
 	whiteLabelDomainSchema,
 	whiteLabelMetaSchema,
 	whiteLabelSiteSchema
-} from '$lib/validators/formSchemas';
+} from '#lib/validators/formSchemas.ts';
 
 import {
 	type AuditEventInput,

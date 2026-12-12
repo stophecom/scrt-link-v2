@@ -1,11 +1,11 @@
 import { error } from '@sveltejs/kit';
 import { type Stripe } from 'stripe';
 
-import { billingPortalHref } from '$lib/billing-portal';
-import { MembershipRole } from '$lib/data/enums';
-import { getOrganizationsByUserId } from '$lib/server/organization';
-import { getPlans, type Plan } from '$lib/server/plans';
-import { getActiveSubscription } from '$lib/server/stripe';
+import { billingPortalHref } from '#lib/billing-portal.ts';
+import { MembershipRole } from '#lib/data/enums.ts';
+import { getOrganizationsByUserId } from '#lib/server/organization.ts';
+import { getPlans, type Plan } from '#lib/server/plans.ts';
+import { getActiveSubscription } from '#lib/server/stripe.ts';
 
 import type { PageServerLoad } from './$types';
 

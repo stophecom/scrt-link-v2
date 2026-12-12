@@ -2,7 +2,7 @@ import { decryptData, encryptFile, sha256Hash, signMessage } from '@scrt-link/co
 import axios from 'axios';
 import axiosRetry from 'axios-retry';
 
-import { api } from '$lib/api';
+import { api } from '#lib/api.ts';
 
 // If the request fails, we retry
 axiosRetry(axios, { retries: 5, retryDelay: axiosRetry.exponentialDelay });

@@ -2,7 +2,7 @@
 	import CheckIcon from '@lucide/svelte/icons/check';
 	import { Select as SelectPrimitive, type WithoutChild } from 'bits-ui';
 
-	import { cn } from '$lib/client/utils.js';
+	import { cn } from '#lib/client/utils.js';
 
 	let {
 		ref = $bindable(null),

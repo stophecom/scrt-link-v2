@@ -4,22 +4,22 @@ import { Google } from 'arctic';
 import { eq, sql } from 'drizzle-orm';
 import { z } from 'zod';
 
-import { dev } from '$app/environment';
-import { GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET } from '$env/static/private';
-import { getBaseUrl } from '$lib/constants';
-import { generateBase64Token } from '$lib/crypto';
-import { AuditAction } from '$lib/data/audit';
-import { ThemeOptions, TierOptions } from '$lib/data/enums';
+import { getBaseUrl } from '#lib/constants.ts';
+import { generateBase64Token } from '#lib/crypto.ts';
+import { AuditAction } from '#lib/data/audit.ts';
+import { ThemeOptions, TierOptions } from '#lib/data/enums.ts';
 import {
 	auditRequestContext,
 	getOrganizationIdsForMember,
 	tryRecordAuditEvents
-} from '$lib/server/audit';
-import { syncContact } from '$lib/server/crm';
-import { db } from '$lib/server/db';
-import * as table from '$lib/server/db/schema';
-import { clearMfaChallengeCookie, createMfaChallenge, isMfaEnabled } from '$lib/server/mfa';
-import { effectiveTierFromMemberships } from '$lib/server/organization';
+} from '#lib/server/audit.ts';
+import { syncContact } from '#lib/server/crm.ts';
+import { db } from '#lib/server/db/index.ts';
+import * as table from '#lib/server/db/schema.ts';
+import { clearMfaChallengeCookie, createMfaChallenge, isMfaEnabled } from '#lib/server/mfa.ts';
+import { effectiveTierFromMemberships } from '#lib/server/organization.ts';
+import { dev } from '$app/env';
+import { GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET } from '$app/env/private';
 
 const DAY_IN_MS = 1000 * 60 * 60 * 24;
 

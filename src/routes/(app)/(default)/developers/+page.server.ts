@@ -1,4 +1,4 @@
-import { redirectLocalized } from '$lib/i18n';
+import { redirectLocalized } from '#lib/i18n.ts';
 
 import type { PageServerLoad } from './$types';
 

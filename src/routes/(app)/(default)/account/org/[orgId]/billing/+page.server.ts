@@ -3,20 +3,20 @@ import { and, eq } from 'drizzle-orm';
 import { superValidate } from 'sveltekit-superforms';
 import { zod4 } from 'sveltekit-superforms/adapters';
 
-import { billingPortalHref } from '$lib/billing-portal';
-import { MembershipRole } from '$lib/data/enums';
-import { redirectLocalized } from '$lib/i18n';
-import { m } from '$lib/paraglide/messages.js';
-import { db } from '$lib/server/db';
-import { membership, user } from '$lib/server/db/schema';
-import { updateOrganizationBillingOwner } from '$lib/server/form/actions';
-import { getOrgMemberUsage } from '$lib/server/organization';
+import { billingPortalHref } from '#lib/billing-portal.ts';
+import { MembershipRole } from '#lib/data/enums.ts';
+import { redirectLocalized } from '#lib/i18n.ts';
+import { m } from '#lib/paraglide/messages.js';
+import { db } from '#lib/server/db/index.ts';
+import { membership, user } from '#lib/server/db/schema.ts';
+import { updateOrganizationBillingOwner } from '#lib/server/form/actions.ts';
+import { getOrgMemberUsage } from '#lib/server/organization.ts';
 import {
 	getBillingSubscription,
 	getOrgInvoices,
 	getOrgSubscriptionStats
-} from '$lib/server/stripe';
-import { updateBillingOwnerSchema } from '$lib/validators/formSchemas';
+} from '#lib/server/stripe.ts';
+import { updateBillingOwnerSchema } from '#lib/validators/formSchemas.ts';
 
 import type { Actions, PageServerLoad } from './$types';
 

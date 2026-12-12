@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { HTMLAttributes } from 'svelte/elements';
 
-	import { cn } from '$lib/client/utils';
+	import { cn } from '#lib/client/utils.ts';
 
 	type $$Props = HTMLAttributes<HTMLDivElement>;
 

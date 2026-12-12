@@ -2,14 +2,14 @@
 	import { type Infer, superForm, type SuperValidated } from 'sveltekit-superforms';
 	import { zod4Client } from 'sveltekit-superforms/adapters';
 
-	import RadioGroup from '$lib/components/forms/form-fields/radio-group.svelte';
-	import Text from '$lib/components/forms/form-fields/text.svelte';
-	import * as Form from '$lib/components/ui/form';
-	import { TierOptions } from '$lib/data/enums';
-	import { getUserPlanLimits } from '$lib/data/plans';
-	import { m } from '$lib/paraglide/messages.js';
-	import { stripPattern } from '$lib/utils';
-	import { type SettingsFormSchema, settingsFormSchema } from '$lib/validators/formSchemas';
+	import RadioGroup from '#lib/components/forms/form-fields/radio-group.svelte';
+	import Text from '#lib/components/forms/form-fields/text.svelte';
+	import * as Form from '#lib/components/ui/form/index.ts';
+	import { TierOptions } from '#lib/data/enums.ts';
+	import { getUserPlanLimits } from '#lib/data/plans.ts';
+	import { m } from '#lib/paraglide/messages.js';
+	import { stripPattern } from '#lib/utils.ts';
+	import { type SettingsFormSchema, settingsFormSchema } from '#lib/validators/formSchemas.ts';
 
 	import { getReadReceiptOptions } from '../../data/secretSettings';
 	import UpgradeNotice from '../blocks/upgrade-notice.svelte';

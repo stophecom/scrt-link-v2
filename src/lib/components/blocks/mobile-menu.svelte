@@ -3,19 +3,23 @@
 	import X from '@lucide/svelte/icons/x';
 	import { fly } from 'svelte/transition';
 
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import { Container } from '#lib/components/ui/container/index.ts';
+	import FooterMenu from '#lib/components/ui/menu/index.ts';
+	import { mainNav } from '#lib/data/menu.ts';
+	import { m } from '#lib/paraglide/messages.js';
+	import { localizeHref } from '#lib/paraglide/runtime.js';
 	import { afterNavigate } from '$app/navigation';
-	import { Button } from '$lib/components/ui/button';
-	import { Container } from '$lib/components/ui/container';
-	import FooterMenu from '$lib/components/ui/menu';
-	import { mainNav } from '$lib/data/menu';
-	import { m } from '$lib/paraglide/messages.js';
-	import { localizeHref } from '$lib/paraglide/runtime';
 
 	let open = $state(false);
 
 	const nav = $derived(mainNav());
 
-	afterNavigate(() => (open = false));
+	afterNavigate(({ shallow, type }) => {
+		if (shallow && type === 'goto') return;
+
+		return (open = false);
+	});
 
 	$effect(() => {
 		if (!open) return;

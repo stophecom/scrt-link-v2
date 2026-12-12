@@ -9,22 +9,22 @@
 	import { type Infer, superForm, type SuperValidated } from 'sveltekit-superforms';
 	import { zod4Client } from 'sveltekit-superforms/adapters';
 
+	import { setMasterKey, tryRestoreKey } from '#lib/client/key-manager.ts';
+	import { getPendingPassword } from '#lib/client/pending-password.ts';
+	import Password from '#lib/components/forms/form-fields/password.svelte';
+	import FormWrapper from '#lib/components/forms/form-wrapper.svelte';
+	import SingleFormPage from '#lib/components/page/single-form-page.svelte';
+	import Alert from '#lib/components/ui/alert/alert.svelte';
+	import CheckboxUi from '#lib/components/ui/checkbox/checkbox.svelte';
+	import CopyButton from '#lib/components/ui/copy-button/index.ts';
+	import * as Form from '#lib/components/ui/form/index.ts';
+	import { m } from '#lib/paraglide/messages.js';
+	import { localizeHref } from '#lib/paraglide/runtime.js';
+	import { getSafeReturnPath } from '#lib/return-path.ts';
+	import { type PasswordFormSchema, passwordFormSchema } from '#lib/validators/formSchemas.ts';
 	import { enhance } from '$app/forms';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import { setMasterKey, tryRestoreKey } from '$lib/client/key-manager';
-	import { getPendingPassword } from '$lib/client/pending-password';
-	import Password from '$lib/components/forms/form-fields/password.svelte';
-	import FormWrapper from '$lib/components/forms/form-wrapper.svelte';
-	import { SingleFormPage } from '$lib/components/page';
-	import Alert from '$lib/components/ui/alert/alert.svelte';
-	import CheckboxUi from '$lib/components/ui/checkbox/checkbox.svelte';
-	import CopyButton from '$lib/components/ui/copy-button';
-	import * as Form from '$lib/components/ui/form';
-	import { m } from '$lib/paraglide/messages';
-	import { localizeHref } from '$lib/paraglide/runtime';
-	import { getSafeReturnPath } from '$lib/return-path';
-	import { type PasswordFormSchema, passwordFormSchema } from '$lib/validators/formSchemas';
 
 	interface Props {
 		passwordForm: SuperValidated<Infer<PasswordFormSchema>>;

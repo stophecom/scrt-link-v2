@@ -2,20 +2,20 @@
 	import { CheckCircle2, Flame } from '@lucide/svelte';
 	import { toast } from 'svelte-sonner';
 
+	import { api } from '#lib/api.ts';
+	import { Button, buttonVariants } from '#lib/components/ui/button/index.ts';
+	import Card from '#lib/components/ui/card/card.svelte';
+	import * as Dialog from '#lib/components/ui/dialog/index.ts';
+	import Markdown from '#lib/components/ui/markdown/index.ts';
+	import { Separator } from '#lib/components/ui/separator/index.ts';
+	import Switch from '#lib/components/ui/switch/switch.svelte';
+	import * as Table from '#lib/components/ui/table/index.ts';
+	import * as Tooltip from '#lib/components/ui/tooltip/index.ts';
+	import { SECRETS_DEPENDENCY } from '#lib/data/dependencies.ts';
+	import { formatDateTime } from '#lib/i18n.ts';
+	import { m } from '#lib/paraglide/messages.js';
+	import type { Secret } from '#lib/server/db/schema.ts';
 	import { invalidate } from '$app/navigation';
-	import { api } from '$lib/api';
-	import { Button, buttonVariants } from '$lib/components/ui/button';
-	import Card from '$lib/components/ui/card/card.svelte';
-	import * as Dialog from '$lib/components/ui/dialog';
-	import Markdown from '$lib/components/ui/markdown';
-	import { Separator } from '$lib/components/ui/separator';
-	import Switch from '$lib/components/ui/switch/switch.svelte';
-	import * as Table from '$lib/components/ui/table';
-	import * as Tooltip from '$lib/components/ui/tooltip';
-	import { SECRETS_DEPENDENCY } from '$lib/data/dependencies';
-	import { formatDateTime } from '$lib/i18n';
-	import { m } from '$lib/paraglide/messages.js';
-	import type { Secret } from '$lib/server/db/schema';
 
 	const currentDate = new Date();
 

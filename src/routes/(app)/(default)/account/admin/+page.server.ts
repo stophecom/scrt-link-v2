@@ -14,7 +14,7 @@ import {
 	getUsersByTier,
 	getUserSignupsByMonth,
 	getWhiteLabelStats
-} from '$lib/server/analytics';
+} from '#lib/server/analytics.ts';
 
 import type { PageServerLoad } from './$types';
 

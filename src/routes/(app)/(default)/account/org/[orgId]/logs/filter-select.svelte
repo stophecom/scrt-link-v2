@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { Select as SelectBitsUI } from 'bits-ui';
 
-	import * as Select from '$lib/components/ui/select';
+	import * as Select from '#lib/components/ui/select/index.ts';
 
 	// The app's select (as in form-fields/select.svelte), without superforms:
 	// filters live in the URL, not in a form.

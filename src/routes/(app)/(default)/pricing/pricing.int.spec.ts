@@ -1,10 +1,10 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
-import { MembershipRole } from '$lib/data/enums';
-import { invoke, loaded } from '$test/integration/event';
-import { createOrganization, createUser, sessionUser } from '$test/integration/factories';
+import { MembershipRole } from '#lib/data/enums.ts';
+import { invoke, loaded } from '#test/integration/event.ts';
+import { createOrganization, createUser, sessionUser } from '#test/integration/factories.ts';
 
-// Fake the Stripe client itself, so the real helpers in $lib/server/stripe run.
+// Fake the Stripe client itself, so the real helpers in #lib/server/stripe run.
 const stripe = vi.hoisted(() => ({
 	customers: { retrieve: vi.fn() },
 	prices: { list: vi.fn(), retrieve: vi.fn() },
@@ -17,7 +17,7 @@ vi.mock('stripe', () => ({
 }));
 
 const { load } = await import('./+page.server');
-const { clearPlansCache } = await import('$lib/server/plans');
+const { clearPlansCache } = await import('#lib/server/plans.ts');
 
 const PRICES = [
 	{

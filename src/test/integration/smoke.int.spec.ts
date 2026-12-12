@@ -1,8 +1,8 @@
 import { count } from 'drizzle-orm';
 import { describe, expect, test } from 'vitest';
 
-import { db } from '$lib/server/db';
-import { user } from '$lib/server/db/schema';
+import { db } from '#lib/server/db/index.ts';
+import { user } from '#lib/server/db/schema.ts';
 
 import { createUser } from './factories';
 

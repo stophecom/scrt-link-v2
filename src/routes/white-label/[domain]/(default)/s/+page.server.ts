@@ -1,8 +1,8 @@
 import { superValidate } from 'sveltekit-superforms';
 import { zod4 } from 'sveltekit-superforms/adapters';
 
-import { getWhiteLabelPageTexts } from '$lib/server/whiteLabelSite';
-import { revealSecretFormSchema } from '$lib/validators/formSchemas';
+import { getWhiteLabelPageTexts } from '#lib/server/whiteLabelSite.ts';
+import { revealSecretFormSchema } from '#lib/validators/formSchemas.ts';
 
 import { actions } from '../../../../(app)/(default)/s/+page.server';
 import type { PageServerLoad } from './$types';

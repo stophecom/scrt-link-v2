@@ -1,8 +1,8 @@
-import { redirectLocalized } from '$lib/i18n';
-import { getEmailVerificationCookie } from '$lib/server/cookies';
-import { loginWithPassword } from '$lib/server/form/actions';
-import { loginPasswordFormValidator } from '$lib/server/form/validators';
-import { getMfaChallenge } from '$lib/server/mfa';
+import { redirectLocalized } from '#lib/i18n.ts';
+import { getEmailVerificationCookie } from '#lib/server/cookies.ts';
+import { loginWithPassword } from '#lib/server/form/actions.ts';
+import { loginPasswordFormValidator } from '#lib/server/form/validators.ts';
+import { getMfaChallenge } from '#lib/server/mfa.ts';
 
 import type { Actions, PageServerLoad } from './$types';
 

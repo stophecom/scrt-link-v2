@@ -2,11 +2,11 @@
 	import LockKeyhole from '@lucide/svelte/icons/lock-keyhole';
 	import type { SvelteHTMLElements } from 'svelte/elements';
 
-	import Alert from '$lib/components/ui/alert/alert.svelte';
-	import Link from '$lib/components/ui/link';
-	import { TierOptions } from '$lib/data/enums';
-	import { m } from '$lib/paraglide/messages.js';
-	import { localizeHref } from '$lib/paraglide/runtime';
+	import Alert from '#lib/components/ui/alert/alert.svelte';
+	import Link from '#lib/components/ui/link/index.ts';
+	import { TierOptions } from '#lib/data/enums.ts';
+	import { m } from '#lib/paraglide/messages.js';
+	import { localizeHref } from '#lib/paraglide/runtime.js';
 
 	type Props = {
 		tier?: TierOptions | null;

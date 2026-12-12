@@ -1,8 +1,8 @@
 import { eq, sql } from 'drizzle-orm';
 import { describe, expect, test } from 'vitest';
 
-import { AuditAction } from '$lib/data/audit';
-import { MembershipRole, TierOptions } from '$lib/data/enums';
+import { AuditAction } from '#lib/data/audit.ts';
+import { MembershipRole, TierOptions } from '#lib/data/enums.ts';
 import {
 	deleteExpiredAuditEvents,
 	eraseAuditIpData,
@@ -10,16 +10,16 @@ import {
 	recordAuditEvent,
 	recordExpiryEvents,
 	resolveAuditOrganizationId
-} from '$lib/server/audit';
-import { csvField, listAuditEvents } from '$lib/server/audit-log';
-import { db } from '$lib/server/db';
-import { auditEvent } from '$lib/server/db/schema';
+} from '#lib/server/audit.ts';
+import { csvField, listAuditEvents } from '#lib/server/audit-log.ts';
+import { db } from '#lib/server/db/index.ts';
+import { auditEvent } from '#lib/server/db/schema.ts';
 import {
 	createOrganization,
 	createSecret,
 	createUser,
 	createWhiteLabelSite
-} from '$test/integration/factories';
+} from '#test/integration/factories.ts';
 
 const DAY = 24 * 3600 * 1000;
 const daysAgo = (days: number) => new Date(Date.now() - days * DAY);

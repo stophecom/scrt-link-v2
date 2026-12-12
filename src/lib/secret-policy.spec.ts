@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'vitest';
 
-import { SecretType, TierOptions } from '$lib/data/enums';
-import { getUserPlanLimits } from '$lib/data/plans';
-import { defaultExpiresIn } from '$lib/data/secretSettings';
-import { DAY } from '$lib/data/units';
+import { SecretType, TierOptions } from '#lib/data/enums.ts';
+import { getUserPlanLimits } from '#lib/data/plans.ts';
+import { defaultExpiresIn } from '#lib/data/secretSettings.ts';
+import { DAY } from '#lib/data/units.ts';
 
 import {
 	exceededSecretOptionLimit,

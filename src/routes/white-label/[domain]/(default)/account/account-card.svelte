@@ -2,11 +2,11 @@
 	import BadgeCheck from '@lucide/svelte/icons/badge-check';
 	import type { SuperValidated } from 'sveltekit-superforms';
 
-	import { Button } from '$lib/components/ui/button';
-	import Card from '$lib/components/ui/card/card.svelte';
-	import { Separator } from '$lib/components/ui/separator';
-	import { m } from '$lib/paraglide/messages.js';
-	import type { UserFormSchema } from '$lib/validators/formSchemas';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import Card from '#lib/components/ui/card/card.svelte';
+	import { Separator } from '#lib/components/ui/separator/index.ts';
+	import { m } from '#lib/paraglide/messages.js';
+	import type { UserFormSchema } from '#lib/validators/formSchemas.ts';
 
 	let {
 		user,

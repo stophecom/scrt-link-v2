@@ -1,12 +1,7 @@
-/// <reference types="@sveltejs/kit" />
-/// <reference no-default-lib="true"/>
-/// <reference lib="esnext" />
-/// <reference lib="webworker" />
-
 const sw = self as unknown as ServiceWorkerGlobalScope;
 
-import type { SecretFile } from './lib/file-transfer';
-import { fileDownloadKey, handleFileChunksDownload } from './lib/file-transfer';
+import type { SecretFile } from '#lib/file-transfer.ts';
+import { fileDownloadKey, handleFileChunksDownload } from '#lib/file-transfer.ts';
 
 // Request URL we intercept to initiate stream
 const DOWNLOAD_URL = /service-worker-file-download/;

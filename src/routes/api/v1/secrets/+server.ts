@@ -2,24 +2,24 @@ import { sha256Hash } from '@scrt-link/core';
 import { json, type RequestHandler } from '@sveltejs/kit';
 import { and, eq } from 'drizzle-orm';
 
-import { isOriginalHostname } from '$lib/app-routing';
-import { SecretType, TierOptions } from '$lib/data/enums';
-import { getUserPlanLimits } from '$lib/data/plans';
-import { exceededSecretOptionLimit, isSecretTypeAllowed } from '$lib/secret-policy';
-import { auditRequestContext, resolveAuditOrganizationId } from '$lib/server/audit';
-import { syncContactOnMilestone } from '$lib/server/crm';
-import { db } from '$lib/server/db';
-import { apiKey } from '$lib/server/db/schema';
-import { user } from '$lib/server/db/schema';
-import { isMfaRequiredButMissing } from '$lib/server/mfa';
+import { isOriginalHostname } from '#lib/app-routing.ts';
+import { SecretType, TierOptions } from '#lib/data/enums.ts';
+import { getUserPlanLimits } from '#lib/data/plans.ts';
+import { exceededSecretOptionLimit, isSecretTypeAllowed } from '#lib/secret-policy.ts';
+import { auditRequestContext, resolveAuditOrganizationId } from '#lib/server/audit.ts';
+import { syncContactOnMilestone } from '#lib/server/crm.ts';
+import { db } from '#lib/server/db/index.ts';
+import { apiKey } from '#lib/server/db/schema.ts';
+import { user } from '#lib/server/db/schema.ts';
+import { isMfaRequiredButMissing } from '#lib/server/mfa.ts';
 import {
 	getEffectiveTierForUser,
 	getOrganizationById,
 	isMemberOfOrganization
-} from '$lib/server/organization';
-import { saveSecret } from '$lib/server/secrets';
-import { getWhiteLabelSiteByHost } from '$lib/server/whiteLabelSite';
-import { secretFormSchema } from '$lib/validators/formSchemas';
+} from '#lib/server/organization.ts';
+import { saveSecret } from '#lib/server/secrets.ts';
+import { getWhiteLabelSiteByHost } from '#lib/server/whiteLabelSite.ts';
+import { secretFormSchema } from '#lib/validators/formSchemas.ts';
 
 const corsHeaders = {
 	'Access-Control-Allow-Origin': '*',

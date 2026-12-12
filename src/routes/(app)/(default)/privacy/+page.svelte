@@ -10,17 +10,17 @@
 		VenetianMask
 	} from '@lucide/svelte';
 
-	import Alps from '$lib/assets/images/alps.svg?component';
-	import FaqSection from '$lib/components/blocks/faq-section.svelte';
-	import FeatureCard from '$lib/components/blocks/feature-card.svelte';
-	import Page from '$lib/components/page/default-page.svelte';
-	import { Button } from '$lib/components/ui/button';
-	import Container from '$lib/components/ui/container/container.svelte';
-	import Markdown from '$lib/components/ui/markdown';
-	import { Section } from '$lib/components/ui/section';
-	import privacy from '$lib/data/faq/privacy';
-	import { m } from '$lib/paraglide/messages.js';
-	import { localizeHref } from '$lib/paraglide/runtime';
+	import Alps from '#lib/assets/images/alps.svg?component';
+	import FaqSection from '#lib/components/blocks/faq-section.svelte';
+	import FeatureCard from '#lib/components/blocks/feature-card.svelte';
+	import Page from '#lib/components/page/default-page.svelte';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import Container from '#lib/components/ui/container/container.svelte';
+	import Markdown from '#lib/components/ui/markdown/index.ts';
+	import { Section } from '#lib/components/ui/section/index.ts';
+	import privacy from '#lib/data/faq/privacy.ts';
+	import { m } from '#lib/paraglide/messages.js';
+	import { localizeHref } from '#lib/paraglide/runtime.js';
 
 	const principleCards = () => [
 		{

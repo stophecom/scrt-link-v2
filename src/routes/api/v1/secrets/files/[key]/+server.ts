@@ -1,9 +1,9 @@
 import { error, json } from '@sveltejs/kit';
 import { eq } from 'drizzle-orm';
 
-import { db } from '$lib/server/db';
-import { secret as secretSchema } from '$lib/server/db/schema';
-import { getSignedChunkUrl } from '$lib/server/file-chunk-url';
+import { db } from '#lib/server/db/index.ts';
+import { secret as secretSchema } from '#lib/server/db/schema.ts';
+import { getSignedChunkUrl } from '#lib/server/file-chunk-url.ts';
 
 import type { RequestEvent } from './$types';
 

@@ -2,9 +2,9 @@
 	// Step 1: the /signup page, then the welcome wizard's "Create a team" step.
 	import { Check } from '@lucide/svelte';
 
-	import Google from '$lib/assets/images/Google.svg?component';
-	import Logo from '$lib/assets/images/logo.svg?component';
-	import { m } from '$lib/paraglide/messages.js';
+	import Google from '#lib/assets/images/Google.svg?component';
+	import Logo from '#lib/assets/images/logo.svg?component';
+	import { m } from '#lib/paraglide/messages.js';
 
 	import { typed } from '../white-label-demo/timeline';
 	import { DEMO_EMAIL, DEMO_ORG } from './brand';

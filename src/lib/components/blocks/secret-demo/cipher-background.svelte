@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 
-	import { cn } from '$lib/client/utils';
+	import { cn } from '#lib/client/utils.ts';
 
 	type Props = { class?: string; animate?: boolean };
 	let { class: className = '', animate = true }: Props = $props();

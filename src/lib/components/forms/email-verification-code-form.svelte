@@ -2,14 +2,14 @@
 	import { type Infer, superForm, type SuperValidated } from 'sveltekit-superforms';
 	import { zod4Client } from 'sveltekit-superforms/adapters';
 
-	import * as Form from '$lib/components/ui/form';
-	import { Input } from '$lib/components/ui/input';
-	import { m } from '$lib/paraglide/messages.js';
+	import * as Form from '#lib/components/ui/form/index.ts';
+	import { Input } from '#lib/components/ui/input/index.ts';
+	import { m } from '#lib/paraglide/messages.js';
 	import {
 		type EmailFormSchema,
 		type EmailVerificationCodeFormSchema,
 		emailVerificationCodeFormSchema
-	} from '$lib/validators/formSchemas';
+	} from '#lib/validators/formSchemas.ts';
 
 	import Button from '../ui/button/button.svelte';
 	import FormWrapper from './form-wrapper.svelte';

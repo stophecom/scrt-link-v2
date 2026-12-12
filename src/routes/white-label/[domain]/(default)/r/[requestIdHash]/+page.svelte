@@ -1,7 +1,7 @@
 <script lang="ts">
-	import SecretResponse from '$lib/components/blocks/secret-response.svelte';
-	import { WhiteLabelPage } from '$lib/components/page';
-	import { m } from '$lib/paraglide/messages.js';
+	import SecretResponse from '#lib/components/blocks/secret-response.svelte';
+	import WhiteLabelPage from '#lib/components/page/white-label-page.svelte';
+	import { m } from '#lib/paraglide/messages.js';
 
 	let { data } = $props();
 

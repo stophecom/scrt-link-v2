@@ -24,8 +24,11 @@ vi.mock('@getbrevo/brevo', async (importOriginal) => {
 		}
 	};
 });
-vi.mock('$env/static/private', () => ({ BREVO_API: 'key', BREVO_MQL_LIST_ID: '2' }));
-vi.mock('$env/dynamic/private', () => ({ env: { BREVO_NEWSLETTER_LIST_ID: '7' } }));
+vi.mock('$app/env/private', () => ({
+	BREVO_API: 'key',
+	BREVO_MQL_LIST_ID: '2',
+	BREVO_NEWSLETTER_LIST_ID: '7'
+}));
 
 const { BrevoError } = await import('@getbrevo/brevo');
 const { brevoProvider } = await import('./brevo');

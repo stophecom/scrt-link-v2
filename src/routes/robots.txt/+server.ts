@@ -1,4 +1,4 @@
-import { getBaseUrl } from '$lib/constants';
+import { getBaseUrl } from '#lib/constants.ts';
 
 import type { RequestHandler } from './$types';
 

@@ -1,14 +1,14 @@
 import { superValidate } from 'sveltekit-superforms';
 import { zod4 } from 'sveltekit-superforms/adapters';
 
-import { m } from '$lib/paraglide/messages.js';
-import { getOrganizationsByUserId } from '$lib/server/organization';
-import { getWhiteLabelSitesForUser } from '$lib/server/whiteLabelSite';
+import { m } from '#lib/paraglide/messages.js';
+import { getOrganizationsByUserId } from '#lib/server/organization.ts';
+import { getWhiteLabelSitesForUser } from '#lib/server/whiteLabelSite.ts';
 import {
 	inviteOrganizationMemberFormSchema,
 	organizationFormSchema,
 	welcomeUserFormSchema
-} from '$lib/validators/formSchemas';
+} from '#lib/validators/formSchemas.ts';
 
 import type { LayoutServerLoad } from './$types';
 

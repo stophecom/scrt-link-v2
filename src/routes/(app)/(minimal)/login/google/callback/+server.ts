@@ -1,10 +1,10 @@
 import type { RequestEvent } from '@sveltejs/kit';
 import { ArcticFetchError, OAuth2RequestError, type OAuth2Tokens } from 'arctic';
 
-import * as auth from '$lib/server/auth';
-import { google } from '$lib/server/auth';
-import { getGoogleOAuthCookies, setSignupTrackingCookie } from '$lib/server/cookies';
-import { createOrUpdateUser, welcomeNewUser } from '$lib/server/user';
+import * as auth from '#lib/server/auth.ts';
+import { google } from '#lib/server/auth.ts';
+import { getGoogleOAuthCookies, setSignupTrackingCookie } from '#lib/server/cookies.ts';
+import { createOrUpdateUser, welcomeNewUser } from '#lib/server/user.ts';
 
 export async function GET(event: RequestEvent): Promise<Response> {
 	const { state: storedState, codeVerifier } = getGoogleOAuthCookies(event);

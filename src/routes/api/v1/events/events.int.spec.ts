@@ -1,13 +1,13 @@
 import { eq } from 'drizzle-orm';
 import { describe, expect, test } from 'vitest';
 
-import { AuditAction } from '$lib/data/audit';
-import { MembershipRole, TierOptions } from '$lib/data/enums';
-import { recordAuditEvent } from '$lib/server/audit';
-import { db } from '$lib/server/db';
-import { apiKey, membership } from '$lib/server/db/schema';
-import { invoke } from '$test/integration/event';
-import { createOrganization, createUser } from '$test/integration/factories';
+import { AuditAction } from '#lib/data/audit.ts';
+import { MembershipRole, TierOptions } from '#lib/data/enums.ts';
+import { recordAuditEvent } from '#lib/server/audit.ts';
+import { db } from '#lib/server/db/index.ts';
+import { apiKey, membership } from '#lib/server/db/schema.ts';
+import { invoke } from '#test/integration/event.ts';
+import { createOrganization, createUser } from '#test/integration/factories.ts';
 
 const { GET } = await import('./+server');
 

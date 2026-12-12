@@ -1,15 +1,15 @@
 import { isHttpError } from '@sveltejs/kit';
 import { describe, expect, test } from 'vitest';
 
-import { MembershipRole } from '$lib/data/enums';
-import { invoke, orHttpError } from '$test/integration/event';
+import { MembershipRole } from '#lib/data/enums.ts';
+import { invoke, orHttpError } from '#test/integration/event.ts';
 import {
 	createOrganization,
 	createUser,
 	createWhiteLabelSite,
 	sessionUser,
 	type User
-} from '$test/integration/factories';
+} from '#test/integration/factories.ts';
 
 const { load } = await import('./+page.server');
 

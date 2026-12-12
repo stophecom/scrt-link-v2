@@ -1,4 +1,4 @@
-import dpaMarkdownRaw from '$lib/assets/terms/DPA.md?raw';
+import dpaMarkdownRaw from '#lib/assets/terms/DPA.md?raw';
 
 export type DpaValues = {
 	companyName: string;

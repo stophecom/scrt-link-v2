@@ -1,14 +1,14 @@
 import { superValidate } from 'sveltekit-superforms';
 import { zod4 } from 'sveltekit-superforms/adapters';
 
-import { redirectLocalized } from '$lib/i18n';
-import { RECOVERY_VERIFIED_COOKIE } from '$lib/server/cookies';
-import { setPassword } from '$lib/server/form/actions';
-import { getUserEncryptionKeyStore } from '$lib/server/user';
+import { redirectLocalized } from '#lib/i18n.ts';
+import { RECOVERY_VERIFIED_COOKIE } from '#lib/server/cookies.ts';
+import { setPassword } from '#lib/server/form/actions.ts';
+import { getUserEncryptionKeyStore } from '#lib/server/user.ts';
 import {
 	passwordChangeWithEncryptionFormSchema,
 	passwordFormSchema
-} from '$lib/validators/formSchemas';
+} from '#lib/validators/formSchemas.ts';
 
 import type { Actions, RequestEvent } from './$types';
 

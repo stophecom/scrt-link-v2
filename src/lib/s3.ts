@@ -1,7 +1,7 @@
 import { S3Client } from '@aws-sdk/client-s3';
 
-import { S3_ACCESS_KEY, S3_SECRET_KEY } from '$env/static/private';
-import { PUBLIC_S3_ENDPOINT } from '$env/static/public';
+import { S3_ACCESS_KEY, S3_SECRET_KEY } from '$app/env/private';
+import { PUBLIC_S3_ENDPOINT } from '$app/env/public';
 
 // All config options:  https://docs.aws.amazon.com/AWSJavaScriptSDK/v3/latest/clients/client-s3/interfaces/s3clientconfig.html
 export const s3Client = new S3Client({

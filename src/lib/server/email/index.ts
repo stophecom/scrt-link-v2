@@ -7,7 +7,7 @@ const provider: EmailProvider = brevoProvider;
 /** Send a transactional email through the active provider. */
 const sendTransactionalEmail = (params: SendEmailParams) => provider.send(params);
 
-/** The provider's marketing contacts (CRM), or undefined if it has none. Use via `$lib/server/crm`. */
+/** The provider's marketing contacts (CRM), or undefined if it has none. Use via `#lib/server/crm.ts`. */
 export const getAudiences = () => provider.audiences;
 
 export default sendTransactionalEmail;

@@ -6,9 +6,9 @@
 	import Users from '@lucide/svelte/icons/users';
 	import type { Snippet } from 'svelte';
 
+	import { m } from '#lib/paraglide/messages.js';
+	import { localizeHref } from '#lib/paraglide/runtime.js';
 	import { page } from '$app/state';
-	import { m } from '$lib/paraglide/messages.js';
-	import { localizeHref } from '$lib/paraglide/runtime';
 
 	let { children }: { children: Snippet } = $props();
 
@@ -63,7 +63,7 @@
 </script>
 
 <!-- Scrolls horizontally rather than widening the page: the tabs don't all fit on a phone. -->
-<div class="scrollbar-none mb-4 flex gap-1 overflow-x-auto">
+<div class="mb-4 flex scrollbar-none gap-1 overflow-x-auto">
 	{#each subNavItems as item (item.href)}
 		<a
 			href={item.href}

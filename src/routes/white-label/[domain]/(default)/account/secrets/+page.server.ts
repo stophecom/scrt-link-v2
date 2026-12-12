@@ -1,8 +1,8 @@
-import { SECRETS_DEPENDENCY } from '$lib/data/dependencies';
-import { redirectLocalized } from '$lib/i18n';
-import { postSecret } from '$lib/server/form/actions';
-import { secretFormValidator } from '$lib/server/form/validators';
-import { fetchSecrets } from '$lib/server/secrets';
+import { SECRETS_DEPENDENCY } from '#lib/data/dependencies.ts';
+import { redirectLocalized } from '#lib/i18n.ts';
+import { postSecret } from '#lib/server/form/actions.ts';
+import { secretFormValidator } from '#lib/server/form/validators.ts';
+import { fetchSecrets } from '#lib/server/secrets.ts';
 
 import { actions as secretActions } from '../../../../../(app)/(default)/account/secrets/+page.server';
 import type { Actions, PageServerLoad } from './$types';

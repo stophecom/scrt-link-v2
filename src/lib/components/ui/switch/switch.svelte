@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { Switch as SwitchPrimitive } from 'bits-ui';
 
-	import { cn } from '$lib/client/utils.js';
+	import { cn } from '#lib/client/utils.js';
 
 	let { checked = $bindable(), class: className, ...rest }: SwitchPrimitive.RootProps = $props();
 </script>

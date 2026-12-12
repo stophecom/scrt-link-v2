@@ -3,11 +3,11 @@
 	import ShieldCheck from '@lucide/svelte/icons/shield-check';
 	import type { Stripe } from 'stripe';
 
-	import Button from '$lib/components/ui/button/button.svelte';
-	import Card from '$lib/components/ui/card';
-	import { formatCurrency, formatDate } from '$lib/i18n';
-	import { m } from '$lib/paraglide/messages.js';
-	import { localizeHref } from '$lib/paraglide/runtime';
+	import Button from '#lib/components/ui/button/button.svelte';
+	import Card from '#lib/components/ui/card/index.ts';
+	import { formatCurrency, formatDate } from '#lib/i18n.ts';
+	import { m } from '#lib/paraglide/messages.js';
+	import { localizeHref } from '#lib/paraglide/runtime.js';
 
 	type Props = {
 		subscription: Stripe.Subscription | null;

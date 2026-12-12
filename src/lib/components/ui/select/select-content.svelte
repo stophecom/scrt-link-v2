@@ -6,7 +6,7 @@
 	} from 'bits-ui';
 	import type { ComponentProps } from 'svelte';
 
-	import { cn } from '$lib/client/utils.js';
+	import { cn } from '#lib/client/utils.js';
 
 	import SelectPortal from './select-portal.svelte';
 	import SelectScrollDownButton from './select-scroll-down-button.svelte';

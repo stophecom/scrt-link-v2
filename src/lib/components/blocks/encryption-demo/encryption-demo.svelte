@@ -2,8 +2,8 @@
 	import { Check, KeyRound, Link, Lock, Server } from '@lucide/svelte';
 	import { onMount } from 'svelte';
 
-	import { cn } from '$lib/client/utils';
-	import { m } from '$lib/paraglide/messages.js';
+	import { cn } from '#lib/client/utils.ts';
+	import { m } from '#lib/paraglide/messages.js';
 
 	import { easeInOut, prog, scramble, typed } from '../white-label-demo/timeline';
 

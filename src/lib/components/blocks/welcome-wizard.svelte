@@ -7,20 +7,19 @@
 	import { superForm, type SuperValidated } from 'sveltekit-superforms';
 	import { zod4Client } from 'sveltekit-superforms/adapters';
 
-	import { page } from '$app/state';
-	import Checkbox from '$lib/components/forms/form-fields/checkbox.svelte';
-	import Text from '$lib/components/forms/form-fields/text.svelte';
-	import FormWrapper from '$lib/components/forms/form-wrapper.svelte';
-	import { buttonVariants } from '$lib/components/ui/button';
-	import Button from '$lib/components/ui/button/button.svelte';
-	import * as Form from '$lib/components/ui/form';
-	import Input from '$lib/components/ui/input/input.svelte';
-	import { MembershipRole } from '$lib/data/enums';
-	import { GB } from '$lib/data/units';
-	import { formatBytes } from '$lib/i18n';
-	import { m } from '$lib/paraglide/messages.js';
-	import { localizeHref } from '$lib/paraglide/runtime';
-	import { stripPattern } from '$lib/utils';
+	import Checkbox from '#lib/components/forms/form-fields/checkbox.svelte';
+	import Text from '#lib/components/forms/form-fields/text.svelte';
+	import FormWrapper from '#lib/components/forms/form-wrapper.svelte';
+	import Button from '#lib/components/ui/button/button.svelte';
+	import { buttonVariants } from '#lib/components/ui/button/index.ts';
+	import * as Form from '#lib/components/ui/form/index.ts';
+	import Input from '#lib/components/ui/input/input.svelte';
+	import { MembershipRole } from '#lib/data/enums.ts';
+	import { GB } from '#lib/data/units.ts';
+	import { formatBytes } from '#lib/i18n.ts';
+	import { m } from '#lib/paraglide/messages.js';
+	import { localizeHref } from '#lib/paraglide/runtime.js';
+	import { stripPattern } from '#lib/utils.ts';
 	import {
 		type InviteOrganizationMemberFormSchema,
 		inviteOrganizationMemberFormSchema,
@@ -28,7 +27,8 @@
 		organizationFormSchema,
 		type WelcomeUserFormSchema,
 		welcomeUserFormSchema
-	} from '$lib/validators/formSchemas';
+	} from '#lib/validators/formSchemas.ts';
+	import { page } from '$app/state';
 
 	type Props = {
 		userForm: SuperValidated<WelcomeUserFormSchema>;
@@ -156,7 +156,7 @@
 		open = false;
 	};
 
-	// Step 3 selling points. Keep these in sync with the paid tiers in `$lib/data/plans.ts`.
+	// Step 3 selling points. Keep these in sync with the paid tiers in `#lib/data/plans.ts`.
 	const premiumUsps = [
 		m.welcome_wizard_premium_usp_files({ limit: formatBytes(100 * GB) }),
 		m.welcome_wizard_premium_usp_read_receipts(),

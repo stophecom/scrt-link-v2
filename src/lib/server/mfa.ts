@@ -17,11 +17,11 @@ import type { RequestEvent } from '@sveltejs/kit';
 import { and, eq, gt, isNotNull, isNull, ne, sql } from 'drizzle-orm';
 import { renderSVG } from 'uqr';
 
-import { dev } from '$app/environment';
-import { env } from '$env/dynamic/private';
-import { generateBase64Token } from '$lib/crypto';
-import { db } from '$lib/server/db';
-import * as table from '$lib/server/db/schema';
+import { generateBase64Token } from '#lib/crypto.ts';
+import { db } from '#lib/server/db/index.ts';
+import * as table from '#lib/server/db/schema.ts';
+import { dev } from '$app/env';
+import { MFA_ENCRYPTION_KEY } from '$app/env/private';
 
 export const TOTP_PERIOD_SECONDS = 30;
 export const TOTP_DIGITS = 6;
@@ -45,7 +45,7 @@ const CIPHERTEXT_VERSION = 'v1';
 let cachedKey: { raw: string; key: CryptoKey } | null = null;
 
 async function getEncryptionKey(): Promise<CryptoKey> {
-	const raw = env.MFA_ENCRYPTION_KEY;
+	const raw = MFA_ENCRYPTION_KEY;
 	if (!raw) {
 		throw new Error('MFA_ENCRYPTION_KEY is not set (32 random bytes, base64). See .env.example.');
 	}
@@ -288,7 +288,11 @@ export async function disableMfa(userId: string) {
 // --- Verification ---
 
 export type VerifyResult =
-	| { status: 'valid'; method: 'totp' | 'backup_code'; backupCodesLeft?: number }
+	| {
+			status: 'valid';
+			method: 'totp' | 'backup_code';
+			backupCodesLeft?: number;
+	  }
 	| { status: 'invalid'; lockedNow: boolean }
 	| { status: 'locked'; lockedUntil: Date }
 	| { status: 'not_enabled' };

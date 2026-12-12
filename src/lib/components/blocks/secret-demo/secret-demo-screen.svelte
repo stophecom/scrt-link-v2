@@ -13,9 +13,9 @@
 		Video
 	} from '@lucide/svelte';
 
-	import Logo from '$lib/assets/images/logo.svg?component';
-	import { SecretType } from '$lib/data/enums';
-	import { m } from '$lib/paraglide/messages.js';
+	import Logo from '#lib/assets/images/logo.svg?component';
+	import { SecretType } from '#lib/data/enums.ts';
+	import { m } from '#lib/paraglide/messages.js';
 
 	import { demoFile, demoTimer, type DemoType, demoUrl, REQUEST, type ScreenView } from './scenes';
 

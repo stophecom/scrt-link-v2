@@ -2,11 +2,11 @@ import { count, eq } from 'drizzle-orm';
 import { superValidate } from 'sveltekit-superforms';
 import { zod4 } from 'sveltekit-superforms/adapters';
 
-import { redirectLocalized } from '$lib/i18n';
-import { db } from '$lib/server/db';
-import { secretRequest, userEncryptionKey } from '$lib/server/db/schema';
-import { resetEncryption, verifyRecoveryKey } from '$lib/server/form/actions';
-import { recoveryVerifyFormSchema, resetEncryptionSchema } from '$lib/validators/formSchemas';
+import { redirectLocalized } from '#lib/i18n.ts';
+import { db } from '#lib/server/db/index.ts';
+import { secretRequest, userEncryptionKey } from '#lib/server/db/schema.ts';
+import { resetEncryption, verifyRecoveryKey } from '#lib/server/form/actions.ts';
+import { recoveryVerifyFormSchema, resetEncryptionSchema } from '#lib/validators/formSchemas.ts';
 
 import type { Actions, RequestEvent } from './$types';
 

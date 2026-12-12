@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { Pause, Play } from '@lucide/svelte';
 
-	import { cn } from '$lib/client/utils';
-	import { Container } from '$lib/components/ui/container';
-	import { sectionVariants, type Variant } from '$lib/components/ui/section';
-	import { SecretType } from '$lib/data/enums';
-	import { m } from '$lib/paraglide/messages.js';
+	import { cn } from '#lib/client/utils.ts';
+	import { Container } from '#lib/components/ui/container/index.ts';
+	import { sectionVariants, type Variant } from '#lib/components/ui/section/index.ts';
+	import { SecretType } from '#lib/data/enums.ts';
+	import { m } from '#lib/paraglide/messages.js';
 
 	import CipherBackground from './cipher-background.svelte';
 	import { type DemoType, DURATION, posters, REQUEST, type StepId, steps } from './scenes';

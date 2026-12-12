@@ -1,7 +1,7 @@
-import type { Reroute } from '@sveltejs/kit';
+import type { Reroute } from '@sveltejs/kit/hooks';
 
-import { isOriginalHostname } from '$lib/app-routing';
-import { deLocalizeUrl } from '$lib/paraglide/runtime';
+import { isOriginalHostname } from '#lib/app-routing.ts';
+import { deLocalizeUrl } from '#lib/paraglide/runtime.js';
 
 // We use reroute (rewrite) for
 // 1. Localization: A request to '/de/foo' will use route '/foo'

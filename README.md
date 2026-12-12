@@ -90,7 +90,7 @@ pnpm machine-translate # Machine translate missing keys
 ### Usage
 
 ```ts
-import { m } from '$lib/paraglide/messages.js';
+import { m } from '#lib/paraglide/messages.js';
 
 // Sherlock IDE Extensions helps managing strings
 const someString = m.elegant_muddy_wren_value();

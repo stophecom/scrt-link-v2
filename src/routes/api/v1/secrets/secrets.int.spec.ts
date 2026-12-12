@@ -1,14 +1,14 @@
 import { exportPublicKey, generateKeyPair, sha256Hash } from '@scrt-link/core';
 import { describe, expect, test, vi } from 'vitest';
 
-import { SecretType, TierOptions } from '$lib/data/enums';
-import { defaultExpiresIn } from '$lib/data/secretSettings';
-import { db } from '$lib/server/db';
-import { apiKey, secret } from '$lib/server/db/schema';
-import { invoke } from '$test/integration/event';
-import { createUser, createWhiteLabelSite } from '$test/integration/factories';
+import { SecretType, TierOptions } from '#lib/data/enums.ts';
+import { defaultExpiresIn } from '#lib/data/secretSettings.ts';
+import { db } from '#lib/server/db/index.ts';
+import { apiKey, secret } from '#lib/server/db/schema.ts';
+import { invoke } from '#test/integration/event.ts';
+import { createUser, createWhiteLabelSite } from '#test/integration/factories.ts';
 
-vi.mock('$lib/server/stripe', () => ({ default: {} }));
+vi.mock('#lib/server/stripe.ts', () => ({ default: {} }));
 
 const { POST } = await import('./+server');
 

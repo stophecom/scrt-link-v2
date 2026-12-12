@@ -1,14 +1,14 @@
 <script lang="ts">
 	import { Code } from '@lucide/svelte';
 
-	import ApiKeysCard from '$lib/components/blocks/api-keys-card.svelte';
-	import UpgradeNotice from '$lib/components/blocks/upgrade-notice.svelte';
-	import ApiTokenForm from '$lib/components/forms/api-token-form.svelte';
-	import Button from '$lib/components/ui/button/button.svelte';
-	import Card from '$lib/components/ui/card';
-	import { getUserPlanLimits } from '$lib/data/plans';
-	import { m } from '$lib/paraglide/messages.js';
-	import { localizeHref } from '$lib/paraglide/runtime';
+	import ApiKeysCard from '#lib/components/blocks/api-keys-card.svelte';
+	import UpgradeNotice from '#lib/components/blocks/upgrade-notice.svelte';
+	import ApiTokenForm from '#lib/components/forms/api-token-form.svelte';
+	import Button from '#lib/components/ui/button/button.svelte';
+	import Card from '#lib/components/ui/card/index.ts';
+	import { getUserPlanLimits } from '#lib/data/plans.ts';
+	import { m } from '#lib/paraglide/messages.js';
+	import { localizeHref } from '#lib/paraglide/runtime.js';
 
 	import type { PageData } from './$types';
 

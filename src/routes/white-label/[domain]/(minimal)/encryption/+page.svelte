@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { EncryptionFormPage } from '$lib/components/page';
+	import EncryptionFormPage from '#lib/components/page/encryption-form-page.svelte';
 
 	import type { PageData } from './$types';
 

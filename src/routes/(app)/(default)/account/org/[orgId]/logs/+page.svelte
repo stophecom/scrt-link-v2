@@ -5,19 +5,24 @@
 	import ShieldCheck from '@lucide/svelte/icons/shield-check';
 	import { tick } from 'svelte';
 
+	import * as Avatar from '#lib/components/ui/avatar/index.ts';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import Card from '#lib/components/ui/card/card.svelte';
+	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.ts';
+	import { Switch } from '#lib/components/ui/switch/index.ts';
+	import * as Table from '#lib/components/ui/table/index.ts';
+	import { appName } from '#lib/data/app.ts';
+	import {
+		AuditAction,
+		auditCategories,
+		type AuditCategory,
+		auditPeriods
+	} from '#lib/data/audit.ts';
+	import { m } from '#lib/paraglide/messages.js';
+	import { getLocale, localizeHref } from '#lib/paraglide/runtime.js';
 	import { enhance } from '$app/forms';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import * as Avatar from '$lib/components/ui/avatar';
-	import { Button } from '$lib/components/ui/button';
-	import Card from '$lib/components/ui/card/card.svelte';
-	import * as DropdownMenu from '$lib/components/ui/dropdown-menu';
-	import { Switch } from '$lib/components/ui/switch';
-	import * as Table from '$lib/components/ui/table';
-	import { appName } from '$lib/data/app';
-	import { AuditAction, auditCategories, type AuditCategory, auditPeriods } from '$lib/data/audit';
-	import { m } from '$lib/paraglide/messages.js';
-	import { getLocale, localizeHref } from '$lib/paraglide/runtime';
 
 	import type { PageData } from './$types';
 	import ActorFilter from './actor-filter.svelte';
@@ -46,11 +51,11 @@
 	const applyFilter = (name: string, value: string) => {
 		// A throwaway copy to build the new URL from, not reactive state.
 		// eslint-disable-next-line svelte/prefer-svelte-reactivity
-		const params = new URLSearchParams(page.url.searchParams);
+		const params = new URLSearchParams(page.url.search);
 		if (value === ALL) params.delete(name);
 		else params.set(name, value);
 		params.delete('cursor');
-		goto(`?${params}`, { keepFocus: true, noScroll: true, replaceState: true });
+		goto(`?${params}`, { reset: false, replace: true });
 	};
 
 	const actionLabels: Record<string, () => string> = {
@@ -112,7 +117,7 @@
 	const exportHref = (format: 'csv' | 'jsonl') => {
 		// A throwaway copy to build a link from, not reactive state.
 		// eslint-disable-next-line svelte/prefer-svelte-reactivity
-		const params = new URLSearchParams(page.url.searchParams);
+		const params = new URLSearchParams(page.url.search);
 		params.delete('cursor');
 		params.set('format', format);
 		return `${localizeHref(`/account/org/${orgId}/logs/export`)}?${params}`;
@@ -121,7 +126,7 @@
 	const pageHref = (cursor: string | null) => {
 		// A throwaway copy to build a link from, not reactive state.
 		// eslint-disable-next-line svelte/prefer-svelte-reactivity
-		const params = new URLSearchParams(page.url.searchParams);
+		const params = new URLSearchParams(page.url.search);
 		if (cursor) params.set('cursor', cursor);
 		else params.delete('cursor');
 		return `?${params}`;

@@ -2,7 +2,7 @@
 	import Check from '@lucide/svelte/icons/check';
 	import { DropdownMenu as DropdownMenuPrimitive } from 'bits-ui';
 
-	import { cn } from '$lib/client/utils.js';
+	import { cn } from '#lib/client/utils.js';
 
 	type $$Props = DropdownMenuPrimitive.RadioItemProps;
 

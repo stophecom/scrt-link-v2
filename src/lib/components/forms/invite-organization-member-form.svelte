@@ -2,16 +2,16 @@
 	import { type FormOptions, superForm, type SuperValidated } from 'sveltekit-superforms';
 	import { zod4Client } from 'sveltekit-superforms/adapters';
 
-	import RoleSelector from '$lib/components/forms/form-fields/role-selector.svelte';
-	import * as Form from '$lib/components/ui/form';
-	import { Input } from '$lib/components/ui/input';
-	import { MembershipRole } from '$lib/data/enums'; // needed for cast below
-	import { m } from '$lib/paraglide/messages.js';
-	import { stripPattern } from '$lib/utils';
+	import RoleSelector from '#lib/components/forms/form-fields/role-selector.svelte';
+	import * as Form from '#lib/components/ui/form/index.ts';
+	import { Input } from '#lib/components/ui/input/index.ts';
+	import { MembershipRole } from '#lib/data/enums.ts'; // needed for cast below
+	import { m } from '#lib/paraglide/messages.js';
+	import { stripPattern } from '#lib/utils.ts';
 	import {
 		type InviteOrganizationMemberFormSchema,
 		inviteOrganizationMemberFormSchema
-	} from '$lib/validators/formSchemas';
+	} from '#lib/validators/formSchemas.ts';
 
 	// import Text from './form-fields/text.svelte';
 	import FormWrapper from './form-wrapper.svelte';

@@ -1,6 +1,6 @@
 import { count, eq, sql } from 'drizzle-orm';
 
-import { TierOptions } from '$lib/data/enums';
+import { TierOptions } from '#lib/data/enums.ts';
 
 import { db } from './db';
 import {

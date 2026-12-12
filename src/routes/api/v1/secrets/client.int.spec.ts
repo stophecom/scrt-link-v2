@@ -7,16 +7,16 @@ import { decryptString, SECRET_ID_LENGTH, sha256Hash } from '@scrt-link/core';
 import { eq } from 'drizzle-orm';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
-import { verifyPassword } from '$lib/crypto';
-import { TierOptions } from '$lib/data/enums';
-import { db } from '$lib/server/db';
-import { apiKey, secret } from '$lib/server/db/schema';
-import { invoke } from '$test/integration/event';
-import { createUser, createWhiteLabelSite } from '$test/integration/factories';
+import { verifyPassword } from '#lib/crypto.ts';
+import { TierOptions } from '#lib/data/enums.ts';
+import { db } from '#lib/server/db/index.ts';
+import { apiKey, secret } from '#lib/server/db/schema.ts';
+import { invoke } from '#test/integration/event.ts';
+import { createUser, createWhiteLabelSite } from '#test/integration/factories.ts';
 
 import { scrtLink, SecretType } from '../../../../../packages/client/src/index';
 
-vi.mock('$lib/server/stripe', () => ({ default: {} }));
+vi.mock('#lib/server/stripe.ts', () => ({ default: {} }));
 
 const { POST } = await import('./+server');
 

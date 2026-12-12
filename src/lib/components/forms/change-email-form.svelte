@@ -3,17 +3,17 @@
 	import { superForm, type SuperValidated } from 'sveltekit-superforms';
 	import { zod4Client } from 'sveltekit-superforms/adapters';
 
-	import { page } from '$app/state';
-	import * as Form from '$lib/components/ui/form';
-	import { Input } from '$lib/components/ui/input';
-	import { m } from '$lib/paraglide/messages.js';
-	import { stripPattern } from '$lib/utils';
+	import * as Form from '#lib/components/ui/form/index.ts';
+	import { Input } from '#lib/components/ui/input/index.ts';
+	import { m } from '#lib/paraglide/messages.js';
+	import { stripPattern } from '#lib/utils.ts';
 	import {
 		type ChangeEmailConfirmFormSchema,
 		changeEmailConfirmFormSchema,
 		type ChangeEmailRequestFormSchema,
 		changeEmailRequestFormSchema
-	} from '$lib/validators/formSchemas';
+	} from '#lib/validators/formSchemas.ts';
+	import { page } from '$app/state';
 
 	import FormWrapper from './form-wrapper.svelte';
 

@@ -3,17 +3,17 @@
 	import { type Infer, superForm, type SuperValidated } from 'sveltekit-superforms';
 	import { zod4Client } from 'sveltekit-superforms/adapters';
 
+	import { setMasterKey } from '#lib/client/key-manager.ts';
+	import { setPendingPassword } from '#lib/client/pending-password.ts';
+	import Password from '#lib/components/forms/form-fields/password.svelte';
+	import * as Form from '#lib/components/ui/form/index.ts';
+	import { Input } from '#lib/components/ui/input/index.ts';
+	import Link from '#lib/components/ui/link/index.ts';
+	import { m } from '#lib/paraglide/messages.js';
+	import { localizeHref } from '#lib/paraglide/runtime.js';
+	import { stripPattern } from '#lib/utils.ts';
+	import { type SignInFormSchema, signInFormSchema } from '#lib/validators/formSchemas.ts';
 	import { goto } from '$app/navigation';
-	import { setMasterKey } from '$lib/client/key-manager';
-	import { setPendingPassword } from '$lib/client/pending-password';
-	import Password from '$lib/components/forms/form-fields/password.svelte';
-	import * as Form from '$lib/components/ui/form';
-	import { Input } from '$lib/components/ui/input';
-	import Link from '$lib/components/ui/link';
-	import { m } from '$lib/paraglide/messages.js';
-	import { localizeHref } from '$lib/paraglide/runtime';
-	import { stripPattern } from '$lib/utils';
-	import { type SignInFormSchema, signInFormSchema } from '$lib/validators/formSchemas';
 
 	import FormWrapper from './form-wrapper.svelte';
 

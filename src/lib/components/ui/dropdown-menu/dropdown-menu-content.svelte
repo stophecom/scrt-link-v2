@@ -3,7 +3,7 @@
 	import { cubicOut } from 'svelte/easing';
 	import { scale } from 'svelte/transition';
 
-	import { cn } from '$lib/client/utils.js';
+	import { cn } from '#lib/client/utils.js';
 
 	type ContentProps = DropdownMenuPrimitive.ContentProps;
 

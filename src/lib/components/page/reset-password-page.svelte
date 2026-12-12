@@ -1,10 +1,10 @@
 <script lang="ts">
 	import type { SuperValidated } from 'sveltekit-superforms';
 
-	import EmailForm from '$lib/components/forms/email-form.svelte';
-	import { SingleFormPage } from '$lib/components/page';
-	import { m } from '$lib/paraglide/messages.js';
-	import type { EmailFormSchema } from '$lib/validators/formSchemas';
+	import EmailForm from '#lib/components/forms/email-form.svelte';
+	import SingleFormPage from '#lib/components/page/single-form-page.svelte';
+	import { m } from '#lib/paraglide/messages.js';
+	import type { EmailFormSchema } from '#lib/validators/formSchemas.ts';
 
 	interface Props {
 		form: SuperValidated<EmailFormSchema>;

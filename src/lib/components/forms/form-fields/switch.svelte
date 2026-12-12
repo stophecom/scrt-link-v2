@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { Switch as SwitchPrimitive } from 'bits-ui';
 
-	import * as Form from '$lib/components/ui/form';
-	import { Switch } from '$lib/components/ui/switch';
+	import * as Form from '#lib/components/ui/form/index.ts';
+	import { Switch } from '#lib/components/ui/switch/index.ts';
 
 	type Props = {
 		label: string;

@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { Select as SelectBitsUI, type WithoutChildren } from 'bits-ui';
 
-	import * as Form from '$lib/components/ui/form';
-	import * as Select from '$lib/components/ui/select';
+	import * as Form from '#lib/components/ui/form/index.ts';
+	import * as Select from '#lib/components/ui/select/index.ts';
 
 	type Option = {
 		value: string;

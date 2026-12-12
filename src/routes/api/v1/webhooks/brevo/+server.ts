@@ -9,8 +9,8 @@ import { timingSafeEqual } from 'node:crypto';
 
 import { error, json, type RequestHandler } from '@sveltejs/kit';
 
-import { env } from '$env/dynamic/private';
-import { isOwnListUnsubscribe, optOutUnsubscribed, syncContacts } from '$lib/server/crm';
+import { isOwnListUnsubscribe, optOutUnsubscribed, syncContacts } from '#lib/server/crm.ts';
+import { BREVO_WEBHOOK_SECRET } from '$app/env/private';
 
 // The names in Brevo's settings ("Unsubscribed", "Complaint") differ from those in the
 // payload ("unsubscribe", "spam"): accept both.
@@ -28,7 +28,7 @@ type BrevoEvent = {
 
 /** Constant-time check of `Authorization: Bearer <BREVO_WEBHOOK_SECRET>`; never passes for an unset secret. */
 const isAuthorized = (authorization: string | null) => {
-	const secret = env.BREVO_WEBHOOK_SECRET;
+	const secret = BREVO_WEBHOOK_SECRET;
 	if (!secret || !authorization) return false;
 	const expected = Buffer.from(`Bearer ${secret}`);
 	const actual = Buffer.from(authorization);

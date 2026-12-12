@@ -1,10 +1,10 @@
 <script lang="ts">
-	import BillingInvoicesCard from '$lib/components/blocks/billing-invoices-card.svelte';
-	import BillingPlanCard from '$lib/components/blocks/billing-plan-card.svelte';
-	import UpdateBillingOwnerForm from '$lib/components/forms/update-billing-owner-form.svelte';
-	import Card from '$lib/components/ui/card';
-	import { m } from '$lib/paraglide/messages.js';
-	import { localizeHref } from '$lib/paraglide/runtime';
+	import BillingInvoicesCard from '#lib/components/blocks/billing-invoices-card.svelte';
+	import BillingPlanCard from '#lib/components/blocks/billing-plan-card.svelte';
+	import UpdateBillingOwnerForm from '#lib/components/forms/update-billing-owner-form.svelte';
+	import Card from '#lib/components/ui/card/index.ts';
+	import { m } from '#lib/paraglide/messages.js';
+	import { localizeHref } from '#lib/paraglide/runtime.js';
 
 	import type { PageData } from './$types';
 

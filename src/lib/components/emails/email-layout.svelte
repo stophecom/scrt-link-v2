@@ -1,10 +1,10 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 
-	import { getBaseUrl } from '$lib/constants';
-	import { appName } from '$lib/data/app';
-	import { styles } from '$lib/emails/styles';
-	import { m } from '$lib/paraglide/messages.js';
+	import { getBaseUrl } from '#lib/constants.ts';
+	import { appName } from '#lib/data/app.ts';
+	import { styles } from '#lib/emails/styles.ts';
+	import { m } from '#lib/paraglide/messages.js';
 
 	type Props = {
 		/** Renders the © / privacy-policy footer. Disable for internal emails. */
@@ -17,7 +17,7 @@
 
 <!--
 	Inner email content only. The surrounding <html>/<head>/<body> document shell
-	is added by wrapEmailDocument() in $lib/emails/document.ts — email components
+	is added by wrapEmailDocument() in #lib/emails/document.ts — email components
 	can't cleanly emit literal <head>/<body> tags (Svelte reserves those for
 	<svelte:head>/<svelte:body>, which have different semantics).
 -->

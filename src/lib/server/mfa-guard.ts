@@ -1,4 +1,4 @@
-import type { Handle } from '@sveltejs/kit';
+import type { Handle } from '@sveltejs/kit/hooks';
 
 // Where a member whose organization requires two-factor authentication can go before
 // turning it on: the setup page (/account/profile; /account/settings on white-label

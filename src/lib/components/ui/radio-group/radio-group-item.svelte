@@ -2,7 +2,7 @@
 	import Circle from '@lucide/svelte/icons/circle';
 	import { RadioGroup as RadioGroupPrimitive } from 'bits-ui';
 
-	import { cn } from '$lib/client/utils.js';
+	import { cn } from '#lib/client/utils.js';
 
 	type $$Props = RadioGroupPrimitive.ItemProps;
 

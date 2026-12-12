@@ -1,13 +1,13 @@
 import { describe, expect, test, vi } from 'vitest';
 
-import { SECRETS_DEPENDENCY } from '$lib/data/dependencies';
-import { invoke, loaded, makeEvent } from '$test/integration/event';
+import { SECRETS_DEPENDENCY } from '#lib/data/dependencies.ts';
+import { invoke, loaded, makeEvent } from '#test/integration/event.ts';
 import {
 	createSecret,
 	createUser,
 	createWhiteLabelSite,
 	sessionUser
-} from '$test/integration/factories';
+} from '#test/integration/factories.ts';
 
 const { load } = await import('./+page.server');
 const { load: whiteLabelLoad } =

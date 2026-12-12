@@ -1,6 +1,6 @@
 <script lang="ts">
-	import CountDown from '$lib/components/ui/count-down';
-	import { m } from '$lib/paraglide/messages.js';
+	import CountDown from '#lib/components/ui/count-down/index.ts';
+	import { m } from '#lib/paraglide/messages.js';
 
 	import Typewriter from '../helpers/typewriter.svelte';
 	import Container from '../ui/container/container.svelte';

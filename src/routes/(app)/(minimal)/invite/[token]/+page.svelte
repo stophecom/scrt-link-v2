@@ -1,11 +1,11 @@
 <script lang="ts">
+	import SingleFormPage from '#lib/components/page/single-form-page.svelte';
+	import Button from '#lib/components/ui/button/button.svelte';
+	import Link from '#lib/components/ui/link/index.ts';
+	import Separator from '#lib/components/ui/separator/separator.svelte';
+	import { m } from '#lib/paraglide/messages.js';
+	import { localizeHref } from '#lib/paraglide/runtime.js';
 	import { enhance } from '$app/forms';
-	import { SingleFormPage } from '$lib/components/page';
-	import Button from '$lib/components/ui/button/button.svelte';
-	import Link from '$lib/components/ui/link';
-	import Separator from '$lib/components/ui/separator/separator.svelte';
-	import { m } from '$lib/paraglide/messages.js';
-	import { localizeHref } from '$lib/paraglide/runtime';
 
 	import type { PageData } from './$types';
 

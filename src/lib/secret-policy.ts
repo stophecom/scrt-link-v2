@@ -1,5 +1,5 @@
-import { SecretType } from '$lib/data/enums';
-import { defaultExpiresIn } from '$lib/data/secretSettings';
+import { SecretType } from '#lib/data/enums.ts';
+import { defaultExpiresIn } from '#lib/data/secretSettings.ts';
 
 // Shared by server and client: keep this module free of server-only imports.
 

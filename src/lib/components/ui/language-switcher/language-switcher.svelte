@@ -2,10 +2,10 @@
 	import { ChevronDown } from '@lucide/svelte';
 	import Globe from '@lucide/svelte/icons/globe';
 
-	import { Button } from '$lib/components/ui/button/index.js';
-	import * as DropdownMenu from '$lib/components/ui/dropdown-menu';
-	import { m } from '$lib/paraglide/messages.js';
-	import { getLocale, type Locale, locales, setLocale } from '$lib/paraglide/runtime';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.ts';
+	import { m } from '#lib/paraglide/messages.js';
+	import { getLocale, type Locale, locales, setLocale } from '#lib/paraglide/runtime.js';
 
 	import { getSupportedLanguagesMap } from '../../../data/supportedLocales';
 

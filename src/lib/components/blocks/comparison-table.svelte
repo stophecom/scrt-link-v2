@@ -2,10 +2,10 @@
 	import Check from '@lucide/svelte/icons/check';
 	import X from '@lucide/svelte/icons/x';
 
-	import Markdown from '$lib/components/ui/markdown/markdown.svelte';
-	import * as Table from '$lib/components/ui/table';
-	import { appName } from '$lib/data/app';
-	import type { FeatureRow } from '$lib/data/comparisons';
+	import Markdown from '#lib/components/ui/markdown/markdown.svelte';
+	import * as Table from '#lib/components/ui/table/index.ts';
+	import { appName } from '#lib/data/app.ts';
+	import type { FeatureRow } from '#lib/data/comparisons/index.ts';
 
 	type Props = { competitorName: string; rows: FeatureRow[] };
 	let { competitorName, rows }: Props = $props();

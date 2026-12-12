@@ -1,11 +1,11 @@
-import { createDownloadLinkAndClick, sendMessageToServiceWorker } from '$lib/client/utils';
+import { createDownloadLinkAndClick, sendMessageToServiceWorker } from '#lib/client/utils.ts';
 import {
 	fileDownloadKey,
 	type FilesEnvelope,
 	handleFileChunksDownload,
 	type SecretFile,
 	type SecretFileEntry
-} from '$lib/file-transfer';
+} from '#lib/file-transfer.ts';
 
 export type DownloadStatus = 'idle' | 'downloading' | 'done' | 'error';
 

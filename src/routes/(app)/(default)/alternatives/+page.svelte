@@ -1,12 +1,12 @@
 <script lang="ts">
 	import { ArrowRight } from '@lucide/svelte';
 
-	import Page from '$lib/components/page/default-page.svelte';
-	import Container from '$lib/components/ui/container/container.svelte';
-	import type { ComparisonCategory } from '$lib/data/comparisons';
-	import { getComparisonsByCategory } from '$lib/data/comparisons';
-	import { m } from '$lib/paraglide/messages.js';
-	import { localizeHref } from '$lib/paraglide/runtime';
+	import Page from '#lib/components/page/default-page.svelte';
+	import Container from '#lib/components/ui/container/container.svelte';
+	import type { ComparisonCategory } from '#lib/data/comparisons/index.ts';
+	import { getComparisonsByCategory } from '#lib/data/comparisons/index.ts';
+	import { m } from '#lib/paraglide/messages.js';
+	import { localizeHref } from '#lib/paraglide/runtime.js';
 
 	const categories: { key: ComparisonCategory; title: string }[] = [
 		{ key: 'secret-sharing', title: m.alternatives_category_secret_sharing() },

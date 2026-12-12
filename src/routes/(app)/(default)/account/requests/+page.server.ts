@@ -1,15 +1,15 @@
 import { type Actions, fail } from '@sveltejs/kit';
 
-import { redirectLocalized } from '$lib/i18n';
-import { m } from '$lib/paraglide/messages';
-import { signedInAudit } from '$lib/server/audit';
-import { postSecretRequest } from '$lib/server/form/actions';
-import { secretRequestFormValidator } from '$lib/server/form/validators';
+import { redirectLocalized } from '#lib/i18n.ts';
+import { m } from '#lib/paraglide/messages.js';
+import { signedInAudit } from '#lib/server/audit.ts';
+import { postSecretRequest } from '#lib/server/form/actions.ts';
+import { secretRequestFormValidator } from '#lib/server/form/validators.ts';
 import {
 	countUnreadResponses,
 	deleteSecretRequest,
 	fetchUserRequests
-} from '$lib/server/secret-requests';
+} from '#lib/server/secret-requests.ts';
 
 import type { PageServerLoad } from './$types';
 

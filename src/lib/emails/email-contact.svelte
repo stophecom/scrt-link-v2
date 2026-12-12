@@ -1,5 +1,5 @@
 <script lang="ts">
-	import EmailLayout from '$lib/components/emails/email-layout.svelte';
+	import EmailLayout from '#lib/components/emails/email-layout.svelte';
 
 	import { styles } from './styles';
 

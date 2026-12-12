@@ -2,13 +2,13 @@ import { sha256Hash } from '@scrt-link/core';
 import type { RequestEvent } from '@sveltejs/kit';
 import { describe, expect, test } from 'vitest';
 
-import { generateBase64Token } from '$lib/crypto';
-import { TierOptions } from '$lib/data/enums';
-import { sessionCookieName } from '$lib/server/auth';
-import { db } from '$lib/server/db';
-import { session } from '$lib/server/db/schema';
-import { makeEvent } from '$test/integration/event';
-import { createUser } from '$test/integration/factories';
+import { generateBase64Token } from '#lib/crypto.ts';
+import { TierOptions } from '#lib/data/enums.ts';
+import { sessionCookieName } from '#lib/server/auth.ts';
+import { db } from '#lib/server/db/index.ts';
+import { session } from '#lib/server/db/schema.ts';
+import { makeEvent } from '#test/integration/event.ts';
+import { createUser } from '#test/integration/factories.ts';
 
 import { handleAuth } from './hooks.server';
 

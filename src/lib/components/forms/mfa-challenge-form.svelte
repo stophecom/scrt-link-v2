@@ -1,16 +1,16 @@
 <script lang="ts">
 	import { derivePDK, unwrapMasterKey } from '@scrt-link/core';
 
+	import { setMasterKey } from '#lib/client/key-manager.ts';
+	import { getPendingPassword, setPendingPassword } from '#lib/client/pending-password.ts';
+	import Alert from '#lib/components/ui/alert/alert.svelte';
+	import Button from '#lib/components/ui/button/button.svelte';
+	import { Input } from '#lib/components/ui/input/index.ts';
+	import { Label } from '#lib/components/ui/label/index.ts';
+	import { m } from '#lib/paraglide/messages.js';
+	import { localizeHref } from '#lib/paraglide/runtime.js';
 	import { enhance } from '$app/forms';
 	import { goto } from '$app/navigation';
-	import { setMasterKey } from '$lib/client/key-manager';
-	import { getPendingPassword, setPendingPassword } from '$lib/client/pending-password';
-	import Alert from '$lib/components/ui/alert/alert.svelte';
-	import Button from '$lib/components/ui/button/button.svelte';
-	import { Input } from '$lib/components/ui/input';
-	import { Label } from '$lib/components/ui/label';
-	import { m } from '$lib/paraglide/messages.js';
-	import { localizeHref } from '$lib/paraglide/runtime';
 
 	type KeyStore = { pdkSalt: string; pdkIterations: number; encryptedMasterKey: string };
 
@@ -75,7 +75,7 @@
 				// Encryption not set up yet: the setup page takes the password from here.
 				setPendingPassword(password);
 			}
-			await goto(localizeHref(next), { invalidateAll: true });
+			await goto(localizeHref(next), { refreshAll: true });
 		};
 	}}
 >

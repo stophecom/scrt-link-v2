@@ -1,4 +1,4 @@
-import type { Locale } from '$lib/paraglide/runtime';
+import type { Locale } from '#lib/paraglide/runtime.js';
 
 // Keep in sync with project.inlang/settings.json
 const map: Record<Locale, string> = {

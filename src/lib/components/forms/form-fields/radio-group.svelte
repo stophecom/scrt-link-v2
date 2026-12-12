@@ -1,9 +1,9 @@
 <script lang="ts">
 	import type { HTMLInputAttributes } from 'svelte/elements';
 
-	import { cn } from '$lib/client/utils';
-	import * as Form from '$lib/components/ui/form';
-	import * as RadioGroup from '$lib/components/ui/radio-group';
+	import { cn } from '#lib/client/utils.ts';
+	import * as Form from '#lib/components/ui/form/index.ts';
+	import * as RadioGroup from '#lib/components/ui/radio-group/index.ts';
 
 	type Option = {
 		value: string;

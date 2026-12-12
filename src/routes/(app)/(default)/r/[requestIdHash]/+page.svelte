@@ -1,8 +1,8 @@
 <script lang="ts">
-	import SecretResponse from '$lib/components/blocks/secret-response.svelte';
-	import Page from '$lib/components/page/default-page.svelte';
-	import Container from '$lib/components/ui/container/container.svelte';
-	import { m } from '$lib/paraglide/messages.js';
+	import SecretResponse from '#lib/components/blocks/secret-response.svelte';
+	import Page from '#lib/components/page/default-page.svelte';
+	import Container from '#lib/components/ui/container/container.svelte';
+	import { m } from '#lib/paraglide/messages.js';
 
 	let { data } = $props();
 

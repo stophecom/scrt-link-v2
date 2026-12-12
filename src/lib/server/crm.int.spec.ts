@@ -1,13 +1,17 @@
 import { eq } from 'drizzle-orm';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 
-import { MembershipRole, TierOptions } from '$lib/data/enums';
-import * as auth from '$lib/server/auth';
-import { db } from '$lib/server/db';
-import { apiKey, stats, user } from '$lib/server/db/schema';
-import type { CrmContact } from '$lib/server/email/types';
-import { makeEvent } from '$test/integration/event';
-import { createOrganization, createUser, createWhiteLabelSite } from '$test/integration/factories';
+import { MembershipRole, TierOptions } from '#lib/data/enums.ts';
+import * as auth from '#lib/server/auth.ts';
+import { db } from '#lib/server/db/index.ts';
+import { apiKey, stats, user } from '#lib/server/db/schema.ts';
+import type { CrmContact } from '#lib/server/email/types.ts';
+import { makeEvent } from '#test/integration/event.ts';
+import {
+	createOrganization,
+	createUser,
+	createWhiteLabelSite
+} from '#test/integration/factories.ts';
 
 const crm = vi.hoisted(() => ({
 	configured: true,
@@ -19,7 +23,7 @@ const crm = vi.hoisted(() => ({
 	unsubscribed: vi.fn<() => Promise<string[]>>(async () => []),
 	unsubscribedAt: vi.fn<(email: string) => Promise<Date | null>>(async () => null)
 }));
-vi.mock('$lib/server/email', () => ({ getAudiences: () => crm }));
+vi.mock('#lib/server/email/index.ts', () => ({ getAudiences: () => crm }));
 
 const {
 	buildContactAttributes,

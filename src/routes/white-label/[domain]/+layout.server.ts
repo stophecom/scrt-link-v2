@@ -1,9 +1,9 @@
 import { error, redirect } from '@sveltejs/kit';
 
-import { PUBLIC_IMGIX_CDN_URL } from '$env/static/public';
-import { isAllowedWithoutMfa, mfaSetupPath } from '$lib/server/mfa-guard';
-import { getWhiteLabelSiteOwnerTier } from '$lib/server/whiteLabelSite';
-import type { Theme } from '$lib/types';
+import { isAllowedWithoutMfa, mfaSetupPath } from '#lib/server/mfa-guard.ts';
+import { getWhiteLabelSiteOwnerTier } from '#lib/server/whiteLabelSite.ts';
+import type { Theme } from '#lib/types.ts';
+import { PUBLIC_IMGIX_CDN_URL } from '$app/env/public';
 
 import type { LayoutServerLoad } from './$types';
 

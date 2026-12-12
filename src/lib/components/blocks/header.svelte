@@ -4,17 +4,17 @@
 	import Rocket from '@lucide/svelte/icons/rocket';
 	import { PersistedState } from 'runed';
 
+	import Logo from '#lib/assets/images/logo.svg?component';
+	import * as Avatar from '#lib/components/ui/avatar/index.ts';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Container } from '#lib/components/ui/container/index.ts';
+	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.ts';
+	import { appName } from '#lib/data/app.ts';
+	import { TierOptions } from '#lib/data/enums.ts';
+	import { secretMenu } from '#lib/data/menu.ts';
+	import { m } from '#lib/paraglide/messages.js';
+	import { localizeHref } from '#lib/paraglide/runtime.js';
 	import { page } from '$app/state';
-	import Logo from '$lib/assets/images/logo.svg?component';
-	import * as Avatar from '$lib/components/ui/avatar';
-	import { Button } from '$lib/components/ui/button/index.js';
-	import { Container } from '$lib/components/ui/container';
-	import * as DropdownMenu from '$lib/components/ui/dropdown-menu';
-	import { appName } from '$lib/data/app';
-	import { TierOptions } from '$lib/data/enums';
-	import { secretMenu } from '$lib/data/menu';
-	import { m } from '$lib/paraglide/messages.js';
-	import { localizeHref } from '$lib/paraglide/runtime';
 
 	import IntersectionObserver from '../helpers/intersection-observer.svelte';
 	import MainNav from './main-nav.svelte';

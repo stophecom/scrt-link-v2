@@ -1,7 +1,7 @@
 import { redirect } from '@sveltejs/kit';
 import prettyBytes from 'pretty-bytes';
 
-import { getLocale, type Locale, localizeHref } from '$lib/paraglide/runtime';
+import { getLocale, type Locale, localizeHref } from '#lib/paraglide/runtime.js';
 
 export const DEFAULT_LOCALE = 'en';
 
@@ -22,7 +22,7 @@ export const formatCurrency = (
 
 export const formatNumber = (amount: number) => new Intl.NumberFormat(getLocale()).format(amount);
 
-export const getLocalizedUrl = (location: string, locale: string) => {
+export const getLocalizedUrl = (location: string, locale: Locale) => {
 	return localizeHref(location, { locale });
 };
 

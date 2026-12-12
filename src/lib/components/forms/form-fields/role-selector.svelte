@@ -1,7 +1,7 @@
 <script lang="ts">
-	import RadioGroup from '$lib/components/forms/form-fields/radio-group.svelte';
-	import { MembershipRole } from '$lib/data/enums';
-	import { m } from '$lib/paraglide/messages.js';
+	import RadioGroup from '#lib/components/forms/form-fields/radio-group.svelte';
+	import { MembershipRole } from '#lib/data/enums.ts';
+	import { m } from '#lib/paraglide/messages.js';
 
 	type Props = { value: MembershipRole | undefined };
 	let { value = $bindable() }: Props = $props();

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { CircleCheck, Globe, ImageUp, LoaderCircle, Moon, Palette, Type } from '@lucide/svelte';
 
-	import { m } from '$lib/paraglide/messages.js';
+	import { m } from '#lib/paraglide/messages.js';
 
 	import { northwind, setupSwatches } from './brands';
 

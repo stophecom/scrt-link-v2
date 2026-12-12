@@ -4,17 +4,17 @@
 	import type { SvelteHTMLElements } from 'svelte/elements';
 	import { fade } from 'svelte/transition';
 
-	import { PUBLIC_S3_CDN_BUCKET, PUBLIC_S3_ENDPOINT } from '$env/static/public';
-	import { api } from '$lib/api';
-	import { cn } from '$lib/client/utils';
-	import Button from '$lib/components/ui/button/button.svelte';
-	import DropZone from '$lib/components/ui/drop-zone/drop-zone.svelte';
-	import * as Form from '$lib/components/ui/form';
-	import Markdown from '$lib/components/ui/markdown';
-	import { UploadSpinner } from '$lib/components/ui/spinner';
-	import { MB } from '$lib/data/units';
-	import { type PresignedPostResponse, uploadFileToS3 } from '$lib/file-transfer';
-	import { m } from '$lib/paraglide/messages.js';
+	import { api } from '#lib/api.ts';
+	import { cn } from '#lib/client/utils.ts';
+	import Button from '#lib/components/ui/button/button.svelte';
+	import DropZone from '#lib/components/ui/drop-zone/drop-zone.svelte';
+	import * as Form from '#lib/components/ui/form/index.ts';
+	import Markdown from '#lib/components/ui/markdown/index.ts';
+	import { UploadSpinner } from '#lib/components/ui/spinner/index.ts';
+	import { MB } from '#lib/data/units.ts';
+	import { type PresignedPostResponse, uploadFileToS3 } from '#lib/file-transfer.ts';
+	import { m } from '#lib/paraglide/messages.js';
+	import { PUBLIC_S3_CDN_BUCKET, PUBLIC_S3_ENDPOINT } from '$app/env/public';
 
 	type Props = {
 		label: string;

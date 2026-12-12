@@ -220,7 +220,7 @@ export const userMfa = pgTable('user_mfa', {
 	userId: uuid('user_id')
 		.primaryKey()
 		.references(() => user.id, { onDelete: 'cascade' }),
-	// TOTP secret, AES-256-GCM with the server key MFA_ENCRYPTION_KEY (see $lib/server/mfa).
+	// TOTP secret, AES-256-GCM with the server key MFA_ENCRYPTION_KEY (see #lib/server/mfa).
 	encryptedSecret: text('encrypted_secret').notNull(),
 	// Null while setup is unconfirmed: the secret is not enforced until a first code is accepted.
 	enabledAt: timestamp('enabled_at', { withTimezone: true, mode: 'date' }),
@@ -433,7 +433,7 @@ export const auditActorType = pgEnum('audit_actor_type', [
 	'system'
 ]);
 
-// Append-only audit trail of an organization's activity (see $lib/server/audit).
+// Append-only audit trail of an organization's activity (see #lib/server/audit).
 // Holds metadata only: never secret content, notes, or anything derived from a
 // secret link. No IP address or raw user agent is stored, only country and a
 // coarse client ("Chrome on macOS", "API"), unless the organization opted into

@@ -3,8 +3,8 @@
 	// and a refresh confirms the domain.
 	import { Check, RefreshCcw, Save, SquareArrowUpRight } from '@lucide/svelte';
 
-	import Logo from '$lib/assets/images/logo.svg?component';
-	import { m } from '$lib/paraglide/messages.js';
+	import Logo from '#lib/assets/images/logo.svg?component';
+	import { m } from '#lib/paraglide/messages.js';
 
 	import { typed } from '../white-label-demo/timeline';
 	import { DEMO_CNAME, DEMO_DOMAIN, DEMO_ORG } from './brand';

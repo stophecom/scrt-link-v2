@@ -3,7 +3,7 @@
 	import { Dialog as DialogPrimitive } from 'bits-ui';
 	import { fly, type FlyParams } from 'svelte/transition';
 
-	import { cn } from '$lib/client/utils';
+	import { cn } from '#lib/client/utils.ts';
 
 	import * as Dialog from './index.js';
 

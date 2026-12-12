@@ -1,10 +1,10 @@
 import { superValidate } from 'sveltekit-superforms';
 import { zod4 } from 'sveltekit-superforms/adapters';
 
-import { redirectLocalized } from '$lib/i18n';
-import { setupEncryptionKeys, verifyCurrentPassword } from '$lib/server/form/actions';
-import { getUserEncryptionKeyStore } from '$lib/server/user';
-import { passwordFormSchema } from '$lib/validators/formSchemas';
+import { redirectLocalized } from '#lib/i18n.ts';
+import { setupEncryptionKeys, verifyCurrentPassword } from '#lib/server/form/actions.ts';
+import { getUserEncryptionKeyStore } from '#lib/server/user.ts';
+import { passwordFormSchema } from '#lib/validators/formSchemas.ts';
 
 import type { Actions, RequestEvent } from './$types';
 

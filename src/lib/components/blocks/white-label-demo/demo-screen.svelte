@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { Check, ChevronDown, Copy, Flame, Lock, Moon, Share2, Sun } from '@lucide/svelte';
 
-	import Logo from '$lib/assets/images/logo.svg?component';
-	import { m } from '$lib/paraglide/messages.js';
+	import Logo from '#lib/assets/images/logo.svg?component';
+	import { m } from '#lib/paraglide/messages.js';
 
 	import type { DemoBrand } from './brands';
 

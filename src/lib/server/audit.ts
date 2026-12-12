@@ -4,9 +4,9 @@ import {
 	type AuditAction,
 	AuditAction as AuditActionValues,
 	type AuditActorType
-} from '$lib/data/audit';
-import { MembershipRole, TierOptions } from '$lib/data/enums';
-import { getUserPlanLimits, tierLevel } from '$lib/data/plans';
+} from '#lib/data/audit.ts';
+import { MembershipRole, TierOptions } from '#lib/data/enums.ts';
+import { getUserPlanLimits, tierLevel } from '#lib/data/plans.ts';
 
 import { db } from './db';
 import { auditEvent, membership, organization, secret, secretRequest } from './db/schema';

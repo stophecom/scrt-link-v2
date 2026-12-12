@@ -1,9 +1,9 @@
 import { describe, expect, test, vi } from 'vitest';
 
-import { MembershipRole, TierOptions } from '$lib/data/enums';
-import { createOrganization, createUser } from '$test/integration/factories';
+import { MembershipRole, TierOptions } from '#lib/data/enums.ts';
+import { createOrganization, createUser } from '#test/integration/factories.ts';
 
-vi.mock('$lib/server/stripe', () => ({ default: {}, getActiveSubscription: vi.fn() }));
+vi.mock('#lib/server/stripe.ts', () => ({ default: {}, getActiveSubscription: vi.fn() }));
 
 const { getEffectiveTierForUser } = await import('./organization');
 

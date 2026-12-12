@@ -1,10 +1,10 @@
 import { error } from '@sveltejs/kit';
 import { and, eq, getTableColumns } from 'drizzle-orm';
 
-import { MembershipRole } from '$lib/data/enums';
-import { redirectLocalized } from '$lib/i18n';
-import { db } from '$lib/server/db';
-import { membership, organization } from '$lib/server/db/schema';
+import { MembershipRole } from '#lib/data/enums.ts';
+import { redirectLocalized } from '#lib/i18n.ts';
+import { db } from '#lib/server/db/index.ts';
+import { membership, organization } from '#lib/server/db/schema.ts';
 
 import type { LayoutServerLoad } from './$types';
 

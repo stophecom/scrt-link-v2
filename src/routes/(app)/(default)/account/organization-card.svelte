@@ -1,20 +1,20 @@
 <script lang="ts">
 	import { type Infer, type SuperValidated } from 'sveltekit-superforms';
 
-	import { wait } from '$lib/client/utils';
-	import DeleteOrganizationForm from '$lib/components/forms/delete-organization-form.svelte';
-	import OrganizationForm from '$lib/components/forms/organization-form.svelte';
-	import { buttonVariants } from '$lib/components/ui/button';
-	import Card from '$lib/components/ui/card/card.svelte';
-	import * as Dialog from '$lib/components/ui/dialog';
-	import { Separator } from '$lib/components/ui/separator';
-	import { MembershipRole } from '$lib/data/enums';
-	import { m } from '$lib/paraglide/messages.js';
-	import type { MembersAndInvitesByOrganization } from '$lib/server/organization';
+	import { wait } from '#lib/client/utils.ts';
+	import DeleteOrganizationForm from '#lib/components/forms/delete-organization-form.svelte';
+	import OrganizationForm from '#lib/components/forms/organization-form.svelte';
+	import { buttonVariants } from '#lib/components/ui/button/index.ts';
+	import Card from '#lib/components/ui/card/card.svelte';
+	import * as Dialog from '#lib/components/ui/dialog/index.ts';
+	import { Separator } from '#lib/components/ui/separator/index.ts';
+	import { MembershipRole } from '#lib/data/enums.ts';
+	import { m } from '#lib/paraglide/messages.js';
+	import type { MembersAndInvitesByOrganization } from '#lib/server/organization.ts';
 	import type {
 		DeleteOrganizationSchema,
 		OrganizationFormSchema
-	} from '$lib/validators/formSchemas';
+	} from '#lib/validators/formSchemas.ts';
 
 	type Props = {
 		organization: {

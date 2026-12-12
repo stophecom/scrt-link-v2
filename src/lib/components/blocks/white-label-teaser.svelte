@@ -2,13 +2,13 @@
 	import { Palette } from '@lucide/svelte';
 	import { onMount } from 'svelte';
 
-	import { cn } from '$lib/client/utils';
-	import { FINAL_FRAME } from '$lib/components/blocks/white-label-demo/timeline';
-	import WhiteLabelDemo from '$lib/components/blocks/white-label-demo/white-label-demo.svelte';
-	import { Button } from '$lib/components/ui/button';
-	import { Container } from '$lib/components/ui/container';
-	import { m } from '$lib/paraglide/messages.js';
-	import { localizeHref } from '$lib/paraglide/runtime';
+	import { cn } from '#lib/client/utils.ts';
+	import { FINAL_FRAME } from '#lib/components/blocks/white-label-demo/timeline.ts';
+	import WhiteLabelDemo from '#lib/components/blocks/white-label-demo/white-label-demo.svelte';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import { Container } from '#lib/components/ui/container/index.ts';
+	import { m } from '#lib/paraglide/messages.js';
+	import { localizeHref } from '#lib/paraglide/runtime.js';
 
 	let { class: className = '' }: { class?: string } = $props();
 

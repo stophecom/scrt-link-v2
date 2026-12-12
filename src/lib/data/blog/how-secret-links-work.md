@@ -10,8 +10,8 @@ published: true
 ---
 
 <script>
-	import SecretLinkAnatomy from '$lib/components/blog/secret-link-anatomy.svelte';
-	import SecretLinkFlow from '$lib/components/blog/secret-link-flow.svelte';
+	import SecretLinkAnatomy from '#lib/components/blog/secret-link-anatomy.svelte';
+	import SecretLinkFlow from '#lib/components/blog/secret-link-flow.svelte';
 </script>
 
 You paste a password into scrt.link, click a button, and get a link that looks something like `https://scrt.link/s#Xq3vT8…VpR2Bq9w`. You send it to a colleague. They open it once, see the password, and the link stops working.

@@ -15,21 +15,21 @@
 	import { intProxy, superForm, type SuperValidated } from 'sveltekit-superforms';
 	import { zod4 } from 'sveltekit-superforms/adapters';
 
+	import { isOriginalHostname } from '#lib/app-routing.ts';
+	import { plausible } from '#lib/client/plausible.ts';
+	import Number from '#lib/components/forms/form-fields/number.svelte';
+	import Password from '#lib/components/forms/form-fields/password.svelte';
+	import FileUpload from '#lib/components/forms/form-fields/secret-file-upload.svelte';
+	import Select from '#lib/components/forms/form-fields/select.svelte';
+	import Text from '#lib/components/forms/form-fields/text.svelte';
+	import Textarea from '#lib/components/forms/form-fields/textarea.svelte';
+	import * as Form from '#lib/components/ui/form/index.ts';
+	import { type TierOptions } from '#lib/data/enums.ts';
+	import { getUserPlanLimits } from '#lib/data/plans.ts';
+	import type { FileMeta } from '#lib/file-transfer.ts';
+	import { m } from '#lib/paraglide/messages.js';
+	import { type SecretFormSchema, secretFormSchema } from '#lib/validators/formSchemas.ts';
 	import { page } from '$app/state';
-	import { isOriginalHostname } from '$lib/app-routing';
-	import { plausible } from '$lib/client/plausible';
-	import Number from '$lib/components/forms/form-fields/number.svelte';
-	import Password from '$lib/components/forms/form-fields/password.svelte';
-	import FileUpload from '$lib/components/forms/form-fields/secret-file-upload.svelte';
-	import Select from '$lib/components/forms/form-fields/select.svelte';
-	import Text from '$lib/components/forms/form-fields/text.svelte';
-	import Textarea from '$lib/components/forms/form-fields/textarea.svelte';
-	import * as Form from '$lib/components/ui/form';
-	import { type TierOptions } from '$lib/data/enums';
-	import { getUserPlanLimits } from '$lib/data/plans';
-	import type { FileMeta } from '$lib/file-transfer';
-	import { m } from '$lib/paraglide/messages.js';
-	import { type SecretFormSchema, secretFormSchema } from '$lib/validators/formSchemas';
 
 	import { getExpiresInOptions } from '../../data/secretSettings';
 	import UpgradeNotice from '../blocks/upgrade-notice.svelte';

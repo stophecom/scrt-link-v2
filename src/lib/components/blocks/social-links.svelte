@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { cn } from '$lib/client/utils';
-	import { blueskyUrl, githubUrl, linkedinUrl, xUrl } from '$lib/data/app';
+	import { cn } from '#lib/client/utils.ts';
+	import { blueskyUrl, githubUrl, linkedinUrl, xUrl } from '#lib/data/app.ts';
 
 	let { class: className }: { class?: string } = $props();
 

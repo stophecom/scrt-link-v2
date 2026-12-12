@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { SECRET_REQUEST_RETENTION_PERIOD_IN_DAYS } from '$lib/client/constants';
-	import EmailLayout from '$lib/components/emails/email-layout.svelte';
-	import { m } from '$lib/paraglide/messages.js';
+	import { SECRET_REQUEST_RETENTION_PERIOD_IN_DAYS } from '#lib/client/constants.ts';
+	import EmailLayout from '#lib/components/emails/email-layout.svelte';
+	import { m } from '#lib/paraglide/messages.js';
 
 	import { styles } from './styles';
 

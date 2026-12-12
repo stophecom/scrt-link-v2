@@ -1,11 +1,11 @@
 import { error, fail } from '@sveltejs/kit';
 import { eq } from 'drizzle-orm';
 
-import { AuditAction } from '$lib/data/audit';
-import { DAY } from '$lib/data/units';
-import { redirectLocalized } from '$lib/i18n';
-import { m } from '$lib/paraglide/messages.js';
-import { eraseAuditIpData, recordAuditEvent, signedInAudit } from '$lib/server/audit';
+import { AuditAction } from '#lib/data/audit.ts';
+import { DAY } from '#lib/data/units.ts';
+import { redirectLocalized } from '#lib/i18n.ts';
+import { m } from '#lib/paraglide/messages.js';
+import { eraseAuditIpData, recordAuditEvent, signedInAudit } from '#lib/server/audit.ts';
 import {
 	auditLogRetentionForTier,
 	getAuditActors,
@@ -13,11 +13,11 @@ import {
 	getAuditSummary,
 	listAuditEvents,
 	parseAuditFilters
-} from '$lib/server/audit-log';
-import { db } from '$lib/server/db';
-import { organization } from '$lib/server/db/schema';
-import { getMembersByOrganizationId } from '$lib/server/organization';
-import { getWhiteLabelSiteByOrgId } from '$lib/server/whiteLabelSite';
+} from '#lib/server/audit-log.ts';
+import { db } from '#lib/server/db/index.ts';
+import { organization } from '#lib/server/db/schema.ts';
+import { getMembersByOrganizationId } from '#lib/server/organization.ts';
+import { getWhiteLabelSiteByOrgId } from '#lib/server/whiteLabelSite.ts';
 
 import type { Actions, PageServerLoad } from './$types';
 

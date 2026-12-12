@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { cn } from '$lib/client/utils';
-	import { localizeHref } from '$lib/paraglide/runtime';
+	import { cn } from '#lib/client/utils.ts';
+	import { localizeHref } from '#lib/paraglide/runtime.js';
 
 	type Props = {
 		class?: string;

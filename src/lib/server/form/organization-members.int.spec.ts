@@ -1,20 +1,20 @@
 import { eq } from 'drizzle-orm';
 import { describe, expect, test, vi } from 'vitest';
 
-import { AuditAction } from '$lib/data/audit';
-import { MembershipRole } from '$lib/data/enums';
-import { db } from '$lib/server/db';
-import { auditEvent, invite, membership, organization } from '$lib/server/db/schema';
-import { invoke } from '$test/integration/event';
+import { AuditAction } from '#lib/data/audit.ts';
+import { MembershipRole } from '#lib/data/enums.ts';
+import { db } from '#lib/server/db/index.ts';
+import { auditEvent, invite, membership, organization } from '#lib/server/db/schema.ts';
+import { invoke } from '#test/integration/event.ts';
 import {
 	createInvite,
 	createOrganization,
 	createUser,
 	sessionUser,
 	type User
-} from '$test/integration/factories';
+} from '#test/integration/factories.ts';
 
-vi.mock('$lib/server/stripe', () => ({ default: {} }));
+vi.mock('#lib/server/stripe.ts', () => ({ default: {} }));
 
 const { manageOrganizationMember, removeOrganizationMember } = await import('./actions');
 

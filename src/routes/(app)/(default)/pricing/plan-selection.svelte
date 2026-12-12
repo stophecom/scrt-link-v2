@@ -4,21 +4,21 @@
 	import { Stripe } from 'stripe';
 	import { toast } from 'svelte-sonner';
 
-	import { goto, invalidateAll } from '$app/navigation';
+	import { api } from '#lib/api.ts';
+	import PoweredByStripe from '#lib/assets/images/PoweredByStripe.svg?component';
+	import { TRIAL_PERIOD_DAYS } from '#lib/client/constants.ts';
+	import getStripe from '#lib/client/stripe.ts';
+	import Alert from '#lib/components/ui/alert/alert.svelte';
+	import { type Variant } from '#lib/components/ui/alert/index.ts';
+	import BigSwitch from '#lib/components/ui/big-switch/big-switch.svelte';
+	import Button from '#lib/components/ui/button/button.svelte';
+	import Switch from '#lib/components/ui/switch/switch.svelte';
+	import { SupportedCurrency, TierOptions } from '#lib/data/enums.ts';
+	import { formatCurrency, formatDate } from '#lib/i18n.ts';
+	import { m } from '#lib/paraglide/messages.js';
+	import { getLocale, localizeHref } from '#lib/paraglide/runtime.js';
+	import { goto, refreshAll } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { api } from '$lib/api';
-	import PoweredByStripe from '$lib/assets/images/PoweredByStripe.svg?component';
-	import { TRIAL_PERIOD_DAYS } from '$lib/client/constants';
-	import getStripe from '$lib/client/stripe';
-	import { type Variant } from '$lib/components/ui/alert';
-	import Alert from '$lib/components/ui/alert/alert.svelte';
-	import BigSwitch from '$lib/components/ui/big-switch/big-switch.svelte';
-	import Button from '$lib/components/ui/button/button.svelte';
-	import Switch from '$lib/components/ui/switch/switch.svelte';
-	import { SupportedCurrency, TierOptions } from '$lib/data/enums';
-	import { formatCurrency, formatDate } from '$lib/i18n';
-	import { m } from '$lib/paraglide/messages.js';
-	import { getLocale, localizeHref } from '$lib/paraglide/runtime';
 
 	import type { Plan } from '../../../api/v1/plans/+server';
 	import type { LayoutServerData } from '../../$types';
@@ -97,7 +97,7 @@
 
 	const handleSubmit = async (priceId: string) => {
 		if (!user) {
-			await goto(resolve('/signup'));
+			await goto(resolve('signup'));
 		}
 		try {
 			// If customer has a subscription, update it.
@@ -106,23 +106,19 @@
 				const response = await api<{ message: string }>(
 					`/plans/checkout`,
 					{ method: 'PUT' },
-					{
-						priceId: priceId,
-						subscriptionId: subscription.id
-					}
+					{ priceId, subscriptionId: subscription.id }
 				);
+
 				toast.success(response.message);
-				await invalidateAll();
+				await refreshAll();
 			} else {
 				// Create a Checkout Session.
 				const response = await api<Stripe.Subscription>(
 					`/plans/checkout`,
 					{ method: 'POST' },
-					{
-						priceId: priceId,
-						currency: currency.current
-					}
+					{ priceId, currency: currency.current }
 				);
+
 				// Redirect to Checkout.
 				const stripe = await getStripe();
 				const { error } = await stripe!.redirectToCheckout({

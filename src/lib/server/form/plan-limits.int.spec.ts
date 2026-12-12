@@ -2,15 +2,15 @@ import { exportPublicKey, generateKeyPair, sha256Hash } from '@scrt-link/core';
 import { eq } from 'drizzle-orm';
 import { describe, expect, test, vi } from 'vitest';
 
-import { ReadReceiptOptions, SecretType, TierOptions } from '$lib/data/enums';
-import { defaultExpiresIn } from '$lib/data/secretSettings';
-import { DAY } from '$lib/data/units';
-import { db } from '$lib/server/db';
-import { secret, userSettings } from '$lib/server/db/schema';
-import { invoke } from '$test/integration/event';
-import { createUser, sessionUser } from '$test/integration/factories';
+import { ReadReceiptOptions, SecretType, TierOptions } from '#lib/data/enums.ts';
+import { defaultExpiresIn } from '#lib/data/secretSettings.ts';
+import { DAY } from '#lib/data/units.ts';
+import { db } from '#lib/server/db/index.ts';
+import { secret, userSettings } from '#lib/server/db/schema.ts';
+import { invoke } from '#test/integration/event.ts';
+import { createUser, sessionUser } from '#test/integration/factories.ts';
 
-vi.mock('$lib/server/stripe', () => ({ default: {} }));
+vi.mock('#lib/server/stripe.ts', () => ({ default: {} }));
 
 const { postSecret, saveSettings } = await import('./actions');
 

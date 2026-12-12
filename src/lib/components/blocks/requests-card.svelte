@@ -3,22 +3,22 @@
 	import { decryptResponseContent } from '@scrt-link/core';
 	import { toast } from 'svelte-sonner';
 
+	import { SECRET_REQUEST_RETENTION_PERIOD_IN_DAYS } from '#lib/client/constants.ts';
+	import { getMasterKey, isKeyUnlocked } from '#lib/client/key-manager.ts';
+	import { Button, buttonVariants } from '#lib/components/ui/button/index.ts';
+	import Card from '#lib/components/ui/card/card.svelte';
+	import CardTitle from '#lib/components/ui/card/card-title.svelte';
+	import * as Dialog from '#lib/components/ui/dialog/index.ts';
+	import { Separator } from '#lib/components/ui/separator/index.ts';
+	import Switch from '#lib/components/ui/switch/switch.svelte';
+	import * as Table from '#lib/components/ui/table/index.ts';
+	import * as Tabs from '#lib/components/ui/tabs/index.ts';
+	import * as Tooltip from '#lib/components/ui/tooltip/index.ts';
+	import { formatDateTime } from '#lib/i18n.ts';
+	import { m } from '#lib/paraglide/messages.js';
+	import { localizeHref } from '#lib/paraglide/runtime.js';
 	import { enhance } from '$app/forms';
 	import { invalidate } from '$app/navigation';
-	import { SECRET_REQUEST_RETENTION_PERIOD_IN_DAYS } from '$lib/client/constants';
-	import { getMasterKey, isKeyUnlocked } from '$lib/client/key-manager';
-	import { Button, buttonVariants } from '$lib/components/ui/button';
-	import Card from '$lib/components/ui/card/card.svelte';
-	import CardTitle from '$lib/components/ui/card/card-title.svelte';
-	import * as Dialog from '$lib/components/ui/dialog';
-	import { Separator } from '$lib/components/ui/separator';
-	import Switch from '$lib/components/ui/switch/switch.svelte';
-	import * as Table from '$lib/components/ui/table';
-	import * as Tabs from '$lib/components/ui/tabs';
-	import * as Tooltip from '$lib/components/ui/tooltip';
-	import { formatDateTime } from '$lib/i18n';
-	import { m } from '$lib/paraglide/messages.js';
-	import { localizeHref } from '$lib/paraglide/runtime';
 
 	type Request = {
 		id: string;
@@ -188,7 +188,7 @@
 										variant="outline"
 										href={localizeHref(`/account/requests/${request.id}`)}
 										data-testid="view-response"
-										data-sveltekit-preload-data="off"
+										data-sveltekit-preload-data="false"
 									>
 										<Eye class="mr-1.5 h-3.5 w-3.5" />
 										{m.keen_bright_fox_peek()}

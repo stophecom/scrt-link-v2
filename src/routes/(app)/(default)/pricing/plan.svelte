@@ -4,13 +4,13 @@
 	import type { Snippet } from 'svelte';
 	import type { SvelteHTMLElements } from 'svelte/elements';
 
-	import { cn } from '$lib/client/utils';
-	import Markdown from '$lib/components/ui/markdown/markdown.svelte';
-	import * as Tooltip from '$lib/components/ui/tooltip';
-	import { type SupportedCurrency } from '$lib/data/enums';
-	import { getPlanContents, type PlanContentItem } from '$lib/data/plans';
-	import { formatCurrency } from '$lib/i18n';
-	import { m } from '$lib/paraglide/messages.js';
+	import { cn } from '#lib/client/utils.ts';
+	import Markdown from '#lib/components/ui/markdown/markdown.svelte';
+	import * as Tooltip from '#lib/components/ui/tooltip/index.ts';
+	import { type SupportedCurrency } from '#lib/data/enums.ts';
+	import { getPlanContents, type PlanContentItem } from '#lib/data/plans.ts';
+	import { formatCurrency } from '#lib/i18n.ts';
+	import { m } from '#lib/paraglide/messages.js';
 
 	type Props = {
 		name: string;

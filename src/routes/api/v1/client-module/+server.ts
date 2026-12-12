@@ -1,8 +1,8 @@
 // src/routes/api/proxy-client-module/+server.ts
 import { error } from '@sveltejs/kit';
 
-import { PUBLIC_PRODUCTION_URL } from '$env/static/public';
-import { isOriginalHostname } from '$lib/app-routing.js';
+import { isOriginalHostname } from '#lib/app-routing.js';
+import { PUBLIC_PRODUCTION_URL } from '$app/env/public';
 
 export async function GET({ fetch, url }) {
 	const originalUrl = url;

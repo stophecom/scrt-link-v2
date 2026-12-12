@@ -4,10 +4,10 @@ import { exportPublicKey, generateKeyPair, sha256Hash, signMessage } from '@scrt
 import { isHttpError } from '@sveltejs/kit';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 
-import { db } from '$lib/server/db';
-import { secretRequest } from '$lib/server/db/schema';
-import { invoke, orHttpError } from '$test/integration/event';
-import { createSecret, createUser } from '$test/integration/factories';
+import { db } from '#lib/server/db/index.ts';
+import { secretRequest } from '#lib/server/db/schema.ts';
+import { invoke, orHttpError } from '#test/integration/event.ts';
+import { createSecret, createUser } from '#test/integration/factories.ts';
 
 // Capture what would be presigned instead of talking to S3.
 const signed = vi.hoisted(() => ({ inputs: [] as { Bucket?: string; Key?: string }[] }));

@@ -1,8 +1,8 @@
 <script lang="ts">
-	import Logo from '$lib/assets/images/logo.svg?component';
-	import Separator from '$lib/components/ui/separator/separator.svelte';
-	import { m } from '$lib/paraglide/messages.js';
-	import { localizeHref } from '$lib/paraglide/runtime';
+	import Logo from '#lib/assets/images/logo.svg?component';
+	import Separator from '#lib/components/ui/separator/separator.svelte';
+	import { m } from '#lib/paraglide/messages.js';
+	import { localizeHref } from '#lib/paraglide/runtime.js';
 
 	import { appName, uptimerobotUrl } from '../../data/app';
 	import {

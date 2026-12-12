@@ -1,17 +1,17 @@
 import { json, type RequestHandler } from '@sveltejs/kit';
 import { and, eq } from 'drizzle-orm';
 
-import { MembershipRole } from '$lib/data/enums';
-import { getUserPlanLimits } from '$lib/data/plans';
+import { MembershipRole } from '#lib/data/enums.ts';
+import { getUserPlanLimits } from '#lib/data/plans.ts';
 import {
 	auditEventToJson,
 	auditLogRetentionForTier,
 	listAuditEvents,
 	parseAuditFilters
-} from '$lib/server/audit-log';
-import { db } from '$lib/server/db';
-import { apiKey, membership, organization } from '$lib/server/db/schema';
-import { isMfaRequiredButMissing } from '$lib/server/mfa';
+} from '#lib/server/audit-log.ts';
+import { db } from '#lib/server/db/index.ts';
+import { apiKey, membership, organization } from '#lib/server/db/schema.ts';
+import { isMfaRequiredButMissing } from '#lib/server/mfa.ts';
 
 const MAX_LIMIT = 500;
 

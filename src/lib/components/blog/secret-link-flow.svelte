@@ -8,7 +8,7 @@
 	import { ArrowDown, ArrowLeft, ArrowRight, Laptop, Server, Trash2 } from '@lucide/svelte';
 	import type { Component } from 'svelte';
 
-	import { cn } from '$lib/client/utils';
+	import { cn } from '#lib/client/utils.ts';
 
 	type Lane = 'sender' | 'server' | 'recipient';
 

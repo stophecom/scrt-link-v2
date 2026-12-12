@@ -2,20 +2,20 @@ import { isRedirect } from '@sveltejs/kit';
 import { eq } from 'drizzle-orm';
 import { describe, expect, test, vi } from 'vitest';
 
-import { scryptHash } from '$lib/crypto';
-import { db } from '$lib/server/db';
-import { emailVerificationRequest, session } from '$lib/server/db/schema';
-import { makeEvent } from '$test/integration/event';
-import { createUser, sessionUser } from '$test/integration/factories';
+import { scryptHash } from '#lib/crypto.ts';
+import { db } from '#lib/server/db/index.ts';
+import { emailVerificationRequest, session } from '#lib/server/db/schema.ts';
+import { makeEvent } from '#test/integration/event.ts';
+import { createUser, sessionUser } from '#test/integration/factories.ts';
 
-vi.mock('$lib/server/transactional-email', async (importOriginal) => ({
-	...(await importOriginal<typeof import('$lib/server/transactional-email')>()),
+vi.mock('#lib/server/transactional-email.ts', async (importOriginal) => ({
+	...(await importOriginal<typeof import('#lib/server/transactional-email.ts')>()),
 	sendVerificationEmail: vi.fn(async () => {})
 }));
 
 const { verifyEmailVerificationCode, confirmEmailChange } =
-	await import('$lib/server/form/actions');
-const { MAX_EMAIL_VERIFICATION_ATTEMPTS } = await import('$lib/server/email-verification');
+	await import('#lib/server/form/actions.ts');
+const { MAX_EMAIL_VERIFICATION_ATTEMPTS } = await import('#lib/server/email-verification.ts');
 
 const CODE = '123456';
 const WRONG = '000000';
