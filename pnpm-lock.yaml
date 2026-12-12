@@ -49,9 +49,6 @@ importers:
       '@tanstack/svelte-query':
         specifier: ^5.71.1
         version: 5.90.2(svelte@5.60.2(@typescript-eslint/types@8.75.0))
-      arctic:
-        specifier: ^2.3.3
-        version: 2.3.4
       axios:
         specifier: ^1.16.0
         version: 1.20.0
@@ -130,7 +127,7 @@ importers:
         version: 1.60.0
       '@poppanator/sveltekit-svg':
         specifier: ^5.0.0
-        version: 5.0.1(rollup@4.57.1)(svelte@5.60.2(@typescript-eslint/types@8.75.0))(vite@8.4.2(@types/node@25.5.2)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.8.2))
+        version: 5.0.1(rollup@4.70.2)(svelte@5.60.2(@typescript-eslint/types@8.75.0))(vite@8.4.2(@types/node@25.5.2)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.8.2))
       '@sveltejs/adapter-node':
         specifier: ^6.0.7
         version: 6.0.7(@sveltejs/kit@3.5.2(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.60.2(@typescript-eslint/types@8.75.0))(vite@8.4.2(@types/node@25.5.2)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.8.2)))(svelte@5.60.2(@typescript-eslint/types@8.75.0))(typescript@6.0.3)(vite@8.4.2(@types/node@25.5.2)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.8.2)))(vite@8.4.2(@types/node@25.5.2)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.8.2))
@@ -1055,22 +1052,11 @@ packages:
     resolution: {integrity: sha512-dVz8TkkgYdr3tlwxHd7SCYGxoN7ynwHLA0nei/Aq9C+ERU0BK+U8+/3soEzBUxUNKYBf42351DyJUZ2REla50w==}
     deprecated: Package no longer supported. Contact Support at https://www.npmjs.com/support for more info.
 
-  '@oslojs/crypto@1.0.1':
-    resolution: {integrity: sha512-7n08G8nWjAr/Yu3vu9zzrd0L9XnrJfpMioQcvCMxBIiF5orECHe5/3J0jmXRVvgfqMm/+4oxlQ+Sq39COYLcNQ==}
-    deprecated: Package no longer supported. Contact Support at https://www.npmjs.com/support for more info.
-
-  '@oslojs/encoding@0.4.1':
-    resolution: {integrity: sha512-hkjo6MuIK/kQR5CrGNdAPZhS01ZCXuWDRJ187zh6qqF2+yMHZpD9fAYpX8q2bOO6Ryhl3XpCT6kUX76N8hhm4Q==}
-
   '@oslojs/encoding@1.0.0':
     resolution: {integrity: sha512-dyIB0SdZgMm5BhGwdSp8rMxEFIopLKxDG1vxIBaiogyom6ZqH2aXPb6DEC2WzOOWKdPSq1cxdNeRx2wAn1Z+ZQ==}
 
   '@oslojs/encoding@1.1.0':
     resolution: {integrity: sha512-70wQhgYmndg4GCPxPPxPGevRKqTIJ2Nh4OkiMWmDAVYsTQ+Ta7Sq+rPevXyXGdzr30/qZBnyOalCszoMxlyldQ==}
-
-  '@oslojs/jwt@0.2.0':
-    resolution: {integrity: sha512-bLE7BtHrURedCn4Mco3ma9L4Y1GR2SMBuIvjWr7rmQ4/W/4Jy70TIAgZ+0nIlk0xHz1vNP8x8DCns45Sb2XRbg==}
-    deprecated: Package no longer supported. Contact Support at https://www.npmjs.com/support for more info.
 
   '@oslojs/otp@1.1.0':
     resolution: {integrity: sha512-tpdxlnCLcY6IZLLqH8kGD8PSvIVyev/+Gbglgvrk9e4YzgKO7+7FL8NWBofL7LZI6MgQ1HnNUuotRG6t1JJ0dg==}
@@ -2172,10 +2158,6 @@ packages:
 
   any-promise@1.3.0:
     resolution: {integrity: sha512-7UvmKalWRt1wgjL1RrGxoSJW/0QZFIegpeGvZG9kjp8vrRu55XTHbwnqq2GpXm9uLbcuhxm3IqX9OB4MZR1b2A==}
-
-  arctic@2.3.4:
-    resolution: {integrity: sha512-+p30BOWsctZp+CVYCt7oAean/hWGW42sH5LAcRQX56ttEkFJWbzXBhmSpibbzwSJkRrotmsA+oAoJoVsU0f5xA==}
-    deprecated: Package no longer supported. Contact Support at https://www.npmjs.com/support for more info.
 
   argparse@2.0.1:
     resolution: {integrity: sha512-8+9WqebbFzpX9OR+Wa6O29asIogeRMzcGtAINdpMHHyAg10f05aSFVBbcEqGf/PXw1EjAZ+q2/bEBg3DvurK3Q==}
@@ -5988,20 +5970,9 @@ snapshots:
       '@oslojs/asn1': 1.0.0
       '@oslojs/binary': 1.0.0
 
-  '@oslojs/crypto@1.0.1':
-    dependencies:
-      '@oslojs/asn1': 1.0.0
-      '@oslojs/binary': 1.0.0
-
-  '@oslojs/encoding@0.4.1': {}
-
   '@oslojs/encoding@1.0.0': {}
 
   '@oslojs/encoding@1.1.0': {}
-
-  '@oslojs/jwt@0.2.0':
-    dependencies:
-      '@oslojs/encoding': 0.4.1
 
   '@oslojs/otp@1.1.0':
     dependencies:
@@ -6096,9 +6067,9 @@ snapshots:
 
   '@polka/url@1.0.0-next.29': {}
 
-  '@poppanator/sveltekit-svg@5.0.1(rollup@4.57.1)(svelte@5.60.2(@typescript-eslint/types@8.75.0))(vite@8.4.2(@types/node@25.5.2)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.8.2))':
+  '@poppanator/sveltekit-svg@5.0.1(rollup@4.70.2)(svelte@5.60.2(@typescript-eslint/types@8.75.0))(vite@8.4.2(@types/node@25.5.2)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.8.2))':
     dependencies:
-      '@rollup/pluginutils': 5.1.4(rollup@4.57.1)
+      '@rollup/pluginutils': 5.1.4(rollup@4.70.2)
       svelte: 5.60.2(@typescript-eslint/types@8.75.0)
       svgo: 3.3.2
       vite: 8.4.2(@types/node@25.5.2)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.8.2)
@@ -6163,13 +6134,13 @@ snapshots:
 
   '@rolldown/pluginutils@1.1.2': {}
 
-  '@rollup/pluginutils@5.1.4(rollup@4.57.1)':
+  '@rollup/pluginutils@5.1.4(rollup@4.70.2)':
     dependencies:
       '@types/estree': 1.0.9
       estree-walker: 2.0.2
       picomatch: 4.0.4
     optionalDependencies:
-      rollup: 4.57.1
+      rollup: 4.70.2
 
   '@rollup/pluginutils@5.6.1(rollup@4.70.2)':
     dependencies:
@@ -6918,12 +6889,6 @@ snapshots:
   ansi-styles@6.2.3: {}
 
   any-promise@1.3.0: {}
-
-  arctic@2.3.4:
-    dependencies:
-      '@oslojs/crypto': 1.0.1
-      '@oslojs/encoding': 1.1.0
-      '@oslojs/jwt': 0.2.0
 
   argparse@2.0.1: {}
 

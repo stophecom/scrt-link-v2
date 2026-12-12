@@ -10,7 +10,7 @@
 - **Styling**: Tailwind CSS 4 + shadcn-svelte (bits-ui)
 - **Database**: PostgreSQL via Drizzle ORM
 - **Forms**: sveltekit-superforms + Zod 4 + formsnap
-- **Auth**: Custom session-based (Lucia pattern) + Google OAuth (Arctic)
+- **Auth**: Custom session-based (Lucia pattern) + Google OAuth (hand-written PKCE flow, `#lib/server/google-oauth.ts`)
 - **i18n**: Paraglide.js (7 locales: en, de, fr, es, pt, ru, zh-CN)
 - **Email**: Brevo (@getbrevo/brevo) + vanilla inline-CSS templates
 - **Payments**: Stripe subscriptions
