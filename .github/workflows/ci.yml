@@ -122,7 +122,7 @@ jobs:
     # screenshots compare pixel for pixel with the committed baselines. Keep its
     # tag equal to @playwright/test (Renovate updates both in one PR).
     container:
-      image: mcr.microsoft.com/playwright:v1.60.0-noble
+      image: mcr.microsoft.com/playwright:v1.66.0-noble
       options: --ipc=host
     steps:
       - uses: actions/checkout@v7
