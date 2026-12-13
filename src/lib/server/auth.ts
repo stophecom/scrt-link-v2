@@ -1,10 +1,8 @@
 import { sha256Hash } from '@scrt-link/core';
 import type { RequestEvent } from '@sveltejs/kit';
-import { Google } from 'arctic';
 import { eq, sql } from 'drizzle-orm';
 import { z } from 'zod';
 
-import { getBaseUrl } from '#lib/constants.ts';
 import { generateBase64Token } from '#lib/crypto.ts';
 import { AuditAction } from '#lib/data/audit.ts';
 import { ThemeOptions, TierOptions } from '#lib/data/enums.ts';
@@ -19,7 +17,6 @@ import * as table from '#lib/server/db/schema.ts';
 import { clearMfaChallengeCookie, createMfaChallenge, isMfaEnabled } from '#lib/server/mfa.ts';
 import { effectiveTierFromMemberships } from '#lib/server/organization.ts';
 import { dev } from '$app/env';
-import { GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET } from '$app/env/private';
 
 const DAY_IN_MS = 1000 * 60 * 60 * 24;
 
@@ -210,10 +207,3 @@ export function deleteSessionTokenCookie(event: RequestEvent) {
 		path: '/'
 	});
 }
-
-// OAuth Provider
-export const google = new Google(
-	GOOGLE_CLIENT_ID,
-	GOOGLE_CLIENT_SECRET,
-	`${getBaseUrl()}/login/google/callback`
-);
