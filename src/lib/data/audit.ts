@@ -41,7 +41,10 @@ export const AuditAction = {
 	ORGANIZATION_IP_LOGGING_ENABLED: 'organization.ip_logging_enabled',
 	ORGANIZATION_IP_LOGGING_DISABLED: 'organization.ip_logging_disabled',
 	ORGANIZATION_MFA_REQUIRED: 'organization.mfa_required',
-	ORGANIZATION_MFA_NOT_REQUIRED: 'organization.mfa_not_required'
+	ORGANIZATION_MFA_NOT_REQUIRED: 'organization.mfa_not_required',
+
+	// Platform admin actions: recorded without an organization, never in org logs.
+	ADMIN_USER_ROLE_CHANGED: 'admin.user_role_changed'
 } as const;
 
 export type AuditAction = (typeof AuditAction)[keyof typeof AuditAction];

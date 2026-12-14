@@ -1,7 +1,7 @@
 <script lang="ts">
 	import Button from '#lib/components/ui/button/button.svelte';
 	import Input from '#lib/components/ui/input/input.svelte';
-	import { localizeHref } from '#lib/paraglide/runtime.js';
+	import { m } from '#lib/paraglide/messages.js';
 	import { enhance } from '$app/forms';
 
 	import type { ActionData, PageData } from './$types';
@@ -17,11 +17,7 @@
 	);
 </script>
 
-<div class="mb-6">
-	<Button variant="outline" href={localizeHref('/account/admin')}>← Back to admin</Button>
-</div>
-
-<h1 class="mb-4 text-2xl font-bold">Email previews</h1>
+<h1 class="mb-4 text-2xl font-bold">{m.admin_nav_email_previews()}</h1>
 
 {#if data.previews.length === 0}
 	<p class="text-muted-foreground">No email templates found in <code>#lib/emails</code>.</p>

@@ -3,6 +3,7 @@ import type { Component } from 'svelte';
 import { render } from 'svelte/server';
 
 import { wrapEmailDocument } from '#lib/emails/document.ts';
+import { requireAdmin } from '#lib/server/admin.ts';
 import sendTransactionalEmail from '#lib/server/email/index.ts';
 
 // Auto-discover every transactional email template. Each renders with its own
@@ -25,14 +26,16 @@ const renderEmail = (name: string): string | null => {
 	return wrapEmailDocument(head, body);
 };
 
-export async function load() {
+export async function load({ locals }) {
+	requireAdmin(locals);
 	const previews = [...emails.keys()].sort().map((name) => ({ name, html: renderEmail(name)! }));
 
 	return { previews };
 }
 
 export const actions = {
-	send: async ({ request }) => {
+	send: async ({ request, locals }) => {
+		requireAdmin(locals);
 		const data = await request.formData();
 		const name = String(data.get('name') ?? '');
 		const to = String(data.get('to') ?? '');
