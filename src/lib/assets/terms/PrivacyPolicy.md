@@ -6,7 +6,7 @@ In the event our site contains links to third-party sites and services, please b
 
 This policy is effective as of 31 May 2021.
 
-Last updated: 13 July 2026
+Last updated: 14 December 2026
 
 ## Information We Collect
 
@@ -121,7 +121,7 @@ Third parties we currently use include:
 
 ## Use of Cookies
 
-A cookie is a small piece of data that our website stores on your device. We only use cookies that are strictly necessary to operate our service — for example, to keep you signed in, to secure your session, and to protect against abuse. We do not use advertising or cross-site tracking cookies, and our analytics are privacy-friendly and do not rely on cookies.
+A cookie is a small piece of data that our website stores on your device. We mostly use cookies that are strictly necessary to operate our service — for example, to keep you signed in, to secure your session, and to protect against abuse. In addition, when you arrive through a campaign link, a session cookie remembers the campaign until you leave, so we can see which campaigns lead to new accounts; if you sign up during that visit, the campaign is stored with your account. We do not use advertising or cross-site tracking cookies, we do not share campaign data with advertisers or ad networks, and our analytics are privacy-friendly and do not rely on cookies.
 
 Please refer to our Cookie Policy for more information.
 

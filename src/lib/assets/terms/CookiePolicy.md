@@ -1,4 +1,4 @@
-Last Updated 13 July 2026
+Last Updated 14 December 2026
 
 We use cookies to help improve your experience of our website at [https://scrt.link](https://scrt.link). This cookie policy is part of SANTiHANS GmbH's privacy policy. It covers the use of cookies between your device and our site.
 
@@ -28,7 +28,14 @@ We use essential cookies to enable certain functions on our website.
 
 Performance cookies track how you use a website during your visit. Typically, this information is anonymous and aggregated, with information tracked across all site users. They help companies understand visitor usage patterns, identify and diagnose problems or errors their users may encounter, and make better strategic decisions in improving their audience’s overall website experience. These cookies may be set by the website you’re visiting (first-party) or by third-party services. They do not collect personal information about you.
 
-We do not use this type of cookie on our site.
+We use one first-party performance cookie, `signup-attribution`, to learn which of our campaigns (for example an ad or a newsletter) leads to new accounts:
+
+- It is set only when you arrive through a link that carries campaign parameters (`utm_source`, `utm_medium`, `utm_campaign`, `utm_term`), and only if you are not signed in.
+- It contains only those campaign labels (for example "google", "cpc" and a campaign name). It contains no identifier for you or your device.
+- It is a session cookie: your browser deletes it when you close it. We also delete it when you create an account.
+- If you create an account during that visit, we store the campaign labels with your account. We do not share them with advertisers or ad networks.
+
+We do not use any third-party analytics or advertising scripts. Our website analytics (Plausible) do not use cookies.
 
 ### Functionality cookies
 

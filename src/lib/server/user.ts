@@ -85,7 +85,9 @@ export const createOrUpdateUser = async ({
 	picture,
 	// Whether a brand-new account should see the welcome wizard. Invited members
 	// skip it (they're onboarded into an existing organization instead).
-	showWelcomeWizard = true
+	showWelcomeWizard = true,
+	// Campaign of the signup visit. Stored only when the account is created.
+	signupAttribution
 }: PartialExcept<User, 'email'> & { showWelcomeWizard?: boolean }) => {
 	// Determine newness before the upsert — afterwards the row always exists.
 	const isNewUser = !(await checkIfUserExists(email));
@@ -110,7 +112,9 @@ export const createOrUpdateUser = async ({
 			// Only new accounts get the welcome wizard (and invited members opt out
 			// via `showWelcomeWizard: false`). On conflict we use `updateSet`
 			// (which omits preferences), so existing users' preferences are untouched.
-			preferences: { showWelcomeWizard }
+			preferences: { showWelcomeWizard },
+			// Insert only: `updateSet` omits it, so a later sign-in never overwrites it.
+			signupAttribution: signupAttribution ?? null
 		})
 		.onConflictDoUpdate({
 			target: userSchema.email,
