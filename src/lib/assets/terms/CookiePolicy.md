@@ -24,11 +24,15 @@ Essential cookies are crucial to your experience of a website, enabling core fea
 
 We use essential cookies to enable certain functions on our website.
 
+If you sign in with Google, we set two short-lived cookies (10 minutes) that secure the sign-in against forgery. You are then redirected to Google, which may set its own cookies on its domain. See [Google's privacy policy](https://policies.google.com/privacy) for details.
+
 ### Performance cookies
 
 Performance cookies track how you use a website during your visit. Typically, this information is anonymous and aggregated, with information tracked across all site users. They help companies understand visitor usage patterns, identify and diagnose problems or errors their users may encounter, and make better strategic decisions in improving their audience’s overall website experience. These cookies may be set by the website you’re visiting (first-party) or by third-party services. They do not collect personal information about you.
 
-We use one first-party performance cookie, `signup-attribution`, to learn which of our campaigns (for example an ad or a newsletter) leads to new accounts:
+When you create an account, we set a single first-party cookie for 5 minutes. It contains only the sign-up method (email or Google), and lets us count the sign-up in our privacy-friendly, cookieless analytics (Plausible). It contains no identifier and is not used to track you.
+
+We also use a first-party performance cookie, `signup-attribution`, to learn which of our campaigns (for example an ad or a newsletter) leads to new accounts:
 
 - It is set only when you arrive through a link that carries campaign parameters (`utm_source`, `utm_medium`, `utm_campaign`, `utm_term`), and only if you are not signed in.
 - It contains only those campaign labels (for example "google", "cpc" and a campaign name). It contains no identifier for you or your device.

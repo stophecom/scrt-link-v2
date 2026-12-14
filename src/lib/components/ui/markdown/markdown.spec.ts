@@ -64,4 +64,66 @@ describe('Markdown', () => {
 			expect(body).toContain('&lt;');
 		});
 	});
+
+	// Link and image destinations become live `href`/`src` attributes, so only
+	// http, https, mailto and relative URLs may survive.
+	const UNSAFE_URLS = [
+		'javascript:alert(1)',
+		'JavaScript:alert(1)',
+		'javascript&#58;alert(1)',
+		'java&#9;script:alert(1)',
+		'&#x20;javascript:alert(1)',
+		'vbscript:msgbox(1)',
+		'data:text/html;base64,PHNjcmlwdD5hbGVydCgxKTwvc2NyaXB0Pg=='
+	];
+
+	describe.each([
+		{ name: 'plain', options: {} },
+		{ name: 'format', options: { format: true } },
+		{ name: 'formatCode', options: { format: true, formatCode: true } }
+	])('unsafe URLs ($name)', ({ options }) => {
+		test.each(UNSAFE_URLS)('are removed from links: %s', (url) => {
+			const body = renderBody({ markdown: `[click](${url})`, ...options });
+
+			expect(body).toContain('click');
+			expect(body).not.toMatch(/\bhref=/i);
+		});
+
+		test.each(UNSAFE_URLS)('are removed from images: %s', (url) => {
+			const body = renderBody({ markdown: `![pic](${url})`, ...options });
+
+			expect(body).not.toMatch(/\bsrc=/i);
+		});
+
+		test('are removed from autolinks', () => {
+			const body = renderBody({ markdown: '<javascript:alert(1)>', ...options });
+
+			expect(body).not.toMatch(/\bhref=/i);
+		});
+
+		test('are removed from reference links', () => {
+			const body = renderBody({ markdown: '[click][x]\n\n[x]: javascript:alert(1)', ...options });
+
+			expect(body).not.toMatch(/\bhref=/i);
+		});
+	});
+
+	test.each([
+		['https://scrt.link/faq', 'https://scrt.link/faq'],
+		['http://example.com', 'http://example.com'],
+		['mailto:contact@scrt.link', 'mailto:contact@scrt.link'],
+		['/pricing', '/pricing'],
+		['#security', '#security'],
+		['faq?q=a:b', 'faq?q=a:b']
+	])('keeps safe URL %s', (url, expected) => {
+		const body = renderBody({ markdown: `[link](${url})` });
+
+		expect(body).toContain(`href="${expected}"`);
+	});
+
+	test('keeps safe image sources', () => {
+		const body = renderBody({ markdown: '![logo](https://scrt.link/logo.png)' });
+
+		expect(body).toContain('src="https://scrt.link/logo.png"');
+	});
 });
