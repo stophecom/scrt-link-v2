@@ -32,6 +32,15 @@ Performance cookies track how you use a website during your visit. Typically, th
 
 When you create an account, we set a single first-party cookie for 5 minutes. It contains only the sign-up method (email or Google), and lets us count the sign-up in our privacy-friendly, cookieless analytics (Plausible). It contains no identifier and is not used to track you.
 
+We also use a first-party performance cookie, `signup-attribution`, to learn which of our campaigns (for example an ad or a newsletter) leads to new accounts:
+
+- It is set only when you arrive through a link that carries campaign parameters (`utm_source`, `utm_medium`, `utm_campaign`, `utm_term`), and only if you are not signed in.
+- It contains only those campaign labels (for example "google", "cpc" and a campaign name). It contains no identifier for you or your device.
+- It is a session cookie: your browser deletes it when you close it. We also delete it when you create an account.
+- If you create an account during that visit, we store the campaign labels with your account. We do not share them with advertisers or ad networks.
+
+We do not use any third-party analytics or advertising scripts. Our website analytics (Plausible) do not use cookies.
+
 ### Functionality cookies
 
 Functionality cookies are used to collect information about your device and any settings you may configure on the website you’re visiting (like language and time zone settings). With this information, websites can provide you with customized, enhanced, or optimized content and services. These cookies may be set by the website you’re visiting (first-party) or by third-party services.

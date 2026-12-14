@@ -1,9 +1,11 @@
+import type { RequestEvent } from '@sveltejs/kit';
 import { eq } from 'drizzle-orm';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 import { db } from '#lib/server/db/index.ts';
 import { session, user } from '#lib/server/db/schema.ts';
-import { invoke } from '#test/integration/event.ts';
+import { SIGNUP_ATTRIBUTION_COOKIE } from '#lib/server/signup-attribution.ts';
+import { invoke, makeEvent } from '#test/integration/event.ts';
 import { createUser } from '#test/integration/factories.ts';
 
 vi.mock('#lib/server/user.ts', async (importOriginal) => ({
@@ -199,6 +201,36 @@ describe('Google OAuth callback', () => {
 			const [row] = await db.select().from(user).where(eq(user.email, 'new@example.test'));
 			expect(row).toMatchObject({ googleId: 'g-new', emailVerified: true });
 			expect(await sessionsOf(row.id)).toHaveLength(1);
+		});
+
+		test('a new account stores the campaign of the signup visit and clears its cookie', async () => {
+			mockGoogle({ sub: 'g-ad', email: 'ad@example.test', email_verified: true });
+			const { event, cookies } = makeEvent<RequestEvent>({
+				url: `http://localhost:5173/login/google/callback?code=abc&state=${STATE}`,
+				cookies: {
+					...validCookies,
+					[SIGNUP_ATTRIBUTION_COOKIE]: JSON.stringify({ source: 'google', medium: 'cpc' })
+				}
+			});
+
+			await GET(event);
+
+			const [row] = await db.select().from(user).where(eq(user.email, 'ad@example.test'));
+			expect(row.signupAttribution).toEqual({ source: 'google', medium: 'cpc' });
+			expect(cookies.has(SIGNUP_ATTRIBUTION_COOKIE)).toBe(false);
+		});
+
+		test('signing into an existing account never sets or overwrites its campaign', async () => {
+			const existing = await createUser({ email: 'owner@example.test' });
+			mockGoogle({ sub: 'g-owner', email: 'owner@example.test', email_verified: true });
+
+			await callback(`code=abc&state=${STATE}`, {
+				...validCookies,
+				[SIGNUP_ATTRIBUTION_COOKIE]: JSON.stringify({ source: 'google' })
+			});
+
+			const [row] = await db.select().from(user).where(eq(user.id, existing.id));
+			expect(row.signupAttribution).toBeNull();
 		});
 
 		test('an unverified Google email cannot take over an existing account', async () => {
