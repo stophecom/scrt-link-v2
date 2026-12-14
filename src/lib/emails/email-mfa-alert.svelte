@@ -1,8 +1,8 @@
 <script lang="ts">
-	import EmailLayout from '$lib/components/emails/email-layout.svelte';
-	import { getBaseUrl } from '$lib/constants';
-	import type { MfaAlertKind } from '$lib/data/mfa';
-	import { m } from '$lib/paraglide/messages.js';
+	import EmailLayout from '#lib/components/emails/email-layout.svelte';
+	import { getBaseUrl } from '#lib/constants.ts';
+	import type { MfaAlertKind } from '#lib/data/mfa.ts';
+	import { m } from '#lib/paraglide/messages.js';
 
 	import { styles } from './styles';
 

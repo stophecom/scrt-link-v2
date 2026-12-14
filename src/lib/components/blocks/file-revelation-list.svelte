@@ -1,9 +1,9 @@
 <script lang="ts">
 	import Download from '@lucide/svelte/icons/download';
 
-	import type { FileDownloader } from '$lib/client/file-download.svelte';
-	import { formatBytes } from '$lib/i18n';
-	import { m } from '$lib/paraglide/messages.js';
+	import type { FileDownloader } from '#lib/client/file-download.svelte.ts';
+	import { formatBytes } from '#lib/i18n.ts';
+	import { m } from '#lib/paraglide/messages.js';
 
 	import Button from '../ui/button/button.svelte';
 	import FileRevelation from './file-revelation.svelte';

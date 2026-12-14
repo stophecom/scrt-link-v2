@@ -1,10 +1,13 @@
-import { redirectLocalized } from '$lib/i18n';
-import { getEmailVerificationCookie } from '$lib/server/cookies';
-import { resendEmailVerificationCode, verifyEmailVerificationCode } from '$lib/server/form/actions';
+import { redirectLocalized } from '#lib/i18n.ts';
+import { getEmailVerificationCookie } from '#lib/server/cookies.ts';
+import {
+	resendEmailVerificationCode,
+	verifyEmailVerificationCode
+} from '#lib/server/form/actions.ts';
 import {
 	emailVerificationFormValidator,
 	resendEmailVerificationFormValidator
-} from '$lib/server/form/validators';
+} from '#lib/server/form/validators.ts';
 
 import type { Actions, RequestEvent } from './$types';
 

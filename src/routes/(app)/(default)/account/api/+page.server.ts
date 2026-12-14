@@ -1,8 +1,8 @@
-import { redirectLocalized } from '$lib/i18n';
-import { m } from '$lib/paraglide/messages';
-import { createAPIToken, revokeAPIToken } from '$lib/server/form/actions';
-import { apiKeyFormValidator } from '$lib/server/form/validators';
-import { getActiveApiKeys } from '$lib/server/user';
+import { redirectLocalized } from '#lib/i18n.ts';
+import { m } from '#lib/paraglide/messages.js';
+import { createAPIToken, revokeAPIToken } from '#lib/server/form/actions.ts';
+import { apiKeyFormValidator } from '#lib/server/form/validators.ts';
+import { getActiveApiKeys } from '#lib/server/user.ts';
 
 import type { Actions, PageServerLoad } from './$types';
 

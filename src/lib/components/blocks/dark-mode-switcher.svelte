@@ -4,7 +4,7 @@
 	import { Switch as SwitchPrimitive } from 'bits-ui';
 	import { mode, setMode } from 'mode-watcher';
 
-	import { m } from '$lib/paraglide/messages.js';
+	import { m } from '#lib/paraglide/messages.js';
 
 	let checked = $derived(mode.current === 'dark');
 

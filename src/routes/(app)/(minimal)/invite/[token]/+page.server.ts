@@ -2,17 +2,17 @@ import { sha256Hash } from '@scrt-link/core';
 import { error } from '@sveltejs/kit';
 import { eq } from 'drizzle-orm';
 
-import { AuditAction } from '$lib/data/audit';
-import { InviteStatus } from '$lib/data/enums.js';
-import { redirectLocalized } from '$lib/i18n';
-import { m } from '$lib/paraglide/messages.js';
-import { auditRequestContext, tryRecordAuditEvent } from '$lib/server/audit';
-import * as auth from '$lib/server/auth';
-import { syncOrganizationMembers } from '$lib/server/crm';
-import { db } from '$lib/server/db/index.js';
-import { invite, membership, organization } from '$lib/server/db/schema.js';
-import { getOrgMemberUsage } from '$lib/server/organization.js';
-import { createOrUpdateUser } from '$lib/server/user.js';
+import { AuditAction } from '#lib/data/audit.ts';
+import { InviteStatus } from '#lib/data/enums.js';
+import { redirectLocalized } from '#lib/i18n.ts';
+import { m } from '#lib/paraglide/messages.js';
+import { auditRequestContext, tryRecordAuditEvent } from '#lib/server/audit.ts';
+import * as auth from '#lib/server/auth.ts';
+import { syncOrganizationMembers } from '#lib/server/crm.ts';
+import { db } from '#lib/server/db/index.js';
+import { invite, membership, organization } from '#lib/server/db/schema.js';
+import { getOrgMemberUsage } from '#lib/server/organization.js';
+import { createOrUpdateUser } from '#lib/server/user.js';
 
 import type { Actions, RequestEvent } from './$types';
 

@@ -1,16 +1,16 @@
 <script lang="ts">
 	import { SquareArrowOutUpRight } from '@lucide/svelte';
 
-	import Home from '$lib/assets/images/home.svg?component';
-	import ContactCta from '$lib/components/blocks/contact-cta.svelte';
-	import Page from '$lib/components/page/default-page.svelte';
-	import { Button } from '$lib/components/ui/button';
-	import Container from '$lib/components/ui/container/container.svelte';
-	import Markdown from '$lib/components/ui/markdown';
-	import { Section } from '$lib/components/ui/section';
-	import { linkedinUrl, santihansUrl } from '$lib/data/app';
-	import { m } from '$lib/paraglide/messages.js';
-	import { localizeHref } from '$lib/paraglide/runtime';
+	import Home from '#lib/assets/images/home.svg?component';
+	import ContactCta from '#lib/components/blocks/contact-cta.svelte';
+	import Page from '#lib/components/page/default-page.svelte';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import Container from '#lib/components/ui/container/container.svelte';
+	import Markdown from '#lib/components/ui/markdown/index.ts';
+	import { Section } from '#lib/components/ui/section/index.ts';
+	import { linkedinUrl, santihansUrl } from '#lib/data/app.ts';
+	import { m } from '#lib/paraglide/messages.js';
+	import { localizeHref } from '#lib/paraglide/runtime.js';
 
 	const companyLinks = [
 		{ label: 'santihans.com', href: santihansUrl },

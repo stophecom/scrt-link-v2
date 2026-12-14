@@ -1,6 +1,6 @@
-import { redirectLocalized } from '$lib/i18n';
-import { loginWithEmail } from '$lib/server/form/actions';
-import { emailFormValidator } from '$lib/server/form/validators';
+import { redirectLocalized } from '#lib/i18n.ts';
+import { loginWithEmail } from '#lib/server/form/actions.ts';
+import { emailFormValidator } from '#lib/server/form/validators.ts';
 
 import type { Actions, PageServerLoad } from './$types';
 

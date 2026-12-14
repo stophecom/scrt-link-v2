@@ -1,10 +1,10 @@
 <script lang="ts">
 	import FileSignature from '@lucide/svelte/icons/file-signature';
 
-	import { buttonVariants } from '$lib/components/ui/button';
-	import Card from '$lib/components/ui/card/card.svelte';
-	import { m } from '$lib/paraglide/messages.js';
-	import { localizeHref } from '$lib/paraglide/runtime';
+	import { buttonVariants } from '#lib/components/ui/button/index.ts';
+	import Card from '#lib/components/ui/card/card.svelte';
+	import { m } from '#lib/paraglide/messages.js';
+	import { localizeHref } from '#lib/paraglide/runtime.js';
 
 	import OrganizationCard from '../../organization-card.svelte';
 	import OrganizationMembersCard from '../../organization-members-card.svelte';

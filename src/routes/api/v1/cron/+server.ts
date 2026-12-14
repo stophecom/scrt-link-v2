@@ -6,24 +6,24 @@ import { error, json } from '@sveltejs/kit';
 import { and, eq, isNull, or } from 'drizzle-orm';
 import { lte } from 'drizzle-orm';
 
-import { CRON_SECRET } from '$env/static/private';
-import { PUBLIC_S3_BUCKET } from '$env/static/public';
-import { SECRET_REQUEST_RETENTION_PERIOD_IN_DAYS } from '$lib/client/constants';
-import { FILE_RETENTION_PERIOD_IN_DAYS } from '$lib/constants';
-import { s3Client } from '$lib/s3';
-import { deleteExpiredAuditEvents, recordExpiryEvents } from '$lib/server/audit';
-import { syncAllContacts } from '$lib/server/crm';
-import { db } from '$lib/server/db';
+import { SECRET_REQUEST_RETENTION_PERIOD_IN_DAYS } from '#lib/client/constants.ts';
+import { FILE_RETENTION_PERIOD_IN_DAYS } from '#lib/constants.ts';
+import { s3Client } from '#lib/s3.ts';
+import { deleteExpiredAuditEvents, recordExpiryEvents } from '#lib/server/audit.ts';
+import { syncAllContacts } from '#lib/server/crm.ts';
+import { db } from '#lib/server/db/index.ts';
 import {
 	apiKey,
 	emailVerificationRequest,
 	rateLimit,
 	secret as secretSchema,
 	secretRequest
-} from '$lib/server/db/schema';
+} from '#lib/server/db/schema.ts';
+import { CRON_SECRET } from '$app/env/private';
+import { PUBLIC_S3_BUCKET } from '$app/env/public';
 
 // Needs up to 300 s (the nightly CRM sync imports every user). That limit is set for
-// the whole app in svelte.config.js: don't add a route-level `export const config`.
+// the whole app in vite.config.ts: don't add a route-level `export const config`.
 
 const BucketName = PUBLIC_S3_BUCKET;
 const client = s3Client;

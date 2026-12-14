@@ -1,9 +1,9 @@
-import { SECRETS_DEPENDENCY } from '$lib/data/dependencies';
-import { redirectLocalized } from '$lib/i18n';
-import { m } from '$lib/paraglide/messages';
-import { postSecret } from '$lib/server/form/actions';
-import { secretFormValidator } from '$lib/server/form/validators';
-import { fetchSecrets } from '$lib/server/secrets';
+import { SECRETS_DEPENDENCY } from '#lib/data/dependencies.ts';
+import { redirectLocalized } from '#lib/i18n.ts';
+import { m } from '#lib/paraglide/messages.js';
+import { postSecret } from '#lib/server/form/actions.ts';
+import { secretFormValidator } from '#lib/server/form/validators.ts';
+import { fetchSecrets } from '#lib/server/secrets.ts';
 
 import { actions as secretActions } from '../../+page.server';
 import type { Actions, PageServerLoad } from './$types';

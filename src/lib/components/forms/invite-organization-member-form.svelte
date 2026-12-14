@@ -2,16 +2,16 @@
 	import { type FormOptions, superForm, type SuperValidated } from 'sveltekit-superforms';
 	import { zod4Client } from 'sveltekit-superforms/adapters';
 
-	import RoleSelector from '$lib/components/forms/form-fields/role-selector.svelte';
-	import * as Form from '$lib/components/ui/form';
-	import { Input } from '$lib/components/ui/input';
-	import { MembershipRole } from '$lib/data/enums'; // needed for cast below
-	import { m } from '$lib/paraglide/messages.js';
-	import { stripPattern } from '$lib/utils';
+	import RoleSelector from '#lib/components/forms/form-fields/role-selector.svelte';
+	import * as Form from '#lib/components/ui/form/index.ts';
+	import { Input } from '#lib/components/ui/input/index.ts';
+	import { MembershipRole } from '#lib/data/enums.ts'; // needed for cast below
+	import { m } from '#lib/paraglide/messages.js';
+	import { stripPattern } from '#lib/utils.ts';
 	import {
 		type InviteOrganizationMemberFormSchema,
 		inviteOrganizationMemberFormSchema
-	} from '$lib/validators/formSchemas';
+	} from '#lib/validators/formSchemas.ts';
 
 	// import Text from './form-fields/text.svelte';
 	import FormWrapper from './form-wrapper.svelte';
@@ -45,27 +45,31 @@
 <FormWrapper message={$message}>
 	<form method="POST" use:enhance action={formAction}>
 		<Form.Field {form} name="name" class="py-4">
-			<Form.Control let:attrs>
-				<Form.Label>{m.crazy_solid_cow_cuddle()} ({m.busy_brief_beaver_favor()})</Form.Label>
-				<Input
-					{...attrs}
-					bind:value={$formData.name}
-					{...$constraints.name}
-					type="text"
-					placeholder="Jane Doe"
-				/>
+			<Form.Control>
+				{#snippet children({ props })}
+					<Form.Label>{m.crazy_solid_cow_cuddle()} ({m.busy_brief_beaver_favor()})</Form.Label>
+					<Input
+						{...props}
+						bind:value={$formData.name}
+						{...$constraints.name}
+						type="text"
+						placeholder="Jane Doe"
+					/>
+				{/snippet}
 			</Form.Control>
 			<Form.FieldErrors />
 		</Form.Field>
 		<Form.Field {form} name="email" class="py-4">
-			<Form.Control let:attrs>
-				<Form.Label>{m.clear_lost_goose_beam()}</Form.Label>
-				<Input
-					{...attrs}
-					bind:value={$formData.email}
-					{...stripPattern($constraints.email)}
-					type="email"
-				/>
+			<Form.Control>
+				{#snippet children({ props })}
+					<Form.Label>{m.clear_lost_goose_beam()}</Form.Label>
+					<Input
+						{...props}
+						bind:value={$formData.email}
+						{...stripPattern($constraints.email)}
+						type="email"
+					/>
+				{/snippet}
 			</Form.Control>
 			<Form.FieldErrors />
 		</Form.Field>
@@ -76,9 +80,9 @@
 		<input type="hidden" name="organizationId" bind:value={organizationId} />
 
 		<div class="py-4">
-			<Form.Button delayed={$delayed} class="w-full" size="lg"
-				>{m.whole_crazy_gopher_favor()}</Form.Button
-			>
+			<Form.Button delayed={$delayed} class="w-full" size="lg">
+				{m.whole_crazy_gopher_favor()}
+			</Form.Button>
 		</div>
 	</form>
 </FormWrapper>

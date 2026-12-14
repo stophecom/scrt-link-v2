@@ -1,32 +1,32 @@
 import { superValidate } from 'sveltekit-superforms';
 import { zod4 } from 'sveltekit-superforms/adapters';
 
-import { billingPortalHref } from '$lib/billing-portal';
-import { redirectLocalized } from '$lib/i18n';
-import { m } from '$lib/paraglide/messages.js';
+import { billingPortalHref } from '#lib/billing-portal.ts';
+import { redirectLocalized } from '#lib/i18n.ts';
+import { m } from '#lib/paraglide/messages.js';
 import {
 	confirmEmailChange,
 	requestEmailChange,
 	saveUser,
 	setupRecoveryKey,
 	verifyCurrentPassword
-} from '$lib/server/form/actions';
+} from '#lib/server/form/actions.ts';
 import {
 	confirmMfaSetup,
 	disableMfa,
 	regenerateMfaBackupCodes,
 	startMfaSetup
-} from '$lib/server/form/mfa-actions';
-import { userFormValidator } from '$lib/server/form/validators';
-import { getMfaStatus, getOrganizationsRequiringMfa } from '$lib/server/mfa';
-import stripeInstance, { getBillingSubscription, getOrgInvoices } from '$lib/server/stripe';
-import { getUserEncryptionKeyStore } from '$lib/server/user';
+} from '#lib/server/form/mfa-actions.ts';
+import { userFormValidator } from '#lib/server/form/validators.ts';
+import { getMfaStatus, getOrganizationsRequiringMfa } from '#lib/server/mfa.ts';
+import stripeInstance, { getBillingSubscription, getOrgInvoices } from '#lib/server/stripe.ts';
+import { getUserEncryptionKeyStore } from '#lib/server/user.ts';
 import {
 	changeEmailConfirmFormSchema,
 	changeEmailRequestFormSchema,
 	passwordFormSchema,
 	recoverySetupFormSchema
-} from '$lib/validators/formSchemas';
+} from '#lib/validators/formSchemas.ts';
 
 import type { Actions, PageServerLoad } from './$types';
 

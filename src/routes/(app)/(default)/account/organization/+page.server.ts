@@ -1,6 +1,6 @@
-import { MembershipRole } from '$lib/data/enums';
-import { redirectLocalized } from '$lib/i18n';
-import { getActiveSubscription } from '$lib/server/stripe';
+import { MembershipRole } from '#lib/data/enums.ts';
+import { redirectLocalized } from '#lib/i18n.ts';
+import { getActiveSubscription } from '#lib/server/stripe.ts';
 
 import type { PageServerLoad } from './$types';
 

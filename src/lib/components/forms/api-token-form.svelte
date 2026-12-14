@@ -2,10 +2,10 @@
 	import { type Infer, superForm, type SuperValidated } from 'sveltekit-superforms';
 	import { zod4Client } from 'sveltekit-superforms/adapters';
 
-	import Text from '$lib/components/forms/form-fields/text.svelte';
-	import * as Form from '$lib/components/ui/form';
-	import { m } from '$lib/paraglide/messages.js';
-	import { apiKeyFormSchema, type ApiTokenFormSchema } from '$lib/validators/formSchemas';
+	import Text from '#lib/components/forms/form-fields/text.svelte';
+	import * as Form from '#lib/components/ui/form/index.ts';
+	import { m } from '#lib/paraglide/messages.js';
+	import { apiKeyFormSchema, type ApiTokenFormSchema } from '#lib/validators/formSchemas.ts';
 
 	import FormWrapper from './form-wrapper.svelte';
 

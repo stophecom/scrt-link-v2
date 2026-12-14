@@ -1,11 +1,11 @@
 <script lang="ts">
 	import type { SvelteHTMLElements } from 'svelte/elements';
 
-	import { cn } from '$lib/client/utils';
-	import Accordion from '$lib/components/ui/accordion';
-	import business from '$lib/data/faq/business';
-	import { m } from '$lib/paraglide/messages.js';
-	import { localizeHref } from '$lib/paraglide/runtime';
+	import { cn } from '#lib/client/utils.ts';
+	import Accordion from '#lib/components/ui/accordion/index.ts';
+	import business from '#lib/data/faq/business.ts';
+	import { m } from '#lib/paraglide/messages.js';
+	import { localizeHref } from '#lib/paraglide/runtime.js';
 
 	import Button from '../ui/button/button.svelte';
 	import Container from '../ui/container/container.svelte';
@@ -31,8 +31,9 @@
 		<div class="flex flex-col gap-4">
 			<Accordion {items} jsonLd />
 			<div>
-				<Button variant="outline" href={localizeHref('/faq')}>{m.inner_known_mare_breathe()}</Button
-				>
+				<Button variant="outline" href={localizeHref('/faq')}>
+					{m.inner_known_mare_breathe()}
+				</Button>
 			</div>
 		</div>
 	</Container>

@@ -2,13 +2,13 @@
 	import { type Infer, superForm, type SuperValidated } from 'sveltekit-superforms';
 	import { zod4Client } from 'sveltekit-superforms/adapters';
 
-	import Switch from '$lib/components/forms/form-fields/switch.svelte';
-	import * as Form from '$lib/components/ui/form';
-	import { m } from '$lib/paraglide/messages.js';
+	import Switch from '#lib/components/forms/form-fields/switch.svelte';
+	import * as Form from '#lib/components/ui/form/index.ts';
+	import { m } from '#lib/paraglide/messages.js';
 	import {
 		type DeleteOrganizationSchema,
 		deleteOrganizationSchema
-	} from '$lib/validators/formSchemas';
+	} from '#lib/validators/formSchemas.ts';
 
 	import FormWrapper from './form-wrapper.svelte';
 
@@ -44,9 +44,9 @@
 		</Form.Field>
 
 		<div class="py-4">
-			<Form.Button variant="destructive" delayed={$delayed} class="w-full" size="lg"
-				>{m.flat_warm_org_delete_btn()}</Form.Button
-			>
+			<Form.Button variant="destructive" delayed={$delayed} class="w-full" size="lg">
+				{m.flat_warm_org_delete_btn()}
+			</Form.Button>
 		</div>
 
 		<input type="hidden" name="organizationId" bind:value={$formData.organizationId} />

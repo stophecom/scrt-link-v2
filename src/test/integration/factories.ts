@@ -1,9 +1,9 @@
 import { randomUUID } from 'node:crypto';
 
-import { scryptHash } from '$lib/crypto';
-import { MembershipRole, TierOptions } from '$lib/data/enums';
-import { preferencesSchema } from '$lib/server/auth';
-import { db } from '$lib/server/db';
+import { scryptHash } from '#lib/crypto.ts';
+import { MembershipRole, TierOptions } from '#lib/data/enums.ts';
+import { preferencesSchema } from '#lib/server/auth.ts';
+import { db } from '#lib/server/db/index.ts';
 import {
 	invite,
 	membership,
@@ -11,7 +11,7 @@ import {
 	secret,
 	user,
 	whiteLabelSite
-} from '$lib/server/db/schema';
+} from '#lib/server/db/schema.ts';
 
 type NewUser = typeof user.$inferInsert;
 export type User = typeof user.$inferSelect;

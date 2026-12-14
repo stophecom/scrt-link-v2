@@ -1,12 +1,12 @@
 <script lang="ts">
-	import { type Icon as IconType } from '@lucide/svelte';
+	import type { LucideIcon } from '@lucide/svelte';
 	import CircleAlert from '@lucide/svelte/icons/circle-alert';
 	import CircleCheck from '@lucide/svelte/icons/circle-check';
 	import Info from '@lucide/svelte/icons/info';
 	import type { Snippet } from 'svelte';
 	import type { HTMLAttributes } from 'svelte/elements';
 
-	import { cn } from '$lib/client/utils.js';
+	import { cn } from '#lib/client/utils.js';
 
 	import Description from './alert-description.svelte';
 	import Title from './alert-title.svelte';
@@ -15,7 +15,7 @@
 	type $$Props = HTMLAttributes<HTMLDivElement> & {
 		variant?: Variant;
 		title?: string;
-		Icon?: typeof IconType;
+		Icon?: LucideIcon;
 		children: Snippet;
 	};
 

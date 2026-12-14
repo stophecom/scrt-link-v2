@@ -3,8 +3,8 @@
 	// layout shown in the editor's preview.
 	import { Moon, Sun } from '@lucide/svelte';
 
-	import Logo from '$lib/assets/images/logo.svg?component';
-	import { m } from '$lib/paraglide/messages.js';
+	import Logo from '#lib/assets/images/logo.svg?component';
+	import { m } from '#lib/paraglide/messages.js';
 
 	import type { DemoColors } from '../white-label-demo/brands';
 

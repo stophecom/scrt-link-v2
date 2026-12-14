@@ -1,6 +1,6 @@
 <script lang="ts">
-	import EmailLayout from '$lib/components/emails/email-layout.svelte';
-	import { m } from '$lib/paraglide/messages.js';
+	import EmailLayout from '#lib/components/emails/email-layout.svelte';
+	import { m } from '#lib/paraglide/messages.js';
 
 	import { styles } from './styles';
 

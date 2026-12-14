@@ -2,15 +2,15 @@
 	import { superForm, type SuperValidated } from 'sveltekit-superforms';
 	import { zod4Client } from 'sveltekit-superforms/adapters';
 
-	import RoleSelector from '$lib/components/forms/form-fields/role-selector.svelte';
-	import * as Form from '$lib/components/ui/form';
-	import { Separator } from '$lib/components/ui/separator';
-	import { MembershipRole } from '$lib/data/enums';
-	import { m } from '$lib/paraglide/messages';
+	import RoleSelector from '#lib/components/forms/form-fields/role-selector.svelte';
+	import * as Form from '#lib/components/ui/form/index.ts';
+	import { Separator } from '#lib/components/ui/separator/index.ts';
+	import { MembershipRole } from '#lib/data/enums.ts';
+	import { m } from '#lib/paraglide/messages.js';
 	import {
 		type ManageOrganizationMemberFormSchema,
 		manageOrganizationMemberFormSchema
-	} from '$lib/validators/formSchemas';
+	} from '#lib/validators/formSchemas.ts';
 
 	import Button from '../ui/button/button.svelte';
 	// import Text from './form-fields/text.svelte';
@@ -71,9 +71,9 @@
 				<RoleSelector bind:value={$formData.role} />
 			</Form.Fieldset>
 			{#if userId || inviteId}
-				<Button type="submit" formaction="?/manageOrganizationMember" class="mb-2 w-full"
-					>{m.caring_light_tiger_taste()}</Button
-				>
+				<Button type="submit" formaction="?/manageOrganizationMember" class="mb-2 w-full">
+					{m.caring_light_tiger_taste()}
+				</Button>
 			{/if}
 		{/if}
 
@@ -100,8 +100,10 @@
 				type="submit"
 				formaction="?/removeOrganizationMember"
 				variant="destructive"
-				class="w-full">{m.main_nice_goldfish_flow()}</Button
+				class="w-full"
 			>
+				{m.main_nice_goldfish_flow()}
+			</Button>
 			<input type="hidden" name="inviteId" value={inviteId} />
 		{/if}
 

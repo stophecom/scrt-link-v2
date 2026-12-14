@@ -2,15 +2,15 @@ import { type Action, fail } from '@sveltejs/kit';
 import { and, eq, inArray } from 'drizzle-orm';
 import { z } from 'zod';
 
-import { AuditAction } from '$lib/data/audit';
-import { MembershipRole } from '$lib/data/enums';
-import { formatDateTime, redirectLocalized } from '$lib/i18n';
-import { m } from '$lib/paraglide/messages.js';
-import { auditRequestContext, recordAuditEvent, tryRecordAuditEvents } from '$lib/server/audit';
-import * as auth from '$lib/server/auth';
-import { PASSWORD_VERIFIED_COOKIE, setVerificationCookie } from '$lib/server/cookies';
-import { db } from '$lib/server/db';
-import { membership, organization, user as userTable } from '$lib/server/db/schema';
+import { AuditAction } from '#lib/data/audit.ts';
+import { MembershipRole } from '#lib/data/enums.ts';
+import { formatDateTime, redirectLocalized } from '#lib/i18n.ts';
+import { m } from '#lib/paraglide/messages.js';
+import { auditRequestContext, recordAuditEvent, tryRecordAuditEvents } from '#lib/server/audit.ts';
+import * as auth from '#lib/server/auth.ts';
+import { PASSWORD_VERIFIED_COOKIE, setVerificationCookie } from '#lib/server/cookies.ts';
+import { db } from '#lib/server/db/index.ts';
+import { membership, organization, user as userTable } from '#lib/server/db/schema.ts';
 import {
 	cancelMfaChallenge,
 	clearMfaChallengeCookie,
@@ -26,11 +26,11 @@ import {
 	startMfaSetup as startUserMfaSetup,
 	type VerifyResult,
 	verifySecondFactor
-} from '$lib/server/mfa';
-import { isRateLimited } from '$lib/server/rate-limit';
-import { trySendMfaAlertEmail } from '$lib/server/transactional-email';
-import { getUserEncryptionKeyStore, verifyUserPassword } from '$lib/server/user';
-import { isUserAllowedOnWhiteLabelSite } from '$lib/server/whiteLabelSite';
+} from '#lib/server/mfa.ts';
+import { isRateLimited } from '#lib/server/rate-limit.ts';
+import { trySendMfaAlertEmail } from '#lib/server/transactional-email.ts';
+import { getUserEncryptionKeyStore, verifyUserPassword } from '#lib/server/user.ts';
+import { isUserAllowedOnWhiteLabelSite } from '#lib/server/whiteLabelSite.ts';
 
 // The client sends the auth verifier derived from the password, never the password.
 const passwordField = z.string().min(1).max(255);

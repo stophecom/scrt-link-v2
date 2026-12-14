@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 
-import { invoke } from '$test/integration/event';
+import { invoke } from '#test/integration/event.ts';
 
-// Fake the Stripe client itself, so the real helpers in $lib/server/stripe run.
+// Fake the Stripe client itself, so the real helpers in #lib/server/stripe run.
 const stripe = vi.hoisted(() => ({
 	prices: { list: vi.fn(), retrieve: vi.fn() }
 }));
@@ -38,7 +38,7 @@ const PRICES = [
 ];
 
 const { GET } = await import('./+server');
-const { clearPlansCache } = await import('$lib/server/plans');
+const { clearPlansCache } = await import('#lib/server/plans.ts');
 
 beforeEach(() => {
 	clearPlansCache();

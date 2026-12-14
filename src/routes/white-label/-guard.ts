@@ -1,17 +1,17 @@
 import { error } from '@sveltejs/kit';
 import type { Guard } from 'svelte-guard';
 
-import { isOriginalHostname } from '$lib/app-routing';
-import { redirectLocalized } from '$lib/i18n';
-import * as auth from '$lib/server/auth';
-import { isMemberOfOrganization } from '$lib/server/organization';
-import { isUserAllowedOnWhiteLabelSite } from '$lib/server/whiteLabelSite';
+import { isOriginalHostname } from '#lib/app-routing.ts';
+import { redirectLocalized } from '#lib/i18n.ts';
+import * as auth from '#lib/server/auth.ts';
+import { isMemberOfOrganization } from '#lib/server/organization.ts';
+import { isUserAllowedOnWhiteLabelSite } from '#lib/server/whiteLabelSite.ts';
 
 // Guards run in `handle`, before any form action. Site-level rules belong here
 // rather than in a `load`: a POST executes the action before load functions run
 // (and `use:enhance` requests never run them), so a check that only lives in a
 // load function does not protect the action behind it.
-export const guard: Guard = async (event) => {
+export const guard: Guard<'/white-label'> = async (event) => {
 	const { params, locals, url } = event;
 	const hostNameFromParams = params.domain;
 

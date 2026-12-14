@@ -9,7 +9,7 @@
 	import { ArrowDown, ArrowLeft, ArrowRight, BellRing, Laptop, Server } from '@lucide/svelte';
 	import type { Component } from 'svelte';
 
-	import { cn } from '$lib/client/utils';
+	import { cn } from '#lib/client/utils.ts';
 
 	type Lane = 'requester' | 'server' | 'responder';
 
@@ -41,8 +41,9 @@
 					{#if n}
 						<span
 							class="bg-primary text-primary-foreground mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full text-[11px] font-semibold"
-							>{n}</span
 						>
+							{n}
+						</span>
 					{:else if Icon}
 						<span class="bg-muted mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full">
 							<Icon class="text-muted-foreground h-3.5 w-3.5" />
@@ -64,8 +65,10 @@
 			class={cn(
 				'rounded-full border px-2 py-0.5 text-center font-mono text-[11px] leading-4',
 				accent ? 'border-accent/40 bg-accent/5 text-accent' : 'border-border bg-card'
-			)}>{label}</span
+			)}
 		>
+			{label}
+		</span>
 		<ArrowDown class="text-muted-foreground h-4 w-4 lg:hidden" />
 		{#if direction === 'right'}
 			<ArrowRight class="text-muted-foreground hidden h-4 w-4 lg:block" />
@@ -142,8 +145,9 @@
 				<div class="flex flex-col items-center justify-center gap-1 lg:col-span-3 lg:px-2">
 					<span
 						class="border-accent/40 bg-accent/5 text-accent rounded-full border px-2.5 py-0.5 text-center text-[11px] leading-4 font-medium"
-						>The note key travels inside the link, never via the server</span
 					>
+						The note key travels inside the link, never via the server
+					</span>
 					<ArrowDown class="text-accent h-4 w-4 lg:hidden" />
 					<span
 						class="border-accent/60 hidden h-0 w-full border-t-2 border-dashed lg:block"

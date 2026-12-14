@@ -2,13 +2,13 @@
 	import { type Infer, superForm, type SuperValidated } from 'sveltekit-superforms';
 	import { zod4Client } from 'sveltekit-superforms/adapters';
 
-	import { PUBLIC_RECAPTCHA_CLIENT_KEY } from '$env/static/public';
-	import Textarea from '$lib/components/forms/form-fields/textarea.svelte';
-	import * as Form from '$lib/components/ui/form';
-	import { Input } from '$lib/components/ui/input';
-	import { m } from '$lib/paraglide/messages.js';
-	import { stripPattern } from '$lib/utils';
-	import { type ContactFormSchema, contactFormSchema } from '$lib/validators/formSchemas';
+	import Textarea from '#lib/components/forms/form-fields/textarea.svelte';
+	import * as Form from '#lib/components/ui/form/index.ts';
+	import { Input } from '#lib/components/ui/input/index.ts';
+	import { m } from '#lib/paraglide/messages.js';
+	import { stripPattern } from '#lib/utils.ts';
+	import { type ContactFormSchema, contactFormSchema } from '#lib/validators/formSchemas.ts';
+	import { PUBLIC_RECAPTCHA_CLIENT_KEY } from '$app/env/public';
 
 	import FormWrapper from './form-wrapper.svelte';
 
@@ -34,7 +34,7 @@
 				console.log(error);
 			}
 
-			jsonData({ ...jsonPayload, recaptchaToken: recaptchaToken });
+			jsonData({ ...jsonPayload, recaptchaToken });
 		},
 
 		onError({ result }) {
@@ -59,17 +59,20 @@
 <FormWrapper message={$message}>
 	<form method="POST" action="?/contact" use:enhance>
 		<Form.Field {form} name="email" class="py-4">
-			<Form.Control let:attrs>
-				<Form.Label>{m.clear_lost_goose_beam()}</Form.Label>
-				<Input
-					{...attrs}
-					bind:value={$formData.email}
-					{...stripPattern($constraints.email)}
-					type="email"
-				/>
+			<Form.Control>
+				{#snippet children({ props })}
+					<Form.Label>{m.clear_lost_goose_beam()}</Form.Label>
+					<Input
+						{...props}
+						bind:value={$formData.email}
+						{...stripPattern($constraints.email)}
+						type="email"
+					/>
+				{/snippet}
 			</Form.Control>
 			<Form.FieldErrors />
 		</Form.Field>
+
 		<Form.Field {form} name="content" class="flex min-h-32 flex-col justify-center">
 			<Textarea
 				bind:value={$formData.content}
@@ -80,9 +83,9 @@
 		</Form.Field>
 
 		<div class="py-4">
-			<Form.Button delayed={$delayed} class="w-full" size="lg"
-				>{m.flat_moving_finch_assure()}</Form.Button
-			>
+			<Form.Button delayed={$delayed} class="w-full" size="lg">
+				{m.flat_moving_finch_assure()}
+			</Form.Button>
 		</div>
 	</form>
 </FormWrapper>

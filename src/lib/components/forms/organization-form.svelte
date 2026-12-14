@@ -2,9 +2,12 @@
 	import { superForm, type SuperValidated } from 'sveltekit-superforms';
 	import { zod4Client } from 'sveltekit-superforms/adapters';
 
-	import * as Form from '$lib/components/ui/form';
-	import { m } from '$lib/paraglide/messages.js';
-	import { type OrganizationFormSchema, organizationFormSchema } from '$lib/validators/formSchemas';
+	import * as Form from '#lib/components/ui/form/index.ts';
+	import { m } from '#lib/paraglide/messages.js';
+	import {
+		type OrganizationFormSchema,
+		organizationFormSchema
+	} from '#lib/validators/formSchemas.ts';
 
 	import Text from './form-fields/text.svelte';
 	import FormWrapper from './form-wrapper.svelte';
@@ -54,9 +57,9 @@
 		<input type="hidden" name="organizationId" value={$formData.organizationId} />
 
 		<div class="py-4">
-			<Form.Button delayed={$delayed} class="w-full" size="lg"
-				>{m.caring_light_tiger_taste()}</Form.Button
-			>
+			<Form.Button delayed={$delayed} class="w-full" size="lg">
+				{m.caring_light_tiger_taste()}
+			</Form.Button>
 		</div>
 	</form>
 </FormWrapper>

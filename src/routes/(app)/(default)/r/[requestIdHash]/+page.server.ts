@@ -1,6 +1,6 @@
-import { postSecretResponse } from '$lib/server/form/actions';
-import { secretResponseFormValidator } from '$lib/server/form/validators';
-import { loadSecretResponsePageData } from '$lib/server/secret-requests';
+import { postSecretResponse } from '#lib/server/form/actions.ts';
+import { secretResponseFormValidator } from '#lib/server/form/validators.ts';
+import { loadSecretResponsePageData } from '#lib/server/secret-requests.ts';
 
 import type { Actions, PageServerLoad } from './$types';
 

@@ -2,12 +2,12 @@ import { error } from '@sveltejs/kit';
 import { superValidate } from 'sveltekit-superforms';
 import { zod4 } from 'sveltekit-superforms/adapters';
 
-import { SecretType } from '$lib/data/enums';
-import { DEFAULT_LOCALE, redirectLocalized } from '$lib/i18n';
-import { m } from '$lib/paraglide/messages.js';
-import { saveWhiteLabelDomain, saveWhiteLabelMeta } from '$lib/server/form/actions';
-import { getWhiteLabelSiteByOrgId, getWhiteLabelSiteByUserId } from '$lib/server/whiteLabelSite';
-import { whiteLabelDomainSchema, whiteLabelMetaSchema } from '$lib/validators/formSchemas';
+import { SecretType } from '#lib/data/enums.ts';
+import { DEFAULT_LOCALE, redirectLocalized } from '#lib/i18n.ts';
+import { m } from '#lib/paraglide/messages.js';
+import { saveWhiteLabelDomain, saveWhiteLabelMeta } from '#lib/server/form/actions.ts';
+import { getWhiteLabelSiteByOrgId, getWhiteLabelSiteByUserId } from '#lib/server/whiteLabelSite.ts';
+import { whiteLabelDomainSchema, whiteLabelMetaSchema } from '#lib/validators/formSchemas.ts';
 
 import type { Actions, PageServerLoad } from './$types';
 

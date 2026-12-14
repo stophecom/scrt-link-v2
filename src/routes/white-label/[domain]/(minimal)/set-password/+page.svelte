@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { SetPasswordPage } from '$lib/components/page';
+	import SetPasswordPage from '#lib/components/page/set-password-page.svelte';
 
 	import type { PageData } from './$types';
 

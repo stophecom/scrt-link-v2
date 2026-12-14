@@ -2,9 +2,9 @@
 	import ArrowUpFromLine from '@lucide/svelte/icons/arrow-up-from-line';
 	import Plus from '@lucide/svelte/icons/plus';
 
-	import { GB } from '$lib/data/units';
-	import { formatBytes } from '$lib/i18n';
-	import { m } from '$lib/paraglide/messages.js';
+	import { GB } from '#lib/data/units.ts';
+	import { formatBytes } from '#lib/i18n.ts';
+	import { m } from '#lib/paraglide/messages.js';
 
 	let isOver = $state(false);
 

@@ -1,10 +1,10 @@
 import { error } from '@sveltejs/kit';
 
-import { redirectLocalized } from '$lib/i18n';
-import { getLocale } from '$lib/paraglide/runtime';
-import { postSecret } from '$lib/server/form/actions';
-import { secretFormValidator } from '$lib/server/form/validators';
-import type { LocalizedWhiteLabelMessage } from '$lib/types';
+import { redirectLocalized } from '#lib/i18n.ts';
+import { getLocale } from '#lib/paraglide/runtime.js';
+import { postSecret } from '#lib/server/form/actions.ts';
+import { secretFormValidator } from '#lib/server/form/validators.ts';
+import type { LocalizedWhiteLabelMessage } from '#lib/types.ts';
 
 import type { Actions, PageServerLoad } from './$types';
 

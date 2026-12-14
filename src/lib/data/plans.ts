@@ -1,9 +1,9 @@
 import { Building, Building2, Factory, Plane, Rocket, Send } from '@lucide/svelte';
 
-import { SecretType, TierOptions } from '$lib/data/enums';
-import { GB, MB } from '$lib/data/units';
-import { formatBytes } from '$lib/i18n';
-import { m } from '$lib/paraglide/messages.js';
+import { SecretType, TierOptions } from '#lib/data/enums.ts';
+import { GB, MB } from '#lib/data/units.ts';
+import { formatBytes } from '#lib/i18n.ts';
+import { m } from '#lib/paraglide/messages.js';
 
 import { expiresInOptions, expiresInOptionsExtended } from './secretSettings';
 

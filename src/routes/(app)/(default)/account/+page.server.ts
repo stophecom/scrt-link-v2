@@ -1,5 +1,5 @@
-import { redirectLocalized } from '$lib/i18n';
-import { answerMarketingPrompt, logout } from '$lib/server/form/actions';
+import { redirectLocalized } from '#lib/i18n.ts';
+import { answerMarketingPrompt, logout } from '#lib/server/form/actions.ts';
 
 import type { Actions, PageServerLoad } from './$types';
 

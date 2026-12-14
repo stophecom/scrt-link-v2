@@ -1,13 +1,13 @@
 <script lang="ts">
 	import Download from '@lucide/svelte/icons/download';
 
-	import { Button } from '$lib/components/ui/button';
-	import Input from '$lib/components/ui/input/input.svelte';
-	import { Label } from '$lib/components/ui/label';
-	import Markdown from '$lib/components/ui/markdown';
-	import { dpaPrintStyles } from '$lib/dpa/print-styles';
-	import { type DpaValues, formatDpaDate, mergeDpaTemplate } from '$lib/dpa/template';
-	import { m } from '$lib/paraglide/messages.js';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import Input from '#lib/components/ui/input/input.svelte';
+	import { Label } from '#lib/components/ui/label/index.ts';
+	import Markdown from '#lib/components/ui/markdown/index.ts';
+	import { dpaPrintStyles } from '#lib/dpa/print-styles.ts';
+	import { type DpaValues, formatDpaDate, mergeDpaTemplate } from '#lib/dpa/template.ts';
+	import { m } from '#lib/paraglide/messages.js';
 
 	const CONTACT_EMAIL = 'info@scrt.link';
 
@@ -106,8 +106,9 @@
 				<li>{m.dpa_howto_step_2()}</li>
 				<li>{m.dpa_howto_step_3()}</li>
 				<li>
-					{howtoStep4Parts[0]}<a class="underline" href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a
-					>{howtoStep4Parts[1] ?? ''}
+					{howtoStep4Parts[0]}<a class="underline" href="mailto:{CONTACT_EMAIL}">
+						{CONTACT_EMAIL}
+					</a>{howtoStep4Parts[1] ?? ''}
 				</li>
 				<li>{m.dpa_howto_step_5()}</li>
 			</ol>

@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { Code } from '@lucide/svelte';
 
-	import ApiPreview from '$lib/components/blocks/api-preview.svelte';
-	import { Button } from '$lib/components/ui/button';
-	import { Section } from '$lib/components/ui/section';
-	import { m } from '$lib/paraglide/messages.js';
-	import { localizeHref } from '$lib/paraglide/runtime';
+	import ApiPreview from '#lib/components/blocks/api-preview.svelte';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import { Section } from '#lib/components/ui/section/index.ts';
+	import { m } from '#lib/paraglide/messages.js';
+	import { localizeHref } from '#lib/paraglide/runtime.js';
 </script>
 
 <Section

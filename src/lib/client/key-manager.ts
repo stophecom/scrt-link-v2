@@ -5,7 +5,7 @@
 
 import { decryptWithKey, encryptWithKey } from '@scrt-link/core';
 
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 
 type StoredKey = { userId: string; key: CryptoKey };
 

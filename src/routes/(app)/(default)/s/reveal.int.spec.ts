@@ -1,12 +1,12 @@
 import { eq } from 'drizzle-orm';
 import { describe, expect, test, vi } from 'vitest';
 
-import { db } from '$lib/server/db';
-import { secret as secretTable } from '$lib/server/db/schema';
-import { type EventInit, invoke } from '$test/integration/event';
-import { createSecret, createWhiteLabelSite } from '$test/integration/factories';
+import { db } from '#lib/server/db/index.ts';
+import { secret as secretTable } from '#lib/server/db/schema.ts';
+import { type EventInit, invoke } from '#test/integration/event.ts';
+import { createSecret, createWhiteLabelSite } from '#test/integration/factories.ts';
 
-vi.mock('$lib/server/transactional-email', () => ({ sendReadReceiptEmail: vi.fn() }));
+vi.mock('#lib/server/transactional-email.ts', () => ({ sendReadReceiptEmail: vi.fn() }));
 
 const { actions } = await import('./+page.server');
 

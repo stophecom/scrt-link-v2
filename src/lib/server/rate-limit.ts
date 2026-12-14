@@ -1,9 +1,9 @@
 import type { RequestEvent } from '@sveltejs/kit';
 import { RateLimiter } from 'sveltekit-rate-limiter/server';
 
-import { dev } from '$app/environment';
-import { RATE_LIMIT_COOKIE_SECRET } from '$env/static/private';
-import { m } from '$lib/paraglide/messages.js';
+import { m } from '#lib/paraglide/messages.js';
+import { dev } from '$app/env';
+import { RATE_LIMIT_COOKIE_SECRET } from '$app/env/private';
 
 import { PostgresRateLimiterStore } from './rate-limit-store';
 
@@ -16,7 +16,7 @@ export const limiter = new RateLimiter({
 	cookie: {
 		// Cookie limiter
 		name: 'limiterid', // Unique cookie name for this limiter
-		secret: RATE_LIMIT_COOKIE_SECRET, // Use $env/static/private
+		secret: RATE_LIMIT_COOKIE_SECRET,
 		rate: [15, 'm'],
 		// preflight: true causes the library to return hash() = false (not null) when the
 		// cookie is missing, which triggers an IMMEDIATE block regardless of IP/IPUA counts.

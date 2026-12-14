@@ -1,11 +1,11 @@
 <script lang="ts">
-	import SocialLinks from '$lib/components/blocks/social-links.svelte';
-	import ContactForm from '$lib/components/forms/contact-form.svelte';
-	import Page from '$lib/components/page/default-page.svelte';
-	import Card from '$lib/components/ui/card';
-	import Container from '$lib/components/ui/container/container.svelte';
-	import { emailSupport } from '$lib/data/app';
-	import { m } from '$lib/paraglide/messages.js';
+	import SocialLinks from '#lib/components/blocks/social-links.svelte';
+	import ContactForm from '#lib/components/forms/contact-form.svelte';
+	import Page from '#lib/components/page/default-page.svelte';
+	import Card from '#lib/components/ui/card/index.ts';
+	import Container from '#lib/components/ui/container/container.svelte';
+	import { emailSupport } from '#lib/data/app.ts';
+	import { m } from '#lib/paraglide/messages.js';
 
 	import type { PageData } from './$types';
 

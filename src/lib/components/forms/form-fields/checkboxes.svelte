@@ -2,8 +2,8 @@
 	import { Checkbox as CheckboxBits } from 'bits-ui';
 	import type { HTMLInputAttributes } from 'svelte/elements';
 
-	import Checkbox from '$lib/components/ui/checkbox/checkbox.svelte';
-	import * as Form from '$lib/components/ui/form';
+	import Checkbox from '#lib/components/ui/checkbox/checkbox.svelte';
+	import * as Form from '#lib/components/ui/form/index.ts';
 
 	type CheckboxItem = { value: string; label: string };
 	type Props = {
@@ -28,11 +28,13 @@
 		{@const checked = value.includes(item.value)}
 
 		<div class="flex flex-row items-center space-x-1">
-			<Form.Control let:attrs>
-				<Checkbox {...attrs} {checked} value={item.value} />
-				<Form.Label class="font-normal">
-					{item.label}
-				</Form.Label>
+			<Form.Control>
+				{#snippet children({ props })}
+					<Checkbox {...props} {checked} value={item.value} />
+					<Form.Label class="font-normal">
+						{item.label}
+					</Form.Label>
+				{/snippet}
 			</Form.Control>
 		</div>
 	{/each}

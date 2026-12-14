@@ -1,11 +1,11 @@
 import { drizzle } from 'drizzle-orm/postgres-js';
 import postgres from 'postgres';
 
-import { env } from '$env/dynamic/private';
+import { POSTGRES_URL } from '$app/env/private';
 
 import * as schema from './schema';
 
-if (!env.POSTGRES_URL) {
+if (!POSTGRES_URL) {
 	throw new Error('POSTGRES_URL is not set');
 }
 
@@ -14,7 +14,7 @@ if (!env.POSTGRES_URL) {
 // deployment holds its connections until it is destroyed, which can use up the
 // database's connection limit; new connections then queue until the function times out
 // (seen as Vercel 504s on preview deployments).
-const client = postgres(env.POSTGRES_URL, {
+const client = postgres(POSTGRES_URL, {
 	idle_timeout: 20, // seconds: release connections an idle instance no longer needs
 	max_lifetime: 60 * 30, // seconds: recycle long-lived connections
 	connect_timeout: 10 // seconds: fail with a logged error before Vercel's 15 s function timeout

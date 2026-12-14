@@ -1,11 +1,11 @@
-import { VERCEL_API_TOKEN, VERCEL_PROJECT_ID, VERCEL_TEAM_ID } from '$env/static/private';
-import { PUBLIC_PRODUCTION_URL } from '$env/static/public';
-import { isOriginalHostname } from '$lib/app-routing';
+import { isOriginalHostname } from '#lib/app-routing.ts';
 import {
 	type DomainConfigResponse,
 	type DomainResponse,
 	type DomainVerificationResponse
-} from '$lib/types';
+} from '#lib/types.ts';
+import { VERCEL_API_TOKEN, VERCEL_PROJECT_ID, VERCEL_TEAM_ID } from '$app/env/private';
+import { PUBLIC_PRODUCTION_URL } from '$app/env/public';
 
 export const addDomainToVercel = async (domain: string) => {
 	return await fetch(
@@ -129,6 +129,7 @@ export const normalizeDomain = (domain: string) => domain.trim().toLowerCase().r
 export const isReservedDomain = (domain: string) => {
 	const host = normalizeDomain(domain);
 	const production = PUBLIC_PRODUCTION_URL.toLowerCase();
+
 	return (
 		isOriginalHostname(host) ||
 		host === production ||

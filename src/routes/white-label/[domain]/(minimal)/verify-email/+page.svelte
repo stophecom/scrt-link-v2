@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { VerifyEmailPage } from '$lib/components/page';
+	import VerifyEmailPage from '#lib/components/page/verify-email-page.svelte';
 
 	import type { PageData } from './$types';
 

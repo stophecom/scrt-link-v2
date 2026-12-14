@@ -2,11 +2,11 @@ import { SecretType } from '@scrt-link/core';
 import { error } from '@sveltejs/kit';
 import { and, count, desc, eq, isNotNull, isNull, sql } from 'drizzle-orm';
 
-import { generateRandomAlphanumericString } from '$lib/crypto';
-import { AuditAction } from '$lib/data/audit';
-import { TierOptions } from '$lib/data/enums';
-import { getUserPlanLimits } from '$lib/data/plans';
-import type { SecretRequestFormSchema } from '$lib/validators/formSchemas';
+import { generateRandomAlphanumericString } from '#lib/crypto.ts';
+import { AuditAction } from '#lib/data/audit.ts';
+import { TierOptions } from '#lib/data/enums.ts';
+import { getUserPlanLimits } from '#lib/data/plans.ts';
+import type { SecretRequestFormSchema } from '#lib/validators/formSchemas.ts';
 
 import {
 	type AuditActor,

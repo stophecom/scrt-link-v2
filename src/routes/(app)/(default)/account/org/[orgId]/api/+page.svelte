@@ -1,15 +1,15 @@
 <script lang="ts">
 	import { Code, SparklesIcon } from '@lucide/svelte';
 
-	import ApiKeysCard from '$lib/components/blocks/api-keys-card.svelte';
-	import TeaserCard from '$lib/components/blocks/teaser-card.svelte';
-	import ApiTokenForm from '$lib/components/forms/api-token-form.svelte';
-	import Alert from '$lib/components/ui/alert/alert.svelte';
-	import Button from '$lib/components/ui/button/button.svelte';
-	import Card from '$lib/components/ui/card';
-	import Link from '$lib/components/ui/link';
-	import { m } from '$lib/paraglide/messages.js';
-	import { localizeHref } from '$lib/paraglide/runtime';
+	import ApiKeysCard from '#lib/components/blocks/api-keys-card.svelte';
+	import TeaserCard from '#lib/components/blocks/teaser-card.svelte';
+	import ApiTokenForm from '#lib/components/forms/api-token-form.svelte';
+	import Alert from '#lib/components/ui/alert/alert.svelte';
+	import Button from '#lib/components/ui/button/button.svelte';
+	import Card from '#lib/components/ui/card/index.ts';
+	import Link from '#lib/components/ui/link/index.ts';
+	import { m } from '#lib/paraglide/messages.js';
+	import { localizeHref } from '#lib/paraglide/runtime.js';
 
 	import type { PageData } from './$types';
 

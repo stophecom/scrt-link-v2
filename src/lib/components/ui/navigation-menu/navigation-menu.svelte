@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { NavigationMenu as NavigationMenuPrimitive } from 'bits-ui';
 
-	import { cn } from '$lib/client/utils';
+	import { cn } from '#lib/client/utils.ts';
 
 	import NavigationMenuViewport from './navigation-menu-viewport.svelte';
 

@@ -1,11 +1,10 @@
-import { generateHOTP } from '@oslojs/otp';
 import { isRedirect, type RequestEvent } from '@sveltejs/kit';
 import { and, eq, isNull } from 'drizzle-orm';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 
-import { scryptHash } from '$lib/crypto';
-import { MembershipRole } from '$lib/data/enums';
-import { db } from '$lib/server/db';
+import { scryptHash } from '#lib/crypto.ts';
+import { MembershipRole } from '#lib/data/enums.ts';
+import { db } from '#lib/server/db/index.ts';
 import {
 	apiKey,
 	mfaChallenge,
@@ -15,25 +14,26 @@ import {
 	userEncryptionKey,
 	userMfa,
 	userMfaBackupCode
-} from '$lib/server/db/schema';
-import { makeEvent } from '$test/integration/event';
+} from '#lib/server/db/schema.ts';
+import { encodeBase32, generateHOTP } from '#lib/server/totp.ts';
+import { makeEvent } from '#test/integration/event.ts';
 import {
 	createOrganization,
 	createUser,
 	createWhiteLabelSite,
 	sessionUser
-} from '$test/integration/factories';
+} from '#test/integration/factories.ts';
 
-vi.mock('$lib/server/transactional-email', async (importOriginal) => ({
-	...(await importOriginal<typeof import('$lib/server/transactional-email')>()),
+vi.mock('#lib/server/transactional-email.ts', async (importOriginal) => ({
+	...(await importOriginal<typeof import('#lib/server/transactional-email.ts')>()),
 	trySendMfaAlertEmail: vi.fn(async () => {})
 }));
 
-const { loginWithPassword } = await import('$lib/server/form/actions');
-const mfaActions = await import('$lib/server/form/mfa-actions');
-const mfa = await import('$lib/server/mfa');
-const { trySendMfaAlertEmail } = await import('$lib/server/transactional-email');
-const { handleMfaRequirement } = await import('$lib/server/mfa-guard');
+const { loginWithPassword } = await import('#lib/server/form/actions.ts');
+const mfaActions = await import('#lib/server/form/mfa-actions.ts');
+const mfa = await import('#lib/server/mfa.ts');
+const { trySendMfaAlertEmail } = await import('#lib/server/transactional-email.ts');
+const { handleMfaRequirement } = await import('#lib/server/mfa-guard.ts');
 const secretsApi = await import('../../routes/api/v1/secrets/+server');
 const eventsApi = await import('../../routes/api/v1/events/+server');
 const passwordPage = await import('../../routes/(app)/(minimal)/login/password/+page.server');
@@ -87,13 +87,18 @@ async function createMfaUser() {
 	const secret = await mfa.decryptTotpSecret(account.id, row.encryptedSecret);
 	const backupCodes = (await mfa.confirmMfaSetup(account.id, codeFor(secret, -1)))!;
 	expect(setup).not.toBeNull();
+	// The key URI authenticators were enrolled with (format of @oslojs/otp's createTOTPKeyURI).
+	expect(setup!.uri).toBe(
+		`otpauth://totp/scrt.link:${encodeURIComponent(account.email)}?issuer=scrt.link&algorithm=SHA1&secret=${encodeBase32(secret)}&period=30&digits=6`
+	);
+	expect(setup!.secret.replace(/ /g, '')).toBe(encodeBase32(secret));
 	expect(backupCodes).toHaveLength(10);
 	return { account, secret, backupCodes };
 }
 
 /** The TOTP code for the current time step, or one `offset` steps away. */
 const codeFor = (secret: Uint8Array, offset = 0) =>
-	generateHOTP(secret, BigInt(mfa.currentTotpCounter() + offset), mfa.TOTP_DIGITS);
+	generateHOTP(secret, mfa.currentTotpCounter() + offset, mfa.TOTP_DIGITS);
 
 async function signInWithPassword(email: string) {
 	return run(loginWithPassword, {
@@ -115,7 +120,7 @@ describe('signing in with two-factor authentication on', () => {
 		expect(await sessionsOf(account.id)).toHaveLength(0);
 		expect(jar.has(mfa.MFA_CHALLENGE_COOKIE)).toBe(true);
 		// The challenge is not a session: nothing that reads sessions can mistake it for one.
-		const { validateSessionToken } = await import('$lib/server/auth');
+		const { validateSessionToken } = await import('#lib/server/auth.ts');
 		expect((await validateSessionToken(jar.get(mfa.MFA_CHALLENGE_COOKIE)!)).user).toBeNull();
 	});
 
@@ -207,7 +212,7 @@ describe('signing in with two-factor authentication on', () => {
 
 	test('the email code is only a first factor', async () => {
 		const { account } = await createMfaUser();
-		const { createSession } = await import('$lib/server/auth');
+		const { createSession } = await import('#lib/server/auth.ts');
 		const { event } = makeEvent<RequestEvent>();
 
 		// verifyEmailVerificationCode, Google and invite links all sign in through createSession.
@@ -352,7 +357,7 @@ describe('organizations requiring two-factor authentication', () => {
 			.update(session)
 			.set({ id: await sha256Hash(token) })
 			.where(eq(session.id, 'm'));
-		const { validateSessionToken } = await import('$lib/server/auth');
+		const { validateSessionToken } = await import('#lib/server/auth.ts');
 		const validated = await validateSessionToken(token);
 		expect(validated.user?.mfaSetupRequired).toBe(true);
 
@@ -469,7 +474,7 @@ describe('the code step', () => {
 
 	test('a sign-in without the password continues where it was headed, without key material', async () => {
 		const { account, secret } = await createMfaUser();
-		const { createSession } = await import('$lib/server/auth');
+		const { createSession } = await import('#lib/server/auth.ts');
 		const { jar } = await run((event: RequestEvent) =>
 			createSession(event, account.id, { next: '/recover-encryption' })
 		);

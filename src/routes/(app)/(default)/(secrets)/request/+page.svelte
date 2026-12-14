@@ -2,19 +2,19 @@
 	import ArrowRight from '@lucide/svelte/icons/arrow-right';
 	import LockKeyhole from '@lucide/svelte/icons/lock-keyhole';
 
-	import CreateSecretRequest from '$lib/components/blocks/create-secret-request.svelte';
-	import EncryptionGate from '$lib/components/blocks/encryption-gate.svelte';
-	import FaqSection from '$lib/components/blocks/faq-section.svelte';
-	import { REQUEST } from '$lib/components/blocks/secret-demo/scenes';
-	import SecretHowItWorks from '$lib/components/blocks/secret-demo/secret-how-it-works.svelte';
-	import Page from '$lib/components/page/default-page.svelte';
-	import Alert from '$lib/components/ui/alert/alert.svelte';
-	import Button from '$lib/components/ui/button/button.svelte';
-	import Card from '$lib/components/ui/card';
-	import Container from '$lib/components/ui/container/container.svelte';
-	import { secretRequestFaq } from '$lib/data/faq/secretTypes';
-	import { m } from '$lib/paraglide/messages.js';
-	import { localizeHref } from '$lib/paraglide/runtime';
+	import CreateSecretRequest from '#lib/components/blocks/create-secret-request.svelte';
+	import EncryptionGate from '#lib/components/blocks/encryption-gate.svelte';
+	import FaqSection from '#lib/components/blocks/faq-section.svelte';
+	import { REQUEST } from '#lib/components/blocks/secret-demo/scenes.ts';
+	import SecretHowItWorks from '#lib/components/blocks/secret-demo/secret-how-it-works.svelte';
+	import Page from '#lib/components/page/default-page.svelte';
+	import Alert from '#lib/components/ui/alert/alert.svelte';
+	import Button from '#lib/components/ui/button/button.svelte';
+	import Card from '#lib/components/ui/card/index.ts';
+	import Container from '#lib/components/ui/container/container.svelte';
+	import { secretRequestFaq } from '#lib/data/faq/secretTypes.ts';
+	import { m } from '#lib/paraglide/messages.js';
+	import { localizeHref } from '#lib/paraglide/runtime.js';
 
 	import type { PageData } from './$types';
 
@@ -45,8 +45,9 @@
 				</Alert>
 				<div class="mt-6 flex flex-wrap gap-2">
 					<Button href={localizeHref('/signup')}>{m.loved_legal_clownfish_kiss()}</Button>
-					<Button variant="outline" href={localizeHref('/login')}>{m.legal_weak_jay_bless()}</Button
-					>
+					<Button variant="outline" href={localizeHref('/login')}>
+						{m.legal_weak_jay_bless()}
+					</Button>
 				</div>
 			</Card>
 		{/if}

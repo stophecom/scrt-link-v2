@@ -1,11 +1,8 @@
 import { decryptData, encryptFile, sha256Hash, signMessage } from '@scrt-link/core';
 import axios from 'axios';
-import axiosRetry from 'axios-retry';
 
-import { api } from '$lib/api';
-
-// If the request fails, we retry
-axiosRetry(axios, { retries: 5, retryDelay: axiosRetry.exponentialDelay });
+import { api } from '#lib/api.ts';
+import { withRetry } from '#lib/http-retry.ts';
 
 type SignedUrlGetResponse = {
 	url: string;
@@ -256,17 +253,21 @@ export const uploadFileToS3 = async ({
 
 	formData.append('file', blob);
 
-	// Post file to S3
-	// Using axios b/c of built-in progress callback
-	await axios.request({
-		signal,
-		method: 'POST',
-		url: url,
-		data: formData,
-		onUploadProgress: (p) => {
-			progressCallback(p.loaded / (p.total || size));
-		}
-	});
+	// Post file to S3. axios rather than fetch: fetch has no upload progress.
+	// Only network errors are retried: a POST that got a response is not resent.
+	await withRetry(
+		() =>
+			axios.request({
+				signal,
+				method: 'POST',
+				url: url,
+				data: formData,
+				onUploadProgress: (p) => {
+					progressCallback(p.loaded / (p.total || size));
+				}
+			}),
+		{ retries: 5, signal }
+	);
 };
 
 /**

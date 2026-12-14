@@ -4,13 +4,13 @@ import '@poppanator/sveltekit-svg/dist/svg';
 declare global {
 	namespace App {
 		interface Locals {
-			user: import('$lib/server/auth').SessionValidationResult['user'];
-			session: import('$lib/server/auth').SessionValidationResult['session'];
+			user: import('#lib/server/auth.ts').SessionValidationResult['user'];
+			session: import('#lib/server/auth.ts').SessionValidationResult['session'];
 			whiteLabelSite: Awaited<
-				ReturnType<typeof import('$lib/server/whiteLabelSite').getWhiteLabelSiteByHost>
+				ReturnType<typeof import('#lib/server/whiteLabelSite.ts').getWhiteLabelSiteByHost>
 			> | null;
 			/** The signed-in user's plan; null when signed out (the anonymous limits apply). */
-			effectiveTier: import('$lib/data/enums').TierOptions | null;
+			effectiveTier: import('#lib/data/enums.ts').TierOptions | null;
 		}
 
 		namespace Superforms {

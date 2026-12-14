@@ -6,19 +6,19 @@
 	import SettingsGroup from '@lucide/svelte/icons/settings';
 	import type { Snippet } from 'svelte';
 
-	import { browser } from '$app/environment';
+	import { clearMasterKey, isKeyUnlocked, tryRestoreKey } from '#lib/client/key-manager.ts';
+	import PageWrapper from '#lib/components/blocks/page-wrapper.svelte';
+	import Button from '#lib/components/ui/button/button.svelte';
+	import Card from '#lib/components/ui/card/card.svelte';
+	import Container from '#lib/components/ui/container/container.svelte';
+	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.js';
+	import { Spinner } from '#lib/components/ui/spinner/index.ts';
+	import { m } from '#lib/paraglide/messages.js';
+	import { localizeHref } from '#lib/paraglide/runtime.js';
+	import { withReturnPath } from '#lib/return-path.ts';
+	import { browser } from '$app/env';
 	import { enhance } from '$app/forms';
 	import { page } from '$app/state';
-	import { clearMasterKey, isKeyUnlocked, tryRestoreKey } from '$lib/client/key-manager';
-	import PageWrapper from '$lib/components/blocks/page-wrapper.svelte';
-	import Button from '$lib/components/ui/button/button.svelte';
-	import Card from '$lib/components/ui/card/card.svelte';
-	import Container from '$lib/components/ui/container/container.svelte';
-	import * as DropdownMenu from '$lib/components/ui/dropdown-menu/index.js';
-	import { Spinner } from '$lib/components/ui/spinner';
-	import { m } from '$lib/paraglide/messages.js';
-	import { localizeHref } from '$lib/paraglide/runtime';
-	import { withReturnPath } from '$lib/return-path';
 
 	let { children }: { children: Snippet } = $props();
 
@@ -188,14 +188,16 @@
 								href={withReturnPath(
 									localizeHref('/encryption'),
 									page.url.pathname + page.url.search
-								)}>{m.maroon_heavy_lemur_emerge()}</Button
+								)}
 							>
+								{m.maroon_heavy_lemur_emerge()}
+							</Button>
 						</div>
 					</Card>
 				{:else}
 					{@render children()}
 				{/if}
 			</div>
-		</div></Container
-	>
+		</div>
+	</Container>
 </PageWrapper>

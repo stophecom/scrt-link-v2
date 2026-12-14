@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { cn } from '$lib/client/utils';
-	import { localizeHref } from '$lib/paraglide/runtime';
+	import { cn } from '#lib/client/utils.ts';
+	import { localizeHref } from '#lib/paraglide/runtime.js';
 
 	type Props = {
 		class?: string;
@@ -25,8 +25,9 @@
 				{#if menuItem?.badge}
 					<span
 						class="bg-foreground text-background ms-1 inline-flex rounded-full px-[5px] py-[1px] text-[9px] font-semibold uppercase"
-						>{menuItem.badge}</span
 					>
+						{menuItem.badge}
+					</span>
 				{/if}
 			</li>
 		{/each}

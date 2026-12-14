@@ -1,13 +1,13 @@
 <script lang="ts">
 	import type { Infer, SuperValidated } from 'sveltekit-superforms';
 
-	import EmailVerificationCodeForm from '$lib/components/forms/email-verification-code-form.svelte';
-	import { SingleFormPage } from '$lib/components/page';
-	import { m } from '$lib/paraglide/messages.js';
+	import EmailVerificationCodeForm from '#lib/components/forms/email-verification-code-form.svelte';
+	import SingleFormPage from '#lib/components/page/single-form-page.svelte';
+	import { m } from '#lib/paraglide/messages.js';
 	import type {
 		EmailFormSchema,
 		EmailVerificationCodeFormSchema
-	} from '$lib/validators/formSchemas';
+	} from '#lib/validators/formSchemas.ts';
 
 	interface Props {
 		verificationForm: SuperValidated<Infer<EmailVerificationCodeFormSchema>>;

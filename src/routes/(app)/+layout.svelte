@@ -1,24 +1,21 @@
 <script lang="ts">
 	import { onMount, type Snippet } from 'svelte';
 
+	import { enableAutoPageviews } from '#lib/client/plausible.ts';
+	import Progress from '#lib/components/blocks/progress.svelte';
+	import { appName } from '#lib/data/app.ts';
+	import { getLocale } from '#lib/paraglide/runtime.js';
+	import { PUBLIC_ENV } from '$app/env/public';
 	import { page } from '$app/state';
-	import { PUBLIC_ENV } from '$env/static/public';
-	import { plausible } from '$lib/client/plausible';
-	import Progress from '$lib/components/blocks/progress.svelte';
-	import { appName } from '$lib/data/app';
-	import { getLocale } from '$lib/paraglide/runtime';
 
 	import type { LayoutData } from './$types';
 
 	let { children }: { data: LayoutData; children: Snippet } = $props();
 
+	// Before any child mounts: see enableAutoPageviews.
+	enableAutoPageviews();
+
 	onMount(async () => {
-		if (plausible) {
-			const { enableAutoPageviews } = plausible;
-
-			enableAutoPageviews();
-		}
-
 		console.info(
 			'%c🤫\nSo follow sparks that light your mind,\nfor those who seek, are those who find.\n\nUse promo code HIDDENTREASURE during checkout and get a nice surprise!',
 			'font-size: 16px;color: #ff0083'

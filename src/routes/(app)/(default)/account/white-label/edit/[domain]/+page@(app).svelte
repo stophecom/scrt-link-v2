@@ -15,30 +15,30 @@
 	import { superForm } from 'sveltekit-superforms';
 	import { zod4Client } from 'sveltekit-superforms/adapters';
 
-	import { cn } from '$lib/client/utils';
-	import AndroidFrame from '$lib/components/blocks/android-frame.svelte';
-	import DarkModeSwitcher from '$lib/components/blocks/dark-mode-switcher.svelte';
-	import PageLead from '$lib/components/blocks/page-lead.svelte';
-	import PageTitle from '$lib/components/blocks/page-title.svelte';
-	import Color from '$lib/components/forms/form-fields/color.svelte';
-	import FileUpload from '$lib/components/forms/form-fields/file-upload.svelte';
-	import Switch from '$lib/components/forms/form-fields/switch.svelte';
-	import Text from '$lib/components/forms/form-fields/text.svelte';
-	import Textarea from '$lib/components/forms/form-fields/textarea.svelte';
-	import Alert from '$lib/components/ui/alert/alert.svelte';
-	import Button from '$lib/components/ui/button/button.svelte';
-	import Card from '$lib/components/ui/card/card.svelte';
-	import { Container } from '$lib/components/ui/container';
-	import * as Dialog from '$lib/components/ui/dialog';
-	import * as Form from '$lib/components/ui/form';
-	import LanguageSwitcher from '$lib/components/ui/language-switcher';
-	import Markdown from '$lib/components/ui/markdown';
-	import Separator from '$lib/components/ui/separator/separator.svelte';
-	import Spinner from '$lib/components/ui/spinner/spinner.svelte';
-	import Toggle from '$lib/components/ui/toggle/toggle.svelte';
-	import { m } from '$lib/paraglide/messages.js';
-	import { localizeHref } from '$lib/paraglide/runtime';
-	import { whiteLabelSiteSchema } from '$lib/validators/formSchemas';
+	import { cn } from '#lib/client/utils.ts';
+	import AndroidFrame from '#lib/components/blocks/android-frame.svelte';
+	import DarkModeSwitcher from '#lib/components/blocks/dark-mode-switcher.svelte';
+	import PageLead from '#lib/components/blocks/page-lead.svelte';
+	import PageTitle from '#lib/components/blocks/page-title.svelte';
+	import Color from '#lib/components/forms/form-fields/color.svelte';
+	import FileUpload from '#lib/components/forms/form-fields/file-upload.svelte';
+	import Switch from '#lib/components/forms/form-fields/switch.svelte';
+	import Text from '#lib/components/forms/form-fields/text.svelte';
+	import Textarea from '#lib/components/forms/form-fields/textarea.svelte';
+	import Alert from '#lib/components/ui/alert/alert.svelte';
+	import Button from '#lib/components/ui/button/button.svelte';
+	import Card from '#lib/components/ui/card/card.svelte';
+	import { Container } from '#lib/components/ui/container/index.ts';
+	import * as Dialog from '#lib/components/ui/dialog/index.ts';
+	import * as Form from '#lib/components/ui/form/index.ts';
+	import LanguageSwitcher from '#lib/components/ui/language-switcher/index.ts';
+	import Markdown from '#lib/components/ui/markdown/index.ts';
+	import Separator from '#lib/components/ui/separator/separator.svelte';
+	import Spinner from '#lib/components/ui/spinner/spinner.svelte';
+	import Toggle from '#lib/components/ui/toggle/toggle.svelte';
+	import { m } from '#lib/paraglide/messages.js';
+	import { localizeHref } from '#lib/paraglide/runtime.js';
+	import { whiteLabelSiteSchema } from '#lib/validators/formSchemas.ts';
 
 	import type { PageServerData } from './$types';
 
@@ -437,7 +437,9 @@
 <Dialog.Root>
 	<Dialog.Trigger
 		class="bg-background border-border fixed bottom-0 left-0 flex h-16 w-full items-center justify-center border-t font-medium shadow-[0_0_10px_0_rgba(0,0,0,0.05)] sm:hidden"
-		>{m.teal_white_mongoose_urge()} <ChevronUp class="ms-2 h-4 w-4" />
+	>
+		{m.teal_white_mongoose_urge()}
+		<ChevronUp class="ms-2 h-4 w-4" />
 	</Dialog.Trigger>
 	<Dialog.Content class="overflow-y-auto sm:max-w-[425px]">
 		<Dialog.Header>

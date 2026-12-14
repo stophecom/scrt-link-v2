@@ -2,13 +2,17 @@ import { eq } from 'drizzle-orm';
 import type Stripe from 'stripe';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 
-import { MembershipRole, TierOptions } from '$lib/data/enums';
-import { db } from '$lib/server/db';
-import { organization, stripeWebhookEvent, user, whiteLabelSite } from '$lib/server/db/schema';
-import type { CrmContact } from '$lib/server/email/types';
-import stripeInstance from '$lib/server/stripe';
-import { invoke } from '$test/integration/event';
-import { createOrganization, createUser, createWhiteLabelSite } from '$test/integration/factories';
+import { MembershipRole, TierOptions } from '#lib/data/enums.ts';
+import { db } from '#lib/server/db/index.ts';
+import { organization, stripeWebhookEvent, user, whiteLabelSite } from '#lib/server/db/schema.ts';
+import type { CrmContact } from '#lib/server/email/types.ts';
+import stripeInstance from '#lib/server/stripe.ts';
+import { invoke } from '#test/integration/event.ts';
+import {
+	createOrganization,
+	createUser,
+	createWhiteLabelSite
+} from '#test/integration/factories.ts';
 
 // Live Stripe state the handler reads back; the signature check stays real.
 const stripeState = vi.hoisted(() => ({
@@ -17,8 +21,8 @@ const stripeState = vi.hoisted(() => ({
 	/** Milliseconds each Stripe read takes, to make deliveries overlap. */
 	latency: 0
 }));
-vi.mock('$lib/server/stripe', async (importOriginal) => ({
-	...(await importOriginal<typeof import('$lib/server/stripe')>()),
+vi.mock('#lib/server/stripe.ts', async (importOriginal) => ({
+	...(await importOriginal<typeof import('#lib/server/stripe.ts')>()),
 	getActiveSubscription: vi.fn(async () => {
 		await new Promise((resolve) => setTimeout(resolve, stripeState.latency));
 		return stripeState.active;
@@ -26,7 +30,7 @@ vi.mock('$lib/server/stripe', async (importOriginal) => ({
 	deriveTierFromSubscription: vi.fn(async () => stripeState.tier)
 }));
 const mail = vi.hoisted(() => ({ trialStart: vi.fn() }));
-vi.mock('$lib/server/transactional-email', () => ({
+vi.mock('#lib/server/transactional-email.ts', () => ({
 	sendSubscriptionTrialStartEmail: mail.trialStart
 }));
 const crm = vi.hoisted(() => ({
@@ -36,7 +40,7 @@ const crm = vi.hoisted(() => ({
 	import: vi.fn(async () => {}),
 	defineAttributes: vi.fn(async () => {})
 }));
-vi.mock('$lib/server/email', () => ({ getAudiences: () => crm }));
+vi.mock('#lib/server/email/index.ts', () => ({ getAudiences: () => crm }));
 
 const { POST } = await import('./+server');
 

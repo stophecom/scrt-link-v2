@@ -1,10 +1,10 @@
 import { eq } from 'drizzle-orm';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 
-import { db } from '$lib/server/db';
-import { apiKey, emailVerificationRequest, secret as secretTable } from '$lib/server/db/schema';
-import { invoke, orHttpError } from '$test/integration/event';
-import { createSecret, createUser } from '$test/integration/factories';
+import { db } from '#lib/server/db/index.ts';
+import { apiKey, emailVerificationRequest, secret as secretTable } from '#lib/server/db/schema.ts';
+import { invoke, orHttpError } from '#test/integration/event.ts';
+import { createSecret, createUser } from '#test/integration/factories.ts';
 
 // One listing page per entry; `undefined` Contents is what S3 returns for an
 // empty bucket (or an empty page).
@@ -21,12 +21,12 @@ vi.mock('@aws-sdk/client-s3', async (importOriginal) => ({
 		yield* s3.pages;
 	}
 }));
-vi.mock('$lib/s3', () => ({ s3Client: { send: s3.send } }));
+vi.mock('#lib/s3.ts', () => ({ s3Client: { send: s3.send } }));
 
 // Set to make the audit-log steps of the job fail.
 const audit = vi.hoisted(() => ({ error: null as Error | null }));
-vi.mock('$lib/server/audit', async (importOriginal) => {
-	const actual = await importOriginal<typeof import('$lib/server/audit')>();
+vi.mock('#lib/server/audit.ts', async (importOriginal) => {
+	const actual = await importOriginal<typeof import('#lib/server/audit.ts')>();
 	const failable =
 		<Args extends unknown[], Result>(fn: (...args: Args) => Promise<Result>) =>
 		(...args: Args) => {
@@ -42,7 +42,7 @@ vi.mock('$lib/server/audit', async (importOriginal) => {
 
 // Set to make the nightly CRM sync fail.
 const crm = vi.hoisted(() => ({ error: null as Error | null, sync: vi.fn() }));
-vi.mock('$lib/server/crm', () => ({
+vi.mock('#lib/server/crm.ts', () => ({
 	syncAllContacts: crm.sync.mockImplementation(async () => {
 		if (crm.error) throw crm.error;
 		return 0;

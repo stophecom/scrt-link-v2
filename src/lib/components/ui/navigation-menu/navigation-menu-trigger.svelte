@@ -2,7 +2,7 @@
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 	import { NavigationMenu as NavigationMenuPrimitive } from 'bits-ui';
 
-	import { cn } from '$lib/client/utils';
+	import { cn } from '#lib/client/utils.ts';
 
 	import { navigationMenuTriggerStyle } from './index.js';
 

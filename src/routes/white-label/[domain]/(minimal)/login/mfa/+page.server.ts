@@ -1,7 +1,7 @@
-import { redirectLocalized } from '$lib/i18n';
-import { m } from '$lib/paraglide/messages.js';
-import { cancelMfa, verifyMfa } from '$lib/server/form/mfa-actions';
-import { getMfaChallenge } from '$lib/server/mfa';
+import { redirectLocalized } from '#lib/i18n.ts';
+import { m } from '#lib/paraglide/messages.js';
+import { cancelMfa, verifyMfa } from '#lib/server/form/mfa-actions.ts';
+import { getMfaChallenge } from '#lib/server/mfa.ts';
 
 import type { Actions, PageServerLoad } from './$types';
 

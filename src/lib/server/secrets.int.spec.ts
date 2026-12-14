@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 
-import { createSecret, createUser, createWhiteLabelSite } from '$test/integration/factories';
+import { createSecret, createUser, createWhiteLabelSite } from '#test/integration/factories.ts';
 
 import { fetchSecrets } from './secrets';
 

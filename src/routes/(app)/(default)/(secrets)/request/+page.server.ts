@@ -1,7 +1,7 @@
 import type { Actions } from '@sveltejs/kit';
 
-import { postSecretRequest } from '$lib/server/form/actions';
-import { secretRequestFormValidator } from '$lib/server/form/validators';
+import { postSecretRequest } from '#lib/server/form/actions.ts';
+import { secretRequestFormValidator } from '#lib/server/form/validators.ts';
 
 import type { PageServerLoad } from './$types';
 

@@ -3,11 +3,11 @@
 	import { type Infer, superForm, type SuperValidated } from 'sveltekit-superforms';
 	import { zod4Client } from 'sveltekit-superforms/adapters';
 
+	import Password from '#lib/components/forms/form-fields/password.svelte';
+	import * as Form from '#lib/components/ui/form/index.ts';
+	import { m } from '#lib/paraglide/messages.js';
+	import { type PasswordFormSchema, passwordFormSchema } from '#lib/validators/formSchemas.ts';
 	import { page } from '$app/state';
-	import Password from '$lib/components/forms/form-fields/password.svelte';
-	import * as Form from '$lib/components/ui/form';
-	import { m } from '$lib/paraglide/messages.js';
-	import { type PasswordFormSchema, passwordFormSchema } from '$lib/validators/formSchemas';
 
 	import FormWrapper from './form-wrapper.svelte';
 
@@ -65,9 +65,9 @@
 		</Form.Field>
 
 		<div class="py-4">
-			<Form.Button delayed={$delayed} class="w-full" size="lg"
-				>{m.flat_moving_finch_assure()}</Form.Button
-			>
+			<Form.Button delayed={$delayed} class="w-full" size="lg">
+				{m.flat_moving_finch_assure()}
+			</Form.Button>
 		</div>
 	</form>
 </FormWrapper>

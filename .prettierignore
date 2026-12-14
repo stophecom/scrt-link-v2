@@ -6,3 +6,6 @@ yarn.lock
 # Generated (mirrors the ignores in eslint.config.js)
 **/.wxt/
 **/.output/
+
+# Paraglide compiler cache (git-ignored by project.inlang/.gitignore)
+project.inlang/cache/

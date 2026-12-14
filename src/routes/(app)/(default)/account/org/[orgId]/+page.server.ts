@@ -1,25 +1,25 @@
 import { superValidate } from 'sveltekit-superforms';
 import { zod4 } from 'sveltekit-superforms/adapters';
 
-import { MembershipRole } from '$lib/data/enums';
-import { redirectLocalized } from '$lib/i18n';
+import { MembershipRole } from '#lib/data/enums.ts';
+import { redirectLocalized } from '#lib/i18n.ts';
 import {
 	addMemberToOrganization,
 	deleteOrganization,
 	editOrganization,
 	manageOrganizationMember,
 	removeOrganizationMember
-} from '$lib/server/form/actions';
-import { setOrganizationRequireMfa } from '$lib/server/form/mfa-actions';
-import { getOrganizationMfaOverview } from '$lib/server/mfa';
-import { getMembersAndInvitesByOrganization } from '$lib/server/organization';
-import { getBillingSubscription } from '$lib/server/stripe';
+} from '#lib/server/form/actions.ts';
+import { setOrganizationRequireMfa } from '#lib/server/form/mfa-actions.ts';
+import { getOrganizationMfaOverview } from '#lib/server/mfa.ts';
+import { getMembersAndInvitesByOrganization } from '#lib/server/organization.ts';
+import { getBillingSubscription } from '#lib/server/stripe.ts';
 import {
 	deleteOrganizationSchema,
 	inviteOrganizationMemberFormSchema,
 	manageOrganizationMemberFormSchema,
 	organizationFormSchema
-} from '$lib/validators/formSchemas';
+} from '#lib/validators/formSchemas.ts';
 
 import type { Actions, PageServerLoad } from './$types';
 

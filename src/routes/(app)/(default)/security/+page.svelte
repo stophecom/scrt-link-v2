@@ -13,15 +13,15 @@
 		SquareArrowOutUpRight
 	} from '@lucide/svelte';
 
-	import Safe from '$lib/assets/images/safe.svg?component';
-	import FaqSection from '$lib/components/blocks/faq-section.svelte';
-	import FeatureCard from '$lib/components/blocks/feature-card.svelte';
-	import Page from '$lib/components/page/default-page.svelte';
-	import Container from '$lib/components/ui/container/container.svelte';
-	import Markdown from '$lib/components/ui/markdown';
-	import { Section } from '$lib/components/ui/section';
-	import securityAndPrivacy from '$lib/data/faq/securityAndPrivacy';
-	import { m } from '$lib/paraglide/messages.js';
+	import Safe from '#lib/assets/images/safe.svg?component';
+	import FaqSection from '#lib/components/blocks/faq-section.svelte';
+	import FeatureCard from '#lib/components/blocks/feature-card.svelte';
+	import Page from '#lib/components/page/default-page.svelte';
+	import Container from '#lib/components/ui/container/container.svelte';
+	import Markdown from '#lib/components/ui/markdown/index.ts';
+	import { Section } from '#lib/components/ui/section/index.ts';
+	import securityAndPrivacy from '#lib/data/faq/securityAndPrivacy.ts';
+	import { m } from '#lib/paraglide/messages.js';
 
 	const badges = [
 		{
@@ -192,7 +192,8 @@
 									target="_blank"
 									rel="noopener noreferrer"
 									class="group hover:text-primary inline-flex items-center"
-									><span class="underline">{p.name}</span><SquareArrowOutUpRight
+								>
+									<span class="underline">{p.name}</span><SquareArrowOutUpRight
 										class="text-muted-foreground ms-2 h-4 w-4"
 									/>
 								</a>

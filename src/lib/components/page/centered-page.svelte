@@ -2,9 +2,9 @@
 	import type { Snippet } from 'svelte';
 	import type { SvelteHTMLElements } from 'svelte/elements';
 
-	import { cn } from '$lib/client/utils';
-	import { Container } from '$lib/components/ui/container';
-	import { m } from '$lib/paraglide/messages.js';
+	import { cn } from '#lib/client/utils.ts';
+	import { Container } from '#lib/components/ui/container/index.ts';
+	import { m } from '#lib/paraglide/messages.js';
 
 	import PageLead from '../blocks/page-lead.svelte';
 	import PageTitle from '../blocks/page-title.svelte';

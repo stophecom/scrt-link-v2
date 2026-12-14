@@ -1,20 +1,20 @@
 <script lang="ts">
 	import { type Infer, type SuperValidated } from 'sveltekit-superforms';
 
-	import { wait } from '$lib/client/utils';
-	import DeleteOrganizationForm from '$lib/components/forms/delete-organization-form.svelte';
-	import OrganizationForm from '$lib/components/forms/organization-form.svelte';
-	import { buttonVariants } from '$lib/components/ui/button';
-	import Card from '$lib/components/ui/card/card.svelte';
-	import * as Dialog from '$lib/components/ui/dialog';
-	import { Separator } from '$lib/components/ui/separator';
-	import { MembershipRole } from '$lib/data/enums';
-	import { m } from '$lib/paraglide/messages.js';
-	import type { MembersAndInvitesByOrganization } from '$lib/server/organization';
+	import { wait } from '#lib/client/utils.ts';
+	import DeleteOrganizationForm from '#lib/components/forms/delete-organization-form.svelte';
+	import OrganizationForm from '#lib/components/forms/organization-form.svelte';
+	import { buttonVariants } from '#lib/components/ui/button/index.ts';
+	import Card from '#lib/components/ui/card/card.svelte';
+	import * as Dialog from '#lib/components/ui/dialog/index.ts';
+	import { Separator } from '#lib/components/ui/separator/index.ts';
+	import { MembershipRole } from '#lib/data/enums.ts';
+	import { m } from '#lib/paraglide/messages.js';
+	import type { MembersAndInvitesByOrganization } from '#lib/server/organization.ts';
 	import type {
 		DeleteOrganizationSchema,
 		OrganizationFormSchema
-	} from '$lib/validators/formSchemas';
+	} from '#lib/validators/formSchemas.ts';
 
 	type Props = {
 		organization: {
@@ -49,8 +49,9 @@
 		{organization.name}
 		{#if isOwner}
 			<Dialog.Root bind:open={openDialogEdit}>
-				(<Dialog.Trigger class="inline-block underline">{m.aloof_such_mare_dance()}</Dialog.Trigger
-				>)
+				(<Dialog.Trigger class="inline-block underline">
+					{m.aloof_such_mare_dance()}
+				</Dialog.Trigger>)
 				<Dialog.Content class="sm:max-w-[425px]">
 					<Dialog.Header>
 						<Dialog.Title>{m.patchy_polite_wombat_bump()}</Dialog.Title>
@@ -76,9 +77,9 @@
 
 	<div class="flex py-1">
 		{@render renderLabel(m.flat_warm_org_plan_label() + ':')}
-		<span class="inline-block p-1"
-			>{organization.subscriptionTier ?? m.vivid_super_husky_mend()}</span
-		>
+		<span class="inline-block p-1">
+			{organization.subscriptionTier ?? m.vivid_super_husky_mend()}
+		</span>
 	</div>
 
 	{#if isOwner}

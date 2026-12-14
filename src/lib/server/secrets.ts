@@ -1,9 +1,9 @@
 import { SecretType } from '@scrt-link/core';
 import { and, desc, eq, isNull, sql } from 'drizzle-orm';
 
-import { generateRandomAlphanumericString, scryptHash } from '$lib/crypto';
-import { AuditAction } from '$lib/data/audit';
-import type { SecretFormSchema } from '$lib/validators/formSchemas';
+import { generateRandomAlphanumericString, scryptHash } from '#lib/crypto.ts';
+import { AuditAction } from '#lib/data/audit.ts';
+import type { SecretFormSchema } from '#lib/validators/formSchemas.ts';
 
 import { type AuditActor, type AuditRequestContext, recordAuditEvent } from './audit';
 import { db } from './db';

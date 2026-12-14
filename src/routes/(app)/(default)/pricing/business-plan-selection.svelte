@@ -1,19 +1,19 @@
 <script lang="ts">
 	import Check from '@lucide/svelte/icons/check-circle';
-	import { Stripe } from 'stripe';
+	import type { Stripe } from 'stripe';
 	import { toast } from 'svelte-sonner';
 
-	import { goto, invalidateAll } from '$app/navigation';
+	import { api } from '#lib/api.ts';
+	import { TRIAL_PERIOD_DAYS } from '#lib/client/constants.ts';
+	import { redirectToCheckout } from '#lib/client/stripe.ts';
+	import Button from '#lib/components/ui/button/button.svelte';
+	import CheckboxUi from '#lib/components/ui/checkbox/checkbox.svelte';
+	import { SupportedCurrency, TierOptions } from '#lib/data/enums.ts';
+	import { formatCurrency, formatDate } from '#lib/i18n.ts';
+	import { m } from '#lib/paraglide/messages.js';
+	import { localizeHref } from '#lib/paraglide/runtime.js';
+	import { goto, refreshAll } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { api } from '$lib/api';
-	import { TRIAL_PERIOD_DAYS } from '$lib/client/constants';
-	import getStripe from '$lib/client/stripe';
-	import Button from '$lib/components/ui/button/button.svelte';
-	import CheckboxUi from '$lib/components/ui/checkbox/checkbox.svelte';
-	import { SupportedCurrency, TierOptions } from '$lib/data/enums';
-	import { formatCurrency, formatDate } from '$lib/i18n';
-	import { m } from '$lib/paraglide/messages.js';
-	import { localizeHref } from '$lib/paraglide/runtime';
 
 	import type { Plan } from '../../../api/v1/plans/+server';
 	import type { LayoutServerData } from '../../$types';
@@ -34,8 +34,8 @@
 	const activeOrgPlan = $derived(
 		orgSubscription?.items.data.find((item) => plans.some((p) => p.id === item.plan.product))?.plan
 	);
-	const activeOrgProduct = $derived(activeOrgPlan?.product);
 
+	const activeOrgProduct = $derived(activeOrgPlan?.product);
 	const orgPlanNames = [TierOptions.SECRET_SERVICE, TierOptions.TOP_SECRET_SERVICE];
 	const businessPlans = $derived(
 		plans
@@ -53,7 +53,6 @@
 
 	const amountIn = (price: Plan['prices']['monthly'] | undefined) =>
 		price?.currency_options?.[currency]?.unit_amount ?? price?.unit_amount ?? 0;
-
 	const hasLiveSubscription = $derived(
 		!!orgSubscription?.status && ['active', 'trialing'].includes(orgSubscription.status)
 	);
@@ -62,7 +61,7 @@
 	 *  the SLA changes and the plan keeps its current price. */
 	const handleSubmit = async (priceId: string | undefined, sla: boolean) => {
 		if (!user) {
-			await goto(resolve('/signup'));
+			await goto(resolve('signup'));
 			return;
 		}
 		if (!orgId) {
@@ -77,16 +76,14 @@
 					{ priceId, subscriptionId: orgSubscription.id, orgId, sla }
 				);
 				toast.success(response.message);
-				await invalidateAll();
+				await refreshAll();
 			} else {
 				const response = await api<Stripe.Checkout.Session>(
 					`/plans/checkout`,
 					{ method: 'POST' },
 					{ priceId, currency, orgId, sla }
 				);
-				const stripe = await getStripe();
-				const { error } = await stripe!.redirectToCheckout({ sessionId: response.id });
-				if (error) throw new Error(error.message as string);
+				redirectToCheckout(response);
 			}
 		} catch (e) {
 			console.error(e);
@@ -161,9 +158,9 @@
 					</p>
 				{/if}
 			{:else}
-				<Button class="w-full" onclick={() => handleSubmit(price.id, planSla)}
-					>{m.slim_bold_plan_pick()}</Button
-				>
+				<Button class="w-full" onclick={() => handleSubmit(price.id, planSla)}>
+					{m.slim_bold_plan_pick()}
+				</Button>
 				<div class="py-1 text-center text-xs">
 					{m.civil_formal_firefox_surge({ planName: plan.name })}
 				</div>

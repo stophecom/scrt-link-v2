@@ -1,5 +1,5 @@
-import { SecretType } from '$lib/data/enums';
-import { m } from '$lib/paraglide/messages.js';
+import { SecretType } from '#lib/data/enums.ts';
+import { m } from '#lib/paraglide/messages.js';
 
 type FaqItem = { heading: string; body: string };
 

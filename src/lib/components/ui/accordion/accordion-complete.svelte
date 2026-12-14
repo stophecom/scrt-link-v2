@@ -2,8 +2,8 @@
 	import { Accordion as AccordionPrimitive } from 'bits-ui';
 	import { slide } from 'svelte/transition';
 
-	import { stripMarkdown } from '$lib/client/utils';
-	import Markdown from '$lib/components/ui/markdown';
+	import { stripMarkdown } from '#lib/client/utils.ts';
+	import Markdown from '#lib/components/ui/markdown/index.ts';
 
 	import Content from './accordion-content.svelte';
 	import Item from './accordion-item.svelte';

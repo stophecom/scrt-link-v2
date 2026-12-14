@@ -6,22 +6,22 @@
 	import { onDestroy } from 'svelte';
 	import { SvelteMap } from 'svelte/reactivity';
 
-	import { PUBLIC_S3_BUCKET } from '$env/static/public';
-	import { CHUNK_SIZE } from '$lib/client/constants';
-	import Button from '$lib/components/ui/button/button.svelte';
-	import DropZone from '$lib/components/ui/drop-zone/drop-zone.svelte';
-	import ProgressBar from '$lib/components/ui/drop-zone/progress-bar/progress-bar.svelte';
-	import Markdown from '$lib/components/ui/markdown';
-	import { UploadSpinner } from '$lib/components/ui/spinner';
-	import { SecretType } from '$lib/data/enums';
+	import { CHUNK_SIZE } from '#lib/client/constants.ts';
+	import Button from '#lib/components/ui/button/button.svelte';
+	import DropZone from '#lib/components/ui/drop-zone/drop-zone.svelte';
+	import ProgressBar from '#lib/components/ui/drop-zone/progress-bar/progress-bar.svelte';
+	import Markdown from '#lib/components/ui/markdown/index.ts';
+	import { UploadSpinner } from '#lib/components/ui/spinner/index.ts';
+	import { SecretType } from '#lib/data/enums.ts';
 	import {
 		createUploadSemaphore,
 		handleFileEncryptionAndUpload,
 		type SecretFileEntry,
 		UPLOAD_CONCURRENCY
-	} from '$lib/file-transfer';
-	import { formatBytes } from '$lib/i18n';
-	import { m } from '$lib/paraglide/messages.js';
+	} from '#lib/file-transfer.ts';
+	import { formatBytes } from '#lib/i18n.ts';
+	import { m } from '#lib/paraglide/messages.js';
+	import { PUBLIC_S3_BUCKET } from '$app/env/public';
 
 	type Props = {
 		accept?: string;

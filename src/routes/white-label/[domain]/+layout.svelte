@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { type Snippet } from 'svelte';
 
+	import { getLocale } from '#lib/paraglide/runtime.js';
+	import type { Theme } from '#lib/types.ts';
 	import { page } from '$app/state';
-	import { getLocale } from '$lib/paraglide/runtime';
-	import type { Theme } from '$lib/types';
 
 	import type { LayoutData } from './$types';
 

@@ -10,7 +10,7 @@
 - **Styling**: Tailwind CSS 4 + shadcn-svelte (bits-ui)
 - **Database**: PostgreSQL via Drizzle ORM
 - **Forms**: sveltekit-superforms + Zod 4 + formsnap
-- **Auth**: Custom session-based (Lucia pattern) + Google OAuth (Arctic)
+- **Auth**: Custom session-based (Lucia pattern) + Google OAuth (hand-written PKCE flow, `#lib/server/google-oauth.ts`)
 - **i18n**: Paraglide.js (7 locales: en, de, fr, es, pt, ru, zh-CN)
 - **Email**: Brevo (@getbrevo/brevo) + vanilla inline-CSS templates
 - **Payments**: Stripe subscriptions
@@ -91,13 +91,13 @@ pnpm build              # Production build
 
 ### i18n
 
-- Import messages: `import { m } from '$lib/paraglide/messages.js'`
+- Import messages: `import { m } from '#lib/paraglide/messages.js'`
 - Usage: `m.message_key()` or `m.message_key({ param: value })`
-- Redirects: use `redirectLocalized()` from `$lib/i18n`
+- Redirects: use `redirectLocalized()` from `#lib/i18n.ts`
 
 ### Rate Limiting
 
-- Use `isRateLimited(event)` helper from `$lib/server/rate-limit`
+- Use `isRateLimited(event)` helper from `#lib/server/rate-limit.ts`
 - Automatically skipped in development mode
 - Returns `message(form, { status: 'error', ... })` on limit
 
@@ -122,25 +122,25 @@ Schema changes ship as SQL migrations in `./drizzle` (drizzle-kit), never via `d
 
 Vitest projects are defined in `vite.config.ts` (`test.projects`); tests live next to the code they test, and the file suffix picks the project:
 
-| Suffix               | Project       | Runs                                                                                           |
-| -------------------- | ------------- | ---------------------------------------------------------------------------------------------- |
-| `*.spec.ts`          | `unit`        | Node, with the SvelteKit plugin (`$app/*`, `$env/*`, `$lib` resolve). Also `packages/*/src/**` |
-| `*.browser.spec.ts`  | `browser`     | Chromium via Vitest browser mode (framework-free code, e.g. crypto)                            |
-| `*.int.spec.ts`      | `integration` | Node against a real Postgres                                                                   |
-| `e2e/*.test.ts`      | Playwright    | Real browser against a running/deployed app                                                    |
-| `e2e/visual.test.ts` | Playwright    | Screenshots of the core app screens (own config, `playwright.visual.config.ts`)                |
+| Suffix               | Project       | Runs                                                                                 |
+| -------------------- | ------------- | ------------------------------------------------------------------------------------ |
+| `*.spec.ts`          | `unit`        | Node, with the SvelteKit plugin (`$app/*`, `#lib` resolve). Also `packages/*/src/**` |
+| `*.browser.spec.ts`  | `browser`     | Chromium via Vitest browser mode (framework-free code, e.g. crypto)                  |
+| `*.int.spec.ts`      | `integration` | Node against a real Postgres                                                         |
+| `e2e/*.test.ts`      | Playwright    | Real browser against a running/deployed app                                          |
+| `e2e/visual.test.ts` | Playwright    | Screenshots of the core app screens (own config, `playwright.visual.config.ts`)      |
 
 ### Integration tests
 
 - Call the real handler (form action, `load`, `+server.ts` export) against a real database. Use real Postgres, not mocks or pglite: concurrency guarantees (atomic view claims, attempt limits) live in SQL.
 - Database: the `db-test` compose service (port 5434, tmpfs, `pnpm run db:test:start`); a CI service container in GitHub Actions. Every table is truncated before each test, and setup refuses any database whose name lacks "test", so tests can never touch the dev DB (5433).
 - `.env.test` (committed) is loaded in Vitest's `test` mode and replaces every external-service key with an inert dummy.
-- Helpers in `src/test/integration/` (alias `$test`):
+- Helpers in `src/test/integration/` (subpath import `#test/*`, e.g. `#test/integration/event.ts`):
   - `invoke(handler, { form | json, params, locals, cookies })` builds a fake `RequestEvent` typed from the handler. No casts needed.
   - `orHttpError(promise)` resolves to the `HttpError` thrown by `error()`, so status can be asserted.
   - Factories: `createUser`, `createOrganization`, `createInvite`, `createSecret` (`password` stores its hash), `createWhiteLabelSite`.
   - `sessionUser(row)` gives the `locals.user` shape a signed-in request has.
-- Mock only at service boundaries (`$lib/server/stripe`, S3 presigner, email), with `vi.mock` before a dynamic `await import('./+server')`.
+- Mock only at service boundaries (`#lib/server/stripe.ts`, S3 presigner, email), with `vi.mock` before a dynamic `await import('./+server')`.
 - Handlers are called directly, so `hooks.server.ts` and `-guard.ts` route guards do not run: set `locals` as they would.
 - For a bug fix, write the failing test first, then fix it.
 
@@ -177,6 +177,6 @@ Follow `packages/core/src/key-management.ts` and `rsa.ts`:
 
 ## Environment
 
-Key env vars (all documented in `.env.example`): `POSTGRES_URL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `BREVO_API`, `BREVO_MQL_LIST_ID`, `BREVO_NEWSLETTER_LIST_ID`, `PUBLIC_STRIPE_PUBLISHABLE_KEY`, `STRIPE_SECRET_KEY`, `PUBLIC_S3_ENDPOINT`, `S3_ACCESS_KEY`
+Key env vars (declared in `src/env.ts`, imported from `$app/env/private|public`, all documented in `.env.example`): `POSTGRES_URL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `BREVO_API`, `BREVO_MQL_LIST_ID`, `BREVO_NEWSLETTER_LIST_ID`, `STRIPE_SECRET_KEY`, `PUBLIC_S3_ENDPOINT`, `S3_ACCESS_KEY`
 
 Adapters: Vercel (default) or Node (`ADAPTER=node` for Docker)

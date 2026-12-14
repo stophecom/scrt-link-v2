@@ -15,21 +15,21 @@
 	import { intProxy, superForm, type SuperValidated } from 'sveltekit-superforms';
 	import { zod4 } from 'sveltekit-superforms/adapters';
 
+	import { isOriginalHostname } from '#lib/app-routing.ts';
+	import { trackEvent } from '#lib/client/plausible.ts';
+	import Number from '#lib/components/forms/form-fields/number.svelte';
+	import Password from '#lib/components/forms/form-fields/password.svelte';
+	import FileUpload from '#lib/components/forms/form-fields/secret-file-upload.svelte';
+	import Select from '#lib/components/forms/form-fields/select.svelte';
+	import Text from '#lib/components/forms/form-fields/text.svelte';
+	import Textarea from '#lib/components/forms/form-fields/textarea.svelte';
+	import * as Form from '#lib/components/ui/form/index.ts';
+	import { type TierOptions } from '#lib/data/enums.ts';
+	import { getUserPlanLimits } from '#lib/data/plans.ts';
+	import type { FileMeta } from '#lib/file-transfer.ts';
+	import { m } from '#lib/paraglide/messages.js';
+	import { type SecretFormSchema, secretFormSchema } from '#lib/validators/formSchemas.ts';
 	import { page } from '$app/state';
-	import { isOriginalHostname } from '$lib/app-routing';
-	import { plausible } from '$lib/client/plausible';
-	import Number from '$lib/components/forms/form-fields/number.svelte';
-	import Password from '$lib/components/forms/form-fields/password.svelte';
-	import FileUpload from '$lib/components/forms/form-fields/secret-file-upload.svelte';
-	import Select from '$lib/components/forms/form-fields/select.svelte';
-	import Text from '$lib/components/forms/form-fields/text.svelte';
-	import Textarea from '$lib/components/forms/form-fields/textarea.svelte';
-	import * as Form from '$lib/components/ui/form';
-	import { type TierOptions } from '$lib/data/enums';
-	import { getUserPlanLimits } from '$lib/data/plans';
-	import type { FileMeta } from '$lib/file-transfer';
-	import { m } from '$lib/paraglide/messages.js';
-	import { type SecretFormSchema, secretFormSchema } from '$lib/validators/formSchemas';
 
 	import { getExpiresInOptions } from '../../data/secretSettings';
 	import UpgradeNotice from '../blocks/upgrade-notice.svelte';
@@ -105,17 +105,12 @@
 				viewLimit: $formData.viewLimit
 			};
 
-			if (plausible) {
-				const { trackEvent } = plausible;
-				trackEvent('SecretCreation', {
-					props: {
-						secretType: secretType,
-						whiteLabelDomain: page.url.host,
-						withPassword: !!$formData.password,
-						subscriptionTier: effectiveTier || 'none'
-					}
-				});
-			}
+			trackEvent('SecretCreation', {
+				secretType: secretType,
+				whiteLabelDomain: page.url.host,
+				withPassword: !!$formData.password,
+				subscriptionTier: effectiveTier || 'none'
+			});
 
 			jsonData(jsonPayload);
 		},
@@ -321,16 +316,18 @@
 		</div>
 
 		<div class="flex flex-col items-stretch sm:flex-row">
-			<Toggle data-testid="secret-form-more-options" class="mb-1" bind:pressed={isOptionsVisible}
-				>{isOptionsVisible ? m.teal_wide_owl_arise() : m.main_direct_salmon_savor()}
-				<ChevronDown class="ml-2 h-4 w-4 {isOptionsVisible ? 'rotate-180' : ''}" /></Toggle
-			>
+			<Toggle data-testid="secret-form-more-options" class="mb-1" bind:pressed={isOptionsVisible}>
+				{isOptionsVisible ? m.teal_wide_owl_arise() : m.main_direct_salmon_savor()}
+				<ChevronDown class="ml-2 h-4 w-4 {isOptionsVisible ? 'rotate-180' : ''}" />
+			</Toggle>
 			<Form.Button
 				data-testid="secret-form-submit"
 				delayed={$delayed || isFileUploading}
 				class="sm:ml-auto "
-				disabled={isButtonDisabled}>{m.lazy_mealy_vole_harbor()}</Form.Button
+				disabled={isButtonDisabled}
 			>
+				{m.lazy_mealy_vole_harbor()}
+			</Form.Button>
 		</div>
 	</form>
 </FormWrapper>

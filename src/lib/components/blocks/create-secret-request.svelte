@@ -4,12 +4,12 @@
 	import { fade } from 'svelte/transition';
 	import type { SuperValidated } from 'sveltekit-superforms';
 
-	import { copyText } from '$lib/client/utils';
-	import SecretRequestForm from '$lib/components/forms/secret-request-form.svelte';
-	import type { TierOptions } from '$lib/data/enums';
-	import { getUserPlanLimits } from '$lib/data/plans';
-	import { m } from '$lib/paraglide/messages.js';
-	import type { SecretRequestFormSchema } from '$lib/validators/formSchemas';
+	import { copyText } from '#lib/client/utils.ts';
+	import SecretRequestForm from '#lib/components/forms/secret-request-form.svelte';
+	import type { TierOptions } from '#lib/data/enums.ts';
+	import { getUserPlanLimits } from '#lib/data/plans.ts';
+	import { m } from '#lib/paraglide/messages.js';
+	import type { SecretRequestFormSchema } from '#lib/validators/formSchemas.ts';
 
 	import Button from '../ui/button/button.svelte';
 	import Card from '../ui/card';

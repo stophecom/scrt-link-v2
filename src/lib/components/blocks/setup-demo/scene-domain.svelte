@@ -3,8 +3,8 @@
 	// and a refresh confirms the domain.
 	import { Check, RefreshCcw, Save, SquareArrowUpRight } from '@lucide/svelte';
 
-	import Logo from '$lib/assets/images/logo.svg?component';
-	import { m } from '$lib/paraglide/messages.js';
+	import Logo from '#lib/assets/images/logo.svg?component';
+	import { m } from '#lib/paraglide/messages.js';
 
 	import { typed } from '../white-label-demo/timeline';
 	import { DEMO_CNAME, DEMO_DOMAIN, DEMO_ORG } from './brand';
@@ -34,9 +34,9 @@
 			{@const done = i === 0 && saved}
 			{@const current = i === (saved ? 1 : 0)}
 			<li class:done class:current>
-				<span class="dot"
-					>{#if done}<Check class="h-3.5 w-3.5" strokeWidth={3} />{:else}{i + 1}{/if}</span
-				>
+				<span class="dot">
+					{#if done}<Check class="h-3.5 w-3.5" strokeWidth={3} />{:else}{i + 1}{/if}
+				</span>
 				<span class="label">{label}</span>
 			</li>
 		{/each}

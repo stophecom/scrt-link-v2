@@ -1,7 +1,7 @@
-import { getBaseUrl } from '$lib/constants';
-import { redirectLocalized } from '$lib/i18n';
-import { hasNeedsRecoveryCookie } from '$lib/server/cookies';
-import { isAllowedWithoutMfa, mfaSetupPath } from '$lib/server/mfa-guard';
+import { getBaseUrl } from '#lib/constants.ts';
+import { redirectLocalized } from '#lib/i18n.ts';
+import { hasNeedsRecoveryCookie } from '#lib/server/cookies.ts';
+import { isAllowedWithoutMfa, mfaSetupPath } from '#lib/server/mfa-guard.ts';
 
 import type { LayoutServerLoad } from './$types';
 

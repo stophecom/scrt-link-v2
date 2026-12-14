@@ -1,16 +1,16 @@
 <script lang="ts">
-	import { type Icon as IconType } from '@lucide/svelte';
+	import type { LucideIcon } from '@lucide/svelte';
 	import type { Snippet } from 'svelte';
 	import type { SvelteHTMLElements } from 'svelte/elements';
 
-	import { cn } from '$lib/client/utils';
-	import { Container } from '$lib/components/ui/container';
+	import { cn } from '#lib/client/utils.ts';
+	import { Container } from '#lib/components/ui/container/index.ts';
 
 	import { sectionVariants, type Variant } from './index.js';
 
 	type Props = {
 		variant?: Variant;
-		Icon?: typeof IconType;
+		Icon?: LucideIcon;
 		title?: string;
 		lead?: string;
 		wide?: boolean;

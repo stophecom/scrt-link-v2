@@ -1,8 +1,8 @@
 <script lang="ts">
+	import Button from '#lib/components/ui/button/button.svelte';
+	import Input from '#lib/components/ui/input/input.svelte';
+	import { localizeHref } from '#lib/paraglide/runtime.js';
 	import { enhance } from '$app/forms';
-	import Button from '$lib/components/ui/button/button.svelte';
-	import Input from '$lib/components/ui/input/input.svelte';
-	import { localizeHref } from '$lib/paraglide/runtime';
 
 	import type { ActionData, PageData } from './$types';
 
@@ -24,7 +24,7 @@
 <h1 class="mb-4 text-2xl font-bold">Email previews</h1>
 
 {#if data.previews.length === 0}
-	<p class="text-muted-foreground">No email templates found in <code>$lib/emails</code>.</p>
+	<p class="text-muted-foreground">No email templates found in <code>#lib/emails</code>.</p>
 {:else}
 	<div class="grid gap-6 md:grid-cols-[220px_1fr]">
 		<nav class="flex flex-col gap-1">

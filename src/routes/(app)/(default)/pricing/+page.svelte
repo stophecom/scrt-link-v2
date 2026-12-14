@@ -1,20 +1,20 @@
 <script lang="ts">
 	import { ListCheck } from '@lucide/svelte';
 
-	import { replaceState } from '$app/navigation';
+	import ContactCta from '#lib/components/blocks/contact-cta.svelte';
+	import FaqSection from '#lib/components/blocks/faq-section.svelte';
+	import FeatureCard from '#lib/components/blocks/feature-card.svelte';
+	import Quote from '#lib/components/blocks/quote.svelte';
+	import IntersectionObserver from '#lib/components/helpers/intersection-observer.svelte';
+	import CenteredPage from '#lib/components/page/centered-page.svelte';
+	import Button from '#lib/components/ui/button/button.svelte';
+	import Container from '#lib/components/ui/container/container.svelte';
+	import { Section } from '#lib/components/ui/section/index.ts';
+	import { subscriptionFeatures } from '#lib/data/app.ts';
+	import accountAndBilling from '#lib/data/faq/accountAndBilling.ts';
+	import { m } from '#lib/paraglide/messages.js';
+	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import ContactCta from '$lib/components/blocks/contact-cta.svelte';
-	import FaqSection from '$lib/components/blocks/faq-section.svelte';
-	import FeatureCard from '$lib/components/blocks/feature-card.svelte';
-	import Quote from '$lib/components/blocks/quote.svelte';
-	import IntersectionObserver from '$lib/components/helpers/intersection-observer.svelte';
-	import { CenteredPage } from '$lib/components/page';
-	import Button from '$lib/components/ui/button/button.svelte';
-	import Container from '$lib/components/ui/container/container.svelte';
-	import { Section } from '$lib/components/ui/section';
-	import { subscriptionFeatures } from '$lib/data/app';
-	import accountAndBilling from '$lib/data/faq/accountAndBilling';
-	import { m } from '$lib/paraglide/messages.js';
 
 	import ComparisonTable from './comparison-table.svelte';
 	import PlanSelection from './plan-selection.svelte';
@@ -30,7 +30,7 @@
 			url.searchParams.delete('tab');
 		}
 		try {
-			replaceState(url, {});
+			goto(url, { shallow: true, replace: true });
 		} catch {
 			// Router not yet initialized during hydration
 		}
@@ -59,9 +59,10 @@
 			/>
 		{/if}
 		<div class="flex justify-center">
-			<Button size="sm" variant="outline" href="#compare-plans"
-				><ListCheck class="me-2 h-4 w-4" /> {m.calm_thin_moth_view()}</Button
-			>
+			<Button size="sm" variant="outline" href="#compare-plans">
+				<ListCheck class="me-2 h-4 w-4" />
+				{m.calm_thin_moth_view()}
+			</Button>
 		</div>
 	</Container>
 
@@ -100,13 +101,15 @@
 	<FaqSection items={accountAndBilling()} />
 
 	<ContactCta />
+
 	<div class="flex flex-wrap items-center justify-center gap-2 py-3">
-		<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none"
-			><rect width="24" height="24" rx="3" fill="#D52B1E" /><path
+		<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none">
+			<rect width="24" height="24" rx="3" fill="#D52B1E"></rect><path
 				d="M10.5 6h3v12h-3z"
 				fill="#fff"
-			/><path d="M6 10.5h12v3H6z" fill="#fff" /></svg
-		>
+			></path><path d="M6 10.5h12v3H6z" fill="#fff"></path>
+		</svg>
+
 		<small>{m.mild_warm_jay_sing()}</small>
 	</div>
 </CenteredPage>

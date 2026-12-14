@@ -1,6 +1,6 @@
 import { error } from '@sveltejs/kit';
 
-import { getComparison, getComparisons } from '$lib/data/comparisons';
+import { getComparison, getComparisons } from '#lib/data/comparisons/index.ts';
 
 import type { PageLoad } from './$types';
 

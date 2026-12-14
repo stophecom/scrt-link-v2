@@ -1,5 +1,5 @@
-import { redirectLocalized } from '$lib/i18n';
-import { getCheckoutSession, getOrgSubscriptionStats } from '$lib/server/stripe';
+import { redirectLocalized } from '#lib/i18n.ts';
+import { getCheckoutSession, getOrgSubscriptionStats } from '#lib/server/stripe.ts';
 
 import type { PageServerLoad } from './$types';
 

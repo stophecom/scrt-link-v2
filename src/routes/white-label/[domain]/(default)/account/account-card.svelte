@@ -2,11 +2,11 @@
 	import BadgeCheck from '@lucide/svelte/icons/badge-check';
 	import type { SuperValidated } from 'sveltekit-superforms';
 
-	import { Button } from '$lib/components/ui/button';
-	import Card from '$lib/components/ui/card/card.svelte';
-	import { Separator } from '$lib/components/ui/separator';
-	import { m } from '$lib/paraglide/messages.js';
-	import type { UserFormSchema } from '$lib/validators/formSchemas';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import Card from '#lib/components/ui/card/card.svelte';
+	import { Separator } from '#lib/components/ui/separator/index.ts';
+	import { m } from '#lib/paraglide/messages.js';
+	import type { UserFormSchema } from '#lib/validators/formSchemas.ts';
 
 	let {
 		user,
@@ -31,9 +31,10 @@
 
 	<div class="flex py-1">
 		{@render renderLabel(m.mild_noble_orangutan_compose())}
-		<span class="inline-flex cursor-not-allowed items-center p-1"
-			>{user?.email} <BadgeCheck class="text-muted-foreground ms-2 h-4 w-4" /></span
-		>
+		<span class="inline-flex cursor-not-allowed items-center p-1">
+			{user?.email}
+			<BadgeCheck class="text-muted-foreground ms-2 h-4 w-4" />
+		</span>
 	</div>
 
 	{#if organizationName}

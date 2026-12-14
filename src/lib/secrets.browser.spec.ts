@@ -1,4 +1,3 @@
-/// <reference types="@vitest/browser/providers/playwright" />
 import { decryptString, encryptString, generateRandomUrlSafeString } from '@scrt-link/core';
 import { describe, expect, test } from 'vitest';
 

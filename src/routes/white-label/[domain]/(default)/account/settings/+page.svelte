@@ -1,5 +1,5 @@
 <script lang="ts">
-	import TwoFactorCard from '$lib/components/blocks/two-factor-card.svelte';
+	import TwoFactorCard from '#lib/components/blocks/two-factor-card.svelte';
 
 	import type { LayoutData } from '../$types';
 	import AccountCard from '../account-card.svelte';

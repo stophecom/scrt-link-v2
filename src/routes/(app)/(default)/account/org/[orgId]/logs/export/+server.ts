@@ -5,7 +5,7 @@ import {
 	getAuditLogAccess,
 	parseAuditFilters,
 	streamAuditExport
-} from '$lib/server/audit-log';
+} from '#lib/server/audit-log.ts';
 
 import type { RequestHandler } from './$types';
 

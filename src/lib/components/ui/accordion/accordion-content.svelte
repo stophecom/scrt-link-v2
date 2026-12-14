@@ -2,7 +2,7 @@
 	import { Accordion as AccordionPrimitive } from 'bits-ui';
 	import { slide, type SlideParams } from 'svelte/transition';
 
-	import { cn } from '$lib/client/utils.js';
+	import { cn } from '#lib/client/utils.js';
 
 	type $$Props = AccordionPrimitive.ContentProps & {
 		transition?: typeof slide;

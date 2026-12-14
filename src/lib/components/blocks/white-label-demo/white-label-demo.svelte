@@ -2,8 +2,8 @@
 	import { Pause, Play, RotateCcw } from '@lucide/svelte';
 	import { onMount } from 'svelte';
 
-	import { cn } from '$lib/client/utils';
-	import { m } from '$lib/paraglide/messages.js';
+	import { cn } from '#lib/client/utils.ts';
+	import { m } from '#lib/paraglide/messages.js';
 
 	import { brandVariants, defaultBrand, type DemoBrand, northwind, setupSwatches } from './brands';
 	import DemoCursor from './demo-cursor.svelte';
@@ -220,9 +220,7 @@
 			title,
 			published: t >= 19.0,
 			focus: (t >= 12.9 && t < 14.3 ? 'domain' : t >= 17.6 && t < 18.6 ? 'title' : null) as
-				| 'domain'
-				| 'title'
-				| null
+				'domain' | 'title' | null
 		};
 	});
 
@@ -499,10 +497,9 @@
 							aria-current={chapter.active ? 'step' : undefined}
 							onclick={() => seek(chapter.start)}
 						>
-							<span class="bar bg-border"
-								><span class="fill bg-primary" style="transform:scaleX({chapter.progress})"
-								></span></span
-							>
+							<span class="bar bg-border">
+								<span class="fill bg-primary" style="transform:scaleX({chapter.progress})"></span>
+							</span>
 							<span class="label">{chapterLabels[chapter.id]()}</span>
 						</button>
 					</li>

@@ -3,15 +3,15 @@ import { eq } from 'drizzle-orm';
 import { message, superValidate } from 'sveltekit-superforms';
 import { zod4 } from 'sveltekit-superforms/adapters';
 
-import { redirectLocalized } from '$lib/i18n';
-import { getLocale } from '$lib/paraglide/runtime';
-import { db } from '$lib/server/db';
-import { whiteLabelSite as whiteLabelSiteTable } from '$lib/server/db/schema';
-import { saveWhiteLabelSite } from '$lib/server/form/actions';
-import { isUserOrgOwnerOrAdmin } from '$lib/server/organization';
-import { getWhiteLabelSiteByHost } from '$lib/server/whiteLabelSite';
-import type { LocalizedWhiteLabelMessage, Theme } from '$lib/types';
-import { whiteLabelSiteSchema } from '$lib/validators/formSchemas';
+import { redirectLocalized } from '#lib/i18n.ts';
+import { getLocale } from '#lib/paraglide/runtime.js';
+import { db } from '#lib/server/db/index.ts';
+import { whiteLabelSite as whiteLabelSiteTable } from '#lib/server/db/schema.ts';
+import { saveWhiteLabelSite } from '#lib/server/form/actions.ts';
+import { isUserOrgOwnerOrAdmin } from '#lib/server/organization.ts';
+import { getWhiteLabelSiteByHost } from '#lib/server/whiteLabelSite.ts';
+import type { LocalizedWhiteLabelMessage, Theme } from '#lib/types.ts';
+import { whiteLabelSiteSchema } from '#lib/validators/formSchemas.ts';
 
 import type { Actions, PageServerLoad } from './$types';
 

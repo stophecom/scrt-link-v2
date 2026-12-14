@@ -3,17 +3,17 @@
 	import { superForm, type SuperValidated } from 'sveltekit-superforms';
 	import { zod4Client } from 'sveltekit-superforms/adapters';
 
-	import { page } from '$app/state';
-	import * as Form from '$lib/components/ui/form';
-	import { Input } from '$lib/components/ui/input';
-	import { m } from '$lib/paraglide/messages.js';
-	import { stripPattern } from '$lib/utils';
+	import * as Form from '#lib/components/ui/form/index.ts';
+	import { Input } from '#lib/components/ui/input/index.ts';
+	import { m } from '#lib/paraglide/messages.js';
+	import { stripPattern } from '#lib/utils.ts';
 	import {
 		type ChangeEmailConfirmFormSchema,
 		changeEmailConfirmFormSchema,
 		type ChangeEmailRequestFormSchema,
 		changeEmailRequestFormSchema
-	} from '$lib/validators/formSchemas';
+	} from '#lib/validators/formSchemas.ts';
+	import { page } from '$app/state';
 
 	import FormWrapper from './form-wrapper.svelte';
 
@@ -171,29 +171,33 @@
 		<p class="text-muted-foreground mb-4 text-sm">{m.change_email_request_description()}</p>
 		<form method="POST" action="?/requestEmailChange" use:requestEnhance>
 			<Form.Field form={requestForm} name="email" class="py-2">
-				<Form.Control let:attrs>
-					<Form.Label>{m.change_email_new_label()}</Form.Label>
-					<Input
-						type="email"
-						autocomplete="email"
-						bind:value={$requestData.email}
-						{...stripPattern($requestConstraints.email)}
-						{...attrs}
-					/>
+				<Form.Control>
+					{#snippet children({ props })}
+						<Form.Label>{m.change_email_new_label()}</Form.Label>
+						<Input
+							type="email"
+							autocomplete="email"
+							bind:value={$requestData.email}
+							{...stripPattern($requestConstraints.email)}
+							{...props}
+						/>
+					{/snippet}
 				</Form.Control>
 				<Form.FieldErrors />
 			</Form.Field>
 
 			<Form.Field form={requestForm} name="currentPassword" class="py-2">
-				<Form.Control let:attrs>
-					<Form.Label>{m.yummy_fair_gazelle_link()} {m.neat_proud_crow_label()}</Form.Label>
-					<Input
-						type="password"
-						autocomplete="current-password"
-						bind:value={$requestData.currentPassword}
-						{...$requestConstraints.currentPassword}
-						{...attrs}
-					/>
+				<Form.Control>
+					{#snippet children({ props })}
+						<Form.Label>{m.yummy_fair_gazelle_link()} {m.neat_proud_crow_label()}</Form.Label>
+						<Input
+							type="password"
+							autocomplete="current-password"
+							bind:value={$requestData.currentPassword}
+							{...$requestConstraints.currentPassword}
+							{...props}
+						/>
+					{/snippet}
 				</Form.Control>
 				<Form.FieldErrors />
 			</Form.Field>
@@ -212,9 +216,11 @@
 		</p>
 		<form method="POST" action="?/confirmEmailChange" use:confirmEnhance>
 			<Form.Field form={confirmForm} name="code" class="py-2">
-				<Form.Control let:attrs>
-					<Form.Label>{m.few_lime_kudu_imagine()}</Form.Label>
-					<Input bind:value={$confirmData.code} {...$confirmConstraints.code} {...attrs} />
+				<Form.Control>
+					{#snippet children({ props })}
+						<Form.Label>{m.few_lime_kudu_imagine()}</Form.Label>
+						<Input bind:value={$confirmData.code} {...$confirmConstraints.code} {...props} />
+					{/snippet}
 				</Form.Control>
 				<Form.FieldErrors />
 			</Form.Field>

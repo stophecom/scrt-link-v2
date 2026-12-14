@@ -3,10 +3,10 @@ import { fail } from '@sveltejs/kit';
 import { message, superValidate } from 'sveltekit-superforms';
 import { zod4 } from 'sveltekit-superforms/adapters';
 
-import { RECAPTCHA_SERVER_KEY } from '$env/static/private';
-import { m } from '$lib/paraglide/messages.js';
-import { sendContactEmail } from '$lib/server/transactional-email';
-import { contactFormSchema } from '$lib/validators/formSchemas';
+import { m } from '#lib/paraglide/messages.js';
+import { sendContactEmail } from '#lib/server/transactional-email.ts';
+import { contactFormSchema } from '#lib/validators/formSchemas.ts';
+import { RECAPTCHA_SERVER_KEY } from '$app/env/private';
 
 import type { PageServerLoad } from './$types';
 

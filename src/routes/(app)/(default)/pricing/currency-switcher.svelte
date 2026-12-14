@@ -1,10 +1,10 @@
 <script lang="ts">
 	import Globe from '@lucide/svelte/icons/globe';
 
-	import { Button } from '$lib/components/ui/button/index.js';
-	import * as DropdownMenu from '$lib/components/ui/dropdown-menu';
-	import { SupportedCurrency } from '$lib/data/enums';
-	import { m } from '$lib/paraglide/messages.js';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.ts';
+	import { SupportedCurrency } from '#lib/data/enums.ts';
+	import { m } from '#lib/paraglide/messages.js';
 
 	type Props = {
 		activeCurrency: SupportedCurrency;
@@ -33,9 +33,9 @@
 				}}
 			>
 				{#each Object.values(SupportedCurrency) as currency (currency)}
-					<DropdownMenu.RadioItem value={currency} class="uppercase"
-						>{currency}</DropdownMenu.RadioItem
-					>
+					<DropdownMenu.RadioItem value={currency} class="uppercase">
+						{currency}
+					</DropdownMenu.RadioItem>
 				{/each}
 			</DropdownMenu.RadioGroup>
 		</DropdownMenu.Group>

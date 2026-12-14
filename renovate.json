@@ -47,6 +47,11 @@
 			"automerge": false
 		},
 		{
+			"description": "Node types follow the runtime major (engines.node, CI node-version, Vercel), so APIs from a newer Node don't type-check. Raise this together with the runtime.",
+			"matchPackageNames": ["@types/node"],
+			"allowedVersions": "<25"
+		},
+		{
 			"groupName": "svelte",
 			"matchPackageNames": ["svelte", "svelte-check", "@sveltejs/**"]
 		},

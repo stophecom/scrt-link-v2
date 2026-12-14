@@ -1,10 +1,10 @@
-import { redirectLocalized } from '$lib/i18n';
+import { redirectLocalized } from '#lib/i18n.ts';
 import {
 	addMemberToOrganization,
 	createOrganization,
 	dismissWelcomeWizard,
 	saveWelcomeProfile
-} from '$lib/server/form/actions';
+} from '#lib/server/form/actions.ts';
 
 import type { Actions, PageServerLoad } from './$types';
 

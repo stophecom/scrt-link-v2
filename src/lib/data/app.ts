@@ -11,8 +11,8 @@ import {
 	Zap
 } from '@lucide/svelte';
 
-import { m } from '$lib/paraglide/messages.js';
-import { localizeHref } from '$lib/paraglide/runtime';
+import { m } from '#lib/paraglide/messages.js';
+import { localizeHref } from '#lib/paraglide/runtime.js';
 
 export const appName = 'scrt.link';
 export const whiteLabelDemoWebsite = 'https://br3f.com';

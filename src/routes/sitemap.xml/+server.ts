@@ -1,7 +1,7 @@
-import { getBaseUrl } from '$lib/constants';
-import { getComparisons } from '$lib/data/comparisons';
-import { baseLocale, locales, localizeHref } from '$lib/paraglide/runtime';
-import { getBlogPosts } from '$lib/server/blog';
+import { getBaseUrl } from '#lib/constants.ts';
+import { getComparisons } from '#lib/data/comparisons/index.ts';
+import { baseLocale, locales, localizeHref } from '#lib/paraglide/runtime.js';
+import { getBlogPosts } from '#lib/server/blog.ts';
 
 import type { RequestHandler } from './$types';
 

@@ -1,12 +1,12 @@
 import { error } from '@sveltejs/kit';
 
-import { getUserPlanLimits } from '$lib/data/plans';
-import { redirectLocalized } from '$lib/i18n';
-import { m } from '$lib/paraglide/messages.js';
-import { createAPIToken, revokeAPIToken } from '$lib/server/form/actions';
-import { apiKeyFormValidator } from '$lib/server/form/validators';
-import { getActiveApiKeysByOrgId } from '$lib/server/organization';
-import { getWhiteLabelSiteByOrgId } from '$lib/server/whiteLabelSite';
+import { getUserPlanLimits } from '#lib/data/plans.ts';
+import { redirectLocalized } from '#lib/i18n.ts';
+import { m } from '#lib/paraglide/messages.js';
+import { createAPIToken, revokeAPIToken } from '#lib/server/form/actions.ts';
+import { apiKeyFormValidator } from '#lib/server/form/validators.ts';
+import { getActiveApiKeysByOrgId } from '#lib/server/organization.ts';
+import { getWhiteLabelSiteByOrgId } from '#lib/server/whiteLabelSite.ts';
 
 import type { Actions, PageServerLoad } from './$types';
 

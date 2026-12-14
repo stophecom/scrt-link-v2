@@ -1,7 +1,7 @@
 import { error, json } from '@sveltejs/kit';
 
-import { getConfigResponse, getDomainResponse, getSubdomain } from '$lib/domains';
-import { type DomainResponse } from '$lib/types';
+import { getConfigResponse, getDomainResponse, getSubdomain } from '#lib/domains.ts';
+import { type DomainResponse } from '#lib/types.ts';
 
 import type { RequestEvent } from './$types';
 

@@ -1,7 +1,7 @@
 <script lang="ts">
-	import BillingInvoicesCard from '$lib/components/blocks/billing-invoices-card.svelte';
-	import BillingPlanCard from '$lib/components/blocks/billing-plan-card.svelte';
-	import TwoFactorCard from '$lib/components/blocks/two-factor-card.svelte';
+	import BillingInvoicesCard from '#lib/components/blocks/billing-invoices-card.svelte';
+	import BillingPlanCard from '#lib/components/blocks/billing-plan-card.svelte';
+	import TwoFactorCard from '#lib/components/blocks/two-factor-card.svelte';
 
 	import AccountCard from '../account-card.svelte';
 	import EncryptionRecoveryCard from '../encryption-recovery-card.svelte';

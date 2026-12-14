@@ -2,12 +2,12 @@ import { fail } from '@sveltejs/kit';
 import type { Component } from 'svelte';
 import { render } from 'svelte/server';
 
-import { wrapEmailDocument } from '$lib/emails/document';
-import sendTransactionalEmail from '$lib/server/email';
+import { wrapEmailDocument } from '#lib/emails/document.ts';
+import sendTransactionalEmail from '#lib/server/email/index.ts';
 
 // Auto-discover every transactional email template. Each renders with its own
-// built-in default props (see the templates in $lib/emails).
-const modules = import.meta.glob<{ default: Component }>('$lib/emails/*.svelte', {
+// built-in default props (see the templates in #lib/emails).
+const modules = import.meta.glob<{ default: Component }>('#lib/emails/*.svelte', {
 	eager: true
 });
 

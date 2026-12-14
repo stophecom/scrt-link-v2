@@ -1,8 +1,8 @@
 <script lang="ts">
-	import * as NavigationMenu from '$lib/components/ui/navigation-menu';
-	import { navigationMenuTriggerStyle } from '$lib/components/ui/navigation-menu';
-	import { mainNav, type MenuItem } from '$lib/data/menu';
-	import { localizeHref } from '$lib/paraglide/runtime';
+	import * as NavigationMenu from '#lib/components/ui/navigation-menu/index.ts';
+	import { navigationMenuTriggerStyle } from '#lib/components/ui/navigation-menu/index.ts';
+	import { mainNav, type MenuItem } from '#lib/data/menu.ts';
+	import { localizeHref } from '#lib/paraglide/runtime.js';
 
 	const nav = $derived(mainNav());
 
@@ -42,8 +42,9 @@
 					{#if item.badge}
 						<span
 							class="bg-foreground text-background ms-auto inline-flex rounded-full px-[5px] py-[1px] text-[9px] font-semibold uppercase"
-							>{item.badge}</span
 						>
+							{item.badge}
+						</span>
 					{/if}
 				</NavigationMenu.Link>
 			</li>

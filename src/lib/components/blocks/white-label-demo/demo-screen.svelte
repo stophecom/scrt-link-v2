@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { Check, ChevronDown, Copy, Flame, Lock, Moon, Share2, Sun } from '@lucide/svelte';
 
-	import Logo from '$lib/assets/images/logo.svg?component';
-	import { m } from '$lib/paraglide/messages.js';
+	import Logo from '#lib/assets/images/logo.svg?component';
+	import { m } from '#lib/paraglide/messages.js';
 
 	import type { DemoBrand } from './brands';
 
@@ -101,9 +101,9 @@
 					<span class="btn ghost" class:is-pressed={pressed === 'destroy'} bind:this={destroyEl}>
 						<Flame class="h-3.5 w-3.5" />{m.left_cool_raven_zap({}, opt)}
 					</span>
-					<span class="btn primary"
-						><Copy class="h-3.5 w-3.5" />{m.knotty_fuzzy_scallop_fall({}, opt)}</span
-					>
+					<span class="btn primary">
+						<Copy class="h-3.5 w-3.5" />{m.knotty_fuzzy_scallop_fall({}, opt)}
+					</span>
 				</div>
 			</div>
 			{#if burn > 0}
@@ -127,9 +127,9 @@
 					<p class="url">{linkUrl}</p>
 					<p class="muted">{m.real_actual_cockroach_type({ time: '24h' }, opt)}</p>
 					<div class="actions">
-						<span class="btn ghost"
-							><Share2 class="h-3.5 w-3.5" />{m.careful_bald_frog_harbor({}, opt)}</span
-						>
+						<span class="btn ghost">
+							<Share2 class="h-3.5 w-3.5" />{m.careful_bald_frog_harbor({}, opt)}
+						</span>
 						<span class="btn primary" class:is-pressed={pressed === 'copy'} bind:this={copyEl}>
 							{#if copied}<Check class="h-3.5 w-3.5" />{:else}<Copy class="h-3.5 w-3.5" />{/if}
 							{m.knotty_fuzzy_scallop_fall({}, opt)}

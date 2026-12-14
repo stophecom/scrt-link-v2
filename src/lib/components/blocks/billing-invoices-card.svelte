@@ -2,9 +2,9 @@
 	import ExternalLink from '@lucide/svelte/icons/external-link';
 	import type { Stripe } from 'stripe';
 
-	import Card from '$lib/components/ui/card';
-	import { formatCurrency, formatDate } from '$lib/i18n';
-	import { m } from '$lib/paraglide/messages.js';
+	import Card from '#lib/components/ui/card/index.ts';
+	import { formatCurrency, formatDate } from '#lib/i18n.ts';
+	import { m } from '#lib/paraglide/messages.js';
 
 	type Props = {
 		invoices: Stripe.Invoice[];
@@ -38,18 +38,18 @@
 			<table class="w-full text-sm">
 				<thead>
 					<tr class="border-border border-b">
-						<th class="text-muted-foreground pb-2 text-left font-medium"
-							>{m.flat_warm_inv_date()}</th
-						>
-						<th class="text-muted-foreground pb-2 text-left font-medium"
-							>{m.caring_topical_ray_commend()}</th
-						>
-						<th class="text-muted-foreground pb-2 text-left font-medium"
-							>{m.real_proud_dolphin_attend()}</th
-						>
-						<th class="text-muted-foreground pb-2 text-right font-medium"
-							>{m.flat_warm_inv_total()}</th
-						>
+						<th class="text-muted-foreground pb-2 text-left font-medium">
+							{m.flat_warm_inv_date()}
+						</th>
+						<th class="text-muted-foreground pb-2 text-left font-medium">
+							{m.caring_topical_ray_commend()}
+						</th>
+						<th class="text-muted-foreground pb-2 text-left font-medium">
+							{m.real_proud_dolphin_attend()}
+						</th>
+						<th class="text-muted-foreground pb-2 text-right font-medium">
+							{m.flat_warm_inv_total()}
+						</th>
 						<th class="pb-2"></th>
 					</tr>
 				</thead>
@@ -58,9 +58,9 @@
 						{@const status = invoice.status ?? 'draft'}
 						<tr class="border-border border-b last:border-0">
 							<td class="py-3 pr-4">{formatDate(new Date(invoice.created * 1000))}</td>
-							<td class="py-3 pr-4 capitalize"
-								>{invoice.billing_reason?.replace(/_/g, ' ') ?? m.flat_warm_inv_label()}</td
-							>
+							<td class="py-3 pr-4 capitalize">
+								{invoice.billing_reason?.replace(/_/g, ' ') ?? m.flat_warm_inv_label()}
+							</td>
 							<td class="py-3 pr-4">
 								<span
 									class="rounded-full px-2 py-0.5 text-xs font-medium {invoiceStatusClass[status] ??

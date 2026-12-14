@@ -2,12 +2,12 @@
 	import ShieldCheck from '@lucide/svelte/icons/shield-check';
 	import { tick } from 'svelte';
 
+	import Alert from '#lib/components/ui/alert/alert.svelte';
+	import Card from '#lib/components/ui/card/card.svelte';
+	import { Switch } from '#lib/components/ui/switch/index.ts';
+	import { m } from '#lib/paraglide/messages.js';
+	import { localizeHref } from '#lib/paraglide/runtime.js';
 	import { enhance } from '$app/forms';
-	import Alert from '$lib/components/ui/alert/alert.svelte';
-	import Card from '$lib/components/ui/card/card.svelte';
-	import { Switch } from '$lib/components/ui/switch';
-	import { m } from '$lib/paraglide/messages.js';
-	import { localizeHref } from '$lib/paraglide/runtime';
 
 	type Props = {
 		requireMfa: boolean;

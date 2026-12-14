@@ -7,7 +7,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { decryptString, SecretType, sha256Hash } from '@scrt-link/core';
 import { afterAll, afterEach, beforeAll, describe, expect, test, vi } from 'vitest';
 
-import { invoke, orHttpError } from '$test/integration/event';
+import { invoke, orHttpError } from '#test/integration/event.ts';
 
 import { GET } from './+server';
 

@@ -1,11 +1,11 @@
 import { sql } from 'drizzle-orm';
 import { beforeEach } from 'vitest';
 
-import { db } from '$lib/server/db';
+import { db } from '#lib/server/db/index.ts';
 
 import { getTestDatabaseUrl } from './env';
 
-// Re-checked here because `db` reads POSTGRES_URL through `$env/dynamic/private`.
+// Re-checked here because `db` reads POSTGRES_URL through `$app/env/private`.
 getTestDatabaseUrl();
 
 beforeEach(async () => {

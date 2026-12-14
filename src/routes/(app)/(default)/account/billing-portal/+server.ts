@@ -1,11 +1,11 @@
 import { error, redirect } from '@sveltejs/kit';
 import { and, eq } from 'drizzle-orm';
 
-import { MembershipRole } from '$lib/data/enums';
-import { getAbsoluteLocalizedUrl } from '$lib/i18n';
-import { db } from '$lib/server/db';
-import { membership, organization } from '$lib/server/db/schema';
-import { getStripePortalUrl } from '$lib/server/stripe';
+import { MembershipRole } from '#lib/data/enums.ts';
+import { getAbsoluteLocalizedUrl } from '#lib/i18n.ts';
+import { db } from '#lib/server/db/index.ts';
+import { membership, organization } from '#lib/server/db/schema.ts';
+import { getStripePortalUrl } from '#lib/server/stripe.ts';
 
 import type { RequestHandler } from './$types';
 
@@ -57,5 +57,7 @@ export const GET: RequestHandler = async ({ locals, url }) => {
 		stripeCustomerId,
 		getAbsoluteLocalizedUrl(url.origin, returnPath)
 	);
-	return redirect(303, portalUrl);
+	// The portal URL comes from the Stripe API, not from the request. Stripe can serve
+	// it from a custom domain, so allow any external origin rather than a fixed list.
+	return redirect(303, portalUrl, { external: true });
 };

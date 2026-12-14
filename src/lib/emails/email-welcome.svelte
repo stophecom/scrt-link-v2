@@ -1,7 +1,7 @@
 <script lang="ts">
-	import EmailLayout from '$lib/components/emails/email-layout.svelte';
-	import { getBaseUrl } from '$lib/constants';
-	import { m } from '$lib/paraglide/messages.js';
+	import EmailLayout from '#lib/components/emails/email-layout.svelte';
+	import { getBaseUrl } from '#lib/constants.ts';
+	import { m } from '#lib/paraglide/messages.js';
 
 	import { styles } from './styles';
 
@@ -30,7 +30,8 @@
 		<a
 			style={styles.buttonOutline}
 			href={`${getBaseUrl()}/pricing?utm_source=email&utm_medium=welcome&utm_campaign=new_signup`}
-			>{m.antsy_moving_hare_bloom()}</a
 		>
+			{m.antsy_moving_hare_bloom()}
+		</a>
 	</p>
 </EmailLayout>

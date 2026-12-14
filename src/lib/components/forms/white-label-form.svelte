@@ -3,10 +3,10 @@
 	import { superForm, type SuperValidated } from 'sveltekit-superforms';
 	import { zod4Client } from 'sveltekit-superforms/adapters';
 
-	import * as Form from '$lib/components/ui/form';
-	import { getSecretTypes } from '$lib/data/secretSettings';
-	import { m } from '$lib/paraglide/messages.js';
-	import { type WhiteLabelMetaSchema, whiteLabelMetaSchema } from '$lib/validators/formSchemas';
+	import * as Form from '#lib/components/ui/form/index.ts';
+	import { getSecretTypes } from '#lib/data/secretSettings.ts';
+	import { m } from '#lib/paraglide/messages.js';
+	import { type WhiteLabelMetaSchema, whiteLabelMetaSchema } from '#lib/validators/formSchemas.ts';
 
 	import Checkboxes from './form-fields/checkboxes.svelte';
 	import Switch from './form-fields/switch.svelte';
@@ -58,9 +58,10 @@
 		</Form.Field>
 
 		<div class="pt-4">
-			<Form.Button variant="outline" delayed={$delayed}
-				><Save class="me-2 h-4 w-4" /> {m.caring_light_tiger_taste()}</Form.Button
-			>
+			<Form.Button variant="outline" delayed={$delayed}>
+				<Save class="me-2 h-4 w-4" />
+				{m.caring_light_tiger_taste()}
+			</Form.Button>
 		</div>
 	</form>
 </FormWrapper>

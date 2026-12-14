@@ -1,6 +1,6 @@
 <script lang="ts">
-	import CreateSecretRequest from '$lib/components/blocks/create-secret-request.svelte';
-	import RequestsCard from '$lib/components/blocks/requests-card.svelte';
+	import CreateSecretRequest from '#lib/components/blocks/create-secret-request.svelte';
+	import RequestsCard from '#lib/components/blocks/requests-card.svelte';
 
 	import type { PageData } from './$types';
 

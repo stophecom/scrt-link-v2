@@ -1,17 +1,17 @@
 import { render } from 'svelte/server';
 
-import { emailSupport } from '$lib/data/app';
-import type { MfaAlertKind } from '$lib/data/mfa';
-import { wrapEmailDocument } from '$lib/emails/document';
-import EmailContact from '$lib/emails/email-contact.svelte';
-import EmailMfaAlert from '$lib/emails/email-mfa-alert.svelte';
-import EmailOrganizationInvitation from '$lib/emails/email-organization-invitation.svelte';
-import EmailOtpVerification from '$lib/emails/email-otp-verification.svelte';
-import EmailReadReceipt from '$lib/emails/email-read-receipt.svelte';
-import EmailSecretRequestResponse from '$lib/emails/email-secret-request-response.svelte';
-import EmailSubscriptionTrialStart from '$lib/emails/email-subscription-trial-start.svelte';
-import EmailWelcome from '$lib/emails/email-welcome.svelte';
-import { m } from '$lib/paraglide/messages.js';
+import { emailSupport } from '#lib/data/app.ts';
+import type { MfaAlertKind } from '#lib/data/mfa.ts';
+import { wrapEmailDocument } from '#lib/emails/document.ts';
+import EmailContact from '#lib/emails/email-contact.svelte';
+import EmailMfaAlert from '#lib/emails/email-mfa-alert.svelte';
+import EmailOrganizationInvitation from '#lib/emails/email-organization-invitation.svelte';
+import EmailOtpVerification from '#lib/emails/email-otp-verification.svelte';
+import EmailReadReceipt from '#lib/emails/email-read-receipt.svelte';
+import EmailSecretRequestResponse from '#lib/emails/email-secret-request-response.svelte';
+import EmailSubscriptionTrialStart from '#lib/emails/email-subscription-trial-start.svelte';
+import EmailWelcome from '#lib/emails/email-welcome.svelte';
+import { m } from '#lib/paraglide/messages.js';
 
 import sendTransactionalEmail from './email';
 import { devLog } from './logger';

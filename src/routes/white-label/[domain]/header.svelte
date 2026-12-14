@@ -2,12 +2,12 @@
 	import { mode } from 'mode-watcher';
 	import type { SvelteHTMLElements } from 'svelte/elements';
 
+	import * as Avatar from '#lib/components/ui/avatar/index.ts';
+	import { Button } from '#lib/components/ui/button/index.ts';
+	import Container from '#lib/components/ui/container/container.svelte';
+	import { m } from '#lib/paraglide/messages.js';
+	import { localizeHref } from '#lib/paraglide/runtime.js';
 	import { page } from '$app/state';
-	import * as Avatar from '$lib/components/ui/avatar';
-	import { Button } from '$lib/components/ui/button';
-	import Container from '$lib/components/ui/container/container.svelte';
-	import { m } from '$lib/paraglide/messages.js';
-	import { localizeHref } from '$lib/paraglide/runtime';
 
 	let isLoginPage = $derived(page.url.pathname.endsWith('/login'));
 	let isSPage = $derived(page.url.pathname.endsWith('/s'));
@@ -42,13 +42,15 @@
 						<Avatar.Image src={user.picture} alt={user.name} />
 						<Avatar.Fallback
 							class="border-foreground bg-foreground text-background border uppercase"
-							>{Array.from(user.email)[0]}</Avatar.Fallback
 						>
+							{Array.from(user.email)[0]}
+						</Avatar.Fallback>
 					</Avatar.Root>
 				</a>
 			{:else if !isLoginPage && !isSPage}
-				<Button variant="outline" href={localizeHref('/login')}>{m.simple_dry_boar_dazzle()}</Button
-				>
+				<Button variant="outline" href={localizeHref('/login')}>
+					{m.simple_dry_boar_dazzle()}
+				</Button>
 			{/if}
 		</div>
 	</Container>

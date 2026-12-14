@@ -2,11 +2,11 @@
 	import { superForm, type SuperValidated } from 'sveltekit-superforms';
 	import { zod4Client } from 'sveltekit-superforms/adapters';
 
-	import * as Form from '$lib/components/ui/form';
-	import { Input } from '$lib/components/ui/input';
-	import { m } from '$lib/paraglide/messages.js';
-	import { stripPattern } from '$lib/utils';
-	import { type EmailFormSchema, emailFormSchema } from '$lib/validators/formSchemas';
+	import * as Form from '#lib/components/ui/form/index.ts';
+	import { Input } from '#lib/components/ui/input/index.ts';
+	import { m } from '#lib/paraglide/messages.js';
+	import { stripPattern } from '#lib/utils.ts';
+	import { type EmailFormSchema, emailFormSchema } from '#lib/validators/formSchemas.ts';
 
 	import FormWrapper from './form-wrapper.svelte';
 
@@ -38,23 +38,25 @@
 <FormWrapper message={$message}>
 	<form method="POST" use:enhance action={formAction}>
 		<Form.Field {form} name="email" class="py-4">
-			<Form.Control let:attrs>
-				<Form.Label>{m.clear_lost_goose_beam()}</Form.Label>
-				<Input
-					{...attrs}
-					bind:value={$formData.email}
-					{...stripPattern($constraints.email)}
-					type="email"
-					data-testid="input-email"
-				/>
+			<Form.Control>
+				{#snippet children({ props })}
+					<Form.Label>{m.clear_lost_goose_beam()}</Form.Label>
+					<Input
+						{...props}
+						bind:value={$formData.email}
+						{...stripPattern($constraints.email)}
+						type="email"
+						data-testid="input-email"
+					/>
+				{/snippet}
 			</Form.Control>
 			<Form.FieldErrors />
 		</Form.Field>
 
 		<div class="py-4">
-			<Form.Button delayed={$delayed} class="w-full" size="lg" data-testid="submit-email"
-				>{buttonLabel}</Form.Button
-			>
+			<Form.Button delayed={$delayed} class="w-full" size="lg" data-testid="submit-email">
+				{buttonLabel}
+			</Form.Button>
 		</div>
 	</form>
 </FormWrapper>

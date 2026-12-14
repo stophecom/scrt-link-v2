@@ -6,18 +6,21 @@
 	import { superForm, type SuperValidated } from 'sveltekit-superforms';
 	import { zod4Client } from 'sveltekit-superforms/adapters';
 
-	import { FileDownloader } from '$lib/client/file-download.svelte';
-	import Password from '$lib/components/forms/form-fields/password.svelte';
-	import * as Form from '$lib/components/ui/form';
+	import { FileDownloader } from '#lib/client/file-download.svelte.ts';
+	import Password from '#lib/components/forms/form-fields/password.svelte';
+	import * as Form from '#lib/components/ui/form/index.ts';
 	import {
 		type FileReference,
 		type FilesEnvelope,
 		normalizeFileEnvelope
-	} from '$lib/file-transfer';
-	import { m } from '$lib/paraglide/messages.js';
-	import { localizeHref } from '$lib/paraglide/runtime';
-	import { getSafeRedirectUrl, isRedirectAllowed } from '$lib/secret-policy';
-	import { type RevealSecretFormSchema, revealSecretFormSchema } from '$lib/validators/formSchemas';
+	} from '#lib/file-transfer.ts';
+	import { m } from '#lib/paraglide/messages.js';
+	import { localizeHref } from '#lib/paraglide/runtime.js';
+	import { getSafeRedirectUrl, isRedirectAllowed } from '#lib/secret-policy.ts';
+	import {
+		type RevealSecretFormSchema,
+		revealSecretFormSchema
+	} from '#lib/validators/formSchemas.ts';
 
 	import FileRevelationList from '../blocks/file-revelation-list.svelte';
 	import NeogramRevelation from '../blocks/neogram-revelation.svelte';
@@ -204,8 +207,9 @@
 				</div>
 				<div class="flex items-center justify-end pt-2">
 					<Button href={localizeHref('/')} class="mr-2" size="sm" variant="ghost">
-						<Flame class="mr-2 h-4 w-4" /> {m.left_cool_raven_zap()}</Button
-					>
+						<Flame class="mr-2 h-4 w-4" />
+						{m.left_cool_raven_zap()}
+					</Button>
 
 					<CopyButton text={content} />
 				</div>
@@ -243,8 +247,10 @@
 							data-testid="revelation-form-submit"
 							delayed={$delayed}
 							class="w-full"
-							size="lg">{m.same_gaudy_iguana_bend()}</Form.Button
+							size="lg"
 						>
+							{m.same_gaudy_iguana_bend()}
+						</Form.Button>
 					</div>
 				</form>
 			</FormWrapper>
@@ -253,9 +259,9 @@
 
 	{#if content}
 		<div class="pt-2">
-			<Button href={localizeHref('/')} variant="ghost"
-				><Reply class="mr-2 h-4 w-4" />{m.giant_smug_lobster_clasp()}</Button
-			>
+			<Button href={localizeHref('/')} variant="ghost">
+				<Reply class="mr-2 h-4 w-4" />{m.giant_smug_lobster_clasp()}
+			</Button>
 		</div>
 	{/if}
 {/if}

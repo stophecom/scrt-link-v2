@@ -1,7 +1,20 @@
-import type { Reroute } from '@sveltejs/kit';
+import type { Reroute, Transport } from '@sveltejs/kit/hooks';
 
-import { isOriginalHostname } from '$lib/app-routing';
-import { deLocalizeUrl } from '$lib/paraglide/runtime';
+import { isOriginalHostname } from '#lib/app-routing.ts';
+import { deLocalizeUrl } from '#lib/paraglide/runtime.js';
+import { isStripeDecimal } from '#lib/stripe-decimal.ts';
+
+// Pages pass Stripe objects (prices, subscriptions, invoices) from `load` to the
+// browser, and their `*_decimal` fields are Decimal instances, which SvelteKit
+// can't serialize. They reach the browser as their string form, as the Stripe
+// API sends them, though the SDK's types still say Decimal: don't call Decimal
+// methods on them in components (nothing in the browser reads them today).
+export const transport: Transport = {
+	StripeDecimal: {
+		encode: (value) => isStripeDecimal(value) && value.toString(),
+		decode: (value: string) => value
+	}
+};
 
 // We use reroute (rewrite) for
 // 1. Localization: A request to '/de/foo' will use route '/foo'

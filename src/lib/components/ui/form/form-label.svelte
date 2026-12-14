@@ -1,22 +1,25 @@
 <script lang="ts">
-	import type { Label as LabelPrimitive } from 'bits-ui';
-	import { getFormControl } from 'formsnap';
+	import * as FormPrimitive from 'formsnap';
 
-	import { cn } from '$lib/client/utils.js';
-	import { Label } from '$lib/components/ui/label/index.js';
+	import { cn } from '#lib/client/utils.js';
+	import { Label } from '#lib/components/ui/label/index.js';
 
-	type $$Props = LabelPrimitive.RootProps;
-
-	let className: $$Props['class'] = undefined;
-	export { className as class };
-
-	const { labelAttrs } = getFormControl();
+	let {
+		ref = $bindable(null),
+		children,
+		class: className,
+		...restProps
+	}: Omit<FormPrimitive.LabelProps, 'child'> = $props();
 </script>
 
-<Label
-	{...$labelAttrs}
-	class={cn('data-fs-error:text-destructive inline-flex cursor-pointer py-1', className)}
-	{...$$restProps}
->
-	<slot {labelAttrs} />
-</Label>
+<!-- formsnap supplies the `for`/id/error attributes; our Label renders the element. -->
+<FormPrimitive.Label {...restProps} bind:ref>
+	{#snippet child({ props })}
+		<Label
+			{...props}
+			class={cn('data-fs-error:text-destructive inline-flex cursor-pointer py-1', className)}
+		>
+			{@render children?.()}
+		</Label>
+	{/snippet}
+</FormPrimitive.Label>

@@ -4,25 +4,25 @@
 	import { onMount } from 'svelte';
 	import { toast } from 'svelte-sonner';
 
-	import { enhance } from '$app/forms';
-	import { SECRET_REQUEST_RETENTION_PERIOD_IN_DAYS } from '$lib/client/constants';
-	import { FileDownloader } from '$lib/client/file-download.svelte';
-	import { getMasterKey, isKeyUnlocked } from '$lib/client/key-manager';
-	import FileRevelationList from '$lib/components/blocks/file-revelation-list.svelte';
-	import { buttonVariants } from '$lib/components/ui/button';
-	import Button from '$lib/components/ui/button/button.svelte';
-	import Card from '$lib/components/ui/card/card.svelte';
-	import CopyButton from '$lib/components/ui/copy-button';
-	import * as Dialog from '$lib/components/ui/dialog';
+	import { SECRET_REQUEST_RETENTION_PERIOD_IN_DAYS } from '#lib/client/constants.ts';
+	import { FileDownloader } from '#lib/client/file-download.svelte.ts';
+	import { getMasterKey, isKeyUnlocked } from '#lib/client/key-manager.ts';
+	import FileRevelationList from '#lib/components/blocks/file-revelation-list.svelte';
+	import Button from '#lib/components/ui/button/button.svelte';
+	import { buttonVariants } from '#lib/components/ui/button/index.ts';
+	import Card from '#lib/components/ui/card/card.svelte';
+	import CopyButton from '#lib/components/ui/copy-button/index.ts';
+	import * as Dialog from '#lib/components/ui/dialog/index.ts';
 	import {
 		type FileMeta,
 		type FileReference,
 		type FilesEnvelope,
 		normalizeFileEnvelope
-	} from '$lib/file-transfer';
-	import { formatDateTime } from '$lib/i18n';
-	import { m } from '$lib/paraglide/messages.js';
-	import { localizeHref } from '$lib/paraglide/runtime';
+	} from '#lib/file-transfer.ts';
+	import { formatDateTime } from '#lib/i18n.ts';
+	import { m } from '#lib/paraglide/messages.js';
+	import { localizeHref } from '#lib/paraglide/runtime.js';
+	import { enhance } from '$app/forms';
 
 	type Props = {
 		data: {
@@ -194,9 +194,9 @@
 			</Dialog.Description>
 		</Dialog.Header>
 		<Dialog.Footer>
-			<Dialog.Close class={buttonVariants({ variant: 'outline' })}
-				>{m.big_due_warthog_rest()}</Dialog.Close
-			>
+			<Dialog.Close class={buttonVariants({ variant: 'outline' })}>
+				{m.big_due_warthog_rest()}
+			</Dialog.Close>
 			<form
 				method="POST"
 				action="?/deleteRequest"

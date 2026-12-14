@@ -3,17 +3,17 @@
 	import { type Infer, superForm, type SuperValidated } from 'sveltekit-superforms';
 	import { zod4Client } from 'sveltekit-superforms/adapters';
 
+	import { setMasterKey } from '#lib/client/key-manager.ts';
+	import { setPendingPassword } from '#lib/client/pending-password.ts';
+	import Password from '#lib/components/forms/form-fields/password.svelte';
+	import * as Form from '#lib/components/ui/form/index.ts';
+	import { Input } from '#lib/components/ui/input/index.ts';
+	import Link from '#lib/components/ui/link/index.ts';
+	import { m } from '#lib/paraglide/messages.js';
+	import { localizeHref } from '#lib/paraglide/runtime.js';
+	import { stripPattern } from '#lib/utils.ts';
+	import { type SignInFormSchema, signInFormSchema } from '#lib/validators/formSchemas.ts';
 	import { goto } from '$app/navigation';
-	import { setMasterKey } from '$lib/client/key-manager';
-	import { setPendingPassword } from '$lib/client/pending-password';
-	import Password from '$lib/components/forms/form-fields/password.svelte';
-	import * as Form from '$lib/components/ui/form';
-	import { Input } from '$lib/components/ui/input';
-	import Link from '$lib/components/ui/link';
-	import { m } from '$lib/paraglide/messages.js';
-	import { localizeHref } from '$lib/paraglide/runtime';
-	import { stripPattern } from '$lib/utils';
-	import { type SignInFormSchema, signInFormSchema } from '$lib/validators/formSchemas';
 
 	import FormWrapper from './form-wrapper.svelte';
 
@@ -140,16 +140,18 @@
 <FormWrapper message={$message}>
 	<form bind:this={formEl} method="POST" use:enhance action="?/loginWithPassword">
 		<Form.Field {form} name="email" class="py-4">
-			<Form.Control let:attrs>
-				<Form.Label>{m.clear_lost_goose_beam()}</Form.Label>
-				<Input
-					{...attrs}
-					bind:value={$formData.email}
-					{...stripPattern($constraints.email)}
-					autocomplete="username"
-					type="email"
-					data-testid="input-email"
-				/>
+			<Form.Control>
+				{#snippet children({ props })}
+					<Form.Label>{m.clear_lost_goose_beam()}</Form.Label>
+					<Input
+						{...props}
+						bind:value={$formData.email}
+						{...stripPattern($constraints.email)}
+						autocomplete="username"
+						type="email"
+						data-testid="input-email"
+					/>
+				{/snippet}
 			</Form.Control>
 			<Form.FieldErrors />
 		</Form.Field>
@@ -162,17 +164,17 @@
 				data-testid="input-password"
 			/>
 
-			<Form.Description
-				><Link class="text-xs" href={localizeHref('/reset-password')}
-					>{m.less_free_osprey_buzz()}</Link
-				></Form.Description
-			>
+			<Form.Description>
+				<Link class="text-xs" href={localizeHref('/reset-password')}>
+					{m.less_free_osprey_buzz()}
+				</Link>
+			</Form.Description>
 		</Form.Field>
 
 		<div class="py-4">
-			<Form.Button delayed={$delayed} class="flex w-full" size="lg" data-testid="submit-login"
-				>{m.legal_weak_jay_bless()}</Form.Button
-			>
+			<Form.Button delayed={$delayed} class="flex w-full" size="lg" data-testid="submit-login">
+				{m.legal_weak_jay_bless()}
+			</Form.Button>
 		</div>
 	</form>
 </FormWrapper>

@@ -36,7 +36,7 @@ test('Multiple files upload together', async ({ baseURL }) => {
 
 	await page
 		.locator("input[type='file']")
-		.setInputFiles(['src/app.html', 'svelte.config.js', 'package.json']);
+		.setInputFiles(['src/app.html', 'vite.config.ts', 'package.json']);
 
 	// Every file is listed, and the footer counts them.
 	await expect(page.getByTestId('file-upload-summary')).toContainText('3 files');
@@ -60,7 +60,7 @@ test('Reveal lists every file instead of auto-downloading', async () => {
 
 	await expect(page.getByTestId('download-all-files')).toBeVisible({ timeout: 15000 });
 
-	for (const name of ['app.html', 'svelte.config.js', 'package.json']) {
+	for (const name of ['app.html', 'vite.config.ts', 'package.json']) {
 		await expect(page.getByText(name, { exact: true })).toBeVisible();
 	}
 
@@ -76,7 +76,7 @@ test('Download all retrieves every file', async () => {
 	expect(downloads.map((d) => d.suggestedFilename()).sort()).toEqual([
 		'app.html',
 		'package.json',
-		'svelte.config.js'
+		'vite.config.ts'
 	]);
 });
 

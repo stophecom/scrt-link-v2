@@ -1,15 +1,15 @@
 <script lang="ts">
 	import { Trash } from '@lucide/svelte';
 
+	import Button from '#lib/components/ui/button/button.svelte';
+	import { buttonVariants } from '#lib/components/ui/button/index.ts';
+	import Card from '#lib/components/ui/card/index.ts';
+	import CopyButton from '#lib/components/ui/copy-button/index.ts';
+	import * as Dialog from '#lib/components/ui/dialog/index.ts';
+	import Input from '#lib/components/ui/input/input.svelte';
+	import Markdown from '#lib/components/ui/markdown/index.ts';
+	import { m } from '#lib/paraglide/messages.js';
 	import { enhance } from '$app/forms';
-	import { buttonVariants } from '$lib/components/ui/button';
-	import Button from '$lib/components/ui/button/button.svelte';
-	import Card from '$lib/components/ui/card';
-	import CopyButton from '$lib/components/ui/copy-button';
-	import * as Dialog from '$lib/components/ui/dialog';
-	import Input from '$lib/components/ui/input/input.svelte';
-	import Markdown from '$lib/components/ui/markdown';
-	import { m } from '$lib/paraglide/messages.js';
 
 	type ApiKeyItem = { id: string; key: string; description: string | null };
 

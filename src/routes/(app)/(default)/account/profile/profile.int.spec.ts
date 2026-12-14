@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 
-import { invoke } from '$test/integration/event';
-import { createUser, sessionUser } from '$test/integration/factories';
+import { invoke } from '#test/integration/event.ts';
+import { createUser, sessionUser } from '#test/integration/factories.ts';
 
-// Fake the Stripe client itself, so the real helpers in $lib/server/stripe run.
+// Fake the Stripe client itself, so the real helpers in #lib/server/stripe run.
 const stripe = vi.hoisted(() => ({
 	customers: { retrieve: vi.fn() },
 	invoices: { list: vi.fn() },

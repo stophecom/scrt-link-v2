@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 
-	import { cn } from '$lib/client/utils';
+	import { cn } from '#lib/client/utils.ts';
 
 	import DemoCursor from '../white-label-demo/demo-cursor.svelte';
 	import DemoPhone from '../white-label-demo/demo-phone.svelte';

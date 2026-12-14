@@ -1,7 +1,8 @@
 <script lang="ts" module>
-	import type { NavigationTarget } from '@sveltejs/kit';
 	import { twMerge } from 'tailwind-merge';
 	import { tv } from 'tailwind-variants';
+
+	import type { NavigationTarget } from '$app/navigation';
 
 	export type NavigationParams = { from: NavigationTarget | null; to: NavigationTarget | null };
 
@@ -14,7 +15,7 @@
 				lg: 'h-1.5'
 			},
 			color: {
-				theme: 'bg-gradient-to-bl from-[var(--color-primary)] to-[var(--color-primary)]'
+				theme: 'bg-linear-to-bl from-[var(--color-primary)] to-[var(--color-primary)]'
 			}
 		},
 		defaultVariants: {
@@ -79,6 +80,8 @@
 	}
 
 	beforeNavigate(async (navigation) => {
+		if (navigation.shallow && navigation.type === 'goto') return;
+
 		if (!isDiffNavigation(navigation)) {
 			isVisible = false;
 			if (delayTimer) clearTimeout(delayTimer);
@@ -95,6 +98,8 @@
 	});
 
 	afterNavigate(async (navigation) => {
+		if (navigation.shallow && navigation.type === 'goto') return;
+
 		if (!isDiffNavigation(navigation)) {
 			if (delayTimer) clearTimeout(delayTimer);
 

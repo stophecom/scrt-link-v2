@@ -1,5 +1,5 @@
-import { VERCEL_URL } from '$env/static/private';
-import { PUBLIC_ENV, PUBLIC_PRODUCTION_URL } from '$env/static/public';
+import { VERCEL_URL } from '$app/env/private';
+import { PUBLIC_ENV, PUBLIC_PRODUCTION_URL } from '$app/env/public';
 
 export const getBaseUrl = () => {
 	switch (PUBLIC_ENV) {

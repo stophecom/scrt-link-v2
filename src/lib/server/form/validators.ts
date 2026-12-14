@@ -2,9 +2,9 @@ import { eq } from 'drizzle-orm';
 import { type Infer, superValidate } from 'sveltekit-superforms';
 import { zod4 } from 'sveltekit-superforms/adapters';
 
-import { ReadReceiptOptions, ThemeOptions } from '$lib/data/enums';
-import { db } from '$lib/server/db';
-import { userSettings } from '$lib/server/db/schema';
+import { ReadReceiptOptions, ThemeOptions } from '#lib/data/enums.ts';
+import { db } from '#lib/server/db/index.ts';
+import { userSettings } from '#lib/server/db/schema.ts';
 import {
 	apiKeyFormSchema,
 	type EmailFormSchema,
@@ -20,7 +20,7 @@ import {
 	signInFormSchema,
 	themeFormSchema,
 	userFormSchema
-} from '$lib/validators/formSchemas';
+} from '#lib/validators/formSchemas.ts';
 
 export const secretFormValidator = async () => await superValidate(zod4(secretFormSchema()));
 

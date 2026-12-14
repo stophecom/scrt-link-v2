@@ -2,8 +2,8 @@
 	import { Check, KeyRound, Link, Lock, Server } from '@lucide/svelte';
 	import { onMount } from 'svelte';
 
-	import { cn } from '$lib/client/utils';
-	import { m } from '$lib/paraglide/messages.js';
+	import { cn } from '#lib/client/utils.ts';
+	import { m } from '#lib/paraglide/messages.js';
 
 	import { easeInOut, prog, scramble, typed } from '../white-label-demo/timeline';
 
@@ -146,9 +146,9 @@
 				class="space-y-1 text-xs"
 				style="opacity:{scene.keyIn}; transform:translateY({(1 - scene.keyIn) * 6}px)"
 			>
-				<span class="text-muted-foreground block" style="opacity:{scene.labelIn}"
-					>{m.e2e_demo_key_label()}</span
-				>
+				<span class="text-muted-foreground block" style="opacity:{scene.labelIn}">
+					{m.e2e_demo_key_label()}
+				</span>
 				<span
 					class={cn(
 						'inline-flex max-w-full items-center gap-1.5 rounded-md border px-2 py-1 font-mono transition-colors duration-500',
@@ -162,11 +162,11 @@
 					{:else}
 						<KeyRound class="h-3.5 w-3.5 shrink-0" />
 					{/if}
-					<span class="break-all"
-						>{scene.prefix}<span class={scene.linking ? 'text-accent font-semibold' : ''}
-							>{scene.key}</span
-						></span
-					>
+					<span class="break-all">
+						{scene.prefix}<span class={scene.linking ? 'text-accent font-semibold' : ''}>
+							{scene.key}
+						</span>
+					</span>
 				</span>
 			</div>
 

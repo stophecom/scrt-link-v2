@@ -2,7 +2,7 @@
 	import { Dialog as DialogPrimitive } from 'bits-ui';
 	import { fade, type FadeParams } from 'svelte/transition';
 
-	import { cn } from '$lib/client/utils';
+	import { cn } from '#lib/client/utils.ts';
 
 	type $$Props = DialogPrimitive.OverlayProps & {
 		transition?: typeof fade;

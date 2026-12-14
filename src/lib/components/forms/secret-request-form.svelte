@@ -16,17 +16,17 @@
 	import { intProxy, superForm, type SuperValidated } from 'sveltekit-superforms';
 	import { zod4 } from 'sveltekit-superforms/adapters';
 
-	import { page } from '$app/state';
-	import { getMasterKey, isKeyUnlocked } from '$lib/client/key-manager';
-	import { plausible } from '$lib/client/plausible';
-	import Textarea from '$lib/components/forms/form-fields/textarea.svelte';
-	import * as Form from '$lib/components/ui/form';
-	import type { TierOptions } from '$lib/data/enums';
-	import { m } from '$lib/paraglide/messages.js';
+	import { getMasterKey, isKeyUnlocked } from '#lib/client/key-manager.ts';
+	import { trackEvent } from '#lib/client/plausible.ts';
+	import Textarea from '#lib/components/forms/form-fields/textarea.svelte';
+	import * as Form from '#lib/components/ui/form/index.ts';
+	import type { TierOptions } from '#lib/data/enums.ts';
+	import { m } from '#lib/paraglide/messages.js';
 	import {
 		type SecretRequestFormSchema,
 		secretRequestFormSchema
-	} from '$lib/validators/formSchemas';
+	} from '#lib/validators/formSchemas.ts';
+	import { page } from '$app/state';
 
 	import { getExpiresInOptions } from '../../data/secretSettings';
 	import UpgradeNotice from '../blocks/upgrade-notice.svelte';
@@ -96,16 +96,11 @@
 			const hashFragment = noteKey ? `${requestId}.${noteKey}` : requestId;
 			requestLink = `${page.url.origin}/r/${$formData.requestIdHash}#${hashFragment}`;
 
-			if (plausible) {
-				const { trackEvent } = plausible;
-				trackEvent('SecretCreation', {
-					props: {
-						secretType: 'request',
-						whiteLabelDomain: page.url.host,
-						subscriptionTier: tier || 'none'
-					}
-				});
-			}
+			trackEvent('SecretCreation', {
+				secretType: 'request',
+				whiteLabelDomain: page.url.host,
+				subscriptionTier: tier || 'none'
+			});
 
 			jsonData($formData);
 		},
@@ -211,16 +206,18 @@
 		</div>
 
 		<div class="flex flex-col items-stretch sm:flex-row">
-			<Toggle bind:pressed={isOptionsVisible}
-				>{isOptionsVisible ? m.teal_wide_owl_arise() : m.main_direct_salmon_savor()}
-				<ChevronDown class="ml-2 h-4 w-4 {isOptionsVisible ? 'rotate-180' : ''}" /></Toggle
-			>
+			<Toggle bind:pressed={isOptionsVisible}>
+				{isOptionsVisible ? m.teal_wide_owl_arise() : m.main_direct_salmon_savor()}
+				<ChevronDown class="ml-2 h-4 w-4 {isOptionsVisible ? 'rotate-180' : ''}" />
+			</Toggle>
 			<Form.Button
 				class="sm:ml-auto"
 				delayed={$delayed}
 				disabled={!keysReady}
-				data-testid="submit-request">{m.keen_bold_falcon_send()}</Form.Button
+				data-testid="submit-request"
 			>
+				{m.keen_bold_falcon_send()}
+			</Form.Button>
 		</div>
 	</form>
 </FormWrapper>

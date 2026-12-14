@@ -4,15 +4,15 @@
 	// IndexedDB, so forms that need it on mount would wait forever.
 	import type { Snippet } from 'svelte';
 
-	import { browser } from '$app/environment';
+	import { isKeyUnlocked, tryRestoreKey } from '#lib/client/key-manager.ts';
+	import Button from '#lib/components/ui/button/button.svelte';
+	import Card from '#lib/components/ui/card/card.svelte';
+	import { Spinner } from '#lib/components/ui/spinner/index.ts';
+	import { m } from '#lib/paraglide/messages.js';
+	import { localizeHref } from '#lib/paraglide/runtime.js';
+	import { withReturnPath } from '#lib/return-path.ts';
+	import { browser } from '$app/env';
 	import { page } from '$app/state';
-	import { isKeyUnlocked, tryRestoreKey } from '$lib/client/key-manager';
-	import Button from '$lib/components/ui/button/button.svelte';
-	import Card from '$lib/components/ui/card/card.svelte';
-	import { Spinner } from '$lib/components/ui/spinner';
-	import { m } from '$lib/paraglide/messages.js';
-	import { localizeHref } from '$lib/paraglide/runtime';
-	import { withReturnPath } from '$lib/return-path';
 
 	let { children }: { children: Snippet } = $props();
 
@@ -45,8 +45,9 @@
 			<p class="text-muted-foreground mb-4">{m.dim_quiet_raven_lock()}</p>
 			<Button
 				href={withReturnPath(localizeHref('/encryption'), page.url.pathname + page.url.search)}
-				>{m.maroon_heavy_lemur_emerge()}</Button
 			>
+				{m.maroon_heavy_lemur_emerge()}
+			</Button>
 		</div>
 	</Card>
 {:else}

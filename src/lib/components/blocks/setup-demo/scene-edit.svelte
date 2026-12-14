@@ -3,7 +3,7 @@
 	// preview on the right; then the "Published" switch is turned on.
 	import { CheckCircle2, ChevronLeft, Moon, SquareArrowUpRight, Sun } from '@lucide/svelte';
 
-	import { m } from '$lib/paraglide/messages.js';
+	import { m } from '#lib/paraglide/messages.js';
 
 	import { typed } from '../white-label-demo/timeline';
 	import { DEMO_DOMAIN, editorState } from './brand';

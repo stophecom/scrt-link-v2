@@ -2,20 +2,20 @@ import { sha256Hash } from '@scrt-link/core';
 import { eq } from 'drizzle-orm';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 
-import { MembershipRole, TierOptions } from '$lib/data/enums';
-import { db } from '$lib/server/db';
-import { invite, membership } from '$lib/server/db/schema';
-import { invoke, orHttpError } from '$test/integration/event';
+import { MembershipRole, TierOptions } from '#lib/data/enums.ts';
+import { db } from '#lib/server/db/index.ts';
+import { invite, membership } from '#lib/server/db/schema.ts';
+import { invoke, orHttpError } from '#test/integration/event.ts';
 import {
 	createInvite,
 	createOrganization,
 	createUser,
 	sessionUser,
 	type User
-} from '$test/integration/factories';
+} from '#test/integration/factories.ts';
 
 const mail = vi.hoisted(() => ({ invitation: vi.fn(async () => {}) }));
-vi.mock('$lib/server/transactional-email', () => ({
+vi.mock('#lib/server/transactional-email.ts', () => ({
 	sendOrganisationInvitationEmail: mail.invitation
 }));
 

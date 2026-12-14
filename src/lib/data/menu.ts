@@ -8,7 +8,7 @@ import {
 	Zap
 } from '@lucide/svelte';
 
-import { m } from '$lib/paraglide/messages.js';
+import { m } from '#lib/paraglide/messages.js';
 
 import { chromeExtensionUrl, edgeExtensionUrl, firefoxExtensionUrl, githubUrl } from './app';
 

@@ -13,9 +13,9 @@
 		Video
 	} from '@lucide/svelte';
 
-	import Logo from '$lib/assets/images/logo.svg?component';
-	import { SecretType } from '$lib/data/enums';
-	import { m } from '$lib/paraglide/messages.js';
+	import Logo from '#lib/assets/images/logo.svg?component';
+	import { SecretType } from '#lib/data/enums.ts';
+	import { m } from '#lib/paraglide/messages.js';
 
 	import { demoFile, demoTimer, type DemoType, demoUrl, REQUEST, type ScreenView } from './scenes';
 
@@ -221,9 +221,9 @@
 					</p>
 					<p class="secret">{revealText}</p>
 					<div class="actions">
-						<span class="btn primary"
-							><Copy class="h-3.5 w-3.5" />{m.knotty_fuzzy_scallop_fall()}</span
-						>
+						<span class="btn primary">
+							<Copy class="h-3.5 w-3.5" />{m.knotty_fuzzy_scallop_fall()}
+						</span>
 					</div>
 				</div>
 			{:else if view === 'reveal'}
@@ -274,9 +274,9 @@
 							<span class="btn ghost" class:is-pressed={pressed === 'action'} bind:this={actionEl}>
 								<Flame class="h-3.5 w-3.5" />{m.left_cool_raven_zap()}
 							</span>
-							<span class="btn primary"
-								><Copy class="h-3.5 w-3.5" />{m.knotty_fuzzy_scallop_fall()}</span
-							>
+							<span class="btn primary">
+								<Copy class="h-3.5 w-3.5" />{m.knotty_fuzzy_scallop_fall()}
+							</span>
 						</div>
 					</div>
 				{/if}
@@ -292,9 +292,9 @@
 						<p class="url">{shareUrl}</p>
 						<p class="muted">{m.real_actual_cockroach_type({ time: '24h' })}</p>
 						<div class="actions">
-							<span class="btn ghost"
-								><Share2 class="h-3.5 w-3.5" />{m.careful_bald_frog_harbor()}</span
-							>
+							<span class="btn ghost">
+								<Share2 class="h-3.5 w-3.5" />{m.careful_bald_frog_harbor()}
+							</span>
 							<span class="btn primary" class:is-pressed={pressed === 'copy'} bind:this={copyEl}>
 								{#if copied}<Check class="h-3.5 w-3.5" />{:else}<Copy class="h-3.5 w-3.5" />{/if}
 								{m.knotty_fuzzy_scallop_fall()}

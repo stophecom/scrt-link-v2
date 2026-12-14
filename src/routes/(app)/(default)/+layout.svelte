@@ -1,9 +1,9 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 
+	import Footer from '#lib/components/blocks/footer.svelte';
+	import Header from '#lib/components/blocks/header.svelte';
 	import { page } from '$app/state';
-	import Footer from '$lib/components/blocks/footer.svelte';
-	import Header from '$lib/components/blocks/header.svelte';
 
 	import type { LayoutData } from './$types';
 

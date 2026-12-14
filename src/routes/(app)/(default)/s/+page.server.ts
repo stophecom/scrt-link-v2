@@ -3,16 +3,20 @@ import { and, eq, isNull, lt, sql } from 'drizzle-orm';
 import { fail, message, superValidate } from 'sveltekit-superforms';
 import { zod4 } from 'sveltekit-superforms/adapters';
 
-import { verifyPassword } from '$lib/crypto';
-import { AuditAction } from '$lib/data/audit';
-import { m } from '$lib/paraglide/messages.js';
-import { isSecretServedFrom } from '$lib/secret-policy';
-import { type AuditEventInput, auditRequestContext, tryRecordAuditEvent } from '$lib/server/audit';
-import { db } from '$lib/server/db';
-import { secret as secretSchema, user as userSchema, userSettings } from '$lib/server/db/schema';
-import { devLog } from '$lib/server/logger';
-import { sendReadReceiptEmail } from '$lib/server/transactional-email';
-import { revealSecretFormSchema } from '$lib/validators/formSchemas';
+import { verifyPassword } from '#lib/crypto.ts';
+import { AuditAction } from '#lib/data/audit.ts';
+import { m } from '#lib/paraglide/messages.js';
+import { isSecretServedFrom } from '#lib/secret-policy.ts';
+import {
+	type AuditEventInput,
+	auditRequestContext,
+	tryRecordAuditEvent
+} from '#lib/server/audit.ts';
+import { db } from '#lib/server/db/index.ts';
+import { secret as secretSchema, user as userSchema, userSettings } from '#lib/server/db/schema.ts';
+import { devLog } from '#lib/server/logger.ts';
+import { sendReadReceiptEmail } from '#lib/server/transactional-email.ts';
+import { revealSecretFormSchema } from '#lib/validators/formSchemas.ts';
 
 import type { Actions, PageServerLoad } from './$types';
 

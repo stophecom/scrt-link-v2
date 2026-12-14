@@ -1,4 +1,4 @@
-import { getWhiteLabelPageTexts } from '$lib/server/whiteLabelSite';
+import { getWhiteLabelPageTexts } from '#lib/server/whiteLabelSite.ts';
 
 import type { PageServerLoad } from './$types';
 

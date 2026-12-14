@@ -1,10 +1,10 @@
 <script lang="ts">
-	import { stripMarkdown } from '$lib/client/utils';
-	import Page from '$lib/components/page/default-page.svelte';
-	import Accordion from '$lib/components/ui/accordion';
-	import Container from '$lib/components/ui/container/container.svelte';
-	import { faq, faqCategories } from '$lib/data/faq';
-	import { m } from '$lib/paraglide/messages.js';
+	import { stripMarkdown } from '#lib/client/utils.ts';
+	import Page from '#lib/components/page/default-page.svelte';
+	import Accordion from '#lib/components/ui/accordion/index.ts';
+	import Container from '#lib/components/ui/container/container.svelte';
+	import { faq, faqCategories } from '#lib/data/faq/index.ts';
+	import { m } from '#lib/paraglide/messages.js';
 
 	const jsonLdHtml = (() => {
 		const payload = JSON.stringify({

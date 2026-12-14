@@ -1,11 +1,11 @@
-import { redirectLocalized } from '$lib/i18n';
-import { m } from '$lib/paraglide/messages.js';
-import { saveSettings, saveTheme, setMarketingOptIn } from '$lib/server/form/actions';
+import { redirectLocalized } from '#lib/i18n.ts';
+import { m } from '#lib/paraglide/messages.js';
+import { saveSettings, saveTheme, setMarketingOptIn } from '#lib/server/form/actions.ts';
 import {
 	marketingFormValidator,
 	settingsFormValidator,
 	themeFormValidator
-} from '$lib/server/form/validators';
+} from '#lib/server/form/validators.ts';
 
 import type { Actions, PageServerLoad } from './$types';
 

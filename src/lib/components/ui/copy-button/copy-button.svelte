@@ -2,8 +2,8 @@
 	import Check from '@lucide/svelte/icons/check';
 	import Copy from '@lucide/svelte/icons/copy';
 
-	import { copyText } from '$lib/client/utils';
-	import { m } from '$lib/paraglide/messages.js';
+	import { copyText } from '#lib/client/utils.ts';
+	import { m } from '#lib/paraglide/messages.js';
 
 	import type { ButtonProps } from '../button';
 	import Button from '../button/button.svelte';
@@ -30,9 +30,9 @@
 </script>
 
 <div class="relative inline-flex {rest?.class}">
-	<Button data-testid="copy-link" {...rest} onclick={copy}
-		><Copy class="mr-2 h-4 w-4" />{m.knotty_fuzzy_scallop_fall()}</Button
-	>
+	<Button data-testid="copy-link" {...rest} onclick={copy}>
+		<Copy class="mr-2 h-4 w-4" />{m.knotty_fuzzy_scallop_fall()}
+	</Button>
 	<div
 		role="tooltip"
 		class="{visible

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { CircleCheck, Globe, ImageUp, LoaderCircle, Moon, Palette, Type } from '@lucide/svelte';
 
-	import { m } from '$lib/paraglide/messages.js';
+	import { m } from '#lib/paraglide/messages.js';
 
 	import { northwind, setupSwatches } from './brands';
 
@@ -54,9 +54,9 @@
 				{#if verify === 'checking'}
 					<LoaderCircle class="h-4 w-4 animate-spin opacity-60" />
 				{:else if verify === 'ok'}
-					<span class="ok text-success"
-						><CircleCheck class="h-4 w-4" />{m.business_demo_domain_verified()}</span
-					>
+					<span class="ok text-success">
+						<CircleCheck class="h-4 w-4" />{m.business_demo_domain_verified()}
+					</span>
 				{/if}
 			</span>
 		</div>

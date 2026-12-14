@@ -1,8 +1,8 @@
 import { eq, inArray, or } from 'drizzle-orm';
 
-import { TierOptions } from '$lib/data/enums';
-import { getLocale } from '$lib/paraglide/runtime';
-import type { LocalizedWhiteLabelMessage } from '$lib/types';
+import { TierOptions } from '#lib/data/enums.ts';
+import { getLocale } from '#lib/paraglide/runtime.js';
+import type { LocalizedWhiteLabelMessage } from '#lib/types.ts';
 
 import { db } from './db';
 import { membership, organization, user, whiteLabelSite } from './db/schema';

@@ -1,11 +1,11 @@
 <script lang="ts">
-	import Google from '$lib/assets/images/Google.svg?component';
-	import EmailForm from '$lib/components/forms/email-form.svelte';
-	import { SingleFormPage } from '$lib/components/page';
-	import Button from '$lib/components/ui/button/button.svelte';
-	import Link from '$lib/components/ui/link';
-	import Separator from '$lib/components/ui/separator/separator.svelte';
-	import { m } from '$lib/paraglide/messages.js';
+	import Google from '#lib/assets/images/Google.svg?component';
+	import EmailForm from '#lib/components/forms/email-form.svelte';
+	import SingleFormPage from '#lib/components/page/single-form-page.svelte';
+	import Button from '#lib/components/ui/button/button.svelte';
+	import Link from '#lib/components/ui/link/index.ts';
+	import Separator from '#lib/components/ui/separator/separator.svelte';
+	import { m } from '#lib/paraglide/messages.js';
 
 	import type { PageData } from './$types';
 
@@ -22,7 +22,7 @@
 		<Separator />
 	</div>
 
-	<Button class="w-full" variant="outline" size="lg" href="/login/google"
-		><Google class="mr-3" />{m.major_noble_snake_drop()}</Button
-	>
+	<Button class="w-full" variant="outline" size="lg" href="/login/google">
+		<Google class="mr-3" />{m.major_noble_snake_drop()}
+	</Button>
 </SingleFormPage>

@@ -1,7 +1,6 @@
 import { BrevoClient, BrevoError } from '@getbrevo/brevo';
 
-import { env } from '$env/dynamic/private';
-import { BREVO_API, BREVO_MQL_LIST_ID } from '$env/static/private';
+import { BREVO_API, BREVO_MQL_LIST_ID, BREVO_NEWSLETTER_LIST_ID } from '$app/env/private';
 
 import { appName, emailNoReply } from '../../../data/app';
 import type { ContactAttributeValue, CrmContact, EmailProvider } from '../types';
@@ -17,7 +16,7 @@ const listId = (value: string | undefined) => {
 // Every user (the "Users" list; "TEST Environment" outside production).
 const usersListId = listId(BREVO_MQL_LIST_ID);
 // Only users who consented to marketing email. Optional.
-const newsletterListId = listId(env.BREVO_NEWSLETTER_LIST_ID);
+const newsletterListId = listId(BREVO_NEWSLETTER_LIST_ID);
 const ownListIds = [usersListId, newsletterListId].filter((id): id is number => id !== undefined);
 
 const toRecipients = (to: string | string[]) =>
@@ -49,7 +48,6 @@ const chunk = <T>(items: T[], size: number) =>
 	Array.from({ length: Math.ceil(items.length / size) }, (_, i) =>
 		items.slice(i * size, i * size + size)
 	);
-
 const isStatus = (error: unknown, ...statuses: number[]) =>
 	error instanceof BrevoError && statuses.includes(error.statusCode ?? 0);
 

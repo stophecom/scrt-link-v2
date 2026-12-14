@@ -4,17 +4,17 @@
 	import Rocket from '@lucide/svelte/icons/rocket';
 	import { PersistedState } from 'runed';
 
+	import Logo from '#lib/assets/images/logo.svg?component';
+	import * as Avatar from '#lib/components/ui/avatar/index.ts';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Container } from '#lib/components/ui/container/index.ts';
+	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.ts';
+	import { appName } from '#lib/data/app.ts';
+	import { TierOptions } from '#lib/data/enums.ts';
+	import { secretMenu } from '#lib/data/menu.ts';
+	import { m } from '#lib/paraglide/messages.js';
+	import { localizeHref } from '#lib/paraglide/runtime.js';
 	import { page } from '$app/state';
-	import Logo from '$lib/assets/images/logo.svg?component';
-	import * as Avatar from '$lib/components/ui/avatar';
-	import { Button } from '$lib/components/ui/button/index.js';
-	import { Container } from '$lib/components/ui/container';
-	import * as DropdownMenu from '$lib/components/ui/dropdown-menu';
-	import { appName } from '$lib/data/app';
-	import { TierOptions } from '$lib/data/enums';
-	import { secretMenu } from '$lib/data/menu';
-	import { m } from '$lib/paraglide/messages.js';
-	import { localizeHref } from '$lib/paraglide/runtime';
 
 	import IntersectionObserver from '../helpers/intersection-observer.svelte';
 	import MainNav from './main-nav.svelte';
@@ -60,8 +60,10 @@
 							<span>{m.swift_plain_eagle_offer()}</span>
 							<a
 								class="after:bg-primary-foreground before:bg-primary-foreground relative inline-block before:absolute before:bottom-0 before:left-0 before:h-px before:w-full before:opacity-50 after:absolute after:bottom-0 after:left-0 after:h-px after:w-full after:origin-bottom-right after:scale-x-0 after:transition-transform after:duration-300 after:ease-in-out hover:after:origin-bottom-left hover:after:scale-x-100"
-								href={localizeHref('/business')}>{m.header_business_banner_link()}</a
+								href={localizeHref('/business')}
 							>
+								{m.header_business_banner_link()}
+							</a>
 							<button
 								type="button"
 								class="ml-auto block p-2"
@@ -87,12 +89,14 @@
 							class="p-2 text-lg font-semibold transition delay-100 duration-150 ease-in-out {intersecting &&
 							!persistHeader
 								? 'hidden translate-x-4 scale-150 opacity-0'
-								: 'visible translate-x-0 scale-100 opacity-100'}">{appName}</span
+								: 'visible translate-x-0 scale-100 opacity-100'}"
 						>
+							{appName}
+						</span>
 						{#if !!breadcrumb}
 							<span class="text-muted-foreground inline-flex items-center py-1 font-medium">
-								{breadcrumb}</span
-							>
+								{breadcrumb}
+							</span>
 						{/if}
 					</a>
 
@@ -141,9 +145,9 @@
 										{#each secretMenu() as menuItem (menuItem.href)}
 											<DropdownMenu.Item>
 												{#snippet child({ props })}
-													<a href={localizeHref(menuItem.href)} {...props}
-														><menuItem.icon class="me-2 h-4 w-4" />{menuItem.label}</a
-													>
+													<a href={localizeHref(menuItem.href)} {...props}>
+														<menuItem.icon class="me-2 h-4 w-4" />{menuItem.label}
+													</a>
 												{/snippet}
 											</DropdownMenu.Item>
 										{/each}
@@ -158,8 +162,9 @@
 									<Avatar.Image src={user.picture} alt={user.name} />
 									<Avatar.Fallback
 										class="border-foreground bg-foreground text-background border uppercase"
-										>{Array.from(user.email)[0]}</Avatar.Fallback
 									>
+										{Array.from(user.email)[0]}
+									</Avatar.Fallback>
 								</Avatar.Root>
 
 								{#if [TierOptions.SECRET, TierOptions.TOP_SECRET, TierOptions.SECRET_SERVICE, TierOptions.TOP_SECRET_SERVICE].includes(tier)}

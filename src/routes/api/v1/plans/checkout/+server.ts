@@ -2,19 +2,19 @@ import { error, json } from '@sveltejs/kit';
 import { eq } from 'drizzle-orm';
 import type Stripe from 'stripe';
 
-import { TRIAL_PERIOD_DAYS } from '$lib/client/constants';
-import { getBaseUrl } from '$lib/constants';
-import { MembershipRole } from '$lib/data/enums';
-import { getOrgMemberLimit } from '$lib/data/plans';
-import { getAbsoluteLocalizedUrl } from '$lib/i18n';
-import { m } from '$lib/paraglide/messages.js';
-import { db } from '$lib/server/db';
-import { organization, user } from '$lib/server/db/schema';
+import { TRIAL_PERIOD_DAYS } from '#lib/client/constants.ts';
+import { getBaseUrl } from '#lib/constants.ts';
+import { MembershipRole } from '#lib/data/enums.ts';
+import { getOrgMemberLimit } from '#lib/data/plans.ts';
+import { getAbsoluteLocalizedUrl } from '#lib/i18n.ts';
+import { m } from '#lib/paraglide/messages.js';
+import { db } from '#lib/server/db/index.ts';
+import { organization, user } from '#lib/server/db/schema.ts';
 import {
 	countOrgSeatsInUse,
 	getOrganizationsByUserId,
 	getOrgBillingEmail
-} from '$lib/server/organization';
+} from '#lib/server/organization.ts';
 import {
 	type BillingInterval,
 	describePrice,
@@ -23,8 +23,8 @@ import {
 	PERSONAL_PLANS,
 	type PlanTier,
 	SLA_PLAN
-} from '$lib/server/plans';
-import stripeInstance, { isSlaProduct } from '$lib/server/stripe';
+} from '#lib/server/plans.ts';
+import stripeInstance, { isSlaProduct } from '#lib/server/stripe.ts';
 
 import type { RequestEvent } from '../$types';
 
@@ -232,7 +232,8 @@ export const POST = async ({ locals, request }: RequestEvent) => {
  * ends up with exactly one plan item (quantity 1) and, if asked for, one SLA
  * item on the same interval; any other item (e.g. a per-seat base fee) is
  * removed. Without `priceId` (orgs only) the plan item is kept as it is and
- * only the SLA is added or removed. Changes are prorated.
+ * only the SLA is added or removed. Changes are prorated; a change of interval
+ * is invoiced right away.
  */
 export const PUT = async ({ locals, request }: RequestEvent) => {
 	if (!locals.user) {
@@ -242,7 +243,7 @@ export const PUT = async ({ locals, request }: RequestEvent) => {
 	const body = await request.json();
 	const { subscriptionId, priceId, orgId } = body;
 
-	let expectedStripeCustomer: string | null = null;
+	let expectedStripeCustomer: string | null;
 
 	if (orgId) {
 		const userOrgs = await getOrganizationsByUserId(locals.user.id);
@@ -317,9 +318,16 @@ export const PUT = async ({ locals, request }: RequestEvent) => {
 		itemUpdates.push({ id: slaItem.id, deleted: true });
 	}
 
+	// A change of interval starts a new billing period now. Classic billing mode
+	// invoices it at once, but flexible mode (the default for subscriptions created
+	// since API version 2025-09-30.clover) would leave the proration pending until
+	// the next renewal, a year away on a yearly plan. Invoice it now in both modes.
+	// On the same interval, the difference is billed at the next renewal.
+	const changesInterval = !!planItem && planItem.price.recurring?.interval !== interval;
+
 	await stripeInstance.subscriptions.update(subscriptionId, {
 		cancel_at_period_end: false,
-		proration_behavior: 'create_prorations',
+		proration_behavior: changesInterval ? 'always_invoice' : 'create_prorations',
 		items: itemUpdates
 	});
 

@@ -3,10 +3,10 @@
 	import Download from '@lucide/svelte/icons/download';
 	import FileLock from '@lucide/svelte/icons/file-lock';
 
-	import type { DownloadableFile } from '$lib/client/file-download.svelte';
-	import Typewriter from '$lib/components/helpers/typewriter.svelte';
-	import { formatBytes } from '$lib/i18n';
-	import { m } from '$lib/paraglide/messages.js';
+	import type { DownloadableFile } from '#lib/client/file-download.svelte.ts';
+	import Typewriter from '#lib/components/helpers/typewriter.svelte';
+	import { formatBytes } from '#lib/i18n.ts';
+	import { m } from '#lib/paraglide/messages.js';
 
 	import Button from '../ui/button/button.svelte';
 	import UploadSpinner from '../ui/spinner/upload-spinner.svelte';

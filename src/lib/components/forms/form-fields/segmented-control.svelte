@@ -1,13 +1,13 @@
 <script lang="ts">
-	import type { Icon as IconType } from '@lucide/svelte';
+	import type { LucideIcon } from '@lucide/svelte';
 	import { RadioGroup as RadioGroupPrimitive } from 'bits-ui';
 
-	import { cn } from '$lib/client/utils';
+	import { cn } from '#lib/client/utils.ts';
 
 	type Option = {
 		value: string;
 		label: string;
-		icon?: typeof IconType;
+		icon?: LucideIcon;
 	};
 	type Props = {
 		label: string;

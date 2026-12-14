@@ -1,7 +1,7 @@
-import { decodeBase32IgnorePadding } from '@oslojs/encoding';
-import { generateTOTP } from '@oslojs/otp';
 import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
+
+import { decodeBase32, generateTOTP } from '../src/lib/server/totp';
 
 // Turning two-factor authentication on signs out the account's other sessions, so this
 // runs with its own account (never the shared E2E_USER) and turns it off again at the end.
@@ -70,7 +70,7 @@ test('setup asks for the password and shows a QR code', async () => {
 
 	await expect(page.getByTestId('mfa-qr-code').locator('svg')).toBeVisible();
 	const manualKey = await page.getByTestId('mfa-secret').innerText();
-	secret = decodeBase32IgnorePadding(manualKey.replace(/\s/g, ''));
+	secret = decodeBase32(manualKey.replace(/\s/g, ''));
 	expect(secret.length).toBeGreaterThanOrEqual(20);
 });
 

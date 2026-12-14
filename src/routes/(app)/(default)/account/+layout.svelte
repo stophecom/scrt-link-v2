@@ -12,24 +12,24 @@
 	import { QueryClient, QueryClientProvider } from '@tanstack/svelte-query';
 	import type { Snippet } from 'svelte';
 
-	import { browser } from '$app/environment';
+	import { clearMasterKey, isKeyUnlocked, tryRestoreKey } from '#lib/client/key-manager.ts';
+	import MarketingPrompt from '#lib/components/blocks/marketing-prompt.svelte';
+	import PageTitle from '#lib/components/blocks/page-title.svelte';
+	import PageWrapper from '#lib/components/blocks/page-wrapper.svelte';
+	import WelcomeWizard from '#lib/components/blocks/welcome-wizard.svelte';
+	import Button from '#lib/components/ui/button/button.svelte';
+	import Card from '#lib/components/ui/card/card.svelte';
+	import Container from '#lib/components/ui/container/container.svelte';
+	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.js';
+	import { Separator } from '#lib/components/ui/separator/index.ts';
+	import { Spinner } from '#lib/components/ui/spinner/index.ts';
+	import { Role } from '#lib/data/enums.ts';
+	import { m } from '#lib/paraglide/messages.js';
+	import { localizeHref } from '#lib/paraglide/runtime.js';
+	import { withReturnPath } from '#lib/return-path.ts';
+	import { browser } from '$app/env';
 	import { enhance } from '$app/forms';
 	import { page } from '$app/state';
-	import { clearMasterKey, isKeyUnlocked, tryRestoreKey } from '$lib/client/key-manager';
-	import MarketingPrompt from '$lib/components/blocks/marketing-prompt.svelte';
-	import PageTitle from '$lib/components/blocks/page-title.svelte';
-	import PageWrapper from '$lib/components/blocks/page-wrapper.svelte';
-	import WelcomeWizard from '$lib/components/blocks/welcome-wizard.svelte';
-	import Button from '$lib/components/ui/button/button.svelte';
-	import Card from '$lib/components/ui/card/card.svelte';
-	import Container from '$lib/components/ui/container/container.svelte';
-	import * as DropdownMenu from '$lib/components/ui/dropdown-menu/index.js';
-	import { Separator } from '$lib/components/ui/separator';
-	import { Spinner } from '$lib/components/ui/spinner';
-	import { Role } from '$lib/data/enums';
-	import { m } from '$lib/paraglide/messages.js';
-	import { localizeHref } from '$lib/paraglide/runtime';
-	import { withReturnPath } from '$lib/return-path';
 
 	// Create a client for react query
 	const queryClient = new QueryClient({
@@ -195,8 +195,9 @@
 								<DropdownMenu.Group>
 									<DropdownMenu.Label
 										class="text-muted-foreground px-2 py-1 text-xs font-medium tracking-wide uppercase"
-										>{section.title}</DropdownMenu.Label
 									>
+										{section.title}
+									</DropdownMenu.Label>
 									{#each section.items.length ? section.items : section.emptyItem ? [section.emptyItem] : [] as item (item.href)}
 										<DropdownMenu.Item
 											class={currentPath.startsWith(item.href) ? 'bg-muted font-medium' : ''}
@@ -290,8 +291,10 @@
 									href={withReturnPath(
 										localizeHref('/encryption'),
 										page.url.pathname + page.url.search
-									)}>{m.maroon_heavy_lemur_emerge()}</Button
+									)}
 								>
+									{m.maroon_heavy_lemur_emerge()}
+								</Button>
 							</div>
 						</Card>
 					{:else}
