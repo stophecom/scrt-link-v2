@@ -23,6 +23,14 @@ import {
 	TierOptions
 } from '../../data/enums';
 
+/** utm_* parameters of the visit in which an account was created (see `user.signupAttribution`). */
+export type SignupAttribution = {
+	source: string;
+	medium?: string;
+	campaign?: string;
+	term?: string;
+};
+
 export const subscriptionTier = pgEnum('subscription_tier', [
 	TierOptions.CONFIDENTIAL,
 	TierOptions.SECRET,
@@ -59,6 +67,10 @@ export const user = pgTable('user', {
 	// When the user was last asked for that consent (welcome wizard, the in-app prompt or
 	// a change in Settings). The in-app prompt only shows to users never asked.
 	marketingPromptedAt: timestamp('marketing_prompted_at', { mode: 'date' }),
+	// Campaign (utm_* parameters) of the visit in which the account was created, so
+	// signups and revenue can be attributed to campaigns without an ad-network tag.
+	// Null for most users; written once at signup, never updated.
+	signupAttribution: jsonb('signup_attribution').$type<SignupAttribution>(),
 	createdAt: timestamp('created_at', { mode: 'date' }).defaultNow().notNull(),
 	updatedAt: timestamp('updated_at', { mode: 'date' })
 		.notNull()

@@ -121,6 +121,7 @@ import {
 	submitSecretResponse
 } from '../secret-requests';
 import { saveSecret } from '../secrets';
+import { deleteSignupAttributionCookie, getSignupAttribution } from '../signup-attribution';
 import stripeInstance from '../stripe';
 import { cancelSubscription, getActiveSubscription } from '../stripe';
 import { sendSecretRequestResponseReceiptEmail } from '../transactional-email';
@@ -1425,11 +1426,15 @@ export const verifyEmailVerificationCode: Action = async (event) => {
 		// Create or update user
 		const { userId, name, isNewUser } = await createOrUpdateUser({
 			email: email,
-			emailVerified: true
+			emailVerified: true,
+			signupAttribution: getSignupAttribution(event)
 		});
 
-		// Signal the client to fire a one-off Plausible "Signup" event after redirect.
-		if (isNewUser) setSignupTrackingCookie(event, 'email');
+		if (isNewUser) {
+			// Signal the client to fire a one-off Plausible "Signup" event after redirect.
+			setSignupTrackingCookie(event, 'email');
+			deleteSignupAttributionCookie(event);
+		}
 
 		// This is only triggered, if new user
 		await welcomeNewUser({ email, name, isNewUser });

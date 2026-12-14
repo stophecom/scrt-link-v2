@@ -3,6 +3,10 @@ import type { RequestEvent } from '@sveltejs/kit';
 import * as auth from '#lib/server/auth.ts';
 import { getGoogleOAuthCookies, setSignupTrackingCookie } from '#lib/server/cookies.ts';
 import { exchangeGoogleAuthorizationCode, fetchGoogleUserInfo } from '#lib/server/google-oauth.ts';
+import {
+	deleteSignupAttributionCookie,
+	getSignupAttribution
+} from '#lib/server/signup-attribution.ts';
 import { createOrUpdateUser, welcomeNewUser } from '#lib/server/user.ts';
 
 export async function GET(event: RequestEvent): Promise<Response> {
@@ -33,11 +37,15 @@ export async function GET(event: RequestEvent): Promise<Response> {
 			emailVerified: true,
 			googleId: googleUser.sub,
 			picture: googleUser.picture,
-			name: googleUser.name
+			name: googleUser.name,
+			signupAttribution: getSignupAttribution(event)
 		});
 
-		// Signal the client to fire a one-off Plausible "Signup" event after redirect.
-		if (isNewUser) setSignupTrackingCookie(event, 'google');
+		if (isNewUser) {
+			// Signal the client to fire a one-off Plausible "Signup" event after redirect.
+			setSignupTrackingCookie(event, 'google');
+			deleteSignupAttributionCookie(event);
+		}
 
 		await welcomeNewUser({ email: googleUser.email, name, isNewUser });
 
