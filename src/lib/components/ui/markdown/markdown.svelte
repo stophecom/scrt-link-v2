@@ -4,13 +4,18 @@
 	import type { Plugin } from 'svelte-exmarkdown';
 	import SvelteMarkdown from 'svelte-exmarkdown';
 
+	import { rehypeSafeUrls } from './safe-urls';
+
 	const gfmPlugin: Plugin = { remarkPlugin: [remarkGfm] };
+	// Last, so no other plugin can add a URL after the check.
+	const safeUrlsPlugin: Plugin = { rehypePlugin: [rehypeSafeUrls] };
 
 	const plugins: Plugin[] = [
 		gfmPlugin,
 		{
 			rehypePlugin: [rehypeHighlight, { ignoreMissing: true }]
-		}
+		},
+		safeUrlsPlugin
 	];
 
 	type Props = {
@@ -22,7 +27,7 @@
 </script>
 
 <span class={format ? 'prose' : 'hover:[&_a]:text-primary [&_a]:underline'}>
-	<SvelteMarkdown md={markdown} plugins={formatCode ? plugins : [gfmPlugin]} />
+	<SvelteMarkdown md={markdown} plugins={formatCode ? plugins : [gfmPlugin, safeUrlsPlugin]} />
 </span>
 
 <style>
