@@ -175,7 +175,7 @@ importers:
         version: 9.1.7
       mdsvex:
         specifier: ^0.12.6
-        version: 0.12.6(svelte@5.60.2(@typescript-eslint/types@8.75.0))
+        version: 0.12.8(svelte@5.60.2(@typescript-eslint/types@8.75.0))
       mode-watcher:
         specifier: ^1.0.2
         version: 1.1.0(svelte@5.60.2(@typescript-eslint/types@8.75.0))
@@ -3411,8 +3411,8 @@ packages:
   mdn-data@2.27.1:
     resolution: {integrity: sha512-9Yubnt3e8A0OKwxYSXyhLymGW4sCufcLG6VdiDdUGVkPhpqLxlvP5vl1983gQjJl3tqbrM731mjaZaP68AgosQ==}
 
-  mdsvex@0.12.6:
-    resolution: {integrity: sha512-pupx2gzWh3hDtm/iDW4WuCpljmyHbHi34r7ktOqpPGvyiM4MyfNgdJ3qMizXdgCErmvYC9Nn/qyjePy+4ss9Wg==}
+  mdsvex@0.12.8:
+    resolution: {integrity: sha512-v2sbRA9QWf0tpYWfREI5Kq7OqqrqoUzfmMKbgdOoWGfPDLc1JYU4EgDDF0N9WFhmjFW5agKrYwo/mDVutBKWKw==}
     peerDependencies:
       svelte: ^3.56.0 || ^4.0.0 || ^5.0.0-next.120
 
@@ -6165,7 +6165,7 @@ snapshots:
 
   '@types/mdast@4.0.4':
     dependencies:
-      '@types/unist': 2.0.11
+      '@types/unist': 3.0.3
 
   '@types/minimatch@3.0.5': {}
 
@@ -7846,7 +7846,7 @@ snapshots:
 
   mdn-data@2.27.1: {}
 
-  mdsvex@0.12.6(svelte@5.60.2(@typescript-eslint/types@8.75.0)):
+  mdsvex@0.12.8(svelte@5.60.2(@typescript-eslint/types@8.75.0)):
     dependencies:
       '@types/mdast': 4.0.4
       '@types/unist': 2.0.11
