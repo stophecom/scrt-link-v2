@@ -1,0 +1,1 @@
+ALTER TABLE "audit_event" ALTER COLUMN "organization_id" DROP NOT NULL;
