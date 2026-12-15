@@ -7,7 +7,10 @@ import { and, eq, isNull, or } from 'drizzle-orm';
 import { lte } from 'drizzle-orm';
 
 import { SECRET_REQUEST_RETENTION_PERIOD_IN_DAYS } from '#lib/client/constants.ts';
-import { FILE_RETENTION_PERIOD_IN_DAYS } from '#lib/constants.ts';
+import {
+	API_KEY_EXPIRED_RETENTION_IN_DAYS,
+	FILE_RETENTION_PERIOD_IN_DAYS
+} from '#lib/constants.ts';
 import { s3Client } from '#lib/s3.ts';
 import { deleteExpiredAuditEvents, recordExpiryEvents } from '#lib/server/audit.ts';
 import { syncAllContacts } from '#lib/server/crm.ts';
@@ -162,11 +165,15 @@ export const GET: RequestHandler = async ({ request }) => {
 		`Cron: Deleted ${deletedEmailVerificationRequests.length} entries from the Email Verification Requests database.`
 	);
 
-	// Delete revoked API keys
+	// Delete revoked API keys, and expired ones once their owners had a month to see
+	// them expired on the API keys page.
 	const deletedRevokedRows = await db
 		.delete(apiKey)
 		.where(
-			eq(apiKey.revoked, true) // Revoked
+			or(
+				eq(apiKey.revoked, true),
+				lte(apiKey.expiresAt, new Date(Date.now() - API_KEY_EXPIRED_RETENTION_IN_DAYS * 86_400_000))
+			)
 		)
 		.returning({ id: apiKey.id });
 

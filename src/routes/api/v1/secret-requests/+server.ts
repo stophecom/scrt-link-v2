@@ -1,6 +1,7 @@
 import { json, type RequestHandler } from '@sveltejs/kit';
 import { z } from 'zod';
 
+import { ApiKeyScope } from '#lib/data/api-keys.ts';
 import {
 	authenticateApiKey,
 	describeApiClient,
@@ -30,8 +31,8 @@ const agentRequestSchema = (expirationOptions: number[]) =>
 		// attachment flag in the body means a client that misunderstands this flow.
 		.strict();
 
-const requireRequestsApi = async (request: Request) => {
-	const result = await authenticateApiKey(request);
+const requireRequestsApi = async (request: Request, scope: ApiKeyScope) => {
+	const result = await authenticateApiKey(request, { scope });
 	if (!result.ok) return result;
 	const { auth } = result;
 	if (auth.organizationId || !auth.user) {
@@ -53,7 +54,7 @@ const requireRequestsApi = async (request: Request) => {
 
 /** Creates a text-only request whose private key the client keeps. */
 export const POST: RequestHandler = async (event) => {
-	const result = await requireRequestsApi(event.request);
+	const result = await requireRequestsApi(event.request, ApiKeyScope.REQUESTS_WRITE);
 	if (!result.ok) return json(result.body, { status: result.status });
 	const { auth, user } = result;
 
@@ -99,7 +100,7 @@ export const POST: RequestHandler = async (event) => {
 
 /** The key owner's agent-held requests, as metadata. */
 export const GET: RequestHandler = async ({ request }) => {
-	const result = await requireRequestsApi(request);
+	const result = await requireRequestsApi(request, ApiKeyScope.REQUESTS_READ);
 	if (!result.ok) return json(result.body, { status: result.status });
 
 	if (await isApiKeyRateLimited(result.auth.apiKeyId, 'requests:read', [120, 60_000])) {

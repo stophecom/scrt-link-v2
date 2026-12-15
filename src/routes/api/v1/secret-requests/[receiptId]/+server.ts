@@ -1,5 +1,6 @@
 import { json, type RequestHandler } from '@sveltejs/kit';
 
+import { ApiKeyScope } from '#lib/data/api-keys.ts';
 import {
 	authenticateApiKey,
 	describeApiClient,
@@ -17,7 +18,10 @@ import {
 // scoped to the API key's owner. Only requests whose private key the client keeps are
 // reachable here: a browser-made request's answer is for the owner's browser alone.
 
-const personalAuth = async (request: Request, options?: { allowBlockedAgent?: boolean }) => {
+const personalAuth = async (
+	request: Request,
+	options: { scope: ApiKeyScope; allowBlockedAgent?: boolean }
+) => {
 	const result = await authenticateApiKey(request, options);
 	if (!result.ok) return result;
 	if (result.auth.organizationId || !result.auth.user) {
@@ -35,7 +39,7 @@ const personalAuth = async (request: Request, options?: { allowBlockedAgent?: bo
  * AES-GCM ciphertext). The client decrypts it with the private key it kept.
  */
 export const GET: RequestHandler = async (event) => {
-	const result = await personalAuth(event.request);
+	const result = await personalAuth(event.request, { scope: ApiKeyScope.REQUESTS_READ });
 	if (!result.ok) return json(result.body, { status: result.status });
 	const { auth, user } = result;
 
@@ -77,7 +81,10 @@ export const GET: RequestHandler = async (event) => {
 
 /** Deletes the request and any answer. Allowed even when agents were turned off, for cleanup. */
 export const DELETE: RequestHandler = async (event) => {
-	const result = await personalAuth(event.request, { allowBlockedAgent: true });
+	const result = await personalAuth(event.request, {
+		scope: ApiKeyScope.REQUESTS_WRITE,
+		allowBlockedAgent: true
+	});
 	if (!result.ok) return json(result.body, { status: result.status });
 	const { auth, user } = result;
 

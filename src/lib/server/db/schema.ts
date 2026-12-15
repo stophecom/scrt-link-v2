@@ -381,21 +381,44 @@ export const rateLimit = pgTable(
 	(table) => [index('rate_limit_expires_at_idx').on(table.expiresAt)]
 );
 
-export const apiKey = pgTable('api_key', {
-	id: uuid('id').defaultRandom().primaryKey(),
-	key: text('key').notNull(),
-	description: text('description'),
-	createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
-	revoked: boolean('revoked').default(false),
-	// The user who created the key. Set for both personal and organization keys —
-	// secrets created via an organization key are attributed to the creator.
-	userId: uuid('user_id').references(() => user.id, { onDelete: 'cascade' }),
-	// Set only for organization keys. Such keys are restricted to the
-	// organization's white-label domain.
-	organizationId: uuid('organization_id').references(() => organization.id, {
-		onDelete: 'cascade'
-	})
-});
+export const apiKey = pgTable(
+	'api_key',
+	{
+		id: uuid('id').defaultRandom().primaryKey(),
+		// Legacy plaintext key. New keys store only keyHash; the migration that added keyHash
+		// backfilled it, and this column stays (nullable) so a deployment from before the
+		// hashing can still authenticate during a rollout or rollback. Drop it in a later
+		// migration once that deployment is gone.
+		key: text('key'),
+		// SHA-256 hex of the full key (`ak_…`). Keys are 256-bit random tokens, so a fast
+		// hash is enough: there is nothing to brute-force.
+		keyHash: text('key_hash').unique(),
+		// The prefix and last characters (`ak_…wxyz`), to recognize a key in the UI.
+		keyHint: text('key_hint'),
+		description: text('description'),
+		// Granted ApiKeyScope values (#lib/data/api-keys). Null for keys created before
+		// scopes existed: they keep every scope of their kind (effectiveApiKeyScopes).
+		scopes: text('scopes').array(),
+		createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+		// Null: never expires (the only option before expiration existed).
+		expiresAt: timestamp('expires_at', { withTimezone: true, mode: 'date' }),
+		// Updated at most hourly (see api-auth), to tell unused keys apart.
+		lastUsedAt: timestamp('last_used_at', { withTimezone: true, mode: 'date' }),
+		revoked: boolean('revoked').default(false),
+		// The user who created the key. Set for both personal and organization keys —
+		// secrets created via an organization key are attributed to the creator.
+		userId: uuid('user_id').references(() => user.id, { onDelete: 'cascade' }),
+		// Set only for organization keys. Such keys are restricted to the
+		// organization's white-label domain.
+		organizationId: uuid('organization_id').references(() => organization.id, {
+			onDelete: 'cascade'
+		})
+	},
+	(table) => [
+		index('api_key_user_id_idx').on(table.userId),
+		index('api_key_organization_id_idx').on(table.organizationId)
+	]
+);
 
 export const stripeWebhookEventStatus = pgEnum('stripe_webhook_event_status', [
 	'received',

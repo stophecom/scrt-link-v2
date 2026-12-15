@@ -50,7 +50,7 @@ Pin the version (as above) and update deliberately: an MCP server that changes u
 
 ### Configuration
 
-- **`SCRT_LINK_API_KEY`** (required): a personal API key.
+- **`SCRT_LINK_API_KEY`** (required): a personal API key with all four permissions (`secrets:read`, `secrets:write`, `requests:read`, `requests:write`). Give it an expiration and replace it before it runs out.
 - **`SCRT_LINK_HOST`**: API host, for white-label instances. Default: `scrt.link`.
 - **`SCRT_LINK_MCP_ROOT`**: the project folder the tools may read from and write to. Default: the folder the server starts in. The server refuses to start if that is `/` or your home folder (desktop apps often start servers there), so set this when your client doesn't start servers in the project.
 - **`SCRT_LINK_MCP_REQUIRE_CONFIRMATION`**: by default, `share_secret` is refused in clients that can't show a confirmation dialog (MCP elicitation). `false` allows it there, relying on the client's own tool approval instead. Default: `true`.

@@ -2,6 +2,7 @@ import { sha256Hash } from '@scrt-link/core';
 import { json, type RequestHandler } from '@sveltejs/kit';
 
 import { isOriginalHostname } from '#lib/app-routing.ts';
+import { ApiKeyScope } from '#lib/data/api-keys.ts';
 import { SecretType } from '#lib/data/enums.ts';
 import { exceededSecretOptionLimit, isSecretTypeAllowed } from '#lib/secret-policy.ts';
 import {
@@ -42,7 +43,10 @@ export const POST: RequestHandler = async (event) => {
 	const receivedChecksum = request.headers.get('x-checksum');
 	const host = request.headers.get('x-host') || undefined;
 
-	const authResult = await authenticateApiKey(request, { missingTokenStatus: 403 });
+	const authResult = await authenticateApiKey(request, {
+		scope: ApiKeyScope.SECRETS_WRITE,
+		missingTokenStatus: 403
+	});
 	if (!authResult.ok) {
 		return jsonWithCors(authResult.body, { status: authResult.status });
 	}
@@ -195,7 +199,7 @@ export const POST: RequestHandler = async (event) => {
  * reading this list must not take for instructions).
  */
 export const GET: RequestHandler = async ({ request }) => {
-	const authResult = await authenticateApiKey(request);
+	const authResult = await authenticateApiKey(request, { scope: ApiKeyScope.SECRETS_READ });
 	if (!authResult.ok) {
 		return jsonWithCors(authResult.body, { status: authResult.status });
 	}
