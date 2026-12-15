@@ -11,6 +11,7 @@ import { and, asc, count, desc, eq, ilike, inArray, or, type SQL, sql } from 'dr
 import { AuditAction } from '#lib/data/audit.ts';
 import { Role } from '#lib/data/enums.ts';
 
+import { isUsableApiKey } from './api-keys';
 import { type AuditRequestContext, recordAdminAuditEvent } from './audit';
 import { db } from './db';
 import {
@@ -152,7 +153,7 @@ export const getAdminUserDetail = async (userId: string) => {
 		db
 			.select({ total: count() })
 			.from(apiKey)
-			.where(and(eq(apiKey.userId, userId), sql`${apiKey.revoked} IS NOT TRUE`)),
+			.where(and(eq(apiKey.userId, userId), isUsableApiKey())),
 		db
 			.select({
 				id: whiteLabelSite.id,

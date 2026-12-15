@@ -8,15 +8,7 @@ import { DAY } from '#lib/data/units.ts';
 
 import type { OwnedOrganizationState } from './account-deletion';
 import { db } from './db';
-import {
-	apiKey,
-	invite,
-	membership,
-	type Organization,
-	organization,
-	type User,
-	user
-} from './db/schema';
+import { invite, membership, type Organization, organization, type User, user } from './db/schema';
 import { sendOrganisationInvitationEmail } from './transactional-email';
 
 type GetOrganizationById = {
@@ -148,12 +140,6 @@ export const isMemberOfOrganization = async (
 
 	return !!result;
 };
-
-export const getActiveApiKeysByOrgId = async (organizationId: Organization['id']) =>
-	await db
-		.select()
-		.from(apiKey)
-		.where(and(eq(apiKey.organizationId, organizationId), eq(apiKey.revoked, false)));
 
 export const isUserOrgOwnerOrAdmin = async (
 	userId: string,

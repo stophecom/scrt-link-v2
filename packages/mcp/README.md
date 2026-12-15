@@ -37,7 +37,7 @@ Other clients:
 
 | Variable                             | Description                                                                        | Default        |
 | ------------------------------------ | ---------------------------------------------------------------------------------- | -------------- |
-| `SCRT_LINK_API_KEY`                  | Personal API key. Required.                                                        | —              |
+| `SCRT_LINK_API_KEY`                  | Personal API key with the `secrets:*` and `requests:*` scopes. Required.           | —              |
 | `SCRT_LINK_HOST`                     | API host (white-label instances).                                                  | `scrt.link`    |
 | `SCRT_LINK_MCP_ROOT`                 | Project folder the tools may read and write. `/` and your home folder are refused. | working folder |
 | `SCRT_LINK_MCP_REQUIRE_CONFIRMATION` | `false`: allow `share_secret` in clients without elicitation (dialogs).            | `true`         |

@@ -1,49 +1,105 @@
 <script lang="ts">
 	import { Trash } from '@lucide/svelte';
+	import type { Snippet } from 'svelte';
 
 	import Button from '#lib/components/ui/button/button.svelte';
 	import { buttonVariants } from '#lib/components/ui/button/index.ts';
 	import Card from '#lib/components/ui/card/index.ts';
-	import CopyButton from '#lib/components/ui/copy-button/index.ts';
 	import * as Dialog from '#lib/components/ui/dialog/index.ts';
-	import Input from '#lib/components/ui/input/input.svelte';
 	import Markdown from '#lib/components/ui/markdown/index.ts';
+	import { type ApiKeyScope, apiKeyStatus } from '#lib/data/api-keys.ts';
+	import { formatDate } from '#lib/i18n.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { enhance } from '$app/forms';
 
-	type ApiKeyItem = { id: string; key: string; description: string | null };
+	import { apiKeyScopeLabel } from './api-key-labels.ts';
+
+	// The list shape of #lib/server/api-keys (never the key or its hash).
+	type ApiKeyItem = {
+		id: string;
+		description: string | null;
+		keyHint: string | null;
+		scopes: ApiKeyScope[];
+		organizationId: string | null;
+		createdAt: Date;
+		expiresAt: Date | null;
+		lastUsedAt: Date | null;
+		creatorEmail: string | null;
+		creatorName: string | null;
+	};
 
 	type Props = {
+		title: string;
 		apiKeys: ApiKeyItem[];
-		// When set, revoking targets the organization's keys instead of the user's own.
-		organizationId?: string;
+		/** Organization keys are shared, so say who created each one. */
+		showCreator?: boolean;
+		/** Notes above the list, e.g. the organization's domain restriction. */
+		children?: Snippet;
 		class?: string;
 	};
 
-	let { apiKeys, organizationId, class: className }: Props = $props();
+	let { title, apiKeys, showCreator = false, children, class: className }: Props = $props();
 
 	let isConfirmationDialogOpen = $state(false);
 	let selectedKeyForDeletion = $state<ApiKeyItem | null>(null);
 </script>
 
-<Card class={className} title={m.lost_slimy_pelican_achieve()}>
+<Card class={className} {title}>
+	{@render children?.()}
+
 	{#if apiKeys.length}
-		{#each apiKeys as item (item.id)}
-			<div
-				class="bg-background/60 border-border mb-3 grid grid-cols-[100px_1fr] gap-2 overflow-hidden border p-2 px-4 sm:grid-cols-[100px_1fr_min-content_min-content]"
-			>
-				<div
-					class="max-w-full items-center justify-center self-center justify-self-start truncate text-sm"
+		<ul class="grid gap-3">
+			{#each apiKeys as item (item.id)}
+				{@const isExpired = apiKeyStatus(item.expiresAt) === 'expired'}
+				<li
+					class="bg-background/60 border-border flex flex-wrap items-start justify-between gap-3 border p-3 px-4 sm:flex-nowrap"
+					class:opacity-70={isExpired}
 				>
-					{item.description}
-				</div>
-				<Input type="text" value={item.key} disabled />
-				<div class="col-span-2 flex justify-end">
-					<CopyButton variant="ghost" text={item.key}></CopyButton>
+					<div class="grid min-w-0 flex-1 gap-1.5">
+						<div class="flex flex-wrap items-center gap-2">
+							<span class="truncate font-medium">{item.description}</span>
+							<code class="text-muted-foreground text-xs">{item.keyHint ?? 'ak_…'}</code>
+							{#if isExpired}
+								<span
+									class="border-destructive/50 text-destructive rounded-sm border px-1.5 text-xs"
+								>
+									{m.api_key_expired()}
+								</span>
+							{/if}
+						</div>
+						<div class="flex flex-wrap gap-1">
+							{#each item.scopes as scope (scope)}
+								<span
+									class="bg-muted text-muted-foreground rounded-sm px-1.5 py-0.5 text-xs"
+									title={scope}
+								>
+									{apiKeyScopeLabel(scope)}
+								</span>
+							{/each}
+						</div>
+						<p class="text-muted-foreground text-xs">
+							{m.api_key_created_at({ date: formatDate(item.createdAt) })}
+							{#if showCreator && (item.creatorName || item.creatorEmail)}
+								· {m.api_key_created_by({ name: item.creatorName || item.creatorEmail || '' })}
+							{/if}
+							·
+							{#if !item.expiresAt}
+								{m.api_key_never_expires()}
+							{:else if isExpired}
+								{m.api_key_expired_at({ date: formatDate(item.expiresAt) })}
+							{:else}
+								{m.api_key_expires_at({ date: formatDate(item.expiresAt) })}
+							{/if}
+							·
+							{item.lastUsedAt
+								? m.api_key_last_used({ date: formatDate(item.lastUsedAt) })
+								: m.api_key_never_used()}
+						</p>
+					</div>
 
 					<Button
 						variant="ghost"
-						class="text-destructive"
+						class="text-destructive shrink-0"
 						onclick={() => {
 							selectedKeyForDeletion = item;
 							isConfirmationDialogOpen = true;
@@ -51,9 +107,9 @@
 					>
 						<Trash class="me-2 h-4 w-4" />{m.tense_spicy_jannes_hug()}
 					</Button>
-				</div>
-			</div>
-		{/each}
+				</li>
+			{/each}
+		</ul>
 	{:else}
 		<p class="text-muted-foreground text-sm">
 			{m.dry_tame_warthog_hurl()}
@@ -85,8 +141,12 @@
 				onsubmit={() => (isConfirmationDialogOpen = false)}
 			>
 				<input type="hidden" name="keyId" value={selectedKeyForDeletion?.id} />
-				{#if organizationId}
-					<input type="hidden" name="organizationId" value={organizationId} />
+				{#if selectedKeyForDeletion?.organizationId}
+					<input
+						type="hidden"
+						name="organizationId"
+						value={selectedKeyForDeletion.organizationId}
+					/>
 				{/if}
 				<Button type="submit" variant="destructive" class="max-sm:mb-2">
 					{m.tense_spicy_jannes_hug()}

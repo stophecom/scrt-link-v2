@@ -2,6 +2,7 @@ import type { RequestHandler } from '@sveltejs/kit';
 import { error, json } from '@sveltejs/kit';
 import { and, eq } from 'drizzle-orm';
 
+import { ApiKeyScope } from '#lib/data/api-keys.ts';
 import { AuditAction } from '#lib/data/audit.ts';
 import { m } from '#lib/paraglide/messages.js';
 import { isSecretServedFrom } from '#lib/secret-policy.ts';
@@ -60,7 +61,10 @@ export const DELETE: RequestHandler = async (event) => {
 	const secretReceiptId = params.id;
 
 	if (request.headers.get('authorization')?.startsWith('Bearer ')) {
-		const authResult = await authenticateApiKey(request, { allowBlockedAgent: true });
+		const authResult = await authenticateApiKey(request, {
+			scope: ApiKeyScope.SECRETS_WRITE,
+			allowBlockedAgent: true
+		});
 		if (!authResult.ok) return json(authResult.body, { status: authResult.status });
 		const { auth } = authResult;
 		if (!auth.user || auth.organizationId) {

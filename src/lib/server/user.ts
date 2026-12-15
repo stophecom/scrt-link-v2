@@ -1,16 +1,10 @@
-import { and, eq, isNull } from 'drizzle-orm';
+import { eq } from 'drizzle-orm';
 
 import { verifyPassword } from '#lib/crypto.ts';
 import type { PartialExcept } from '#lib/typescript-helpers.ts';
 
 import { db } from './db';
-import {
-	apiKey,
-	type User,
-	user as userSchema,
-	userEncryptionKey,
-	userSettings
-} from './db/schema';
+import { type User, user as userSchema, userEncryptionKey, userSettings } from './db/schema';
 import { sendWelcomeEmail } from './transactional-email';
 
 // --- Encryption Key Management Actions ---
@@ -160,11 +154,3 @@ export const welcomeNewUser = async ({
 		console.error(`Failed to send welcome email.`, JSON.stringify(error));
 	}
 };
-
-export const getActiveApiKeys = async (userId: User['id']) =>
-	await db
-		.select()
-		.from(apiKey)
-		.where(
-			and(eq(apiKey.userId, userId), eq(apiKey.revoked, false), isNull(apiKey.organizationId))
-		);

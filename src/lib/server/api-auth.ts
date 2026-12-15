@@ -1,13 +1,20 @@
 // Authentication for the public REST API (server only): resolves a bearer API key to
-// its owner and plan, recognizes requests made by AI agents (the scrt.link MCP server)
+// its owner, plan and scopes, recognizes requests made by AI agents (the scrt.link MCP server)
 // and applies the agent policy (organization setting and platform kill switch).
 
-import { and, eq } from 'drizzle-orm';
+import { and, eq, isNull, or, sql } from 'drizzle-orm';
 
+import {
+	type ApiKeyScope,
+	apiKeyStatus,
+	effectiveApiKeyScopes,
+	scopesForKeyOwner
+} from '#lib/data/api-keys.ts';
 import { TierOptions } from '#lib/data/enums.ts';
 import { getUserPlanLimits } from '#lib/data/plans.ts';
 
 import { isAgentAccessDisabledGlobally } from './agent-kill-switch';
+import { apiKeyHint, hashApiKey } from './api-keys';
 import { db } from './db';
 import { apiKey, membership, organization, user } from './db/schema';
 import { isMfaRequiredButMissing } from './mfa';
@@ -96,6 +103,7 @@ export type ApiAuth = {
 	/** Set for organization keys. */
 	organizationId: string | null;
 	user: { id: string; email: string; subscriptionTier: TierOptions | null } | null;
+	scopes: ApiKeyScope[];
 	effectiveTier: TierOptions | undefined;
 	planLimits: ReturnType<typeof getUserPlanLimits>;
 	agent: AgentClient | null;
@@ -106,20 +114,30 @@ export type ApiAuthResult =
 	| { ok: false; status: number; body: { error: string; code?: string } };
 
 type AuthenticateOptions = {
+	/** The scope the endpoint needs. Every endpoint names one. */
+	scope: ApiKeyScope;
 	/** Status for a missing bearer token. Older endpoints answer 403, newer ones 401. */
 	missingTokenStatus?: number;
 	/** Let agents through even when the agent policy refuses them (cleanup of what they made). */
 	allowBlockedAgent?: boolean;
 };
 
+export const API_KEY_EXPIRED_CODE = 'api_key_expired';
+export const INSUFFICIENT_SCOPE_CODE = 'insufficient_scope';
+
+// last_used_at is for people deciding which keys to revoke: hourly is precise enough and
+// spares a write on every request.
+const LAST_USED_RESOLUTION_MS = 60 * 60 * 1000;
+
 /**
  * Resolves the request's bearer API key. Checks, in order: a token is present, the key
- * exists and isn't revoked, its owner meets their organizations' two-factor rule, the
- * plan includes API access, and, for agents, the agent policy.
+ * exists and isn't revoked or expired, it holds the endpoint's scope, its owner meets
+ * their organizations' two-factor rule, the plan includes API access, and, for agents,
+ * the agent policy.
  */
 export const authenticateApiKey = async (
 	request: Request,
-	{ missingTokenStatus = 401, allowBlockedAgent = false }: AuthenticateOptions = {}
+	{ scope, missingTokenStatus = 401, allowBlockedAgent = false }: AuthenticateOptions
 ): Promise<ApiAuthResult> => {
 	const authorization = request.headers.get('authorization');
 	if (!authorization?.startsWith('Bearer ')) {
@@ -131,20 +149,63 @@ export const authenticateApiKey = async (
 	}
 
 	const token = authorization.slice('Bearer '.length).trim();
+	const keyHash = await hashApiKey(token);
 	const [row] = await db
 		.select({
 			apiKeyId: apiKey.id,
+			keyHash: apiKey.keyHash,
 			organizationId: apiKey.organizationId,
+			scopes: apiKey.scopes,
+			expiresAt: apiKey.expiresAt,
+			lastUsedAt: apiKey.lastUsedAt,
 			userId: user.id,
 			email: user.email,
 			subscriptionTier: user.subscriptionTier
 		})
 		.from(apiKey)
 		.leftJoin(user, eq(user.id, apiKey.userId))
-		.where(and(eq(apiKey.key, token), eq(apiKey.revoked, false)));
+		.where(
+			and(
+				// The plaintext match covers keys a deployment from before hashing created
+				// during a rollout; they get their hash below, on first use.
+				or(eq(apiKey.keyHash, keyHash), and(isNull(apiKey.keyHash), eq(apiKey.key, token))),
+				sql`${apiKey.revoked} IS NOT TRUE`
+			)
+		)
+		.limit(1);
 
 	if (!row) {
 		return { ok: false, status: 403, body: { error: 'Invalid API key.' } };
+	}
+
+	if (apiKeyStatus(row.expiresAt) === 'expired') {
+		return {
+			ok: false,
+			status: 403,
+			body: { error: 'This API key has expired.', code: API_KEY_EXPIRED_CODE }
+		};
+	}
+
+	// A scope that keys of this kind can't hold at all (an organization key on a personal
+	// endpoint) is left to the endpoint, which refuses the key kind with its own message.
+	const scopes = effectiveApiKeyScopes(row);
+	if (scopesForKeyOwner(!!row.organizationId).includes(scope) && !scopes.includes(scope)) {
+		return {
+			ok: false,
+			status: 403,
+			body: { error: `This API key lacks the "${scope}" scope.`, code: INSUFFICIENT_SCOPE_CODE }
+		};
+	}
+
+	const now = Date.now();
+	if (!row.keyHash || !row.lastUsedAt || now - row.lastUsedAt.getTime() > LAST_USED_RESOLUTION_MS) {
+		await db
+			.update(apiKey)
+			.set({
+				lastUsedAt: new Date(now),
+				...(row.keyHash ? {} : { keyHash, keyHint: apiKeyHint(token) })
+			})
+			.where(eq(apiKey.id, row.apiKeyId));
 	}
 
 	// A key stops working while its creator is in an organization that requires two-factor
@@ -198,6 +259,7 @@ export const authenticateApiKey = async (
 			user: row.userId
 				? { id: row.userId, email: row.email ?? '', subscriptionTier: row.subscriptionTier }
 				: null,
+			scopes,
 			effectiveTier,
 			planLimits,
 			agent

@@ -147,7 +147,7 @@ describe('GET /api/v1/cron: retention', () => {
 		expect(await secretExists(oldExpired.secretIdHash)).toBe(false);
 	});
 
-	test('deletes expired OTPs and revoked API keys only', async () => {
+	test('deletes expired OTPs, revoked API keys and keys expired over a month ago only', async () => {
 		const owner = await createUser();
 		await db.insert(emailVerificationRequest).values([
 			{ email: 'old@example.test', codeHash: 'x', expiresAt: daysAgo(1) },
@@ -155,7 +155,9 @@ describe('GET /api/v1/cron: retention', () => {
 		]);
 		await db.insert(apiKey).values([
 			{ key: 'ak_revoked', description: 'r', revoked: true, userId: owner.id },
-			{ key: 'ak_live', description: 'l', revoked: false, userId: owner.id }
+			{ key: 'ak_live', description: 'l', revoked: false, userId: owner.id },
+			{ key: 'ak_long_expired', description: 'e', userId: owner.id, expiresAt: daysAgo(31) },
+			{ key: 'ak_just_expired', description: 'j', userId: owner.id, expiresAt: daysAgo(1) }
 		]);
 
 		await runCron(`Bearer ${CRON_SECRET}`);
@@ -163,7 +165,7 @@ describe('GET /api/v1/cron: retention', () => {
 		const otps = await db.select().from(emailVerificationRequest);
 		expect(otps.map((o) => o.email)).toEqual(['live@example.test']);
 		const keys = await db.select().from(apiKey);
-		expect(keys.map((k) => k.key)).toEqual(['ak_live']);
+		expect(keys.map((k) => k.key).sort()).toEqual(['ak_just_expired', 'ak_live']);
 	});
 
 	test('deletes only S3 objects older than the retention period', async () => {

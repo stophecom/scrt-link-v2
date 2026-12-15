@@ -1,6 +1,12 @@
 import { pemFooter, pemHeader } from '@scrt-link/core';
 import { z } from 'zod';
 
+import {
+	ALL_API_KEY_SCOPES,
+	API_KEY_EXPIRATION_DAYS,
+	ApiKeyScope,
+	DEFAULT_API_KEY_EXPIRATION_DAYS
+} from '#lib/data/api-keys.ts';
 import { MembershipRole, ReadReceiptOptions, SecretType, ThemeOptions } from '#lib/data/enums.ts';
 import { defaultExpiresIn, getExpiresInOptions } from '#lib/data/secretSettings.ts';
 import { getSupportedLocales } from '#lib/data/supportedLocales.ts';
@@ -314,10 +320,27 @@ export const contactFormSchema = () =>
 		recaptchaToken: z.string()
 	});
 
+// The value of `owner` for a personal key; otherwise it holds an organization id.
+export const PERSONAL_API_KEY_OWNER = 'personal';
+
 export const apiKeyFormSchema = () =>
 	z.object({
-		keyId: z.string().optional(),
 		description: z.string().max(50).optional(),
+		owner: z.string().min(1).default(PERSONAL_API_KEY_OWNER),
+		// Which of them the owner may hold is checked by the action (scopesForKeyOwner).
+		scopes: z
+			.array(z.enum(ALL_API_KEY_SCOPES as [ApiKeyScope, ...ApiKeyScope[]]))
+			.min(1, m.api_key_scopes_required())
+			.default([ApiKeyScope.SECRETS_WRITE]),
+		// A select's value, hence a string: days, "0" for never.
+		expiresInDays: z
+			.enum(API_KEY_EXPIRATION_DAYS.map(String) as [string, ...string[]])
+			.default(String(DEFAULT_API_KEY_EXPIRATION_DAYS))
+	});
+
+export const revokeApiKeyFormSchema = () =>
+	z.object({
+		keyId: z.string().min(1),
 		// When set, the key belongs to the organization rather than the user.
 		organizationId: z.string().optional()
 	});

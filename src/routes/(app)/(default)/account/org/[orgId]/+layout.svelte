@@ -33,7 +33,8 @@
 						exact: false
 					},
 					{
-						href: localizeHref(`/account/org/${orgId}/api`),
+						// Keys are managed on one page for personal and organization keys.
+						href: localizeHref(`/account/api?owner=${orgId}`),
 						label: m.super_funny_jackal_pause(),
 						icon: KeyRound,
 						exact: false

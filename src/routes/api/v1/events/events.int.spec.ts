@@ -1,13 +1,14 @@
 import { eq } from 'drizzle-orm';
 import { describe, expect, test } from 'vitest';
 
+import { ApiKeyScope } from '#lib/data/api-keys.ts';
 import { AuditAction } from '#lib/data/audit.ts';
 import { MembershipRole, TierOptions } from '#lib/data/enums.ts';
 import { recordAuditEvent } from '#lib/server/audit.ts';
 import { db } from '#lib/server/db/index.ts';
 import { apiKey, membership } from '#lib/server/db/schema.ts';
 import { invoke } from '#test/integration/event.ts';
-import { createOrganization, createUser } from '#test/integration/factories.ts';
+import { createOrganization, createUser, issueApiKey } from '#test/integration/factories.ts';
 
 const { GET } = await import('./+server');
 
@@ -102,5 +103,26 @@ describe('GET /api/v1/events', () => {
 		).json();
 		expect(second.events.map((e: { target: { id: string } }) => e.target.id)).toEqual(['r0']);
 		expect(second.nextCursor).toBeNull();
+	});
+
+	test('needs the audit:read scope on keys that have scopes', async () => {
+		const org = await orgWithEvents(TierOptions.TOP_SECRET_SERVICE, 1);
+		const userId = owners.get(org.id)!;
+
+		const withoutScope = await issueApiKey({
+			userId,
+			organizationId: org.id,
+			scopes: [ApiKeyScope.SECRETS_WRITE]
+		});
+		const denied = await fetchEvents(withoutScope.token);
+		expect(denied.status).toBe(403);
+		expect((await denied.json()).code).toBe('insufficient_scope');
+
+		const withScope = await issueApiKey({
+			userId,
+			organizationId: org.id,
+			scopes: [ApiKeyScope.AUDIT_READ]
+		});
+		expect((await fetchEvents(withScope.token)).status).toBe(200);
 	});
 });

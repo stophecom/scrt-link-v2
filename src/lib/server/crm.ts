@@ -8,6 +8,7 @@
 import { and, count, eq, inArray, or, sql } from 'drizzle-orm';
 
 import { MembershipRole, TierOptions } from '#lib/data/enums.ts';
+import { isUsableApiKey } from '#lib/server/api-keys.ts';
 import { db } from '#lib/server/db/index.ts';
 import {
 	apiKey,
@@ -229,7 +230,7 @@ export const loadContactSources = async (userIds: string[]): Promise<ContactSour
 		db
 			.select({ userId: apiKey.userId, keys: count() })
 			.from(apiKey)
-			.where(and(inArray(apiKey.userId, ids), eq(apiKey.revoked, false)))
+			.where(and(inArray(apiKey.userId, ids), isUsableApiKey()))
 			.groupBy(apiKey.userId)
 	]);
 

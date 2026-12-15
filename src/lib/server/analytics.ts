@@ -2,6 +2,7 @@ import { count, eq, sql } from 'drizzle-orm';
 
 import { TierOptions } from '#lib/data/enums.ts';
 
+import { isUsableApiKey } from './api-keys';
 import { db } from './db';
 import {
 	apiKey,
@@ -192,7 +193,7 @@ export const getApiKeyStats = async () => {
 	const [result] = await db
 		.select({
 			total: count(),
-			active: count(sql`CASE WHEN ${apiKey.revoked} = false THEN 1 END`),
+			active: count(sql`CASE WHEN ${isUsableApiKey()} THEN 1 END`),
 			usersWithKeys: count(sql`DISTINCT ${apiKey.userId}`)
 		})
 		.from(apiKey);

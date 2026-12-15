@@ -78,6 +78,13 @@
 			"when": 1797316691894,
 			"tag": "0010_agent_access",
 			"breakpoints": true
+		},
+		{
+			"idx": 11,
+			"version": "7",
+			"when": 1797338830160,
+			"tag": "0011_api_key_hash_scopes_expiry",
+			"breakpoints": true
 		}
 	]
 }
