@@ -1029,6 +1029,8 @@
 	"browser_extension_tooltip": "Teile ein Geheimnis direkt aus deinem Browser. Erfordert einen API-Schlüssel.",
 	"plan_cli_label": "CLI",
 	"plan_cli_tooltip": "Verschlüsselte Geheimnisse direkt im Terminal erstellen. Erfordert einen API-Schlüssel.",
+	"plan_mcp_label": "MCP-Server für KI-Agenten",
+	"plan_mcp_tooltip": "Coding-Agenten wie Claude Code oder Cursor können Geheimnisse anfordern und teilen, ohne sie je zu sehen. Erfordert einen API-Schlüssel.",
 	"browser_extension_faq_heading": "Gibt es eine Browser-Erweiterung?",
 	"browser_extension_faq_body": "Ja! Installiere die scrt.link Browser-Erweiterung für [Chrome](https://chromewebstore.google.com/detail/scrtlink-%E2%80%94-share-a-secret/ljcmmhacpghmooiojfdiekokhefopmmh), [Firefox](https://addons.mozilla.org/en-US/firefox/addon/scrt-link-share-a-secret/) oder [Edge](https://microsoftedge.microsoft.com/addons/detail/scrtlink-%E2%80%94-share-a-secre/eaehlboohgmeoflgdnkeigdogefihlbj), um Geheimlinks zu erstellen, ohne deinen aktuellen Tab zu verlassen. Die Erweiterung kommuniziert mit unserer öffentlichen API, daher ist ein **[Top Secret](/pricing)**-Tarif mit einem API-Schlüssel erforderlich.",
 	"mcp_faq_heading": "Können KI-Agenten wie Claude Code oder Cursor scrt.link nutzen?",

@@ -1029,6 +1029,8 @@
 	"browser_extension_tooltip": "Share a secret straight from your browser. Requires an API key.",
 	"plan_cli_label": "CLI",
 	"plan_cli_tooltip": "Create encrypted secrets from your terminal. Requires an API key.",
+	"plan_mcp_label": "MCP server for AI agents",
+	"plan_mcp_tooltip": "Let coding agents like Claude Code or Cursor request and share secrets without ever seeing them. Requires an API key.",
 	"browser_extension_faq_heading": "Is there a browser extension?",
 	"browser_extension_faq_body": "Yes! Install the scrt.link browser extension for [Chrome](https://chromewebstore.google.com/detail/scrtlink-%E2%80%94-share-a-secret/ljcmmhacpghmooiojfdiekokhefopmmh), [Firefox](https://addons.mozilla.org/en-US/firefox/addon/scrt-link-share-a-secret/) or [Edge](https://microsoftedge.microsoft.com/addons/detail/scrtlink-%E2%80%94-share-a-secre/eaehlboohgmeoflgdnkeigdogefihlbj) to create secret links without leaving your current tab. The extension talks to our public API, so a **[Top Secret](/pricing)** plan with an API key is required.",
 	"mcp_faq_heading": "Can AI agents like Claude Code or Cursor use scrt.link?",

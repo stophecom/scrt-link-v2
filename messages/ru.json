@@ -1029,6 +1029,8 @@
 	"browser_extension_tooltip": "Делитесь секретом прямо из браузера. Требуется ключ API.",
 	"plan_cli_label": "CLI",
 	"plan_cli_tooltip": "Создавайте зашифрованные секреты прямо из терминала. Требуется API-ключ.",
+	"plan_mcp_label": "MCP-сервер для ИИ-агентов",
+	"plan_mcp_tooltip": "Позвольте ИИ-агентам для программирования, таким как Claude Code или Cursor, запрашивать и передавать секреты, не видя их. Требуется API-ключ.",
 	"browser_extension_faq_heading": "Есть ли расширение для браузера?",
 	"browser_extension_faq_body": "Да! Установите расширение scrt.link для браузера [Chrome](https://chromewebstore.google.com/detail/scrtlink-%E2%80%94-share-a-secret/ljcmmhacpghmooiojfdiekokhefopmmh), [Firefox](https://addons.mozilla.org/en-US/firefox/addon/scrt-link-share-a-secret/) или [Edge](https://microsoftedge.microsoft.com/addons/detail/scrtlink-%E2%80%94-share-a-secre/eaehlboohgmeoflgdnkeigdogefihlbj), чтобы создавать секретные ссылки, не покидая текущую вкладку. Расширение работает через наш публичный API, поэтому требуется тариф **[Top Secret](/pricing)** с ключом API.",
 	"mcp_faq_heading": "Могут ли ИИ-агенты, такие как Claude Code или Cursor, использовать scrt.link?",

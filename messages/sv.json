@@ -1029,6 +1029,8 @@
 	"browser_extension_tooltip": "Dela en hemlighet direkt från din webbläsare. Kräver en API-nyckel.",
 	"plan_cli_label": "CLI",
 	"plan_cli_tooltip": "Skapa krypterade hemligheter från terminalen. Kräver en API-nyckel.",
+	"plan_mcp_label": "MCP-server för AI-agenter",
+	"plan_mcp_tooltip": "Låt kodagenter som Claude Code eller Cursor begära och dela hemligheter utan att någonsin se dem. Kräver en API-nyckel.",
 	"browser_extension_faq_heading": "Finns det ett webbläsartillägg?",
 	"browser_extension_faq_body": "Ja! Installera scrt.link-webbläsartillägget för [Chrome](https://chromewebstore.google.com/detail/scrtlink-%E2%80%94-share-a-secret/ljcmmhacpghmooiojfdiekokhefopmmh), [Firefox](https://addons.mozilla.org/en-US/firefox/addon/scrt-link-share-a-secret/) eller [Edge](https://microsoftedge.microsoft.com/addons/detail/scrtlink-%E2%80%94-share-a-secre/eaehlboohgmeoflgdnkeigdogefihlbj) för att skapa hemliga länkar utan att lämna din aktuella flik. Tillägget kommunicerar med vårt publika API, så en **[Top Secret](/pricing)**-plan med en API-nyckel krävs.",
 	"mcp_faq_heading": "Kan AI-agenter som Claude Code eller Cursor använda scrt.link?",

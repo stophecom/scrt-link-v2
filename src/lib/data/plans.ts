@@ -111,6 +111,7 @@ export const plans = () => [
 			{ label: m.blue_jumpy_shell_climb(), tooltip: m.keen_rose_ant_zoom() },
 			{ label: m.browser_extension_label(), tooltip: m.browser_extension_tooltip() },
 			{ label: m.plan_cli_label(), tooltip: m.plan_cli_tooltip() },
+			{ label: m.plan_mcp_label(), tooltip: m.plan_mcp_tooltip() },
 			{ label: m.still_busy_starfish_dare() }
 		],
 		limits: {
