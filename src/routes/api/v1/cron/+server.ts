@@ -14,6 +14,7 @@ import {
 import { s3Client } from '#lib/s3.ts';
 import { deleteExpiredAuditEvents, recordExpiryEvents } from '#lib/server/audit.ts';
 import { syncAllContacts } from '#lib/server/crm.ts';
+import { describeCronError, finishCronRun, startCronRun } from '#lib/server/cron-run.ts';
 import { db } from '#lib/server/db/index.ts';
 import {
 	apiKey,
@@ -22,6 +23,7 @@ import {
 	secret as secretSchema,
 	secretRequest
 } from '#lib/server/db/schema.ts';
+import { deleteExpiredActiveDays } from '#lib/server/usage.ts';
 import { CRON_SECRET } from '$app/env/private';
 import { PUBLIC_S3_BUCKET } from '$app/env/public';
 
@@ -87,6 +89,10 @@ export const GET: RequestHandler = async ({ request }) => {
 		error(401, 'Unauthorized');
 	}
 
+	// What each step did, recorded in `cron_run` for admin Monitoring.
+	const runId = await startCronRun('nightly');
+	const summary: Record<string, unknown> = {};
+
 	// File and database retention are independent: an S3 failure must not skip
 	// the database cleanup (data retention is a privacy promise), so it is caught
 	// here and reported in the response status after the rest has run.
@@ -95,6 +101,7 @@ export const GET: RequestHandler = async ({ request }) => {
 		await deleteExpiredFiles();
 	} catch (e) {
 		fileCleanupError = e;
+		summary.fileCleanupError = describeCronError(e);
 		console.error('Cron: File cleanup failed.', e);
 	}
 
@@ -108,9 +115,11 @@ export const GET: RequestHandler = async ({ request }) => {
 			`Cron: Recorded ${expiryEvents.secrets} secret and ${expiryEvents.secretRequests} secret request expiry events.`
 		);
 		const deletedAuditEvents = await deleteExpiredAuditEvents();
+		summary.deletedAuditEvents = deletedAuditEvents;
 		console.log(`Cron: Deleted ${deletedAuditEvents} audit events past retention.`);
 	} catch (e) {
 		auditError = e;
+		summary.auditError = describeCronError(e);
 		console.error('Cron: Audit log maintenance failed.', e);
 	}
 
@@ -128,6 +137,7 @@ export const GET: RequestHandler = async ({ request }) => {
 		)
 		.returning({ id: secretSchema.id });
 
+	summary.deletedSecrets = deletedSecrets.length;
 	console.log(`Cron: Deleted ${deletedSecrets.length} entries from the Secrets database.`);
 
 	// Delete secret requests older than the retention period (unanswered or responded)
@@ -149,6 +159,7 @@ export const GET: RequestHandler = async ({ request }) => {
 		)
 		.returning({ id: secretRequest.id });
 
+	summary.deletedSecretRequests = deletedSecretRequests.length;
 	console.log(
 		`Cron: Deleted ${deletedSecretRequests.length} entries from the Secret Requests database.`
 	);
@@ -189,17 +200,23 @@ export const GET: RequestHandler = async ({ request }) => {
 		`Cron: Deleted ${deletedRateLimitEntries.length} expired entries from the rate limit database.`
 	);
 
+	// Sign-in days for "active users" on the admin Stats page, past their retention.
+	summary.deletedActiveDays = await deleteExpiredActiveDays();
+
 	// CRM: push every user's current state to Brevo. Fills it on the first run and
 	// repairs what the live syncs missed. Last, so a slow CRM can't hold up cleanup.
 	let crmError: unknown = null;
 	try {
 		const contacts = await syncAllContacts();
+		summary.crmContacts = contacts;
 		console.log(`Cron: Sent ${contacts} contacts to the CRM.`);
 	} catch (e) {
 		crmError = e;
+		summary.crmError = describeCronError(e);
 		console.error('Cron: CRM sync failed.', e);
 	}
 
 	const failed = Boolean(fileCleanupError || auditError || crmError);
+	await finishCronRun(runId, { failed, summary });
 	return json({ success: !failed }, { status: failed ? 500 : 200 });
 };

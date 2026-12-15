@@ -4,6 +4,7 @@
 	import { Select as SelectBitsUI } from 'bits-ui';
 	import { SvelteURLSearchParams } from 'svelte/reactivity';
 
+	import Pagination from '#lib/components/admin/pagination.svelte';
 	import Button from '#lib/components/ui/button/button.svelte';
 	import Input from '#lib/components/ui/input/input.svelte';
 	import * as Select from '#lib/components/ui/select/index.ts';
@@ -144,26 +145,8 @@
 	</Table.Root>
 {/if}
 
-{#if data.pageCount > 1}
-	<nav class="mt-4 flex items-center justify-between gap-2" aria-label={m.admin_pagination_label()}>
-		<Button
-			variant="outline"
-			size="sm"
-			href={data.page > 1 ? listHref({ page: data.page - 1 }) : undefined}
-			disabled={data.page <= 1}
-		>
-			{m.admin_pagination_previous()}
-		</Button>
-		<span class="text-muted-foreground text-sm">
-			{m.admin_pagination_status({ page: data.page, pageCount: data.pageCount })}
-		</span>
-		<Button
-			variant="outline"
-			size="sm"
-			href={data.page < data.pageCount ? listHref({ page: data.page + 1 }) : undefined}
-			disabled={data.page >= data.pageCount}
-		>
-			{m.admin_pagination_next()}
-		</Button>
-	</nav>
-{/if}
+<Pagination
+	page={data.page}
+	pageCount={data.pageCount}
+	href={(target) => listHref({ page: target })}
+/>

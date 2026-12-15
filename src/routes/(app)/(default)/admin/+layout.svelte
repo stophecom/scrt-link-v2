@@ -1,7 +1,11 @@
 <script lang="ts">
+	import Activity from '@lucide/svelte/icons/activity';
 	import ArrowLeft from '@lucide/svelte/icons/arrow-left';
+	import ChartColumn from '@lucide/svelte/icons/chart-column';
+	import Factory from '@lucide/svelte/icons/factory';
 	import LayoutDashboard from '@lucide/svelte/icons/layout-dashboard';
 	import Mail from '@lucide/svelte/icons/mail';
+	import Megaphone from '@lucide/svelte/icons/megaphone';
 	import Menu from '@lucide/svelte/icons/menu';
 	import Users from '@lucide/svelte/icons/users';
 	import type { Snippet } from 'svelte';
@@ -23,11 +27,22 @@
 	const navSections: NavSection[] = $derived([
 		{
 			title: m.admin_nav_section_insights(),
-			items: [{ href: '/admin', label: m.admin_nav_overview(), icon: LayoutDashboard }]
+			items: [
+				{ href: '/admin', label: m.admin_nav_overview(), icon: LayoutDashboard },
+				{ href: '/admin/stats', label: m.admin_nav_stats(), icon: ChartColumn },
+				{ href: '/admin/marketing', label: m.admin_nav_marketing(), icon: Megaphone }
+			]
 		},
 		{
 			title: m.admin_nav_section_people(),
-			items: [{ href: '/admin/users', label: m.admin_nav_users(), icon: Users }]
+			items: [
+				{ href: '/admin/users', label: m.admin_nav_users(), icon: Users },
+				{ href: '/admin/organizations', label: m.admin_nav_organizations(), icon: Factory }
+			]
+		},
+		{
+			title: m.admin_nav_section_operations(),
+			items: [{ href: '/admin/monitoring', label: m.admin_nav_monitoring(), icon: Activity }]
 		},
 		{
 			title: m.admin_nav_section_tools(),
@@ -44,6 +59,10 @@
 		href === '/admin' ? currentPath === href : currentPath.startsWith(href);
 	const currentItem = $derived(navItems.find((item) => isActive(item.href)) ?? navItems[0]);
 </script>
+
+<svelte:head>
+	<meta name="robots" content="noindex, nofollow" />
+</svelte:head>
 
 <PageWrapper metaTitle={`${m.admin_title()} · ${currentItem.label}`}>
 	<Container variant="wide" class="py-6">

@@ -5,6 +5,7 @@ import { Role } from '#lib/data/enums.ts';
 import { m } from '#lib/paraglide/messages.js';
 import { getAdminUserDetail, requireAdmin, setUserRole } from '#lib/server/admin.ts';
 import { auditRequestContext } from '#lib/server/audit.ts';
+import { isMfaEnabled, isTotpCodeFormat, verifySecondFactor } from '#lib/server/mfa.ts';
 
 import type { Actions, PageServerLoad } from './$types';
 
@@ -21,7 +22,9 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 	return {
 		pageTitle: detail.email,
 		detail,
-		isSelf: detail.id === admin.id
+		isSelf: detail.id === admin.id,
+		// Role changes need the admin's own TOTP code: without two-factor they can't make any.
+		canChangeRoles: await isMfaEnabled(admin.id)
 	};
 };
 
@@ -29,10 +32,30 @@ export const actions: Actions = {
 	setRole: async (event) => {
 		const admin = requireAdmin(event.locals);
 
+		const formData = await event.request.formData();
 		const userId = userIdSchema.safeParse(event.params.userId);
-		const role = z.enum(Role).safeParse((await event.request.formData()).get('role'));
+		const role = z.enum(Role).safeParse(formData.get('role'));
 		if (!userId.success || !role.success) {
 			return fail(400, { error: m.admin_user_role_error_invalid() });
+		}
+
+		// Granting or revoking admin is the most powerful change there is, so a stolen
+		// session alone must not be enough: the admin confirms it with a current code
+		// from their authenticator app. Backup codes are refused here on purpose; they
+		// are for getting back into an account, not for confirming changes.
+		if (!(await isMfaEnabled(admin.id))) {
+			return fail(403, { error: m.admin_user_role_error_mfa_required() });
+		}
+		const code = String(formData.get('code') ?? '').trim();
+		if (!isTotpCodeFormat(code)) {
+			return fail(400, { error: m.admin_user_role_error_code() });
+		}
+		const verification = await verifySecondFactor(admin.id, code);
+		if (verification.status === 'locked') {
+			return fail(429, { error: m.admin_user_role_error_locked() });
+		}
+		if (verification.status !== 'valid') {
+			return fail(400, { error: m.admin_user_role_error_code() });
 		}
 
 		const result = await setUserRole({

@@ -1,5 +1,6 @@
 import {
 	boolean,
+	date,
 	index,
 	integer,
 	jsonb,
@@ -143,7 +144,10 @@ export const organization = pgTable('organization', {
 	requireMfa: boolean('require_mfa').notNull().default(false),
 	// Members may connect AI agents (the scrt.link MCP server) to their account. Off:
 	// API requests that identify as an agent are refused for members and org keys.
-	allowAgentAccess: boolean('allow_agent_access').notNull().default(true)
+	allowAgentAccess: boolean('allow_agent_access').notNull().default(true),
+	// Null for organizations created before this column existed (backfilled from the
+	// audit log where it had an `organization.created` event).
+	createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).defaultNow()
 });
 
 export const membershipRole = pgEnum('membership_role', [
@@ -523,6 +527,58 @@ export const auditEvent = pgTable(
 	]
 );
 
+// Platform usage over time, for the admin Stats page: how often something happened
+// per hour, never who did it. `stats` only keeps running totals and secrets are
+// deleted after use, so this is the only history there is. See #lib/server/usage.
+export const usageCounter = pgTable(
+	'usage_counter',
+	{
+		// Start of the hour (UTC) the events fell in.
+		hour: timestamp('hour', { withTimezone: true, mode: 'date' }).notNull(),
+		// UsageMetric (#lib/data/usage), e.g. `secret.created`. Text so new metrics
+		// need no migration.
+		metric: text('metric').notNull(),
+		// One breakdown of the metric (secret type, sign-in method, …); '' for none.
+		dimension: text('dimension').notNull().default(''),
+		count: integer('count').notNull().default(0)
+	},
+	(table) => [primaryKey({ columns: [table.hour, table.metric, table.dimension] })]
+);
+
+export const cronRunStatus = pgEnum('cron_run_status', ['running', 'succeeded', 'failed']);
+
+// One row per run of the nightly cron job, for admin Monitoring: a job that stopped
+// running or keeps failing is otherwise only visible in the platform logs.
+export const cronRun = pgTable(
+	'cron_run',
+	{
+		id: uuid('id').defaultRandom().primaryKey(),
+		job: text('job').notNull(),
+		status: cronRunStatus('status').notNull().default('running'),
+		startedAt: timestamp('started_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+		finishedAt: timestamp('finished_at', { withTimezone: true, mode: 'date' }),
+		// What each step did (rows deleted, contacts synced) and which steps failed.
+		summary: jsonb('summary').$type<Record<string, unknown>>()
+	},
+	(table) => [index('cron_run_job_started_at_idx').on(table.job, table.startedAt)]
+);
+
+// Days with at least one sign-in per user, without times: "active users" for a
+// period are the distinct users here. Kept 400 days (cron), enough for every range.
+export const userActiveDay = pgTable(
+	'user_active_day',
+	{
+		userId: uuid('user_id')
+			.notNull()
+			.references(() => user.id, { onDelete: 'cascade' }),
+		day: date('day', { mode: 'string' }).notNull()
+	},
+	(table) => [
+		primaryKey({ columns: [table.userId, table.day] }),
+		index('user_active_day_day_idx').on(table.day)
+	]
+);
+
 export type User = typeof user.$inferSelect;
 export type UserEncryptionKey = typeof userEncryptionKey.$inferSelect;
 export type Organization = typeof organization.$inferSelect;
@@ -539,3 +595,4 @@ export type StripeWebhookEvent = typeof stripeWebhookEvent.$inferSelect;
 export type AuditEvent = typeof auditEvent.$inferSelect;
 export type UserMfa = typeof userMfa.$inferSelect;
 export type MfaChallenge = typeof mfaChallenge.$inferSelect;
+export type CronRun = typeof cronRun.$inferSelect;
