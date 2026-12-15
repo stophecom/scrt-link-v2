@@ -131,8 +131,8 @@
 		...(isAdmin
 			? [
 					{
-						href: localizeHref('/account/admin'),
-						label: 'Admin',
+						href: localizeHref('/admin'),
+						label: m.admin_title(),
 						icon: ChartNoAxesCombined
 					}
 				]

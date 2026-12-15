@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Building2, Factory, Plus, Sparkles, X } from '@lucide/svelte';
+	import { Building2, Factory, Plus, ShieldUser, Sparkles, X } from '@lucide/svelte';
 	import Plane from '@lucide/svelte/icons/plane';
 	import Rocket from '@lucide/svelte/icons/rocket';
 	import { PersistedState } from 'runed';
@@ -10,7 +10,7 @@
 	import { Container } from '#lib/components/ui/container/index.ts';
 	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.ts';
 	import { appName } from '#lib/data/app.ts';
-	import { TierOptions } from '#lib/data/enums.ts';
+	import { Role, TierOptions } from '#lib/data/enums.ts';
 	import { secretMenu } from '#lib/data/menu.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { localizeHref } from '#lib/paraglide/runtime.js';
@@ -154,6 +154,19 @@
 									</DropdownMenu.Group>
 								</DropdownMenu.Content>
 							</DropdownMenu.Root>
+
+							{#if user.role === Role.ADMIN}
+								<Button
+									variant="outline"
+									size="sm"
+									href={localizeHref('/admin')}
+									class="mr-2 gap-1.5"
+									data-testid="header-admin-button"
+								>
+									<ShieldUser class="h-4 w-4" />
+									<span class="sr-only sm:not-sr-only">{m.admin_title()}</span>
+								</Button>
+							{/if}
 						{/if}
 
 						{#if user}

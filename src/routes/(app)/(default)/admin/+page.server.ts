@@ -1,3 +1,5 @@
+import { m } from '#lib/paraglide/messages.js';
+import { requireAdmin } from '#lib/server/admin.ts';
 import {
 	getActiveSubscriptions,
 	getAdoptionRates,
@@ -18,7 +20,9 @@ import {
 
 import type { PageServerLoad } from './$types';
 
-export const load: PageServerLoad = async () => {
+export const load: PageServerLoad = async ({ locals }) => {
+	requireAdmin(locals);
+
 	const [
 		totalUsers,
 		usersByTier,
@@ -54,7 +58,7 @@ export const load: PageServerLoad = async () => {
 	]);
 
 	return {
-		pageTitle: 'Admin',
+		pageTitle: m.admin_nav_overview(),
 		totalUsers,
 		usersByTier,
 		userSignups,
