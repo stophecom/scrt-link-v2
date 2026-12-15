@@ -9,6 +9,18 @@ MCP server for [scrt.link](https://scrt.link): lets AI agents (Claude Code, Curs
 
 Full documentation and the security model: **[scrt.link/mcp](https://scrt.link/mcp)**.
 
+## How it works, and where secrets go
+
+It's built for developers working with a coding agent in a project folder.
+
+1. The agent needs a credential and calls `request_secret`. You (or a colleague) get a link and type the secret into a scrt.link page in the browser, not into the chat.
+2. The answer is end-to-end encrypted to this server, decrypted on your machine and saved in the project: usually a `.env` entry (`STRIPE_SECRET_KEY='…'`), which your code reads at runtime. The file must be git-ignored and is written readable only by your user account.
+3. The agent is told "stored in `STRIPE_SECRET_KEY` in `.env`", never the value.
+
+Sharing goes the other way: after you confirm, the server reads a `.env` entry or file, encrypts it into a one-time link and puts the link on your clipboard.
+
+The agent is instructed to explain this in a sentence the first time it uses the tools. No agent involved? Use the [website](https://scrt.link).
+
 ## Install
 
 Requires Node.js 22+, a scrt.link plan with API access and an API key ([Account → API](https://scrt.link/account/api)).
