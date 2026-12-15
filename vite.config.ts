@@ -10,6 +10,8 @@ import type { PreprocessorGroup } from 'svelte/compiler';
 import { searchForWorkspaceRoot } from 'vite';
 import { defineConfig } from 'vitest/config';
 
+import { mcpAppViews } from './src/lib/mcp-app/vite-plugin.ts';
+
 const httpsConfig = fs.existsSync('./wl.scrt.link-key.pem')
 	? { key: fs.readFileSync('./wl.scrt.link-key.pem'), cert: fs.readFileSync('./wl.scrt.link.pem') }
 	: undefined;
@@ -102,7 +104,8 @@ export default defineConfig({
 			}
 		}),
 		svg(),
-		tailwindcss()
+		tailwindcss(),
+		mcpAppViews()
 	],
 	test: {
 		// The unit and integration projects extend this config, so the SvelteKit
