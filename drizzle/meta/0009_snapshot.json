@@ -1,5 +1,5 @@
 {
-	"id": "64450ce4-b080-4920-aac4-07112395cdd9",
+	"id": "fc30a147-0dcc-4b35-81fd-bea0a143cdde",
 	"prevId": "270248ac-8ec4-4d2b-8f1e-92cdedf77f5a",
 	"version": "7",
 	"dialect": "postgresql",
@@ -96,7 +96,7 @@
 					"name": "organization_id",
 					"type": "uuid",
 					"primaryKey": false,
-					"notNull": true
+					"notNull": false
 				},
 				"occurred_at": {
 					"name": "occurred_at",
@@ -596,13 +596,6 @@
 					"primaryKey": false,
 					"notNull": true,
 					"default": false
-				},
-				"allow_agent_access": {
-					"name": "allow_agent_access",
-					"type": "boolean",
-					"primaryKey": false,
-					"notNull": true,
-					"default": true
 				}
 			},
 			"indexes": {},
@@ -882,7 +875,7 @@
 					"name": "encrypted_private_key",
 					"type": "text",
 					"primaryKey": false,
-					"notNull": false
+					"notNull": true
 				},
 				"encrypted_note": {
 					"name": "encrypted_note",

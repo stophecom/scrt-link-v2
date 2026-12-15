@@ -1,10 +1,9 @@
 <script lang="ts">
-	import Button from '#lib/components/ui/button/button.svelte';
 	import Card from '#lib/components/ui/card/card.svelte';
 	import { Separator } from '#lib/components/ui/separator/index.ts';
 	import * as Table from '#lib/components/ui/table/index.ts';
 	import { TierOptions } from '#lib/data/enums.ts';
-	import { localizeHref } from '#lib/paraglide/runtime.js';
+	import { m } from '#lib/paraglide/messages.js';
 
 	import type { PageData } from './$types';
 
@@ -60,12 +59,9 @@
 	};
 </script>
 
+<h1 class="mb-6 text-2xl font-bold">{m.admin_nav_overview()}</h1>
+
 <!-- KPI Cards -->
-<div>
-	<Button variant="outline" class="mb-6" href={localizeHref('/account/admin/email-previews')}>
-		Email Previews
-	</Button>
-</div>
 <div class="mb-8 grid grid-cols-2 gap-4 md:grid-cols-4">
 	<Card>
 		<p class="text-muted-foreground truncate text-sm font-medium">Total Users</p>

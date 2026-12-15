@@ -59,8 +59,7 @@ const runGuards = async (routeId: string, init: EventInit = {}) => {
 
 const signedIn = async (role = Role.USER) => sessionUser(await createUser({ role }));
 
-const ADMIN = '/(app)/(default)/account/admin';
-const ADMIN_EMAIL_PREVIEWS = '/(app)/(default)/account/admin/email-previews';
+const OLD_ADMIN_REDIRECT = '/(app)/(default)/account/admin/[...path]';
 
 /** The route ids of every page and endpoint under `src/routes/<dir>`, read from disk. */
 const routeIdsUnder = (dir: string) => {
@@ -74,11 +73,20 @@ const routeIdsUnder = (dir: string) => {
 // Every route behind the account guard, so a route that slips out of its
 // coverage (e.g. a moved directory) fails here.
 const ACCOUNT_ROUTES = routeIdsUnder('/(app)/(default)/account');
+const ADMIN_ROUTES = routeIdsUnder('/(app)/(default)/admin');
 const WL_ACCOUNT_ROUTES = routeIdsUnder('/white-label/[domain]/(default)/account');
 
 test('the route lists are read from disk', () => {
 	expect(ACCOUNT_ROUTES).toContain('/(app)/(default)/account/org/[orgId]/logs/export');
-	expect(ACCOUNT_ROUTES).toContain(ADMIN_EMAIL_PREVIEWS);
+	expect(ACCOUNT_ROUTES).toContain(OLD_ADMIN_REDIRECT);
+	expect(ADMIN_ROUTES).toEqual(
+		expect.arrayContaining([
+			'/(app)/(default)/admin',
+			'/(app)/(default)/admin/users',
+			'/(app)/(default)/admin/users/[userId]',
+			'/(app)/(default)/admin/email-previews'
+		])
+	);
 	expect(WL_ACCOUNT_ROUTES).toContain('/white-label/[domain]/(default)/account/settings');
 });
 
@@ -94,7 +102,7 @@ describe('account guard', () => {
 	test('a signed-in user reaches their account pages', async () => {
 		const user = await signedIn();
 
-		for (const routeId of ACCOUNT_ROUTES.filter((id) => !id.includes('/admin'))) {
+		for (const routeId of ACCOUNT_ROUTES) {
 			const { outcome } = await runGuards(routeId, { locals: { user } });
 			expect(outcome, routeId).toEqual({ kind: 'allowed' });
 		}
@@ -109,18 +117,21 @@ describe('account guard', () => {
 });
 
 describe('admin guard', () => {
-	test.each([ADMIN, ADMIN_EMAIL_PREVIEWS])(
-		'a normal user is sent away from %s',
-		async (routeId) => {
-			const user = await signedIn();
+	test.each(ADMIN_ROUTES)('signed out: %s redirects to /login', async (routeId) => {
+		const { outcome } = await runGuards(routeId);
 
-			const { outcome } = await runGuards(routeId, { locals: { user } });
+		expect(outcome).toEqual({ kind: 'redirect', status: 307, location: '/login' });
+	});
 
-			expect(outcome).toEqual({ kind: 'redirect', status: 307, location: '/' });
-		}
-	);
+	test.each(ADMIN_ROUTES)('a normal user is sent away from %s', async (routeId) => {
+		const user = await signedIn();
 
-	test.each([ADMIN, ADMIN_EMAIL_PREVIEWS])('an admin reaches %s', async (routeId) => {
+		const { outcome } = await runGuards(routeId, { locals: { user } });
+
+		expect(outcome).toEqual({ kind: 'redirect', status: 307, location: '/' });
+	});
+
+	test.each(ADMIN_ROUTES)('an admin reaches %s', async (routeId) => {
 		const admin = await signedIn(Role.ADMIN);
 
 		const { outcome } = await runGuards(routeId, { locals: { user: admin } });

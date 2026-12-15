@@ -459,9 +459,12 @@ export const auditEvent = pgTable(
 	'audit_event',
 	{
 		id: uuid('id').defaultRandom().primaryKey(),
-		organizationId: uuid('organization_id')
-			.notNull()
-			.references(() => organization.id, { onDelete: 'cascade' }),
+		// Null for platform admin actions (`admin.*`), which belong to no organization.
+		// Org logs filter by organization, so they never show these; retention only
+		// deletes events of an organization, so admin events are kept.
+		organizationId: uuid('organization_id').references(() => organization.id, {
+			onDelete: 'cascade'
+		}),
 		occurredAt: timestamp('occurred_at', { withTimezone: true, mode: 'date' })
 			.notNull()
 			.defaultNow(),
