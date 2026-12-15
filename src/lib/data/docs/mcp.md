@@ -9,7 +9,7 @@ To use it, you need an active [subscription](/pricing) with API access and an AP
 - **`request_secret`**: creates a one-time [secret request](/blog/how-secret-requests-work) link for a person to type a secret into, and picks where it will be stored (a `.env` entry or a file). _The agent sees:_ the request link and a receipt id.
 - **`receive_secret`**: fetches the answer, decrypts it **locally** and writes it to the chosen destination. _The agent sees:_ `stored`, `pending` or `expired`.
 
-  > **Receive in the same session.** The key that decrypts the answer exists only in the MCP server's memory, and the server stops when the agent session ends. Keep the session open until the person has answered. If it was closed, the answer can't be read: cancel the request and create a new one.
+  **Receive in the same session.** The key that decrypts the answer exists only in the MCP server's memory, and the server stops when the agent session ends. Keep the session open until the person has answered. If it was closed, the answer can't be read: cancel the request and create a new one.
 
 - **`share_secret`**: encrypts a value from a `.env` entry or a file in your project (or a newly generated password) into a one-time link, after you confirm. The link goes to your clipboard. _The agent sees:_ a receipt id, never the link.
 - **`list_secrets`**: lists your secrets and agent requests with their status. _The agent sees:_ receipt ids, status, expiry.
@@ -86,7 +86,7 @@ An AI agent that reads untrusted content (web pages, issues, emails) can be mani
 - **The link goes to you, not the agent.** Shared links go to your clipboard and are never part of a tool result.
 - **Files stay in the project.** Paths are confined to the workspace: no `..`, no absolute paths elsewhere, no symlinks out of it, nothing inside `.git`. Secrets are only written to secret files (`.env*`, key and certificate files such as `.pem` or `.key`, or files in a `secrets/` folder), never into code or `node_modules`, only if git ignores them, atomically and with `0600` permissions. Values are single-quoted so that an answer can't add a second variable to a `.env` file or run a command when a script sources it.
 - **Answers are data.** What a person types is written to disk as-is and never shown to the model, so it can't carry instructions.
-- **Everything is logged.** Every agent action is attributed to your API key and labeled with the agent (e.g. "MCP (claude-code)"). For organizations, it appears in the [audit log](/business).
+- **Logged for organizations.** For organization members, every secret and request an agent creates, views or deletes appears in the [audit log](/business), attributed to the member's API key and labeled with the agent (e.g. "MCP (claude-code)").
 - **Organizations can turn agents off.** Owners and admins can switch off AI agent access in the organization settings. Requests from the scrt.link MCP server are then refused for every member and organization key. Agents can still delete what they created. The MCP server identifies itself with a header: this stops the official server and well-behaved clients, not someone scripting the API with a key. To stop all automation, revoke the API keys.
 - **Limits.** Agent requests are rate-limited per API key, links are always single-view and expire after at most 7 days.
 

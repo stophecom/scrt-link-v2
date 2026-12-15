@@ -25,7 +25,7 @@ Today we're releasing the **scrt.link MCP server**. It gives agents a way to han
 - The agent can **request** a secret from a person. The person types it into a scrt.link page in their browser, and it lands, encrypted, in a git-ignored `.env` file on your machine. The agent is told "stored", nothing more.
 - The agent can **share** a secret from a file in your project, or a password it generates. You confirm first. The one-time link goes to your clipboard, not to the agent.
 - The agent never receives secret values, secret links or the keys inside them. There isn't even a parameter it could pass a secret in.
-- Organizations can switch agent access off, and every agent action shows up in the audit log, labeled with the agent.
+- Organizations can switch agent access off, and see what agents create, view and delete in the audit log, labeled with the agent.
 
 ## What's an MCP server?
 
