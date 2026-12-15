@@ -18,7 +18,7 @@ import {
 import { db } from './db';
 import { type SecretRequest, secretRequest, stats, user } from './db/schema';
 import { getEffectiveTierForUser } from './organization';
-import { recordUsage, tryRecordUsage } from './usage';
+import { tryRecordUsage } from './usage';
 
 const maskEmail = (email: string) => {
 	const [local, domain] = email.split('@');
@@ -107,8 +107,6 @@ export const saveSecretRequest = async ({ userId, data, audit }: SaveSecretReque
 			);
 		}
 
-		await recordUsage(UsageMetric.SECRET_REQUEST_CREATED, {}, tx);
-
 		// Global stats
 		await tx
 			.insert(stats)
@@ -129,6 +127,9 @@ export const saveSecretRequest = async ({ userId, data, audit }: SaveSecretReque
 
 		return row;
 	});
+
+	// After the commit and best-effort, like in saveSecret.
+	await tryRecordUsage(UsageMetric.SECRET_REQUEST_CREATED);
 
 	return { id: result.id, receiptId, expiresAt: result.expiresAt, expiresIn };
 };

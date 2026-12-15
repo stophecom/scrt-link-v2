@@ -9,7 +9,7 @@ import type { SecretFormSchema } from '#lib/validators/formSchemas.ts';
 import { type AuditActor, type AuditRequestContext, recordAuditEvent } from './audit';
 import { db } from './db';
 import { secret, stats } from './db/schema';
-import { recordUsage } from './usage';
+import { tryRecordUsage } from './usage';
 
 // Returns the TypeScript property name (camelCase) used by Drizzle's onConflictDoUpdate set.
 // Column.name returns the SQL snake_case name which Drizzle does not recognize in set objects.
@@ -131,15 +131,6 @@ export const saveSecret = async ({
 			);
 		}
 
-		await recordUsage(UsageMetric.SECRET_CREATED, { dimension: secretType ?? SecretType.TEXT }, tx);
-		await recordUsage(
-			UsageMetric.SECRET_CREATED_VIA,
-			{
-				dimension: whiteLabelSiteId ? UsageChannel.WHITE_LABEL : (audit?.source ?? UsageChannel.WEB)
-			},
-			tx
-		);
-
 		// Global stats
 		await tx
 			.insert(stats)
@@ -173,6 +164,15 @@ export const saveSecret = async ({
 
 		return row;
 	});
+
+	// After the commit and best-effort: a failing counter (e.g. a database that misses
+	// the usage_counter migration) must never lose the secret.
+	await Promise.all([
+		tryRecordUsage(UsageMetric.SECRET_CREATED, { dimension: secretType ?? SecretType.TEXT }),
+		tryRecordUsage(UsageMetric.SECRET_CREATED_VIA, {
+			dimension: whiteLabelSiteId ? UsageChannel.WHITE_LABEL : (audit?.source ?? UsageChannel.WEB)
+		})
+	]);
 
 	return { receiptId, expiresIn, expiresAt: result.expiresAt };
 };

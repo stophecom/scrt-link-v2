@@ -11,6 +11,7 @@ import { createUser, createWhiteLabelSite } from '#test/integration/factories.ts
 import { finishCronRun, startCronRun } from './cron-run';
 import { db } from './db';
 import { cronRun, usageCounter, userActiveDay } from './db/schema';
+import { saveSecretRequest } from './secret-requests';
 import { saveSecret } from './secrets';
 import { deleteExpiredActiveDays, recordUsage, tryRecordActiveDay, tryRecordUsage } from './usage';
 
@@ -89,6 +90,35 @@ describe('saveSecret', () => {
 			{ metric: UsageMetric.SECRET_CREATED_VIA, dimension: 'web', count: 1 },
 			{ metric: UsageMetric.SECRET_CREATED_VIA, dimension: 'white_label', count: 1 }
 		]);
+	});
+});
+
+describe('without the usage_counter table', () => {
+	// Preview deployments share a database that doesn't get migrations: a missing
+	// counter table must not lose a secret or a request.
+	test('secrets and requests still save', async () => {
+		const owner = await createUser();
+		await db.execute(sql`ALTER TABLE usage_counter RENAME TO usage_counter_hidden`);
+		try {
+			await expect(
+				saveSecret({ userId: owner.id, secretRequest: secretInput() })
+			).resolves.toMatchObject({ receiptId: expect.any(String) });
+			await expect(
+				saveSecretRequest({
+					userId: owner.id,
+					data: {
+						requestIdHash: 'a'.repeat(64),
+						publicKey: 'p'.repeat(120),
+						encryptedPrivateKey: 'k'.repeat(120),
+						allowText: true,
+						allowAttachment: false,
+						expiresIn: 3_600_000
+					}
+				})
+			).resolves.toMatchObject({ receiptId: expect.any(String) });
+		} finally {
+			await db.execute(sql`ALTER TABLE usage_counter_hidden RENAME TO usage_counter`);
+		}
 	});
 });
 
