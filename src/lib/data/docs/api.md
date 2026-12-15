@@ -6,7 +6,7 @@ To use the API, you’ll need an active [subscription](/pricing) that unlocks th
 
 Send the key as a bearer token: `Authorization: Bearer ak_…`. When you create a key, you choose:
 
-- **Who it belongs to.** A personal key acts for you. An organization key uses the organization's plan, works only on its white-label domain (set the `X-Host` header, or the client module's `host` option), and can be revoked by any owner or admin.
+- **Who it belongs to.** A personal key acts for you. An organization key uses the organization's plan, works only on its white-label domain (set the `X-Host` header, or the client module's `host` option), and can be revoked by any owner or admin. Personal keys are under Account → API Keys; organization keys are in the organization's settings, under API Keys.
 - **Its permissions (scopes).** Grant only what your integration needs:
 
 | Scope            | Allows                                                      | Keys                     |
