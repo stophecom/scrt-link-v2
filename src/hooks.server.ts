@@ -5,10 +5,12 @@ import { isOriginalHostname } from '#lib/app-routing.ts';
 import { ThemeOptions } from '#lib/data/enums.ts';
 import { paraglideMiddleware } from '#lib/paraglide/server.js';
 import * as auth from '#lib/server/auth.js';
+import { createCsrfHandle } from '#lib/server/csrf.ts';
 import { handleMfaRequirement } from '#lib/server/mfa-guard.ts';
 import { applyFrameHeaders } from '#lib/server/security-headers.ts';
 import { handleSignupAttribution } from '#lib/server/signup-attribution.ts';
 import { getWhiteLabelSiteByHost } from '#lib/server/whiteLabelSite.ts';
+import { dev } from '$app/env';
 
 // Route guards: each `-guard.ts` covers its own route directory and everything nested
 // under it, parent guard first. A guard that returns false gets the default 403; guards
@@ -152,7 +154,11 @@ const handleSecurityHeaders: Handle = async ({ event, resolve }) => {
 	return response;
 };
 
+// Like SvelteKit's own check, off in development.
+const handleCsrf = createCsrfHandle({ enabled: !dev && __CSRF_CHECK_ORIGIN__ });
+
 export const handle: Handle = sequence(
+	handleCsrf,
 	handleSecurityHeaders,
 	handleAuth,
 	handleMfaRequirement,

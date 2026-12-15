@@ -40,6 +40,7 @@ import {
 	userSettings,
 	whiteLabelSite
 } from '#lib/server/db/schema.ts';
+import { postLoginPath } from '#lib/server/login-return.ts';
 import type { LocalizedWhiteLabelMessage, Theme } from '#lib/types.ts';
 import { dropUndefinedValuesFromObject } from '#lib/utils.ts';
 import {
@@ -1284,7 +1285,10 @@ export const loginWithPassword: Action = async (event) => {
 		}
 
 		// Where the sign-in continues. With encryption on, the client unlocks the master key first.
-		const next = user.encryptionEnabled ? '/account/secrets' : '/encryption';
+		const next = postLoginPath(
+			event.cookies,
+			user.encryptionEnabled ? '/account/secrets' : '/encryption'
+		);
 
 		const { mfaRequired } = await auth.createSession(event, user.id, {
 			next,
@@ -1310,7 +1314,7 @@ export const loginWithPassword: Action = async (event) => {
 					form,
 					userId: user.id,
 					keyStore,
-					redirect: '/account/secrets'
+					redirect: next
 				};
 			}
 		}
@@ -1319,7 +1323,7 @@ export const loginWithPassword: Action = async (event) => {
 		return {
 			form,
 			userId: user.id,
-			redirect: '/encryption'
+			redirect: next
 		};
 	} catch (e) {
 		console.error(e);

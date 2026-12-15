@@ -22,6 +22,7 @@ import {
 	secret as secretSchema,
 	secretRequest
 } from '#lib/server/db/schema.ts';
+import { purgeExpiredOAuthRows } from '#lib/server/oauth.ts';
 import { CRON_SECRET } from '$app/env/private';
 import { PUBLIC_S3_BUCKET } from '$app/env/public';
 
@@ -188,6 +189,9 @@ export const GET: RequestHandler = async ({ request }) => {
 	console.log(
 		`Cron: Deleted ${deletedRateLimitEntries.length} expired entries from the rate limit database.`
 	);
+
+	// Expired OAuth codes and tokens of MCP connectors (chat apps that signed in).
+	await purgeExpiredOAuthRows();
 
 	// CRM: push every user's current state to Brevo. Fills it on the first run and
 	// repairs what the live syncs missed. Last, so a slow CRM can't hold up cleanup.
