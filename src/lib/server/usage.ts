@@ -10,6 +10,7 @@
 
 import { sql } from 'drizzle-orm';
 
+import { ADMIN_TIME_ZONE } from '#lib/admin/period.ts';
 import type { UsageMetric } from '#lib/data/usage.ts';
 
 import { db } from './db';
@@ -18,7 +19,10 @@ import { usageCounter, userActiveDay } from './db/schema';
 type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 type Executor = typeof db | Transaction;
 
-/** Days of `user_active_day` kept: the longest range the Stats page compares (a year and its predecessor's tail). */
+/**
+ * Days of `user_active_day` kept: a year and a month. The 12-month range shows active
+ * users but, beyond this, no comparison with the year before.
+ */
 export const ACTIVE_DAY_RETENTION_DAYS = 400;
 
 // --- Recording ---
@@ -47,12 +51,12 @@ export const tryRecordUsage = async (...args: Parameters<typeof recordUsage>) =>
 	}
 };
 
-/** Marks today (UTC) as a day the user signed in. Logs and swallows errors. */
+/** Marks today (in ADMIN_TIME_ZONE, the dashboards' days) as a day the user signed in. Logs and swallows errors. */
 export const tryRecordActiveDay = async (userId: string) => {
 	try {
 		await db
 			.insert(userActiveDay)
-			.values({ userId, day: sql`(now() AT TIME ZONE 'UTC')::date` })
+			.values({ userId, day: sql`(now() AT TIME ZONE ${ADMIN_TIME_ZONE})::date` })
 			.onConflictDoNothing();
 	} catch (error) {
 		console.error('[usage] could not record active day', error);

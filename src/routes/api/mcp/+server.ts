@@ -97,7 +97,12 @@ const handle: RequestHandler = async (event) => {
 		() =>
 			createMcpAppServer({
 				origin: event.url.origin,
-				user: { id: userId, email: account.email, planLimits: getUserPlanLimits(tier) },
+				user: {
+					id: userId,
+					email: account.email,
+					subscriptionTier: account.subscriptionTier,
+					planLimits: getUserPlanLimits(tier)
+				},
 				auditContext: auditRequestContext(event, { client: 'mcp-app' }),
 				skipRateLimit: dev
 			}),
