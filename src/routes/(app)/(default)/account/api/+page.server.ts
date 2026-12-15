@@ -1,3 +1,4 @@
+import { MAX_API_KEYS_PER_ORGANIZATION, MAX_API_KEYS_PER_USER } from '#lib/constants.ts';
 import {
 	ApiKeyScope,
 	ORGANIZATION_API_KEY_SCOPES,
@@ -30,6 +31,8 @@ export type ApiKeyOwner = {
 	hasApiAccess: boolean;
 	/** The scopes this user may grant on keys of this owner. */
 	grantableScopes: ApiKeyScope[];
+	/** Most usable (not revoked, not expired) keys this owner may have. */
+	keyLimit: number;
 	/** Organization keys work only on this domain (null: none set up yet). */
 	whiteLabelDomain: string | null;
 	keys: ApiKeyListItem[];
@@ -68,6 +71,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 						org.role === MembershipRole.OWNER
 							? ORGANIZATION_API_KEY_SCOPES
 							: ORGANIZATION_API_KEY_SCOPES.filter((scope) => scope !== ApiKeyScope.AUDIT_READ),
+					keyLimit: MAX_API_KEYS_PER_ORGANIZATION,
 					whiteLabelDomain: whiteLabel?.customDomain ?? null,
 					keys
 				};
@@ -82,6 +86,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 			organizationId: null,
 			hasApiAccess: getUserPlanLimits(locals.effectiveTier).apiAccess,
 			grantableScopes: PERSONAL_API_KEY_SCOPES,
+			keyLimit: MAX_API_KEYS_PER_USER,
 			whiteLabelDomain: null,
 			keys: personalKeys
 		},

@@ -26,8 +26,12 @@ const locals = (account: User, effectiveTier = account.subscriptionTier) => ({
 	effectiveTier
 });
 
+// Keys need a name; tests about other fields don't care which.
 const create = (account: User, data: Record<string, string | string[]>) =>
-	invoke(actions.createAPIToken, { superform: data, locals: locals(account) });
+	invoke(actions.createAPIToken, {
+		superform: { description: 'Test key', ...data },
+		locals: locals(account)
+	});
 
 const keysOf = (userId: string) => db.select().from(apiKey).where(eq(apiKey.userId, userId));
 
@@ -53,6 +57,18 @@ describe('createAPIToken', () => {
 		const days = (row.expiresAt!.getTime() - Date.now()) / 86_400_000;
 		expect(days).toBeGreaterThan(29.9);
 		expect(days).toBeLessThanOrEqual(30);
+	});
+
+	test('refuses a key without a name', async () => {
+		const account = await createUser({ subscriptionTier: TierOptions.TOP_SECRET_SERVICE });
+		const result = await create(account, {
+			description: '  ',
+			owner: 'personal',
+			scopes: [ApiKeyScope.SECRETS_WRITE],
+			expiresInDays: '90'
+		});
+		expect(result).toMatchObject({ status: 400 });
+		expect(await keysOf(account.id)).toHaveLength(0);
 	});
 
 	test('refuses scopes a personal key cannot hold', async () => {

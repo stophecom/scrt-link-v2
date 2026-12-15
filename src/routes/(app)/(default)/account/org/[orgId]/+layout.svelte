@@ -2,7 +2,6 @@
 	import Activity from '@lucide/svelte/icons/activity';
 	import CreditCard from '@lucide/svelte/icons/credit-card';
 	import Globe from '@lucide/svelte/icons/globe';
-	import KeyRound from '@lucide/svelte/icons/key-round';
 	import Users from '@lucide/svelte/icons/users';
 	import type { Snippet } from 'svelte';
 
@@ -30,13 +29,6 @@
 						href: localizeHref(`/account/org/${orgId}/white-label`),
 						label: m.bold_slim_ram_roam(),
 						icon: Globe,
-						exact: false
-					},
-					{
-						// Keys are managed on one page for personal and organization keys.
-						href: localizeHref(`/account/api?owner=${orgId}`),
-						label: m.super_funny_jackal_pause(),
-						icon: KeyRound,
 						exact: false
 					}
 				]

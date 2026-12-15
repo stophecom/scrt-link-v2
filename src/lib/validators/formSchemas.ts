@@ -325,7 +325,8 @@ export const PERSONAL_API_KEY_OWNER = 'personal';
 
 export const apiKeyFormSchema = () =>
 	z.object({
-		description: z.string().max(50).optional(),
+		// A name to recognize the key by: required, as keys can't be told apart otherwise.
+		description: z.string().trim().min(1, m.api_key_name_required()).max(50),
 		owner: z.string().min(1).default(PERSONAL_API_KEY_OWNER),
 		// Which of them the owner may hold is checked by the action (scopesForKeyOwner).
 		scopes: z
