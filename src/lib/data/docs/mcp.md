@@ -2,6 +2,8 @@ AI coding agents constantly need credentials: an API key for a new integration, 
 
 The **scrt.link MCP server** lets an agent move secrets between people and your project **without the values ever entering the conversation**. The agent handles the logistics. The secret goes from a person's browser, end-to-end encrypted, straight into a git-ignored file on your machine, or from a file on your machine straight to a person.
 
+**Who it's for:** developers who use an AI coding agent (Claude Code, Cursor, VS Code, …) inside a code project. Secrets end up in that project's `.env` file (a plain-text file of `NAME=value` settings that the app reads at runtime and git never commits) or in a key file next to it. To send or receive a secret without an agent, use the [website](/) as usual.
+
 To use it, you need an active [subscription](/pricing) with API access and an API key from your [account page](/account/api).
 
 ## What it can do

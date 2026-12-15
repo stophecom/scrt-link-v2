@@ -1029,6 +1029,8 @@
 	"browser_extension_tooltip": "ブラウザから直接シークレットを共有できます。API キーが必要です。",
 	"plan_cli_label": "CLI",
 	"plan_cli_tooltip": "ターミナルから暗号化されたシークレットを作成できます。API キーが必要です。",
+	"plan_mcp_label": "AIエージェント向けMCPサーバー",
+	"plan_mcp_tooltip": "Claude CodeやCursorなどのコーディングエージェントが、内容を一切見ることなくシークレットをリクエスト・共有できます。APIキーが必要です。",
 	"browser_extension_faq_heading": "ブラウザ拡張機能はありますか？",
 	"browser_extension_faq_body": "はい！[Chrome](https://chromewebstore.google.com/detail/scrtlink-%E2%80%94-share-a-secret/ljcmmhacpghmooiojfdiekokhefopmmh)、[Firefox](https://addons.mozilla.org/en-US/firefox/addon/scrt-link-share-a-secret/) または [Edge](https://microsoftedge.microsoft.com/addons/detail/scrtlink-%E2%80%94-share-a-secre/eaehlboohgmeoflgdnkeigdogefihlbj) 用の scrt.link ブラウザ拡張機能をインストールすると、現在のタブを離れることなくシークレットリンクを作成できます。この拡張機能は当社の公開 API と連携するため、API キー付きの **[Top Secret](/pricing)** プランが必要です。",
 	"mcp_faq_heading": "Claude Code や Cursor などの AI エージェントは scrt.link を使えますか？",

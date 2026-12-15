@@ -177,6 +177,8 @@ describe('request_secret', () => {
 		expect(out.receiptId).toBe('R1000000');
 		expect(out.requestLink).toMatch(/^https:\/\/scrt\.link\/r\/[0-9a-f]{64}#[\w-]{36}\.[\w-]+$/);
 		expect(out.saveTo).toBe('STRIPE_KEY in .env');
+		// The agent is told to explain to the user where the answer will go.
+		expect(out.next).toContain('Tell the user the answer will be saved to STRIPE_KEY in .env');
 		// The server got a public key and an encrypted note, nothing that can decrypt.
 		const stored = server.requests.get('R1000000')!.body;
 		expect(Object.keys(stored).sort()).toEqual(
@@ -241,6 +243,7 @@ describe('receive_secret', () => {
 		const out = data(outcome);
 
 		expect(out).toMatchObject({ status: 'stored', savedTo: 'STRIPE_KEY in .env' });
+		expect(out.note).toContain('saved to STRIPE_KEY in .env');
 		expect(JSON.stringify(outcome)).not.toContain(SECRET);
 		expect(await readFile(join(root, '.env'), 'utf8')).toBe(`STRIPE_KEY='${SECRET}'\n`);
 	});

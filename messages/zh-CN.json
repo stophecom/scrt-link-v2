@@ -1029,6 +1029,8 @@
 	"browser_extension_tooltip": "直接从浏览器分享秘密。需要 API 密钥。",
 	"plan_cli_label": "CLI",
 	"plan_cli_tooltip": "在终端中创建加密秘密。需要 API 密钥。",
+	"plan_mcp_label": "面向 AI 智能体的 MCP 服务器",
+	"plan_mcp_tooltip": "让 Claude Code、Cursor 等编程智能体请求和分享机密，却永远看不到机密内容。需要 API 密钥。",
 	"browser_extension_faq_heading": "有浏览器扩展吗？",
 	"browser_extension_faq_body": "有！为 [Chrome](https://chromewebstore.google.com/detail/scrtlink-%E2%80%94-share-a-secret/ljcmmhacpghmooiojfdiekokhefopmmh)、[Firefox](https://addons.mozilla.org/en-US/firefox/addon/scrt-link-share-a-secret/) 或 [Edge](https://microsoftedge.microsoft.com/addons/detail/scrtlink-%E2%80%94-share-a-secre/eaehlboohgmeoflgdnkeigdogefihlbj) 安装 scrt.link 浏览器扩展，即可在不离开当前标签页的情况下创建秘密链接。该扩展通过我们的公共 API 通信，因此需要带有 API 密钥的 **[Top Secret](/pricing)** 套餐。",
 	"mcp_faq_heading": "Claude Code 或 Cursor 等 AI 智能体可以使用 scrt.link 吗？",

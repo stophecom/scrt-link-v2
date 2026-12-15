@@ -1029,6 +1029,8 @@
 	"browser_extension_tooltip": "Partilhe um segredo diretamente do seu navegador. Requer uma chave API.",
 	"plan_cli_label": "CLI",
 	"plan_cli_tooltip": "Crie segredos encriptados a partir do seu terminal. Requer uma chave de API.",
+	"plan_mcp_label": "Servidor MCP para agentes de IA",
+	"plan_mcp_tooltip": "Permita que agentes de código como Claude Code ou Cursor solicitem e compartilhem segredos sem nunca vê-los. Requer uma chave de API.",
 	"browser_extension_faq_heading": "Existe uma extensão do navegador?",
 	"browser_extension_faq_body": "Sim! Instale a extensão de navegador scrt.link para [Chrome](https://chromewebstore.google.com/detail/scrtlink-%E2%80%94-share-a-secret/ljcmmhacpghmooiojfdiekokhefopmmh), [Firefox](https://addons.mozilla.org/en-US/firefox/addon/scrt-link-share-a-secret/) ou [Edge](https://microsoftedge.microsoft.com/addons/detail/scrtlink-%E2%80%94-share-a-secre/eaehlboohgmeoflgdnkeigdogefihlbj) para criar links secretos sem sair do seu separador atual. A extensão comunica com a nossa API pública, por isso é necessário um plano **[Top Secret](/pricing)** com uma chave API.",
 	"mcp_faq_heading": "Agentes de IA como o Claude Code ou o Cursor podem usar o scrt.link?",

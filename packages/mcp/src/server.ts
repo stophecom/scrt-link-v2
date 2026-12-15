@@ -118,6 +118,10 @@ export const createServer = ({ createApi, requireConfirmation, ...rest }: Server
 			instructions:
 				'scrt.link moves secrets between people and this project without the values entering the conversation. ' +
 				'Use request_secret when you need a credential from the user or a colleague, share_secret to hand one over. ' +
+				// Users often don't know where the secret ends up; the agent is the one place to say so.
+				'The first time you use these tools in a conversation, explain to the user in one or two plain sentences how it works: ' +
+				'a person enters the secret on a scrt.link page in their browser, it is end-to-end encrypted to this machine and saved to a git-ignored file in the project ' +
+				'(usually a .env entry the code reads at runtime), and you never see the value. When sharing, say that the one-time link goes to their clipboard. ' +
 				SHARED_RULES
 		}
 	);
