@@ -8,6 +8,9 @@ To use it, you need an active [subscription](/pricing) with API access and an AP
 
 - **`request_secret`**: creates a one-time [secret request](/blog/how-secret-requests-work) link for a person to type a secret into, and picks where it will be stored (a `.env` entry or a file). _The agent sees:_ the request link and a receipt id.
 - **`receive_secret`**: fetches the answer, decrypts it **locally** and writes it to the chosen destination. _The agent sees:_ `stored`, `pending` or `expired`.
+
+  > **Receive in the same session.** The key that decrypts the answer exists only in the MCP server's memory, and the server stops when the agent session ends. Keep the session open until the person has answered. If it was closed, the answer can't be read: cancel the request and create a new one.
+
 - **`share_secret`**: encrypts a value from a `.env` entry or a file in your project (or a newly generated password) into a one-time link, after you confirm. The link goes to your clipboard. _The agent sees:_ a receipt id, never the link.
 - **`list_secrets`**: lists your secrets and agent requests with their status. _The agent sees:_ receipt ids, status, expiry.
 - **`delete_secret`**: destroys a secret so its link stops working.
