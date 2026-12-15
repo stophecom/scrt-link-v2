@@ -118,6 +118,34 @@ describe('old /account/admin paths', () => {
 			expect(e).toMatchObject({ status: 308, location });
 		}
 	});
+
+	test('/account/admin/users/<id> redirects to the user page', async () => {
+		const id = crypto.randomUUID();
+		try {
+			await invoke(oldAdmin.GET, {
+				url: `https://scrt.link/account/admin/users/${id}`,
+				params: { path: `users/${id}` }
+			});
+			expect.unreachable('should redirect');
+		} catch (e) {
+			expect(e).toMatchObject({ status: 308, location: `/admin/users/${id}` });
+		}
+	});
+
+	// SvelteKit decodes params, so `/account/admin/..%2F%2Fevil.com` arrives as
+	// `..//evil.com`; `/admin/..//evil.com` normalizes to the off-site `//evil.com`.
+	// SvelteKit refuses external redirects (a 500); unknown paths should be a 404.
+	test.each(['..//evil.com', '../..//evil.com', 'users/..//evil.com', '/evil.com', 'users\\evil'])(
+		'refuses %s instead of redirecting',
+		async (path) => {
+			// The handler is synchronous, so it throws before orHttpError could catch a rejection.
+			const result = await orHttpError(
+				(async () =>
+					invoke(oldAdmin.GET, { url: 'https://scrt.link/account/admin/x', params: { path } }))()
+			);
+			expect(result).toMatchObject({ status: 404 });
+		}
+	);
 });
 
 // --- User search ---
