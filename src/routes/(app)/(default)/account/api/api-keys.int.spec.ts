@@ -5,8 +5,8 @@ import { ApiKeyScope } from '#lib/data/api-keys.ts';
 import { MembershipRole, TierOptions } from '#lib/data/enums.ts';
 import { hashApiKey } from '#lib/server/api-keys.ts';
 import { db } from '#lib/server/db/index.ts';
-import { apiKey } from '#lib/server/db/schema.ts';
-import { invoke, loaded } from '#test/integration/event.ts';
+import { apiKey, organization } from '#lib/server/db/schema.ts';
+import { invoke, loaded, orHttpError } from '#test/integration/event.ts';
 import {
 	createOrganization,
 	createUser,
@@ -15,11 +15,10 @@ import {
 	type User
 } from '#test/integration/factories.ts';
 
-import type { ApiKeyOwner } from './+page.server';
-
 vi.mock('#lib/server/stripe.ts', () => ({ default: {} }));
 
 const { actions, load } = await import('./+page.server');
+const orgApiPage = await import('../org/[orgId]/api/+page.server');
 
 const locals = (account: User, effectiveTier = account.subscriptionTier) => ({
 	user: sessionUser(account),
@@ -160,36 +159,78 @@ describe('createAPIToken', () => {
 });
 
 describe('API keys page', () => {
-	test('lists personal and managed organization keys, never the key or its hash', async () => {
+	test('lists only personal keys, never the key or its hash', async () => {
 		const account = await createUser({ subscriptionTier: TierOptions.TOP_SECRET_SERVICE });
 		const org = await createOrganization([{ userId: account.id, role: MembershipRole.ADMIN }], {
 			subscriptionTier: TierOptions.TOP_SECRET_SERVICE
 		});
-		const memberOnly = await createOrganization(
-			[{ userId: account.id, role: MembershipRole.MEMBER }],
-			{ subscriptionTier: TierOptions.TOP_SECRET_SERVICE }
-		);
+		await createOrganization([{ userId: account.id, role: MembershipRole.MEMBER }], {
+			subscriptionTier: TierOptions.TOP_SECRET_SERVICE
+		});
 		await issueApiKey({ userId: account.id });
 		await issueApiKey({ userId: account.id, organizationId: org.id });
 		const legacyToken = `ak_legacy-${crypto.randomUUID()}`;
 		await db.insert(apiKey).values({ key: legacyToken, userId: account.id });
 
-		const data = loaded(
-			await invoke(load, {
-				url: `http://localhost:5173/account/api?owner=${org.id}`,
-				locals: locals(account)
-			})
-		);
+		const data = loaded(await invoke(load, { locals: locals(account) }));
 
-		expect(data.owners.map((owner: ApiKeyOwner) => owner.id)).toEqual(['personal', org.id]);
-		expect(data.owners.some((owner: ApiKeyOwner) => owner.id === memberOnly.id)).toBe(false);
-		expect(data.owners[0].keys).toHaveLength(2);
-		// Admins can't grant the activity log.
-		expect(data.owners[1].grantableScopes).toEqual([ApiKeyScope.SECRETS_WRITE]);
-		expect(data.apiKeyForm.data.owner).toBe(org.id);
+		expect(data.owner.id).toBe('personal');
+		expect(data.owner.keys).toHaveLength(2);
+		expect(
+			data.owner.keys.every((key: { organizationId: string | null }) => key.organizationId === null)
+		).toBe(true);
+		expect(data.apiKeyForm.data.owner).toBe('personal');
+		// Points to the organizations whose keys this user manages, not those they're only in.
+		expect(data.managedOrganizations).toEqual([{ id: org.id, name: org.name }]);
 
 		const serialized = JSON.stringify(data);
 		expect(serialized).not.toContain(legacyToken);
 		expect(serialized).not.toContain('keyHash');
+	});
+});
+
+describe('organization API keys page', () => {
+	const orgPage = async (account: User, orgId: string, role: MembershipRole) =>
+		invoke(orgApiPage.load, {
+			params: { orgId },
+			locals: locals(account),
+			parent: async () => ({
+				org: (await db.select().from(organization).where(eq(organization.id, orgId)))[0],
+				isOrgOwner: role === MembershipRole.OWNER,
+				isOrgAdmin: role === MembershipRole.ADMIN
+			})
+		});
+
+	test("lists the organization's keys, whoever created them", async () => {
+		const admin = await createUser();
+		const owner = await createUser();
+		const org = await createOrganization(
+			[
+				{ userId: owner.id, role: MembershipRole.OWNER },
+				{ userId: admin.id, role: MembershipRole.ADMIN }
+			],
+			{ subscriptionTier: TierOptions.TOP_SECRET_SERVICE }
+		);
+		await issueApiKey({ userId: owner.id, organizationId: org.id });
+		await issueApiKey({ userId: admin.id });
+
+		const data = loaded(await orgPage(admin, org.id, MembershipRole.ADMIN));
+
+		expect(data.owner.id).toBe(org.id);
+		expect(data.owner.keys).toHaveLength(1);
+		expect(data.owner.hasApiAccess).toBe(true);
+		// Admins can't grant the activity log.
+		expect(data.owner.grantableScopes).toEqual([ApiKeyScope.SECRETS_WRITE]);
+		expect(data.apiKeyForm.data.owner).toBe(org.id);
+	});
+
+	test('is for owners and admins only', async () => {
+		const member = await createUser();
+		const org = await createOrganization([{ userId: member.id, role: MembershipRole.MEMBER }], {
+			subscriptionTier: TierOptions.TOP_SECRET_SERVICE
+		});
+
+		const result = await orHttpError(orgPage(member, org.id, MembershipRole.MEMBER));
+		expect(result).toMatchObject({ status: 403 });
 	});
 });

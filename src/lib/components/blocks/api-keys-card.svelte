@@ -49,10 +49,12 @@
 	type Props = {
 		owners: Owner[];
 		form: SuperValidated<Infer<ApiTokenFormSchema>>;
+		/** Defaults to the description of personal keys. */
+		description?: string;
 		class?: string;
 	};
 
-	let { owners, form, class: className }: Props = $props();
+	let { owners, form, description, class: className }: Props = $props();
 
 	// Keys due within this many days are flagged, so they get replaced in time.
 	const EXPIRING_SOON_DAYS = 14;
@@ -128,7 +130,7 @@
 	<div class="mb-6 flex flex-wrap items-start justify-between gap-4">
 		<div class="max-w-xl">
 			<h2 class="mb-1 text-2xl font-semibold">{m.super_funny_jackal_pause()}</h2>
-			<p class="text-muted-foreground text-sm">{m.api_keys_page_description()}</p>
+			<p class="text-muted-foreground text-sm">{description ?? m.api_keys_page_description()}</p>
 		</div>
 		<div class="flex flex-wrap gap-2">
 			<Button variant="outline" href={localizeHref('/api-documentation')}>
