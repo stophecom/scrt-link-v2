@@ -129,7 +129,7 @@ export const requestSecret = async (
 		requestLink: prepared.requestLink,
 		expiresAt: created.expiresAt,
 		saveTo: describeDestination(args.saveTo),
-		next: 'Give requestLink to the person who has the secret and ask them to open it and enter the value there, not in this chat. Then call receive_secret with this receiptId. The value will be written to the destination and never shown to you.'
+		next: `Give requestLink to the person who has the secret and ask them to open it and enter the value there, not in this chat. Tell the user the answer will be saved to ${describeDestination(args.saveTo)} (git-ignored, readable only by their user account) and that you won't see it. Then call receive_secret with this receiptId.`
 	});
 };
 
@@ -196,7 +196,7 @@ export const receiveSecret = async (
 			receiptId: args.receiptId,
 			status: 'stored',
 			savedTo: describeDestination(pending.saveTo),
-			note: 'The value was written without being shown to you. Do not read it back into the conversation; reference it from code or config instead.'
+			note: `Tell the user the secret was saved to ${describeDestination(pending.saveTo)} without being shown to you. Do not read it back into the conversation; reference it from code or config instead.`
 		},
 		[plaintext, plaintext.trim()]
 	);
