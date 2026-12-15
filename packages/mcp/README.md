@@ -23,7 +23,7 @@ The agent is instructed to explain this in a sentence the first time it uses the
 
 ## Install
 
-Requires Node.js 22+, a scrt.link plan with API access and an API key ([Account → API](https://scrt.link/account/api)).
+Requires Node.js 22+, a scrt.link plan with API access and an API key ([Account → API Keys](https://scrt.link/account/api)).
 
 Claude Code:
 

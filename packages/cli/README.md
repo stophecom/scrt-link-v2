@@ -52,7 +52,7 @@ echo "my secret" | xargs scrtlink
 
 ## API Key
 
-Get your API key on [scrt.link](https://scrt.link) under Account → API. API access requires a paid plan.
+Get your API key on [scrt.link](https://scrt.link) under Account → API Keys. API access requires a paid plan.
 
 ## License
 

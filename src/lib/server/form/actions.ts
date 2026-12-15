@@ -1943,7 +1943,7 @@ export const createAPIToken: Action = async (event) => {
 	const createdKey = await createApiKey({
 		userId: user.id,
 		organizationId,
-		description: description || m.real_fluffy_clownfish_fetch(),
+		description,
 		scopes,
 		expiresInDays: Number(expiresInDays)
 	});
