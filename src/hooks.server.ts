@@ -7,6 +7,7 @@ import { paraglideMiddleware } from '#lib/paraglide/server.js';
 import * as auth from '#lib/server/auth.js';
 import { handleMfaRequirement } from '#lib/server/mfa-guard.ts';
 import { applyFrameHeaders } from '#lib/server/security-headers.ts';
+import { handleSignupAttribution } from '#lib/server/signup-attribution.ts';
 import { getWhiteLabelSiteByHost } from '#lib/server/whiteLabelSite.ts';
 
 // Route guards: each `-guard.ts` covers its own route directory and everything nested
@@ -155,6 +156,7 @@ export const handle: Handle = sequence(
 	handleSecurityHeaders,
 	handleAuth,
 	handleMfaRequirement,
+	handleSignupAttribution,
 	handleWhiteLabelSite,
 	handleGuards,
 	paraglideHandle,
