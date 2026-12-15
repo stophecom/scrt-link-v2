@@ -83,6 +83,21 @@ const response = await client.createSecret('Your secret text...', {
 </script>
 ```
 
+## 🤖 AI Agents (MCP)
+
+AI agents can use scrt.link through the [MCP server](/mcp), which keeps secret values out of the model's context. It uses these endpoints, which other clients can use too (bearer API key; agents send `X-Scrt-Client: mcp/<version>` so organizations can control and audit them):
+
+| Endpoint                                     | Description                                                       |
+| -------------------------------------------- | ----------------------------------------------------------------- |
+| `GET /api/v1/secrets`                        | Your secrets on the main site: receipt id, status, expiry.        |
+| `DELETE /api/v1/secrets/{receiptId}`         | Destroy one of your secrets.                                      |
+| `POST /api/v1/secret-requests`               | Create a text-only request whose RSA private key you keep.        |
+| `GET /api/v1/secret-requests`                | Your API-created requests (metadata).                             |
+| `GET /api/v1/secret-requests/{receiptId}`    | Status, and the encrypted answer (RSA-wrapped AES key + AES-GCM). |
+| `DELETE /api/v1/secret-requests/{receiptId}` | Delete a request and its answer.                                  |
+
+These need a personal API key. Requests made in the browser are not reachable through the API: only your browser can decrypt their answers.
+
 ## Contribute
 
 Do you need help or want to contribute?  

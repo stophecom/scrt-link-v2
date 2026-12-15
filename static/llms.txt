@@ -84,6 +84,28 @@ const result = await client.createSecret('my secret content', {
 - `SecretType.REDIRECT` — One-time redirect URL
 - `SecretType.NEOGRAM` — Self-destructing animated message
 
+## AI Agents (MCP Server)
+
+The scrt.link MCP server (`@scrt-link/mcp`) lets AI agents such as Claude Code, Cursor, VS Code or Windsurf request and share secrets **without the secret values ever entering the model's context**. It runs locally over stdio and needs Node.js 22+, a paid plan with API access and an API key.
+
+```bash
+claude mcp add scrt-link --env SCRT_LINK_API_KEY=ak_your_key -- npx -y @scrt-link/mcp@0.1.0
+```
+
+Tools:
+
+- `request_secret`: creates a one-time Secret Request link for a person to enter a secret in their browser; the answer is encrypted to an RSA key held in the MCP server's memory.
+- `receive_secret`: decrypts the answer locally and writes it to a git-ignored `.env` entry or file. Returns only a status.
+- `share_secret`: encrypts a value from a `.env` entry, a project file or a generated password into a one-time link, after the user confirms. The link goes to the user's clipboard, never to the agent.
+- `list_secrets`, `delete_secret`, `cancel_secret_request`: metadata and cleanup.
+
+Guarantees: agents never receive secret values, secret links or link keys; there is no tool argument that accepts a secret; file paths are confined to the project and to secret files (`.env*`, `.pem`, `.key`, `secrets/`), git-ignored and written with 0600 permissions. Organizations can turn agent access off, and agent actions are labeled in the audit log. If an agent needs a credential from a user, it should use `request_secret` instead of asking the user to paste it into the chat.
+
+Agent-facing API endpoints (bearer API key; agents send `X-Scrt-Client: mcp/<version>`):
+
+- `POST /api/v1/secrets`, `GET /api/v1/secrets`, `DELETE /api/v1/secrets/{receiptId}`
+- `POST /api/v1/secret-requests`, `GET /api/v1/secret-requests`, `GET /api/v1/secret-requests/{receiptId}`, `DELETE /api/v1/secret-requests/{receiptId}`
+
 ## Pricing
 
 - **Confidential (Free)**: Text, File (10 MB), Redirect secrets. End-to-end encrypted.
@@ -99,6 +121,9 @@ All paid plans include a 7-day free trial. Annual billing saves 33%.
 - [Security](https://scrt.link/security): Detailed security architecture and encryption design.
 - [Pricing](https://scrt.link/pricing): Plans and feature comparison.
 - [API Documentation](https://scrt.link/api-documentation): Full API reference and client module docs.
+- [MCP Server](https://scrt.link/mcp): Let AI agents request and share secrets without seeing them.
+- [Secrets for AI Agents](https://scrt.link/blog/secrets-for-ai-agents): How the MCP server keeps secrets out of the model's context.
+- [NPM Package (MCP)](https://www.npmjs.com/package/@scrt-link/mcp): The scrt.link MCP server.
 - [GitHub Repository](https://github.com/stophecom/scrt-link-v2): Open-source codebase (MIT license).
 - [NPM Package](https://www.npmjs.com/package/@scrt-link/client): Client module for programmatic secret creation.
 - [Demo Implementation](https://github.com/stophecom/scrt-link-demo): Example project using the client module.

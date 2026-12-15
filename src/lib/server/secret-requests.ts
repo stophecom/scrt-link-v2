@@ -24,15 +24,32 @@ const maskEmail = (email: string) => {
 	return `${local[0]}***@${domain}`;
 };
 
-/** The signed-in owner acting on a request, for its audit events. */
+/** Who acts on a request (the signed-in owner, or their API key), for its audit events. */
 export type SecretRequestAuditContext = {
-	actor: Extract<AuditActor, { type: 'user' }>;
+	actor: Extract<AuditActor, { type: 'user' | 'api_key' }>;
 	context: AuditRequestContext;
 };
 
+/**
+ * A request made through the API by a client that keeps the RSA private key itself
+ * (the MCP server). The server gets no wrapped private key and no owner copy of the
+ * note, so only that client can read the answer. Text answers only.
+ */
+export type AgentSecretRequestData = Pick<
+	SecretRequestFormSchema,
+	'requestIdHash' | 'publicKey' | 'encryptedNote' | 'expiresIn'
+>;
+
 type SaveSecretRequest = {
 	userId: string;
-	data: SecretRequestFormSchema;
+	data:
+		| SecretRequestFormSchema
+		| (AgentSecretRequestData & {
+				encryptedPrivateKey?: undefined;
+				encryptedNoteForOwner?: undefined;
+				allowText: true;
+				allowAttachment: false;
+		  });
 	/** Set when the request is attributed to an org (resolveAuditOrganizationId). */
 	audit?: SecretRequestAuditContext & { organizationId: string | null; whiteLabelSiteId?: string };
 };
@@ -57,9 +74,9 @@ export const saveSecretRequest = async ({ userId, data, audit }: SaveSecretReque
 			.values({
 				requestIdHash,
 				publicKey,
-				encryptedPrivateKey,
+				encryptedPrivateKey: encryptedPrivateKey ?? null,
 				encryptedNote,
-				encryptedNoteForOwner,
+				encryptedNoteForOwner: encryptedNoteForOwner ?? null,
 				allowText,
 				allowAttachment,
 				receiptId,
@@ -262,6 +279,8 @@ export const fetchUserRequests = async (userId: string) => {
 		receiptId: r.receiptId ?? null,
 		hasNote: !!r.encryptedNote,
 		hasAttachment: !!r.encryptedResponseFile,
+		// Made by an AI agent that kept the private key: only it can read the answer.
+		heldByAgent: r.encryptedPrivateKey === null,
 		encryptedNoteForOwner: r.encryptedNoteForOwner ?? null,
 		expiresAt: r.expiresAt,
 		respondedAt: r.respondedAt,
@@ -311,9 +330,48 @@ export const countUnreadResponses = async (userId: string) => {
 			and(
 				eq(secretRequest.userId, userId),
 				isNull(secretRequest.viewedAt),
-				isNotNull(secretRequest.respondedAt)
+				isNotNull(secretRequest.respondedAt),
+				// Agent answers are for the agent, not the owner's inbox.
+				isNotNull(secretRequest.encryptedPrivateKey)
 			)
 		);
 
 	return result?.count ?? 0;
+};
+
+// --- Agent-held requests (API) ---
+
+/** An agent-held request of this user, by receipt id. Browser-made requests are excluded. */
+export const getAgentRequest = async (receiptId: string, userId: string) => {
+	const [row] = await db
+		.select()
+		.from(secretRequest)
+		.where(
+			and(
+				eq(secretRequest.receiptId, receiptId),
+				eq(secretRequest.userId, userId),
+				isNull(secretRequest.encryptedPrivateKey)
+			)
+		);
+	return row ?? null;
+};
+
+/** The user's agent-held requests, newest first, as metadata only. */
+export const listAgentRequests = async (userId: string) => {
+	const rows = await db
+		.select({
+			receiptId: secretRequest.receiptId,
+			createdAt: secretRequest.createdAt,
+			expiresAt: secretRequest.expiresAt,
+			respondedAt: secretRequest.respondedAt,
+			viewedAt: secretRequest.viewedAt
+		})
+		.from(secretRequest)
+		.where(and(eq(secretRequest.userId, userId), isNull(secretRequest.encryptedPrivateKey)))
+		.orderBy(desc(secretRequest.createdAt));
+
+	return rows.map(({ viewedAt, ...row }) => ({
+		...row,
+		status: getRequestStatus({ ...row, viewedAt })
+	}));
 };

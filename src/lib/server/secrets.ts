@@ -62,7 +62,7 @@ type SaveSecret = {
 		organizationId: string | null;
 		actor: AuditActor;
 		context: AuditRequestContext;
-		source: 'web' | 'api';
+		source: 'web' | 'api' | 'mcp';
 	};
 };
 export const saveSecret = async ({

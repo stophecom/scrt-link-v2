@@ -1,0 +1,48 @@
+{
+	"name": "@scrt-link/mcp",
+	"version": "0.1.0",
+	"description": "MCP server for scrt.link: let AI agents request and share secrets without the secrets ever reaching the model",
+	"keywords": [
+		"scrt.link",
+		"mcp",
+		"model-context-protocol",
+		"secrets",
+		"encryption",
+		"ai-agents"
+	],
+	"homepage": "https://scrt.link/mcp",
+	"bugs": {
+		"url": "https://github.com/stophecom/scrt-link-v2/issues"
+	},
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/stophecom/scrt-link-v2.git"
+	},
+	"license": "MIT",
+	"author": "stophe",
+	"type": "module",
+	"bin": {
+		"scrt-link-mcp": "./dist/index.js"
+	},
+	"files": [
+		"dist"
+	],
+	"scripts": {
+		"build": "tsup",
+		"dev": "tsup --watch",
+		"prepublishOnly": "npm run build"
+	},
+	"dependencies": {
+		"@modelcontextprotocol/server": "2.4.0",
+		"zod": "^4.2.0"
+	},
+	"devDependencies": {
+		"@scrt-link/core": "workspace:*",
+		"@types/node": "^24.19.5",
+		"tsup": "^8.0.0",
+		"typescript": "^5.0.0"
+	},
+	"engines": {
+		"node": ">=22"
+	}
+}

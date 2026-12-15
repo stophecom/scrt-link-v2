@@ -10,6 +10,7 @@ import {
 	manageOrganizationMember,
 	removeOrganizationMember
 } from '#lib/server/form/actions.ts';
+import { setOrganizationAllowAgentAccess } from '#lib/server/form/agent-actions.ts';
 import { setOrganizationRequireMfa } from '#lib/server/form/mfa-actions.ts';
 import { getOrganizationMfaOverview } from '#lib/server/mfa.ts';
 import { getMembersAndInvitesByOrganization } from '#lib/server/organization.ts';
@@ -64,6 +65,8 @@ export const load: PageServerLoad = async ({ locals, parent }) => {
 		manageOrganizationMemberForm,
 		deleteOrganizationForm,
 		mfa: mfaMembers ? { requireMfa: org.requireMfa, members: mfaMembers } : null,
+		// Owners and admins decide whether members may connect AI agents.
+		agents: isOrgOwner || isOrgAdmin ? { allowAgentAccess: org.allowAgentAccess } : null,
 		pageTitle: org.name
 	};
 };
@@ -74,5 +77,6 @@ export const actions: Actions = {
 	addMemberToOrganization,
 	manageOrganizationMember,
 	removeOrganizationMember,
-	setOrganizationRequireMfa
+	setOrganizationRequireMfa,
+	setOrganizationAllowAgentAccess
 };

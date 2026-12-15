@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Clock, Eye, Hourglass, Mail, MailOpen, Paperclip, Trash2 } from '@lucide/svelte';
+	import { Bot, Clock, Eye, Hourglass, Mail, MailOpen, Paperclip, Trash2 } from '@lucide/svelte';
 	import { decryptResponseContent } from '@scrt-link/core';
 	import { toast } from 'svelte-sonner';
 
@@ -25,6 +25,7 @@
 		receiptId: string | null;
 		hasNote: boolean;
 		hasAttachment: boolean;
+		heldByAgent: boolean;
 		encryptedNoteForOwner: string | null;
 		expiresAt: Date;
 		respondedAt: Date | null;
@@ -135,6 +136,19 @@
 									class="text-muted-foreground mr-1.5 inline-block h-3.5 w-3.5 align-text-bottom"
 								/>
 							{/if}
+							{#if request.heldByAgent}
+								<Tooltip.Root>
+									<Tooltip.Trigger>
+										<span
+											class="bg-muted text-muted-foreground mr-1.5 inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-xs font-medium"
+											data-testid="request-agent-badge"
+										>
+											<Bot class="h-3 w-3" />{m.request_agent_badge()}
+										</span>
+									</Tooltip.Trigger>
+									<Tooltip.Content class="max-w-xs">{m.request_agent_hint()}</Tooltip.Content>
+								</Tooltip.Root>
+							{/if}
 							{#if decryptedNotes[request.id]}
 								<Tooltip.Root>
 									<Tooltip.Trigger>
@@ -146,7 +160,7 @@
 										{decryptedNotes[request.id]}
 									</Tooltip.Content>
 								</Tooltip.Root>
-							{:else}
+							{:else if !request.heldByAgent}
 								<span class="text-muted-foreground">—</span>
 							{/if}
 						</Table.Cell>
@@ -183,7 +197,7 @@
 						</Table.Cell>
 						<Table.Cell>
 							<div class="flex items-center justify-end gap-2">
-								{#if request.status !== 'expired' && request.status !== 'pending'}
+								{#if !request.heldByAgent && request.status !== 'expired' && request.status !== 'pending'}
 									<Button
 										size="sm"
 										variant="outline"

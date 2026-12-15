@@ -34,5 +34,6 @@ export const variables = defineEnvVars({
 	BREVO_API: { static: true },
 	BREVO_MQL_LIST_ID: { static: true },
 	POSTGRES_URL: { schema: (input) => input },
+	AGENT_ACCESS_DISABLED: { schema: (input) => input },
 	PUBLIC_RECAPTCHA_CLIENT_KEY: { public: true, static: true }
 });
