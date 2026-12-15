@@ -7,8 +7,8 @@
 
 <Page
 	wide
-	title="MCP server for AI agents"
-	lead="Let AI agents request and share secrets without ever seeing them."
+	title="scrt.link for AI assistants"
+	lead="Share secrets from Claude, ChatGPT and coding agents without the AI ever seeing them."
 	markNotTranslated
 >
 	<Container variant="wide">
