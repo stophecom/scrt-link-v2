@@ -174,7 +174,9 @@ export const authenticateApiKey = async (
 		)
 		.limit(1);
 
-	if (!row) {
+	// A personal key needs its owner. Account deletion removes them; this refuses any left
+	// behind. An organization key outlives its creator (`api_key.user_id` is then null).
+	if (!row || (!row.userId && !row.organizationId)) {
 		return { ok: false, status: 403, body: { error: 'Invalid API key.' } };
 	}
 

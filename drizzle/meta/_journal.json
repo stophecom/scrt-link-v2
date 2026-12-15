@@ -85,6 +85,13 @@
 			"when": 1797338830160,
 			"tag": "0011_api_key_hash_scopes_expiry",
 			"breakpoints": true
+		},
+		{
+			"idx": 12,
+			"version": "7",
+			"when": 1797356468877,
+			"tag": "0012_org_api_keys_outlive_creator",
+			"breakpoints": true
 		}
 	]
 }

@@ -86,6 +86,18 @@ describe('authenticateApiKey', () => {
 		expect(result.ok && result.auth.organizationId).toBe(org.id);
 	});
 
+	test('refuses a personal key whose owner is gone', async () => {
+		const owner = await premiumUser();
+		const created = await issueApiKey({ userId: owner.id });
+		// Account deletion removes personal keys; this covers a row left behind anyway.
+		await db.update(apiKey).set({ userId: null }).where(eq(apiKey.id, created.id));
+
+		const result = await authenticateApiKey(request(created.token), {
+			scope: ApiKeyScope.SECRETS_WRITE
+		});
+		expect(result).toMatchObject({ ok: false, status: 403, body: { error: 'Invalid API key.' } });
+	});
+
 	test('records use at most hourly', async () => {
 		const owner = await premiumUser();
 		const created = await issueApiKey({ userId: owner.id });

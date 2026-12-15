@@ -406,8 +406,10 @@ export const apiKey = pgTable(
 		lastUsedAt: timestamp('last_used_at', { withTimezone: true, mode: 'date' }),
 		revoked: boolean('revoked').default(false),
 		// The user who created the key. Set for both personal and organization keys —
-		// secrets created via an organization key are attributed to the creator.
-		userId: uuid('user_id').references(() => user.id, { onDelete: 'cascade' }),
+		// secrets created via an organization key are attributed to the creator. Deleting
+		// the account clears it on organization keys, which belong to the organization and
+		// keep working; the deletion removes the account's personal keys itself.
+		userId: uuid('user_id').references(() => user.id, { onDelete: 'set null' }),
 		// Set only for organization keys. Such keys are restricted to the
 		// organization's white-label domain.
 		organizationId: uuid('organization_id').references(() => organization.id, {
