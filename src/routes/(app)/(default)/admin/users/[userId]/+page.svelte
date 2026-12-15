@@ -7,6 +7,7 @@
 	import * as Avatar from '#lib/components/ui/avatar/index.ts';
 	import Button from '#lib/components/ui/button/button.svelte';
 	import Card from '#lib/components/ui/card/card.svelte';
+	import Input from '#lib/components/ui/input/input.svelte';
 	import { Role } from '#lib/data/enums.ts';
 	import { formatDate, formatNumber } from '#lib/i18n.ts';
 	import { m } from '#lib/paraglide/messages.js';
@@ -34,6 +35,18 @@
 		},
 		{ label: m.admin_user_encryption(), value: yesNo(detail.encryptionEnabled) },
 		{ label: m.admin_user_marketing(), value: yesNo(detail.marketingOptIn) },
+		{
+			label: m.admin_user_signup_campaign(),
+			value: detail.signupAttribution
+				? [
+						detail.signupAttribution.source,
+						detail.signupAttribution.medium,
+						detail.signupAttribution.campaign
+					]
+						.filter(Boolean)
+						.join(' / ')
+				: '—'
+		},
 		{ label: m.admin_user_created(), value: formatDate(detail.createdAt) },
 		{
 			label: m.admin_user_last_login(),
@@ -48,8 +61,13 @@
 			label: m.admin_user_lifetime_requests(),
 			value: formatNumber(detail.lifetimeSecretRequests ?? 0)
 		},
-		{ label: m.admin_user_api_keys(), value: formatNumber(detail.activeApiKeys) }
+		{ label: m.admin_user_api_keys(), value: formatNumber(detail.activeApiKeys) },
+		{ label: m.admin_user_active_sessions(), value: formatNumber(detail.activeSessions) }
 	]);
+
+	const mfaLocked = $derived(
+		detail.mfaLockedUntil !== null && new Date(detail.mfaLockedUntil) > new Date()
+	);
 </script>
 
 <Button variant="ghost" size="sm" href={localizeHref('/admin/users')} class="mb-4 -ml-3">
@@ -79,45 +97,6 @@
 	</div>
 </div>
 
-<Card class="mb-6" title={m.admin_user_role_title()} description={m.admin_user_role_description()}>
-	{#if form?.error}
-		<Alert variant="destructive" class="mb-4">{form.error}</Alert>
-	{:else if form?.success}
-		<p class="text-success mb-4 text-sm" role="status">{m.admin_user_role_saved()}</p>
-	{/if}
-
-	<form
-		method="POST"
-		action="?/setRole"
-		use:enhance={({ cancel }) => {
-			const message = isAdmin
-				? m.admin_user_role_confirm_revoke({ email: detail.email })
-				: m.admin_user_role_confirm_grant({ email: detail.email });
-			if (!confirm(message)) return cancel();
-			submitting = true;
-			return async ({ update }) => {
-				await update({ reset: false });
-				submitting = false;
-			};
-		}}
-	>
-		<input type="hidden" name="role" value={isAdmin ? Role.USER : Role.ADMIN} />
-		<div class="flex flex-wrap items-center gap-3">
-			<Button
-				type="submit"
-				variant={isAdmin ? 'destructive' : 'default'}
-				disabled={submitting || (isAdmin && data.isSelf)}
-				data-testid="admin-role-toggle"
-			>
-				{isAdmin ? m.admin_user_role_revoke() : m.admin_user_role_grant()}
-			</Button>
-			{#if isAdmin && data.isSelf}
-				<span class="text-muted-foreground text-sm">{m.admin_user_role_error_self()}</span>
-			{/if}
-		</div>
-	</form>
-</Card>
-
 <div class="mb-6 grid gap-6 md:grid-cols-2">
 	<Card title={m.admin_user_section_account()}>
 		<dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
@@ -125,6 +104,14 @@
 				<dt class="text-muted-foreground">{fact.label}</dt>
 				<dd class="text-right font-medium">{fact.value}</dd>
 			{/each}
+			{#if detail.mfaEnabledAt && detail.mfaFailedAttempts}
+				<dt class="text-muted-foreground">{m.admin_user_mfa_failed_attempts()}</dt>
+				<dd class="text-right font-medium">{formatNumber(detail.mfaFailedAttempts)}</dd>
+			{/if}
+			{#if mfaLocked && detail.mfaLockedUntil}
+				<dt class="text-destructive">{m.admin_user_mfa_locked_until()}</dt>
+				<dd class="text-destructive text-right font-medium">{formatDate(detail.mfaLockedUntil)}</dd>
+			{/if}
 			{#if detail.stripeCustomerId}
 				<dt class="text-muted-foreground">Stripe</dt>
 				<dd class="text-right">
@@ -159,7 +146,12 @@
 		<ul class="divide-border divide-y text-sm">
 			{#each detail.memberships as item (item.organizationId)}
 				<li class="flex items-center justify-between gap-4 py-2">
-					<span class="truncate font-medium">{item.name}</span>
+					<a
+						href={localizeHref(`/admin/organizations/${item.organizationId}`)}
+						class="truncate font-medium underline-offset-4 hover:underline"
+					>
+						{item.name}
+					</a>
 					<span class="text-muted-foreground shrink-0">
 						{item.role} · {item.subscriptionTier ?? '—'}
 					</span>
@@ -174,5 +166,69 @@
 				</li>
 			{/each}
 		</ul>
+	{/if}
+</Card>
+
+<Card title={m.admin_user_role_title()} description={m.admin_user_role_description()}>
+	{#if form?.error}
+		<Alert variant="destructive" class="mb-4">{form.error}</Alert>
+	{:else if form?.success}
+		<p class="text-success mb-4 text-sm" role="status">{m.admin_user_role_saved()}</p>
+	{/if}
+
+	{#if isAdmin && data.isSelf}
+		<p class="text-muted-foreground text-sm">{m.admin_user_role_error_self()}</p>
+	{:else if !data.canChangeRoles}
+		<p class="text-muted-foreground mb-3 text-sm">{m.admin_user_role_error_mfa_required()}</p>
+		<Button variant="outline" href={localizeHref('/account/profile')}>
+			{m.admin_user_role_setup_mfa()}
+		</Button>
+	{:else}
+		<form
+			method="POST"
+			action="?/setRole"
+			use:enhance={({ cancel }) => {
+				const message = isAdmin
+					? m.admin_user_role_confirm_revoke({ email: detail.email })
+					: m.admin_user_role_confirm_grant({ email: detail.email });
+				if (!confirm(message)) return cancel();
+				submitting = true;
+				return async ({ update }) => {
+					// Clear the code: each one works once.
+					await update({ reset: true });
+					submitting = false;
+				};
+			}}
+		>
+			<input type="hidden" name="role" value={isAdmin ? Role.USER : Role.ADMIN} />
+			<label for="admin-role-code" class="mb-1 block text-sm font-medium">
+				{m.admin_user_role_code_label()}
+			</label>
+			<p id="admin-role-code-hint" class="text-muted-foreground mb-2 text-sm">
+				{m.admin_user_role_code_hint()}
+			</p>
+			<div class="flex flex-wrap items-center gap-3">
+				<Input
+					id="admin-role-code"
+					name="code"
+					inputmode="numeric"
+					autocomplete="one-time-code"
+					pattern="[0-9]{6}"
+					maxlength={6}
+					required
+					aria-describedby="admin-role-code-hint"
+					class="w-32 font-mono tracking-widest"
+					data-testid="admin-role-code"
+				/>
+				<Button
+					type="submit"
+					variant={isAdmin ? 'destructive' : 'default'}
+					disabled={submitting}
+					data-testid="admin-role-toggle"
+				>
+					{isAdmin ? m.admin_user_role_revoke() : m.admin_user_role_grant()}
+				</Button>
+			</div>
+		</form>
 	{/if}
 </Card>

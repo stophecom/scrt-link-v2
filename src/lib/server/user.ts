@@ -1,11 +1,13 @@
 import { eq } from 'drizzle-orm';
 
 import { verifyPassword } from '#lib/crypto.ts';
+import { UsageMetric } from '#lib/data/usage.ts';
 import type { PartialExcept } from '#lib/typescript-helpers.ts';
 
 import { db } from './db';
 import { type User, user as userSchema, userEncryptionKey, userSettings } from './db/schema';
 import { sendWelcomeEmail } from './transactional-email';
+import { tryRecordUsage } from './usage';
 
 // --- Encryption Key Management Actions ---
 
@@ -115,6 +117,10 @@ export const createOrUpdateUser = async ({
 			set: updateSet
 		})
 		.returning();
+
+	if (isNewUser) {
+		await tryRecordUsage(UsageMetric.USER_SIGNED_UP, { dimension: googleId ? 'google' : 'email' });
+	}
 
 	// Note: We no longer create a Stripe customer here. A personal Stripe customer
 	// is created lazily on first checkout (see src/routes/api/v1/plans/checkout/+server.ts),
