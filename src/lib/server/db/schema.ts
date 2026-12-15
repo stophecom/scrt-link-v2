@@ -523,6 +523,59 @@ export const auditEvent = pgTable(
 	]
 );
 
+// --- OAuth for the hosted MCP server (#lib/server/oauth.ts) ---
+
+// Clients registered through Dynamic Client Registration (RFC 7591), e.g. Claude or
+// ChatGPT when someone adds scrt.link as a connector. Public clients: no secret, PKCE.
+export const oauthClient = pgTable('oauth_client', {
+	id: text('id').primaryKey(),
+	// Self-declared by the client, so shown on the consent page next to the redirect host.
+	clientName: text('client_name'),
+	redirectUris: text('redirect_uris').array().notNull(),
+	createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow()
+});
+
+// Authorization codes: single use, minutes long. Only the SHA-256 of the code is stored.
+export const oauthAuthorizationCode = pgTable('oauth_authorization_code', {
+	codeHash: text('code_hash').primaryKey(),
+	clientId: text('client_id')
+		.notNull()
+		.references(() => oauthClient.id, { onDelete: 'cascade' }),
+	userId: uuid('user_id')
+		.notNull()
+		.references(() => user.id, { onDelete: 'cascade' }),
+	redirectUri: text('redirect_uri').notNull(),
+	codeChallenge: text('code_challenge').notNull(),
+	// RFC 8707 resource the token will be bound to (the MCP endpoint URL).
+	resource: text('resource').notNull(),
+	expiresAt: timestamp('expires_at', { withTimezone: true, mode: 'date' }).notNull()
+});
+
+// Access and refresh tokens. Only the SHA-256 of each token is stored; tokens are 256-bit
+// random strings, so a fast hash is enough. A grant (one consent) shares a grantId, so
+// revoking a connected app removes all its tokens at once.
+export const oauthToken = pgTable(
+	'oauth_token',
+	{
+		tokenHash: text('token_hash').primaryKey(),
+		kind: text('kind').$type<'access' | 'refresh'>().notNull(),
+		grantId: uuid('grant_id').notNull(),
+		clientId: text('client_id')
+			.notNull()
+			.references(() => oauthClient.id, { onDelete: 'cascade' }),
+		userId: uuid('user_id')
+			.notNull()
+			.references(() => user.id, { onDelete: 'cascade' }),
+		resource: text('resource').notNull(),
+		createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+		expiresAt: timestamp('expires_at', { withTimezone: true, mode: 'date' }).notNull()
+	},
+	(table) => [
+		index('oauth_token_user_idx').on(table.userId),
+		index('oauth_token_grant_idx').on(table.grantId)
+	]
+);
+
 export type User = typeof user.$inferSelect;
 export type UserEncryptionKey = typeof userEncryptionKey.$inferSelect;
 export type Organization = typeof organization.$inferSelect;
@@ -539,3 +592,5 @@ export type StripeWebhookEvent = typeof stripeWebhookEvent.$inferSelect;
 export type AuditEvent = typeof auditEvent.$inferSelect;
 export type UserMfa = typeof userMfa.$inferSelect;
 export type MfaChallenge = typeof mfaChallenge.$inferSelect;
+export type OAuthClient = typeof oauthClient.$inferSelect;
+export type OAuthToken = typeof oauthToken.$inferSelect;

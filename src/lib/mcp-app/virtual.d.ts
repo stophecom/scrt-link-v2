@@ -5,3 +5,9 @@ declare module 'virtual:mcp-app/*' {
 	const html: string;
 	export default html;
 }
+
+// Translations for the views, injected by vite-plugin.ts: { [locale]: { [key]: message } }.
+declare module 'mcp-app:messages' {
+	const messages: Record<string, Record<string, string>>;
+	export default messages;
+}

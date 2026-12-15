@@ -17,6 +17,11 @@ const httpsConfig = fs.existsSync('./wl.scrt.link-key.pem')
 	: undefined;
 
 export default defineConfig({
+	define: {
+		// CSRF_CHECK_ORIGIN=false trusts every origin for form posts. Debugging only
+		// (docker-compose sets it so the container can be reached by IP).
+		__CSRF_CHECK_ORIGIN__: JSON.stringify(process.env.CSRF_CHECK_ORIGIN !== 'false')
+	},
 	server: {
 		host: true,
 		allowedHosts: ['wl.scrt.link'], // To test multi-tenant setup. Add to /etc/hosts locally
@@ -60,9 +65,9 @@ export default defineConfig({
 							maxDuration: 300
 						}),
 
-			// CSRF_CHECK_ORIGIN=false trusts every origin for form posts. Debugging only
-			// (docker-compose sets it so the container can be reached by IP).
-			csrf: { trustedOrigins: process.env.CSRF_CHECK_ORIGIN === 'false' ? ['*'] : [] },
+			// Kit's cross-site form check is off: hooks.server.ts runs the same check
+			// (#lib/server/csrf.ts), which can exempt the OAuth token endpoints. Kit 3 can't.
+			csrf: { trustedOrigins: ['*'] },
 
 			csp: {
 				mode: 'auto',

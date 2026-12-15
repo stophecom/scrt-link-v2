@@ -1,15 +1,14 @@
 // Hosted MCP server with an MCP App (https://modelcontextprotocol.io/extensions/apps) for
 // chat clients such as Claude and ChatGPT. Server-only, one instance per HTTP request
-// (stateless, see src/routes/api/mcp/+server.ts).
+// (stateless, see src/routes/api/mcp/+server.ts), for a person signed in through OAuth
+// (#lib/server/oauth.ts).
 //
 // The point of the design: the secret never reaches the model or this server in plain
 // text. The model calls `create_secret` with metadata only; the client shows the
 // create-secret view in a sandboxed iframe; the person types the secret there, the view
 // encrypts it with a key it generates, and stores only the ciphertext through the
 // app-only `store_secret` tool. The link (which holds the key) is shown in the view only.
-//
-// Prototype scope: anonymous secrets with the anonymous plan limits (text, default expiry,
-// one view, no password), like the website without an account.
+// Secrets belong to the signed-in account and follow its plan's limits.
 
 import {
 	registerAppResource,
@@ -21,11 +20,12 @@ import createSecretViewHtml from 'virtual:mcp-app/create-secret';
 import { z } from 'zod';
 
 import { SecretType } from '#lib/data/enums.ts';
-import { getUserPlanLimits } from '#lib/data/plans.ts';
+import type { getUserPlanLimits } from '#lib/data/plans.ts';
 import { defaultExpiresIn } from '#lib/data/secretSettings.ts';
+import { exceededSecretOptionLimit } from '#lib/secret-policy.ts';
 import type { AuditRequestContext } from '#lib/server/audit.ts';
 import { PostgresRateLimiterStore } from '#lib/server/rate-limit-store.ts';
-import { saveSecret } from '#lib/server/secrets.ts';
+import { fetchSecrets, saveSecret } from '#lib/server/secrets.ts';
 import { secretFormSchema } from '#lib/validators/formSchemas.ts';
 
 export const CREATE_SECRET_VIEW_URI = 'ui://scrt-link/create-secret.html';
@@ -38,9 +38,10 @@ const SERVER_INSTRUCTIONS =
 	'It shows a form in the chat where the user types the secret; it is encrypted in their browser and the link is shown only to them. ' +
 	'Never ask the user to paste the secret into the chat and never repeat a secret they wrote in the chat into a tool call.';
 
-// Calls arrive from the chat provider's servers, so one address serves many people.
-// The bound is generous; it stops a runaway loop, not a determined abuser.
-const STORE_RATE_LIMIT: [count: number, windowMs: number] = [300, 60 * 60_000];
+// Per account, like the API's agent budget: a model looping on create can't mint links
+// without bound. Keyed on the account, since calls arrive from the provider's servers.
+const STORE_RATE_LIMIT: [count: number, windowMs: number] = [30, 60_000];
+const LIST_LIMIT = 20;
 const rateLimitStore = new PostgresRateLimiterStore();
 
 // --- Tool results ---
@@ -54,22 +55,21 @@ const toolError = (message: string) => ({ content: [text(message)], isError: tru
 export type McpAppContext = {
 	/** Origin the links point to, e.g. https://scrt.link. */
 	origin: string;
-	/** Client address, for the rate limit. */
-	clientAddress: string;
+	/** The signed-in account (OAuth access token) and its effective plan's limits. */
+	user: { id: string; email: string; planLimits: ReturnType<typeof getUserPlanLimits> };
 	auditContext: AuditRequestContext;
 	/** Skips the rate limit (development). */
 	skipRateLimit?: boolean;
 };
 
-/** Builds the MCP server: `create_secret` (model), `store_secret` (app only) and the view. */
+/** Builds the MCP server: `create_secret` and `list_secrets` (model), `store_secret` (app only) and the view. */
 export const createMcpAppServer = (context: McpAppContext) => {
 	const server = new McpServer(
 		{ name: 'scrt-link', title: 'scrt.link', version: SERVER_VERSION },
 		{ instructions: SERVER_INSTRUCTIONS }
 	);
 
-	const limits = getUserPlanLimits(null);
-	const maxLength = limits[SecretType.TEXT];
+	const { planLimits } = context.user;
 
 	registerAppTool(
 		server,
@@ -98,11 +98,14 @@ export const createMcpAppServer = (context: McpAppContext) => {
 						`${context.origin}.`
 				)
 			],
+			// What the form offers: the plan's options (passwords, expiration) and length.
 			structuredContent: {
 				origin: context.origin,
 				publicNote: publicNote?.trim() || null,
-				maxLength,
-				expiresIn: defaultExpiresIn
+				maxLength: planLimits[SecretType.TEXT],
+				passwordAllowed: planLimits.passwordAllowed,
+				expirationOptions: planLimits.expirationOptions,
+				defaultExpiresIn
 			}
 		})
 	);
@@ -119,36 +122,43 @@ export const createMcpAppServer = (context: McpAppContext) => {
 				meta: z.string(),
 				content: z.string(),
 				publicKey: z.string(),
-				publicNote: z.string().optional()
+				publicNote: z.string().optional(),
+				// Like the website and API: the server keeps a hash and asks for the password
+				// before releasing the ciphertext, which is also encrypted with it.
+				password: z.string().optional(),
+				expiresIn: z.number().optional()
 			}),
 			annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
 			// App only: hosts hide it from the model and reject model calls to it.
 			_meta: { ui: { resourceUri: CREATE_SECRET_VIEW_URI, visibility: ['app'] } }
 		},
 		async (args) => {
-			// Same schema and limits as an anonymous secret on the website: no password,
-			// default expiry, one view.
+			// Same schema and plan checks as the API; one view, like every link from the form.
 			const parsed = secretFormSchema().safeParse({
 				...args,
-				expiresIn: defaultExpiresIn,
+				expiresIn: args.expiresIn ?? defaultExpiresIn,
 				viewLimit: 1
 			});
 			if (!parsed.success) return toolError('The encrypted secret was not valid.');
 
+			const exceeded = exceededSecretOptionLimit(planLimits, parsed.data);
+			if (exceeded) return toolError(`Your plan doesn't include this ${exceeded} option.`);
+
 			if (!context.skipRateLimit) {
 				const count = await rateLimitStore.add(
-					`mcp-app:store:${context.clientAddress}`,
+					`mcp-app:store:${context.user.id}`,
 					STORE_RATE_LIMIT[1]
 				);
 				if (count > STORE_RATE_LIMIT[0]) return toolError('Too many requests. Try again later.');
 			}
 
 			const { receiptId, expiresAt } = await saveSecret({
+				userId: context.user.id,
 				secretRequest: parsed.data,
 				secretType: SecretType.TEXT,
 				audit: {
 					organizationId: null,
-					actor: { type: 'anonymous' },
+					actor: { type: 'user', userId: context.user.id, email: context.user.email },
 					context: context.auditContext,
 					source: 'mcp'
 				}
@@ -159,6 +169,40 @@ export const createMcpAppServer = (context: McpAppContext) => {
 				// Never the link: it exists only in the view.
 				content: [text(`Secret stored. It expires at ${expires} or after one view.`)],
 				structuredContent: { receiptId, expiresAt: expires }
+			};
+		}
+	);
+
+	server.registerTool(
+		'list_secrets',
+		{
+			title: 'List my secret links',
+			description:
+				'Lists the most recent secret links of the signed-in scrt.link account: the receipt ID, public note, ' +
+				'whether the link was opened, and when it expires. Never the secret or the link.',
+			inputSchema: z.object({}),
+			annotations: { readOnlyHint: true, openWorldHint: false }
+		},
+		async () => {
+			const now = Date.now();
+			const secrets = (await fetchSecrets({ userId: context.user.id }))
+				.slice(0, LIST_LIMIT)
+				.map((row) => ({
+					receiptId: row.receiptId,
+					publicNote: row.publicNote,
+					status: row.retrievedAt
+						? 'opened'
+						: row.destroyed
+							? 'deleted'
+							: row.expiresAt.getTime() < now
+								? 'expired'
+								: 'waiting',
+					openedAt: row.retrievedAt?.toISOString() ?? null,
+					expiresAt: row.expiresAt.toISOString()
+				}));
+			return {
+				content: [text(JSON.stringify(secrets))],
+				structuredContent: { secrets }
 			};
 		}
 	);
