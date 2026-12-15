@@ -1,0 +1,54 @@
+# @scrt-link/mcp
+
+MCP server for [scrt.link](https://scrt.link): lets AI agents (Claude Code, Cursor, VS Code, Windsurf, …) **request and share secrets without the values ever entering the model's context**.
+
+- `request_secret` / `receive_secret`: ask a person for an API key or password. They enter it in their browser; it's end-to-end encrypted to a key held in this server's memory, decrypted locally and written to a git-ignored `.env` entry or secret file (`.pem`, `.key`, `secrets/…`). The agent only learns that it was stored.
+- `share_secret`: turn a `.env` entry, a project file or a generated password into a one-time link, after you confirm. The link goes to your clipboard, never to the agent.
+- `list_secrets`, `delete_secret`, `cancel_secret_request`: metadata and cleanup.
+
+Full documentation and the security model: **[scrt.link/mcp](https://scrt.link/mcp)**.
+
+## Install
+
+Requires Node.js 22+, a scrt.link plan with API access and an API key ([Account → API](https://scrt.link/account/api)).
+
+Claude Code:
+
+```bash
+claude mcp add scrt-link --env SCRT_LINK_API_KEY=ak_your_key -- npx -y @scrt-link/mcp@0.1.0
+```
+
+Other clients:
+
+```json
+{
+	"mcpServers": {
+		"scrt-link": {
+			"command": "npx",
+			"args": ["-y", "@scrt-link/mcp@0.1.0"],
+			"env": { "SCRT_LINK_API_KEY": "ak_your_key" }
+		}
+	}
+}
+```
+
+## Configuration
+
+| Variable                             | Description                                                                        | Default        |
+| ------------------------------------ | ---------------------------------------------------------------------------------- | -------------- |
+| `SCRT_LINK_API_KEY`                  | Personal API key. Required.                                                        | —              |
+| `SCRT_LINK_HOST`                     | API host (white-label instances).                                                  | `scrt.link`    |
+| `SCRT_LINK_MCP_ROOT`                 | Project folder the tools may read and write. `/` and your home folder are refused. | working folder |
+| `SCRT_LINK_MCP_REQUIRE_CONFIRMATION` | `false`: allow `share_secret` in clients without elicitation (dialogs).            | `true`         |
+
+## Keep secrets away from the agent's shell too
+
+This server keeps secrets out of the conversation. An agent that can run shell commands could still read `.env`. Deny that, e.g. in Claude Code's `.claude/settings.json`:
+
+```json
+{ "permissions": { "deny": ["Read(./.env)", "Read(./.env.*)"] } }
+```
+
+## License
+
+MIT

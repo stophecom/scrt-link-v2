@@ -19,6 +19,12 @@ const product = () => [
 		category: 'product',
 		heading: m.browser_extension_faq_heading(),
 		body: m.browser_extension_faq_body()
+	},
+	{
+		id: 'ai-agents',
+		category: 'product',
+		heading: m.mcp_faq_heading(),
+		body: m.mcp_faq_body()
 	}
 ];
 

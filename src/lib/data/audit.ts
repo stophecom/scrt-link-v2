@@ -41,7 +41,9 @@ export const AuditAction = {
 	ORGANIZATION_IP_LOGGING_ENABLED: 'organization.ip_logging_enabled',
 	ORGANIZATION_IP_LOGGING_DISABLED: 'organization.ip_logging_disabled',
 	ORGANIZATION_MFA_REQUIRED: 'organization.mfa_required',
-	ORGANIZATION_MFA_NOT_REQUIRED: 'organization.mfa_not_required'
+	ORGANIZATION_MFA_NOT_REQUIRED: 'organization.mfa_not_required',
+	ORGANIZATION_AGENT_ACCESS_ENABLED: 'organization.agent_access_enabled',
+	ORGANIZATION_AGENT_ACCESS_DISABLED: 'organization.agent_access_disabled'
 } as const;
 
 export type AuditAction = (typeof AuditAction)[keyof typeof AuditAction];

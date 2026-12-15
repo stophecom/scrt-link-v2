@@ -1,0 +1,120 @@
+AI coding agents constantly need credentials: an API key for a new integration, a database password for a migration, a token for a deploy. The usual way is to paste them into the chat, where they end up in the model's context, in transcripts and logs, and with the model provider.
+
+The **scrt.link MCP server** lets an agent move secrets between people and your project **without the values ever entering the conversation**. The agent handles the logistics. The secret goes from a person's browser, end-to-end encrypted, straight into a git-ignored file on your machine, or from a file on your machine straight to a person.
+
+To use it, you need an active [subscription](/pricing) with API access and an API key from your [account page](/account/api).
+
+## What it can do
+
+- **`request_secret`**: creates a one-time [secret request](/blog/how-secret-requests-work) link for a person to type a secret into, and picks where it will be stored (a `.env` entry or a file). _The agent sees:_ the request link and a receipt id.
+- **`receive_secret`**: fetches the answer, decrypts it **locally** and writes it to the chosen destination. _The agent sees:_ `stored`, `pending` or `expired`.
+- **`share_secret`**: encrypts a value from a `.env` entry or a file in your project (or a newly generated password) into a one-time link, after you confirm. The link goes to your clipboard. _The agent sees:_ a receipt id, never the link.
+- **`list_secrets`**: lists your secrets and agent requests with their status. _The agent sees:_ receipt ids, status, expiry.
+- **`delete_secret`**: destroys a secret so its link stops working.
+- **`cancel_secret_request`**: deletes a request and any answer not yet received.
+
+There is deliberately **no tool to open a secret link**. If you paste a link into a chat, the model has already seen its key, and opening it would destroy the secret.
+
+## Install
+
+The server runs locally, next to your agent, over stdio. It needs Node.js 22 or newer.
+
+### Claude Code
+
+```bash
+claude mcp add scrt-link --env SCRT_LINK_API_KEY=ak_your_key -- npx -y @scrt-link/mcp@0.1.0
+```
+
+### Cursor, Windsurf, VS Code and other clients
+
+Add the server to the client's MCP configuration (for Cursor: `~/.cursor/mcp.json`):
+
+```json
+{
+	"mcpServers": {
+		"scrt-link": {
+			"command": "npx",
+			"args": ["-y", "@scrt-link/mcp@0.1.0"],
+			"env": { "SCRT_LINK_API_KEY": "ak_your_key" }
+		}
+	}
+}
+```
+
+Pin the version (as above) and update deliberately: an MCP server that changes under you can change what its tools do.
+
+### Configuration
+
+- **`SCRT_LINK_API_KEY`** (required): a personal API key.
+- **`SCRT_LINK_HOST`**: API host, for white-label instances. Default: `scrt.link`.
+- **`SCRT_LINK_MCP_ROOT`**: the project folder the tools may read from and write to. Default: the folder the server starts in. The server refuses to start if that is `/` or your home folder (desktop apps often start servers there), so set this when your client doesn't start servers in the project.
+- **`SCRT_LINK_MCP_REQUIRE_CONFIRMATION`**: by default, `share_secret` is refused in clients that can't show a confirmation dialog (MCP elicitation). `false` allows it there, relying on the client's own tool approval instead. Default: `true`.
+
+## Examples
+
+> **You:** Set up the Stripe integration. Ask Anna for the test secret key.
+>
+> **Agent:** _calls `request_secret` with `saveTo: { type: "env", path: ".env", key: "STRIPE_SECRET_KEY" }`_
+> Here's a one-time link for Anna: `https://scrt.link/r/…`. I'll continue once she has entered the key.
+>
+> **Agent:** _calls `receive_secret` with `waitSeconds: 60`_ → `stored`
+> The key is in `.env` as `STRIPE_SECRET_KEY`. I'll read it from `process.env` in the integration.
+
+> **You:** Create a password for the new staging database and share it with Ben.
+>
+> **Agent:** _calls `share_secret` with `source: { type: "generate", length: 32, saveTo: { type: "env", path: ".env", key: "DB_PASSWORD" } }`_
+> _Your client asks:_ "Share a new 32-character password as a one-time scrt.link (expires in 1d), and save it to DB_PASSWORD in .env?" → **Yes**
+> The link is on your clipboard. Send it to Ben; it works once.
+
+## How it works
+
+**Requesting a secret.** The MCP server generates an RSA key pair in memory and sends only the public key to scrt.link. The person who opens the request link types the secret in their browser, which encrypts it with that public key. Only the private key, which never leaves the MCP server's memory, can decrypt it. `receive_secret` fetches the ciphertext, decrypts it on your machine, writes it to the destination with owner-only permissions (`0600`), and deletes the request from scrt.link. The tool result says `stored`, nothing more. A request can be received only by the session that created it: if the MCP server restarts, the key is gone and you create a new request.
+
+**Sharing a secret.** The MCP server reads the value from the file you named, encrypts it locally exactly like the website does, and uploads only the ciphertext. The key is in the link's `#` fragment, which never reaches our server. The link is copied to your clipboard and never returned to the agent.
+
+**What the agent never gets:** secret values, secret links, the keys inside them, or anything a person typed as an answer. The server checks every tool result for these values before returning it and refuses to return a result that contains one.
+
+## Security
+
+An AI agent that reads untrusted content (web pages, issues, emails) can be manipulated by it ("prompt injection"). If that agent also has access to secrets and a way to send data out, an attacker can make it leak them. The MCP server is built so that the agent has nothing worth leaking:
+
+- **Values never enter the conversation.** Not as tool arguments (there is no "share this text" option), not as results. An injected agent can't leak what it never saw.
+- **People approve what leaves the machine.** `share_secret` shows you what will be shared and asks for confirmation (MCP elicitation, supported by Claude Code and others). In clients that can't ask, sharing is refused unless you opt out.
+- **The link goes to you, not the agent.** Shared links go to your clipboard and are never part of a tool result.
+- **Files stay in the project.** Paths are confined to the workspace: no `..`, no absolute paths elsewhere, no symlinks out of it, nothing inside `.git`. Secrets are only written to secret files (`.env*`, key and certificate files such as `.pem` or `.key`, or files in a `secrets/` folder), never into code or `node_modules`, only if git ignores them, atomically and with `0600` permissions. Values are single-quoted so that an answer can't add a second variable to a `.env` file or run a command when a script sources it.
+- **Answers are data.** What a person types is written to disk as-is and never shown to the model, so it can't carry instructions.
+- **Everything is logged.** Every agent action is attributed to your API key and labeled with the agent (e.g. "MCP (claude-code)"). For organizations, it appears in the [audit log](/business).
+- **Organizations can turn agents off.** Owners and admins can switch off AI agent access in the organization settings. Requests from the scrt.link MCP server are then refused for every member and organization key. Agents can still delete what they created. The MCP server identifies itself with a header: this stops the official server and well-behaved clients, not someone scripting the API with a key. To stop all automation, revoke the API keys.
+- **Limits.** Agent requests are rate-limited per API key, links are always single-view and expire after at most 7 days.
+
+### What it can't protect against
+
+The MCP server keeps secrets out of the **conversation**, not out of your **machine**. An agent that can run shell commands could still `cat .env` or read the clipboard. Most agents ask before running commands. To be safe, deny the agent read access to your secret files. In Claude Code, add this to `.claude/settings.json`:
+
+```json
+{
+	"permissions": {
+		"deny": ["Read(./.env)", "Read(./.env.*)"]
+	}
+}
+```
+
+Your code reads the values at runtime (`process.env.STRIPE_SECRET_KEY`), so the agent doesn't need to see them.
+
+## API
+
+The MCP server uses the public API with your key. Other clients can use the same endpoints. Each request identifies as an agent with the `X-Scrt-Client: mcp/<version>` header.
+
+| Endpoint                                     | Description                                               |
+| -------------------------------------------- | --------------------------------------------------------- |
+| `POST /api/v1/secrets`                       | Create a secret (ciphertext only).                        |
+| `GET /api/v1/secrets`                        | List your secrets (metadata).                             |
+| `DELETE /api/v1/secrets/{receiptId}`         | Destroy a secret.                                         |
+| `POST /api/v1/secret-requests`               | Create a text request whose private key the client keeps. |
+| `GET /api/v1/secret-requests`                | List your agent requests (metadata).                      |
+| `GET /api/v1/secret-requests/{receiptId}`    | Status, and the encrypted answer once there is one.       |
+| `DELETE /api/v1/secret-requests/{receiptId}` | Delete a request and its answer.                          |
+
+## Source
+
+The MCP server is open source, like the rest of scrt.link: [packages/mcp](https://github.com/stophecom/scrt-link-v2/tree/main/packages/mcp).

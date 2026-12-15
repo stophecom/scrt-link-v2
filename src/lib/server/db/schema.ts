@@ -128,7 +128,10 @@ export const organization = pgTable('organization', {
 	// and recipients). Off by default; turning it off erases them from past events.
 	auditIpLogging: boolean('audit_ip_logging').notNull().default(false),
 	// Members must have two-factor authentication (TOTP) on to use their account.
-	requireMfa: boolean('require_mfa').notNull().default(false)
+	requireMfa: boolean('require_mfa').notNull().default(false),
+	// Members may connect AI agents (the scrt.link MCP server) to their account. Off:
+	// API requests that identify as an agent are refused for members and org keys.
+	allowAgentAccess: boolean('allow_agent_access').notNull().default(true)
 });
 
 export const membershipRole = pgEnum('membership_role', [
@@ -316,8 +319,10 @@ export const secretRequest = pgTable(
 		requestIdHash: text('request_id_hash').notNull().unique(),
 		// RSA public key (JWK) — used by responder to encrypt
 		publicKey: text('public_key').notNull(),
-		// RSA private key wrapped with user's Master Key (AES-GCM)
-		encryptedPrivateKey: text('encrypted_private_key').notNull(),
+		// RSA private key wrapped with user's Master Key (AES-GCM). Null when an API
+		// client (the MCP server) holds the private key itself: then only that client
+		// can decrypt the response, and the owner's dashboard can't.
+		encryptedPrivateKey: text('encrypted_private_key'),
 		// Request note encrypted with noteKey (key lives in URL hash)
 		encryptedNote: text('encrypted_note'),
 		// Same note encrypted with user's Master Key (for owner's dashboard)

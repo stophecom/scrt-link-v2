@@ -97,6 +97,10 @@ export const integrationsMenu = (): MenuItem[] => [
 		label: 'CLI'
 	},
 	{
+		href: '/mcp',
+		label: 'MCP (AI agents)'
+	},
+	{
 		href: chromeExtensionUrl,
 		externalLink: true,
 		label: 'Chrome Extension'

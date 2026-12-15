@@ -6,6 +6,7 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import { localizeHref } from '#lib/paraglide/runtime.js';
 
+	import OrganizationAgentsCard from '../../organization-agents-card.svelte';
 	import OrganizationCard from '../../organization-card.svelte';
 	import OrganizationMembersCard from '../../organization-members-card.svelte';
 	import OrganizationMfaCard from '../../organization-mfa-card.svelte';
@@ -29,6 +30,10 @@
 		viewerMfaEnabled={data.user.mfaEnabled}
 		members={data.mfa.members}
 	/>
+{/if}
+
+{#if data.agents}
+	<OrganizationAgentsCard allowAgentAccess={data.agents.allowAgentAccess} />
 {/if}
 
 <OrganizationCard

@@ -38,6 +38,12 @@ const securityAndPrivacy = () => [
 		category: 'securityAndPrivacy',
 		heading: m.red_hour_shark_win(),
 		body: m.late_shy_marmot_bake()
+	},
+	{
+		id: 'ai-agents-security',
+		category: 'securityAndPrivacy',
+		heading: m.mcp_security_faq_heading(),
+		body: m.mcp_security_faq_body()
 	}
 ];
 
