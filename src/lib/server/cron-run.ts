@@ -8,6 +8,9 @@ import { eq, sql } from 'drizzle-orm';
 import { db } from './db';
 import { cronRun } from './db/schema';
 
+/** The job name of the nightly cleanup (`/api/v1/cron`). */
+export const NIGHTLY_JOB = 'nightly';
+
 /** Runs kept per job. One a night is about three months. */
 const RUNS_KEPT = 90;
 

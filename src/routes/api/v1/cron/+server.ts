@@ -14,7 +14,12 @@ import {
 import { s3Client } from '#lib/s3.ts';
 import { deleteExpiredAuditEvents, recordExpiryEvents } from '#lib/server/audit.ts';
 import { syncAllContacts } from '#lib/server/crm.ts';
-import { describeCronError, finishCronRun, startCronRun } from '#lib/server/cron-run.ts';
+import {
+	describeCronError,
+	finishCronRun,
+	NIGHTLY_JOB,
+	startCronRun
+} from '#lib/server/cron-run.ts';
 import { db } from '#lib/server/db/index.ts';
 import {
 	apiKey,
@@ -105,7 +110,7 @@ export const GET: RequestHandler = async ({ request }) => {
 	}
 
 	// What each step did, recorded in `cron_run` for admin Monitoring.
-	const runId = await startCronRun('nightly');
+	const runId = await startCronRun(NIGHTLY_JOB);
 	const summary: Record<string, unknown> = {};
 
 	// File and database retention are independent: an S3 failure must not skip
