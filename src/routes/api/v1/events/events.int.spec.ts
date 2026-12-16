@@ -125,4 +125,29 @@ describe('GET /api/v1/events', () => {
 		});
 		expect((await fetchEvents(withScope.token)).status).toBe(200);
 	});
+
+	test.each([
+		['since=yesterday'],
+		['until=not-a-date'],
+		['category=secrets'],
+		['action=secret.read'],
+		['site=both'],
+		['actor=' + 'a'.repeat(321)],
+		['limit=ten'],
+		['limit=0'],
+		['cursor=garbage']
+	])('refuses an invalid filter (%s) instead of ignoring it', async (query) => {
+		const org = await orgWithEvents(TierOptions.TOP_SECRET_SERVICE, 1);
+		const response = await fetchEvents(await keyFor(org.id), `?${query}`);
+
+		expect(response.status).toBe(400);
+		const json = await response.json();
+		expect(json.error).toBe('Invalid request');
+		expect(json.issues.fieldErrors).toBeTruthy();
+	});
+
+	test('clamps a limit above the maximum', async () => {
+		const org = await orgWithEvents(TierOptions.TOP_SECRET_SERVICE, 1);
+		expect((await fetchEvents(await keyFor(org.id), '?limit=1000')).status).toBe(200);
+	});
 });

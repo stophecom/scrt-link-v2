@@ -62,7 +62,12 @@ export const POST: RequestHandler = async (event) => {
 		return jsonWithCors({ error: 'Too many requests.' }, { status: 429 });
 	}
 
-	const body = await request.json();
+	let body: unknown;
+	try {
+		body = await request.json();
+	} catch {
+		return jsonWithCors({ error: 'Invalid JSON.' }, { status: 400 });
+	}
 	const validation = secretFormSchema().safeParse(body);
 
 	if (!validation.success) {
@@ -218,13 +223,14 @@ export const GET: RequestHandler = async ({ request }) => {
 			receiptId: row.receiptId,
 			expiresAt: row.expiresAt,
 			retrievedAt: row.retrievedAt,
+			// Viewing keeps the ciphertext until the cleanup job; only destroying wipes it.
 			status: row.destroyed
-				? row.retrievedAt
+				? 'destroyed'
+				: row.retrievedAt
 					? 'viewed'
-					: 'destroyed'
-				: row.expiresAt < now
-					? 'expired'
-					: 'active'
+					: row.expiresAt < now
+						? 'expired'
+						: 'active'
 		}))
 	});
 };

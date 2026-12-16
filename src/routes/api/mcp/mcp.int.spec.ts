@@ -18,7 +18,7 @@ import {
 	registerClient
 } from '#lib/server/oauth.ts';
 import { invoke } from '#test/integration/event.ts';
-import { createOrganization, createUser } from '#test/integration/factories.ts';
+import { createOrganization, createSecret, createUser } from '#test/integration/factories.ts';
 
 const endpoint = await import('./+server');
 
@@ -252,6 +252,35 @@ describe('/api/mcp', () => {
 		const other = await connect();
 		const otherResult = await other.callTool({ name: 'list_secrets', arguments: {} });
 		expect(otherResult.structuredContent).toEqual({ secrets: [] });
+	});
+
+	test('list_secrets tells opened secrets from deleted ones', async () => {
+		const client = await connect();
+		const openedAt = new Date();
+		// Opening keeps the ciphertext (the cleanup job deletes it); deleting wipes it.
+		await createSecret({ userId: client.account.id, receiptId: 'OPENED01', retrievedAt: openedAt });
+		await createSecret({
+			userId: client.account.id,
+			receiptId: 'DELETED1',
+			retrievedAt: new Date(),
+			meta: null,
+			content: null
+		});
+
+		const result = await client.callTool({ name: 'list_secrets', arguments: {} });
+		const { secrets } = result.structuredContent as {
+			secrets: { receiptId: string; status: string; openedAt: string | null }[];
+		};
+		expect(secrets).toEqual(
+			expect.arrayContaining([
+				expect.objectContaining({
+					receiptId: 'OPENED01',
+					status: 'opened',
+					openedAt: openedAt.toISOString()
+				}),
+				expect.objectContaining({ receiptId: 'DELETED1', status: 'deleted', openedAt: null })
+			])
+		);
 	});
 
 	test('store_secret rejects malformed ciphertext and stores nothing', async () => {

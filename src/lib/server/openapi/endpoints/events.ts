@@ -1,26 +1,28 @@
 // OpenAPI description of the Events resource (server only): an organization's audit
 // log, for SIEM and other security tools to pull. Handler:
-// src/routes/api/v1/events/+server.ts; filters: parseAuditFilters and the event shape
+// src/routes/api/v1/events/+server.ts; query: auditEventsQuerySchema; the event shape:
 // auditEventToJson in #lib/server/audit-log.ts.
 
 import { z } from 'zod';
 
 import { ApiKeyScope } from '#lib/data/api-keys.ts';
-import { auditActions, auditCategories } from '#lib/data/audit.ts';
-import { auditActorKinds, auditSites } from '#lib/server/audit-log.ts';
+import { auditActorKinds } from '#lib/server/audit-log.ts';
+import {
+	AUDIT_EVENTS_MAX_LIMIT,
+	auditEventsQuerySchema,
+	orgAuditActions
+} from '#lib/validators/apiSchemas.ts';
 
 import {
 	agentHeaderParameters,
 	authErrorResponses,
 	bearerSecurity,
 	curlSample,
+	errorResponse,
 	timestamp,
 	toJsonSchema
 } from '../shared';
-import type { Parameter, Resource } from '../types';
-
-// Platform admin actions are never in an organization's log.
-const orgAuditActions = auditActions.filter((action) => !action.startsWith('admin.'));
+import type { JsonSchema, Parameter, Resource } from '../types';
 
 // --- Schemas ---
 
@@ -86,70 +88,59 @@ const listEventsResponseSchema = z.object({
 
 // --- Parameters ---
 
-// The handler ignores invalid filter values instead of refusing them.
+// Generated from the schema the handler validates the query with.
+const querySchema = toJsonSchema(auditEventsQuerySchema, { io: 'input' }).properties as Record<
+	string,
+	JsonSchema
+>;
+
+const queryParameter = (
+	name: keyof typeof auditEventsQuerySchema.shape,
+	description: string,
+	{ schema, example }: { schema?: JsonSchema; example?: unknown } = {}
+): Parameter => ({
+	name,
+	in: 'query',
+	description,
+	schema: { ...querySchema[name], ...schema },
+	...(example === undefined ? {} : { example })
+});
+
 const queryParameters: Parameter[] = [
-	{
-		name: 'since',
-		in: 'query',
-		description:
-			'Only events at or after this time (ISO 8601). Defaults to, and is clamped to, the start of your plan’s retention window.',
-		schema: { type: 'string', format: 'date-time' },
-		example: '2026-12-01T00:00:00Z'
-	},
-	{
-		name: 'until',
-		in: 'query',
-		description: 'Only events at or before this time (ISO 8601).',
-		schema: { type: 'string', format: 'date-time' }
-	},
-	{
-		name: 'category',
-		in: 'query',
-		description: 'Only actions of this category (the part before the dot). Ignored with `action`.',
-		schema: { type: 'string', enum: [...auditCategories] },
-		example: 'secret'
-	},
-	{
-		name: 'action',
-		in: 'query',
-		description: 'Only this action.',
-		schema: { type: 'string', enum: orgAuditActions },
-		example: 'secret.viewed'
-	},
-	{
-		name: 'q',
-		in: 'query',
-		description:
-			"Case-insensitive search in the actor's email and the target label (first 100 characters).",
-		schema: { type: 'string', maxLength: 100 }
-	},
-	{
-		name: 'actor',
-		in: 'query',
-		description: `Only events by this actor: an email address, or one of ${auditActorKinds.map((kind) => `\`${kind}\``).join(', ')} for actors without one.`,
-		schema: { type: 'string', maxLength: 320 },
-		example: 'ada@example.com'
-	},
-	{
-		name: 'site',
-		in: 'query',
-		description:
-			"`main` (the scrt.link app, the API and scheduled jobs) or `white_label` (the organization's white-label site).",
-		schema: { type: 'string', enum: [...auditSites] }
-	},
-	{
-		name: 'limit',
-		in: 'query',
-		description: 'Events per page, 1 to 500.',
-		schema: { type: 'integer', minimum: 1, maximum: 500, default: 100 },
-		example: 100
-	},
-	{
-		name: 'cursor',
-		in: 'query',
-		description: 'The `nextCursor` of the previous page. Keep the other parameters the same.',
-		schema: { type: 'string' }
-	}
+	queryParameter(
+		'since',
+		'Only events at or after this time: an ISO 8601 date-time with `Z` or an offset, or a date. Defaults to, and is clamped to, the start of your plan’s retention window.',
+		{ example: '2026-12-01T00:00:00Z' }
+	),
+	queryParameter('until', 'Only events at or before this time (same formats as `since`).'),
+	queryParameter(
+		'category',
+		'Only actions of this category (the part before the dot). Ignored with `action`.',
+		{ example: 'secret' }
+	),
+	queryParameter('action', 'Only this action.', { example: 'secret.viewed' }),
+	queryParameter(
+		'q',
+		"Case-insensitive search in the actor's email and the target label. At most 100 characters."
+	),
+	queryParameter(
+		'actor',
+		`Only events by this actor: an email address, or one of ${auditActorKinds.map((kind) => `\`${kind}\``).join(', ')} for actors without one.`,
+		{ example: 'ada@example.com' }
+	),
+	queryParameter(
+		'site',
+		"`main` (the scrt.link app, the API and scheduled jobs) or `white_label` (the organization's white-label site)."
+	),
+	queryParameter(
+		'limit',
+		`Events per page: an integer from 1. Values above ${AUDIT_EVENTS_MAX_LIMIT} are lowered to ${AUDIT_EVENTS_MAX_LIMIT}.`,
+		{ schema: { type: 'integer', default: 100 }, example: 100 }
+	),
+	queryParameter(
+		'cursor',
+		'The `nextCursor` of the previous page, unchanged. Keep the other parameters the same.'
+	)
 ];
 
 // --- Resource ---
@@ -189,6 +180,8 @@ Events are kept for the retention period of the organization's plan (365 days on
 				tags: [TAG],
 				summary: 'List events',
 				description: `Returns the organization's events, newest first, one page at a time. Without \`since\`, the whole retention window is returned (paged).
+
+Invalid parameter values are refused with \`400\` rather than ignored, so a mistyped filter can't silently return everything. Unknown parameters are ignored.
 
 To follow the log, store the \`occurredAt\` of the newest event you have and pass it as \`since\` on the next poll (events at exactly that time come again: skip ids you have). Within one poll, follow \`nextCursor\` until it is null.
 
@@ -247,6 +240,16 @@ Responses are not cached (\`Cache-Control: no-store\`).`,
 							}
 						}
 					},
+					'400': errorResponse(
+						"`Invalid request`: a query parameter has an invalid value (a malformed date, an unknown category, action or site, a limit below 1, a cursor this API didn't issue, or a search too long); `issues` lists them.",
+						{
+							error: 'Invalid request',
+							issues: {
+								formErrors: [],
+								fieldErrors: { category: ['Invalid option: expected one of …'] }
+							}
+						}
+					),
 					...authErrorResponses({
 						scope: ApiKeyScope.AUDIT_READ,
 						extra403: [

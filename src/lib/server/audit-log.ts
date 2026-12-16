@@ -196,6 +196,9 @@ const decodeCursor = (cursor: string | null | undefined) => {
 	return { timestamp, id };
 };
 
+/** Whether `cursor` is a `nextCursor` this module issued (well-formed, not necessarily current). */
+export const isAuditCursor = (cursor: string) => decodeCursor(cursor) !== null;
+
 export const listAuditEvents = async (
 	organizationId: string,
 	filters: AuditFilters,
