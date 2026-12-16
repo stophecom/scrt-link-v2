@@ -82,10 +82,21 @@ export type RenderMarkdownOptions = {
 	headingIdPrefix?: string;
 };
 
+// Strips tags until none are left: a single pass can leave a tag behind when one is nested
+// in another (`<<b>script>`). The slug is reduced to [a-z0-9-] anyway; this only keeps tag
+// names out of it.
+const stripTags = (html: string) => {
+	let previous;
+	let text = html;
+	do {
+		previous = text;
+		text = text.replace(/<[^>]*>/g, '');
+	} while (text !== previous);
+	return text;
+};
+
 const slugify = (text: string) =>
-	text
-		.toLowerCase()
-		.replace(/<[^>]+>/g, '')
+	stripTags(text.toLowerCase())
 		.replace(/&[a-z#0-9]+;/g, '')
 		.replace(/[^a-z0-9]+/g, '-')
 		.replace(/^-+|-+$/g, '');
