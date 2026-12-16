@@ -6,10 +6,10 @@ export const wormhole: Comparison = {
 	website: 'https://wormhole.app',
 	category: 'file-transfer',
 	published: true,
-	lastVerified: '2026-07-14',
+	lastVerified: '2026-12-16',
 
 	title: 'scrt.link vs Wormhole',
-	lead: 'Wormhole is properly end-to-end encrypted and a pleasure to use. It expires everything in 24 hours and has no password option.',
+	lead: 'Wormhole is properly end-to-end encrypted and a pleasure to use. Links live 24 hours at most, and there is still no password option.',
 
 	metaTitle: 'Wormhole Alternative — scrt.link vs Wormhole',
 	metaDescription:
@@ -19,9 +19,9 @@ export const wormhole: Comparison = {
 
 	summary: `[Wormhole](https://wormhole.app) is one of the few file transfer services that gets encryption right. Files are encrypted in the browser with AES-GCM, and their security page is explicit: "The secret key is added to the URI fragment which is never sent to the server." Files over 5 GB switch to peer-to-peer transfer entirely. It is fast, elegant, and free.
 
-Where it falls short is control and longevity. Everything expires in **24 hours** — that is the only option. **Password protection is not implemented** (it sits on their roadmap). There is no configurable download limit, no text-secret support, no API or CLI, and the app is **not fully open source** — only the streaming-encryption component is published.
+Wormhole now offers a custom expiry and a download limit, but the ceiling is low: links live **24 hours at most** (1, 2, 6, 12 or 24 hours). **Password protection is still not implemented** (it sits on their roadmap, alongside a planned Pro plan for longer expiry). There is no text-secret support, no API or CLI, and the app is **not fully open source** — only the streaming-encryption component is published.
 
-scrt.link covers the same zero-knowledge ground and adds the controls: expiry from 10 minutes to 30 days, view limits, passwords, text secrets, an API and a CLI, all MIT-licensed.`,
+scrt.link covers the same zero-knowledge ground and adds the range: expiry from 10 minutes to 30 days, view limits up to 1,000, passwords, text secrets, an API and a CLI, all MIT-licensed.`,
 
 	features: [
 		{ label: 'End-to-end encrypted in the browser', scrtLink: true, competitor: true },
@@ -33,18 +33,18 @@ scrt.link covers the same zero-knowledge ground and adds the controls: expiry fr
 		},
 		{ label: 'Self-hostable', scrtLink: true, competitor: false },
 		{ label: 'Max file size', scrtLink: 'Up to 100 GB', competitor: '10 GB (P2P above 5 GB)' },
-		{ label: 'Expiration', scrtLink: '10 minutes – 30 days', competitor: '24 hours only' },
+		{ label: 'Expiration', scrtLink: '10 minutes – 30 days', competitor: '1 – 24 hours' },
 		{
 			label: 'Configurable view / download limit',
 			scrtLink: 'Up to 1,000 views',
-			competitor: false
+			competitor: '1 – 100 downloads'
 		},
 		{ label: 'Password protection', scrtLink: 'Yes (paid plans)', competitor: 'Not implemented' },
 		{ label: 'Text secrets (passwords, keys, notes)', scrtLink: true, competitor: false },
 		{ label: 'One-time redirects & file requests', scrtLink: true, competitor: false },
 		{ label: 'REST API', scrtLink: true, competitor: 'None official' },
 		{ label: 'Official CLI', scrtLink: 'Yes (@scrt-link/cli)', competitor: 'None official' },
-		{ label: 'Browser extension', scrtLink: 'Chrome & Firefox', competitor: false },
+		{ label: 'Browser extension', scrtLink: 'Chrome, Firefox & Edge', competitor: false },
 		{ label: 'Accounts, teams & audit logs', scrtLink: true, competitor: false },
 		{ label: 'Custom domain / white-label', scrtLink: 'Yes (Business)', competitor: false },
 		{ label: 'Ad-free', scrtLink: true, competitor: true },
@@ -57,8 +57,8 @@ scrt.link covers the same zero-knowledge ground and adds the controls: expiry fr
 			body: 'Wormhole encrypts in the browser and keeps the key in the URL fragment — the same zero-knowledge property scrt.link has. We are not going to manufacture a security gap that does not exist. If your only requirement is that the provider cannot read your files, Wormhole meets it.'
 		},
 		{
-			title: '24 hours, take it or leave it',
-			body: 'Every Wormhole link expires in 24 hours. That is a sensible default and a poor ceiling: a contractor who opens your email on Monday will find a dead link, and a link you want gone in ten minutes will sit there all day. scrt.link runs from 10 minutes to 30 days, and you set a view limit on top.'
+			title: 'A day is the ceiling',
+			body: 'Wormhole now lets you pick an expiry of 1 to 24 hours and a download limit of 1 to 100 — welcome additions. But a day is the maximum: a contractor who opens your email on Monday will find a dead link, and longer lifetimes are reserved for a Pro plan that has not launched. scrt.link runs from 10 minutes to 30 days, with a view limit on top.'
 		},
 		{
 			title: 'No password, and no way to add one',
@@ -71,7 +71,7 @@ scrt.link covers the same zero-knowledge ground and adds the controls: expiry fr
 	],
 
 	chooseScrtLink: [
-		'You need a link that lives longer than 24 hours — or dies much faster.',
+		'You need a link that lives longer than 24 hours — up to 30 days.',
 		'You want **password protection** on top of the link.',
 		'You need to send text secrets (credentials, keys) as well as files.',
 		'You want a fully open-source codebase, an API, a CLI, and the option to self-host.'
@@ -80,14 +80,14 @@ scrt.link covers the same zero-knowledge ground and adds the controls: expiry fr
 	chooseCompetitor: [
 		'You want to send up to 10 GB, free, with no account and no fuss.',
 		'The peer-to-peer transfer above 5 GB is genuinely useful to you.',
-		'24 hours is exactly the lifetime you want, and a bare link is enough protection.',
+		'A day or less is the lifetime you want, and a bare link is enough protection.',
 		'You value a beautifully designed, single-purpose tool over a feature set.'
 	],
 
 	faq: [
 		{
 			heading: 'Is Wormhole end-to-end encrypted?',
-			body: 'Yes. Wormhole encrypts files in the browser with AES-GCM and states that the secret key is placed in the URL fragment, which is never sent to the server. On encryption it is equivalent to scrt.link. The differences are control (24-hour expiry only, no password, no download limit) and transparency (only part of the code is open source).'
+			body: 'Yes. Wormhole encrypts files in the browser with AES-GCM and states that the secret key is placed in the URL fragment, which is never sent to the server. On encryption it is equivalent to scrt.link. The differences are control (24-hour maximum expiry, no password) and transparency (only part of the code is open source).'
 		},
 		{
 			heading: 'Can I password-protect a Wormhole link?',
@@ -95,7 +95,7 @@ scrt.link covers the same zero-knowledge ground and adds the controls: expiry fr
 		},
 		{
 			heading: 'How long do Wormhole links last?',
-			body: 'Wormhole links expire after 24 hours and the files are then permanently deleted. scrt.link links can be set to expire anywhere from 10 minutes to 30 days, and can also be destroyed after a set number of views.'
+			body: 'Wormhole links can be set to expire after 1, 2, 6, 12 or 24 hours, or after 1 to 100 downloads; the files are then permanently deleted. scrt.link links can be set to expire anywhere from 10 minutes to 30 days, and after up to 1,000 views.'
 		},
 		{
 			heading: 'Is Wormhole open source?',
