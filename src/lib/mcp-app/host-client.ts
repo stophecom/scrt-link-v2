@@ -36,16 +36,34 @@ export type HostPort = {
 	listen: (handler: (message: unknown) => void) => void;
 };
 
-/** The parent window as the host. Messages from any other window are ignored. */
-export const parentWindowPort = (parent: Window = window.parent): HostPort => ({
-	// The host's origin isn't known to the view (it may be a sandbox proxy), so '*', like
-	// ext-apps. Only the parent window can receive it.
-	send: (message) => parent.postMessage(message, '*'),
-	listen: (handler) =>
-		window.addEventListener('message', (event) => {
-			if (event.source === parent) handler(event.data);
-		})
-});
+type MessageSource = Pick<Window, 'addEventListener'>;
+
+/**
+ * The parent window as the host. Messages from any other window are ignored.
+ *
+ * The host's origin isn't known up front (it may be a sandbox proxy on its own origin),
+ * so the first message (ui/initialize, nothing sensitive) goes to '*'. Everything after
+ * the host's first message goes to that message's origin only: if the parent frame
+ * navigates elsewhere, the secret's ciphertext and password aren't delivered to it.
+ * A host on an opaque origin ("null") can't be addressed by origin, so it stays '*'.
+ */
+export const parentWindowPort = (
+	parent: Pick<Window, 'postMessage'> = window.parent,
+	self: MessageSource = window
+): HostPort => {
+	let targetOrigin = '*';
+	return {
+		send: (message) => parent.postMessage(message, targetOrigin),
+		listen: (handler) =>
+			self.addEventListener('message', (event) => {
+				if (event.source !== (parent as unknown)) return;
+				if (targetOrigin === '*' && event.origin && event.origin !== 'null') {
+					targetOrigin = event.origin;
+				}
+				handler(event.data);
+			})
+	};
+};
 
 const isMessage = (data: unknown): data is JsonRpcMessage =>
 	typeof data === 'object' && data !== null && (data as JsonRpcMessage).jsonrpc === '2.0';

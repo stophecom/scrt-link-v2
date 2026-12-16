@@ -5,7 +5,7 @@ import type { JSONRPCMessage, Transport } from '@modelcontextprotocol/client';
 import { AppBridge } from '@modelcontextprotocol/ext-apps/app-bridge';
 import { describe, expect, test, vi } from 'vitest';
 
-import { HostClient, HostError, type HostPort } from './host-client.ts';
+import { HostClient, HostError, type HostPort, parentWindowPort } from './host-client.ts';
 
 // Delivers on a later task, like postMessage.
 const later = (fn: () => void) => {
@@ -113,5 +113,49 @@ describe('HostClient', () => {
 			expect.anything()
 		);
 		expect(onLink).toHaveBeenCalledWith({ url: 'https://scrt.link/pricing' }, expect.anything());
+	});
+});
+
+describe('parentWindowPort', () => {
+	/** A fake parent window and frame: `receive` delivers a message event to the frame. */
+	const frame = () => {
+		const parent = { postMessage: vi.fn() };
+		let listener: ((event: Partial<MessageEvent>) => void) | undefined;
+		const self = {
+			addEventListener: (_type: string, fn: (event: Partial<MessageEvent>) => void) =>
+				(listener = fn)
+		} as unknown as Window;
+		const port = parentWindowPort(parent, self);
+		const received: unknown[] = [];
+		port.listen((message) => received.push(message));
+		const receive = (event: Partial<MessageEvent>) => listener?.(event);
+		return { parent, port, received, receive };
+	};
+	const message = { jsonrpc: '2.0' as const, method: 'x' };
+
+	test('sends to any origin until the host answers, then to its origin only', () => {
+		const { parent, port, receive } = frame();
+		port.send(message);
+		expect(parent.postMessage).toHaveBeenLastCalledWith(message, '*');
+
+		receive({ source: parent as never, origin: 'https://host.example', data: message });
+		port.send(message);
+		expect(parent.postMessage).toHaveBeenLastCalledWith(message, 'https://host.example');
+
+		// A later message can't move the target to another origin.
+		receive({ source: parent as never, origin: 'https://other.example', data: message });
+		port.send(message);
+		expect(parent.postMessage).toHaveBeenLastCalledWith(message, 'https://host.example');
+	});
+
+	test('ignores other windows, and keeps * for an opaque host origin', () => {
+		const { parent, port, received, receive } = frame();
+		receive({ source: {} as never, origin: 'https://evil.example', data: message });
+		expect(received).toEqual([]);
+
+		receive({ source: parent as never, origin: 'null', data: message });
+		expect(received).toEqual([message]);
+		port.send(message);
+		expect(parent.postMessage).toHaveBeenLastCalledWith(message, '*');
 	});
 });
