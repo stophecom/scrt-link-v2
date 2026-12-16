@@ -61,7 +61,7 @@
 				</div>
 				<Button
 					variant="outline"
-					href={localizeHref('/mcp')}
+					href={localizeHref('/docs/mcp')}
 					class="shrink-0 self-start sm:self-auto"
 				>
 					{m.home_agents_cta()}<ArrowRight class="ms-2 h-4 w-4" />

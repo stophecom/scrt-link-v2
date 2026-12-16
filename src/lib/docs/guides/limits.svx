@@ -1,0 +1,48 @@
+---
+title: Limits
+description: Rate limits, plan limits, and what the API supports compared with the website.
+---
+
+## Rate limits
+
+Limits apply per API key, in fixed one-minute windows, and are shared across all of our servers. Above the limit, requests fail with `429` until the window resets.
+
+| Endpoint                                   | Limit per key                              |
+| ------------------------------------------ | ------------------------------------------ |
+| `POST /api/v1/secrets`                     | 30 per minute for AI agents; no fixed limit for other clients |
+| `GET /api/v1/secrets`                      | 120 per minute                             |
+| `POST /api/v1/secret-requests`             | 20 per minute                              |
+| `GET /api/v1/secret-requests`, `GET /api/v1/secret-requests/{receiptId}` | 120 per minute, shared |
+
+Be reasonable with the endpoints without a fixed limit: we may throttle or block keys that put unusual load on the service. When polling for an answer to a secret request, wait a few seconds between calls.
+
+## Plan limits
+
+The API enforces the same limits as the website, based on the key owner's plan (or the organization's plan, for [organization keys](/docs/authentication#personal-and-organization-keys)):
+
+| Option              | Top Secret, Top Secret Service                                  |
+| ------------------- | --------------------------------------------------------------- |
+| API access          | Yes                                                             |
+| Secret types        | Text, redirect, neogram (and file, snap on the website)         |
+| Text length         | 100,000 characters                                              |
+| `expiresIn`         | 10 minutes, 1 hour, 1 day, 7 days or 30 days                    |
+| `viewLimit`         | 1 to 1,000                                                      |
+| Password protection | Yes                                                             |
+| Secret requests     | Yes (personal keys)                                             |
+| Audit log via API   | Top Secret Service only: 365 days of history                    |
+
+Other plans have no API access. See [pricing](/pricing) for everything a plan includes.
+
+`expiresIn` is in milliseconds and must be one of the values above: `600000`, `3600000`, `86400000`, `604800000` or `2592000000`. Without it, a secret expires after one day (the client SDK and CLI default to seven days).
+
+## Request size
+
+The encrypted `content` and `meta` may each be up to 1,000,000 characters. Encryption and base64 encoding make the ciphertext about a third larger than the text, so the 100,000-character plan limit is the one you'll meet first.
+
+## Text-based secrets only
+
+Through the API you can create text, redirect and neogram secrets. File and snap secrets need the chunked, signed upload flow of the website and aren't available through the API. To send a file from code, encrypt it yourself and send the key as a text secret, or use the website.
+
+## Secret requests
+
+Secret requests through the API are text-only and need a personal key: the client that creates a request keeps its private key, so only that client can read the answer. See [Request a secret](/docs/request-a-secret).

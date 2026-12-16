@@ -18,7 +18,7 @@ And you paste it. The key is now in the model's context window. It's in the chat
 
 That last part is the real problem. Simon Willison calls it the **lethal trifecta**: an agent that has access to private data, is exposed to untrusted content, and can communicate externally can be made to leak that data by a well-placed instruction in the untrusted content.<sup><a href="#ref-1">[1]</a></sup> Pasting a secret into the chat delivers the first ingredient yourself.
 
-Today we're releasing the **scrt.link MCP server**. It gives agents a way to handle secrets that doesn't involve the agent reading them. The [documentation](/mcp) covers setup. This post explains how it works. It's a tool for developers: secrets end up where code expects them, in the project's `.env` file (a git-ignored file of `NAME=value` settings the app reads at runtime) or in a key file. To send someone a password without an agent, the [website](/) is still the way.
+Today we're releasing the **scrt.link MCP server**. It gives agents a way to handle secrets that doesn't involve the agent reading them. The [documentation](/docs/mcp) covers setup. This post explains how it works. It's a tool for developers: secrets end up where code expects them, in the project's `.env` file (a git-ignored file of `NAME=value` settings the app reads at runtime) or in a key file. To send someone a password without an agent, the [website](/) is still the way.
 
 ## The short version
 
@@ -110,7 +110,7 @@ You need a plan with API access and an API key from your [account](/account/api)
 claude mcp add scrt-link --env SCRT_LINK_API_KEY=ak_your_key -- npx -y @scrt-link/mcp@0.1.0
 ```
 
-Setup for other clients, all tools and the full security model are in the [MCP documentation](/mcp). The source is in our [repository](https://github.com/stophecom/scrt-link-v2/tree/main/packages/mcp), as always.
+Setup for other clients, all tools and the full security model are in the [MCP documentation](/docs/mcp). The source is in our [repository](https://github.com/stophecom/scrt-link-v2/tree/main/packages/mcp), as always.
 
 ## References
 
