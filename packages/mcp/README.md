@@ -4,7 +4,7 @@ MCP server for [scrt.link](https://scrt.link): lets AI agents (Claude Code, Curs
 
 - `request_secret` / `receive_secret`: ask a person for an API key or password. They enter it in their browser; it's end-to-end encrypted to a key held in this server's memory, decrypted locally and written to a git-ignored `.env` entry or secret file (`.pem`, `.key`, `secrets/…`). The agent only learns that it was stored.
   Receive the answer in the same agent session: the decryption key is lost when the server stops (for example when you close Claude Code), and the request can then only be cancelled.
-- `share_secret`: turn a `.env` entry, a project file or a generated password into a one-time link, after you confirm. The link goes to your clipboard, never to the agent.
+- `share_secret`: turn a `.env` entry, a project file or a generated password into a one-time link, after you confirm. The link goes to your clipboard and is never part of a tool result.
 - `list_secrets`, `delete_secret`, `cancel_secret_request`: metadata and cleanup.
 
 Full documentation and the security model: **[scrt.link/mcp](https://scrt.link/mcp)**.
@@ -56,7 +56,7 @@ Other clients:
 
 ## Keep secrets away from the agent's shell too
 
-This server keeps secrets out of the conversation. An agent that can run shell commands could still read `.env`. Deny that, e.g. in Claude Code's `.claude/settings.json`:
+This server keeps secrets out of the conversation, not out of your machine. An agent that can run shell commands could still read `.env`, a secret file or the clipboard. Deny file reads, e.g. in Claude Code's `.claude/settings.json`:
 
 ```json
 { "permissions": { "deny": ["Read(./.env)", "Read(./.env.*)"] } }

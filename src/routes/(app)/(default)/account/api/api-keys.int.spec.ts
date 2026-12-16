@@ -81,6 +81,17 @@ describe('createAPIToken', () => {
 		expect(await keysOf(account.id)).toHaveLength(0);
 	});
 
+	test('refuses an owner that is neither "personal" nor an organization id', async () => {
+		const account = await createUser({ subscriptionTier: TierOptions.TOP_SECRET_SERVICE });
+		const result = await create(account, {
+			owner: 'not-a-uuid',
+			scopes: [ApiKeyScope.SECRETS_WRITE],
+			expiresInDays: '90'
+		});
+		expect(result).toMatchObject({ status: 400 });
+		expect(await keysOf(account.id)).toHaveLength(0);
+	});
+
 	test('refuses personal keys without API access in the plan', async () => {
 		const account = await createUser({ subscriptionTier: TierOptions.CONFIDENTIAL });
 		const result = await create(account, {

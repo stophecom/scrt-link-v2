@@ -604,7 +604,11 @@ export const oauthAuthorizationCode = pgTable('oauth_authorization_code', {
 	codeChallenge: text('code_challenge').notNull(),
 	// RFC 8707 resource the token will be bound to (the MCP endpoint URL).
 	resource: text('resource').notNull(),
-	expiresAt: timestamp('expires_at', { withTimezone: true, mode: 'date' }).notNull()
+	expiresAt: timestamp('expires_at', { withTimezone: true, mode: 'date' }).notNull(),
+	// Set when the code is exchanged, with the grant it was exchanged for: a replayed code
+	// (RFC 6749 section 4.1.2) revokes that grant's tokens. The row stays until it expires.
+	usedAt: timestamp('used_at', { withTimezone: true, mode: 'date' }),
+	grantId: uuid('grant_id')
 });
 
 // Access and refresh tokens. Only the SHA-256 of each token is stored; tokens are 256-bit
@@ -624,7 +628,10 @@ export const oauthToken = pgTable(
 			.references(() => user.id, { onDelete: 'cascade' }),
 		resource: text('resource').notNull(),
 		createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
-		expiresAt: timestamp('expires_at', { withTimezone: true, mode: 'date' }).notNull()
+		expiresAt: timestamp('expires_at', { withTimezone: true, mode: 'date' }).notNull(),
+		// Set when a refresh token is rotated. The used row stays until it expires, so a
+		// second use is recognized as theft and revokes the grant (OAuth 2.1 section 4.3.1).
+		usedAt: timestamp('used_at', { withTimezone: true, mode: 'date' })
 	},
 	(table) => [
 		index('oauth_token_user_idx').on(table.userId),

@@ -3,7 +3,13 @@ import { z } from 'zod';
 
 import { Role } from '#lib/data/enums.ts';
 import { m } from '#lib/paraglide/messages.js';
-import { getAdminUserDetail, requireAdmin, setUserRole } from '#lib/server/admin.ts';
+import {
+	getAdminUserDetail,
+	requireAdmin,
+	roleChangeRefusal,
+	setUserRole,
+	type SetUserRoleResult
+} from '#lib/server/admin.ts';
 import { auditRequestContext } from '#lib/server/audit.ts';
 import { isMfaEnabled, isTotpCodeFormat, verifySecondFactor } from '#lib/server/mfa.ts';
 
@@ -11,6 +17,17 @@ import type { Actions, PageServerLoad } from './$types';
 
 // A malformed id would make Postgres reject the query: treat it as not found.
 const userIdSchema = z.uuid();
+
+const refused = (reason: Extract<SetUserRoleResult, { ok: false }>['reason']) => {
+	switch (reason) {
+		case 'self_demotion':
+			return fail(403, { error: m.admin_user_role_error_self() });
+		case 'not_admin':
+			return fail(403, { error: m.admin_user_role_error_not_admin() });
+		case 'not_found':
+			return fail(404, { error: m.admin_user_not_found() });
+	}
+};
 
 export const load: PageServerLoad = async ({ locals, params }) => {
 	const admin = requireAdmin(locals);
@@ -39,6 +56,14 @@ export const actions: Actions = {
 			return fail(400, { error: m.admin_user_role_error_invalid() });
 		}
 
+		// Refuse what can't succeed before the code is checked: checking it uses it up.
+		const refusal = await roleChangeRefusal({
+			adminId: admin.id,
+			targetUserId: userId.data,
+			role: role.data
+		});
+		if (refusal) return refused(refusal);
+
 		// Granting or revoking admin is the most powerful change there is, so a stolen
 		// session alone must not be enough: the admin confirms it with a current code
 		// from their authenticator app. Backup codes are refused here on purpose; they
@@ -65,16 +90,7 @@ export const actions: Actions = {
 			context: auditRequestContext(event)
 		});
 
-		if (!result.ok) {
-			switch (result.reason) {
-				case 'self_demotion':
-					return fail(403, { error: m.admin_user_role_error_self() });
-				case 'not_admin':
-					return fail(403, { error: m.admin_user_role_error_not_admin() });
-				case 'not_found':
-					return fail(404, { error: m.admin_user_not_found() });
-			}
-		}
+		if (!result.ok) return refused(result.reason);
 
 		return { success: true, role: role.data };
 	}

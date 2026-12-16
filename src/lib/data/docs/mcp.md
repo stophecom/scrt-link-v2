@@ -129,15 +129,15 @@ Pin the version (as above) and update deliberately: an MCP server that changes u
 
 **Sharing a secret.** The MCP server reads the value from the file you named, encrypts it locally exactly like the website does, and uploads only the ciphertext. The key is in the link's `#` fragment, which never reaches our server. The link is copied to your clipboard and never returned to the agent.
 
-**What the agent never gets:** secret values, secret links, the keys inside them, or anything a person typed as an answer. The server checks every tool result for these values before returning it and refuses to return a result that contains one.
+**What the MCP server never gives the agent:** secret values, secret links, the keys inside them, or anything a person typed as an answer. The server checks every tool result for these values before returning it and refuses to return a result that contains one.
 
 ### Security
 
 An AI agent that reads untrusted content (web pages, issues, emails) can be manipulated by it ("prompt injection"). If that agent also has access to secrets and a way to send data out, an attacker can make it leak them. The MCP server is built so that the agent has nothing worth leaking:
 
-- **Values never enter the conversation.** Not as tool arguments (there is no "share this text" option), not as results. An injected agent can't leak what it never saw.
+- **Values never enter the conversation.** Not as tool arguments (there is no "share this text" option), not as results. An injected agent can't leak what these tools never gave it.
 - **People approve what leaves the machine.** `share_secret` shows you what will be shared and asks for confirmation (MCP elicitation, supported by Claude Code and others). In clients that can't ask, sharing is refused unless you opt out.
-- **The link goes to you, not the agent.** Shared links go to your clipboard and are never part of a tool result.
+- **The link goes to you, not the agent.** Shared links go to your clipboard and are never part of a tool result. (An agent that can run commands could still read the clipboard or your files: see the limits below.)
 - **Files stay in the project.** Paths are confined to the workspace: no `..`, no absolute paths elsewhere, no symlinks out of it, nothing inside `.git`. Secrets are only written to secret files (`.env*`, key and certificate files such as `.pem` or `.key`, or files in a `secrets/` folder), never into code or `node_modules`, only if git ignores them, atomically and with `0600` permissions. Values are single-quoted so that an answer can't add a second variable to a `.env` file or run a command when a script sources it.
 - **Answers are data.** What a person types is written to disk as-is and never shown to the model, so it can't carry instructions.
 - **Logged for organizations.** For organization members, every secret and request an agent creates, views or deletes appears in the [audit log](/business), attributed to the member's API key and labeled with the agent (e.g. "MCP (claude-code)").

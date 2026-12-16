@@ -8,6 +8,7 @@ import {
 	isApiKeyRateLimited
 } from '#lib/server/api-auth.ts';
 import { auditRequestContext, resolveAuditOrganizationId } from '#lib/server/audit.ts';
+import { getPostgresErrorCode, PG_UNIQUE_VIOLATION } from '#lib/server/db/errors.ts';
 import { listAgentRequests, saveSecretRequest } from '#lib/server/secret-requests.ts';
 
 // Secret requests made through the API by a client that keeps the private key (the
@@ -82,15 +83,24 @@ export const POST: RequestHandler = async (event) => {
 		personalTier: user.subscriptionTier ?? undefined
 	});
 
-	const saved = await saveSecretRequest({
-		userId: user.id,
-		data: { ...validation.data, allowText: true, allowAttachment: false },
-		audit: {
-			organizationId,
-			actor: { type: 'api_key', apiKeyId: auth.apiKeyId, userId: user.id, email: user.email },
-			context: auditRequestContext(event, { client: describeApiClient(auth.agent) })
+	let saved: Awaited<ReturnType<typeof saveSecretRequest>>;
+	try {
+		saved = await saveSecretRequest({
+			userId: user.id,
+			data: { ...validation.data, allowText: true, allowAttachment: false },
+			audit: {
+				organizationId,
+				actor: { type: 'api_key', apiKeyId: auth.apiKeyId, userId: user.id, email: user.email },
+				context: auditRequestContext(event, { client: describeApiClient(auth.agent) })
+			}
+		});
+	} catch (error) {
+		// requestIdHash is unique: a client resending the same request, not a server fault.
+		if (getPostgresErrorCode(error) === PG_UNIQUE_VIOLATION) {
+			return json({ error: 'A request with this requestIdHash already exists.' }, { status: 409 });
 		}
-	});
+		throw error;
+	}
 
 	return json(
 		{ receiptId: saved.receiptId, expiresAt: saved.expiresAt, expiresIn: saved.expiresIn },

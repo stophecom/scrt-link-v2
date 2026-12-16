@@ -124,6 +124,26 @@ describe('upsertEnvVar / readEnvVar', () => {
 		);
 	});
 
+	test('replaces the last assignment of a key, the one dotenv reads', async () => {
+		const path = join(root, '.env');
+		await writeFile(path, 'API_KEY=first\nOTHER=1\nAPI_KEY=second\n');
+
+		await upsertEnvVar(path, 'API_KEY', 'new');
+
+		expect(await readEnvVar(path, 'API_KEY')).toBe('new');
+		expect(await readFile(path, 'utf8')).toBe(`API_KEY=first\nOTHER=1\nAPI_KEY='new'\n`);
+	});
+
+	test('refuses a quoted value that is not closed on its line', async () => {
+		const path = join(root, '.env');
+		// dotenv reads this as a multi-line value: returning the first line would share
+		// only part of it.
+		await writeFile(path, 'KEY="-----BEGIN KEY-----\nabc\n-----END KEY-----"\nSINGLE=\'open\n');
+
+		await expect(readEnvVar(path, 'KEY')).rejects.toThrow(/not closed/);
+		await expect(readEnvVar(path, 'SINGLE')).rejects.toThrow(/not closed/);
+	});
+
 	test('cannot be tricked into writing an extra variable through the value', async () => {
 		const path = join(root, '.env');
 		await upsertEnvVar(path, 'TOKEN', 'x\nINJECTED=1');
@@ -219,6 +239,13 @@ describe('assertGitSafe', () => {
 describe('assertSafeRoot', () => {
 	test('accepts a project folder', () => {
 		expect(() => assertSafeRoot('/Users/anna/projects/app', '/Users/anna')).not.toThrow();
+	});
+
+	test('compares with the real path of the home folder', async () => {
+		// The root arrives as a real path; a home reached through a symlink must match it.
+		const linkedHome = join(outside, 'home-link');
+		await symlink(root, linkedHome);
+		expect(() => assertSafeRoot(root, linkedHome)).toThrow(/SCRT_LINK_MCP_ROOT/);
 	});
 
 	test.each(['/', '/Users/anna', '/Users', 'C:\\'])('refuses %s', (path) => {

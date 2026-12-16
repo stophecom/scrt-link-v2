@@ -122,6 +122,11 @@ export const requestSecret = async (
 	const prepared = await prepareRequest({ host: deps.host, note: args.note, expiresIn });
 	const created = await deps.api.createRequest(prepared.body).catch(explainApiError);
 
+	// A request's key is useless once the request expired: drop those rather than keep
+	// private keys in memory for the life of the process.
+	for (const [receiptId, request] of deps.pending) {
+		if (request.expiresAt <= now()) deps.pending.delete(receiptId);
+	}
 	deps.pending.set(created.receiptId, {
 		privateKey: prepared.privateKey,
 		saveTo: args.saveTo,
@@ -252,7 +257,7 @@ export const shareSecret = async (
 	if (confirmation.supported && confirmation.answer === undefined) {
 		return {
 			kind: 'confirm',
-			message: `Share ${label} as a one-time scrt.link (expires in ${expiry})${saveTo ? `, and save it to ${describeDestination(saveTo)}` : ''}? The link is copied to your clipboard; the AI agent never sees it.`
+			message: `Share ${label} as a one-time scrt.link (expires in ${expiry})${saveTo ? `, and save it to ${describeDestination(saveTo)}` : ''}? The link is copied to your clipboard and is not returned to the AI agent.`
 		};
 	}
 	if (confirmation.answer === false) {

@@ -158,12 +158,20 @@ export const authenticateApiKey = async (
 			scopes: apiKey.scopes,
 			expiresAt: apiKey.expiresAt,
 			lastUsedAt: apiKey.lastUsedAt,
-			userId: user.id,
+			creatorId: user.id,
 			email: user.email,
-			subscriptionTier: user.subscriptionTier
+			subscriptionTier: user.subscriptionTier,
+			creatorMembership: membership.userId
 		})
 		.from(apiKey)
 		.leftJoin(user, eq(user.id, apiKey.userId))
+		.leftJoin(
+			membership,
+			and(
+				eq(membership.userId, apiKey.userId),
+				eq(membership.organizationId, apiKey.organizationId)
+			)
+		)
 		.where(
 			and(
 				// The plaintext match covers keys a deployment from before hashing created
@@ -174,9 +182,18 @@ export const authenticateApiKey = async (
 		)
 		.limit(1);
 
+	if (!row) {
+		return { ok: false, status: 403, body: { error: 'Invalid API key.' } };
+	}
+
+	// An organization key acts for its creator only while they are still a member: once
+	// they leave (or are removed), their two-factor and agent rules no longer apply and
+	// new secrets aren't attributed to them. The key itself belongs to the organization.
+	const userId = row.organizationId && !row.creatorMembership ? null : row.creatorId;
+
 	// A personal key needs its owner. Account deletion removes them; this refuses any left
 	// behind. An organization key outlives its creator (`api_key.user_id` is then null).
-	if (!row || (!row.userId && !row.organizationId)) {
+	if (!userId && !row.organizationId) {
 		return { ok: false, status: 403, body: { error: 'Invalid API key.' } };
 	}
 
@@ -199,20 +216,9 @@ export const authenticateApiKey = async (
 		};
 	}
 
-	const now = Date.now();
-	if (!row.keyHash || !row.lastUsedAt || now - row.lastUsedAt.getTime() > LAST_USED_RESOLUTION_MS) {
-		await db
-			.update(apiKey)
-			.set({
-				lastUsedAt: new Date(now),
-				...(row.keyHash ? {} : { keyHash, keyHint: apiKeyHint(token) })
-			})
-			.where(eq(apiKey.id, row.apiKeyId));
-	}
-
 	// A key stops working while its creator is in an organization that requires two-factor
 	// authentication and hasn't turned it on (the account itself is locked to setup then).
-	if (row.userId && (await isMfaRequiredButMissing(row.userId))) {
+	if (userId && (await isMfaRequiredButMissing(userId))) {
 		return {
 			ok: false,
 			status: 403,
@@ -227,8 +233,8 @@ export const authenticateApiKey = async (
 		const org = await getOrganizationById({ organizationId: row.organizationId });
 		effectiveTier = org?.subscriptionTier ?? undefined;
 	} else {
-		effectiveTier = row.userId
-			? await getEffectiveTierForUser(row.userId, row.subscriptionTier ?? TierOptions.CONFIDENTIAL)
+		effectiveTier = userId
+			? await getEffectiveTierForUser(userId, row.subscriptionTier ?? TierOptions.CONFIDENTIAL)
 			: (row.subscriptionTier ?? undefined);
 	}
 
@@ -241,7 +247,7 @@ export const authenticateApiKey = async (
 	if (
 		agent &&
 		!allowBlockedAgent &&
-		!(await isAgentAllowed({ userId: row.userId, organizationId: row.organizationId }))
+		!(await isAgentAllowed({ userId, organizationId: row.organizationId }))
 	) {
 		return {
 			ok: false,
@@ -253,13 +259,25 @@ export const authenticateApiKey = async (
 		};
 	}
 
+	// Recorded only for requests the key is let through on, so a refused key doesn't look in use.
+	const now = Date.now();
+	if (!row.keyHash || !row.lastUsedAt || now - row.lastUsedAt.getTime() > LAST_USED_RESOLUTION_MS) {
+		await db
+			.update(apiKey)
+			.set({
+				lastUsedAt: new Date(now),
+				...(row.keyHash ? {} : { keyHash, keyHint: apiKeyHint(token) })
+			})
+			.where(eq(apiKey.id, row.apiKeyId));
+	}
+
 	return {
 		ok: true,
 		auth: {
 			apiKeyId: row.apiKeyId,
 			organizationId: row.organizationId,
-			user: row.userId
-				? { id: row.userId, email: row.email ?? '', subscriptionTier: row.subscriptionTier }
+			user: userId
+				? { id: userId, email: row.email ?? '', subscriptionTier: row.subscriptionTier }
 				: null,
 			scopes,
 			effectiveTier,
