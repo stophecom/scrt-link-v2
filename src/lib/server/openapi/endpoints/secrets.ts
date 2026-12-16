@@ -50,7 +50,7 @@ const createSecretBodySchema = describeProperties(
 			'SHA-256 (lowercase hex) of the master key without its first 28 characters. Identifies the secret without revealing the key.',
 		publicKey:
 			'A fresh ECDSA P-384 public key as PEM (SPKI). Used to verify downloads of file secrets; required for every secret.',
-		meta: 'Encrypted metadata: `{"secretType": "text"}` (plus file details for files), AES-GCM encrypted with the master key. See the encryption format.',
+		meta: `Encrypted metadata: \`{"secretType": "text"}\` (plus file details for files), AES-GCM encrypted with the master key. See the [encryption format](${ORIGIN}/docs/encryption).`,
 		content: 'The encrypted secret (AES-GCM with the master key). At most 1,000,000 characters.',
 		publicNote:
 			'Shown in plain text to the recipient before they reveal the secret, and to you in the secret list of the web app. Never put secret information here.',
@@ -108,7 +108,7 @@ export const secrets: Resource = {
 
 **Secrets are end-to-end encrypted.** The client generates a random 36-character master key, encrypts the content and metadata with it (AES-GCM, key derived with PBKDF2), and sends only ciphertext. The master key goes in the fragment of the secret link (\`${ORIGIN}/s#<masterKey>\`), which browsers never send to a server, so scrt.link can't read your secrets. The server identifies a secret by a hash of part of the key (\`secretIdHash\`).
 
-Encrypting by hand is error-prone: use the [client module](https://www.npmjs.com/package/@scrt-link/client) (\`@scrt-link/client\`) or the [CLI](https://www.npmjs.com/package/@scrt-link/cli) (\`scrtlink\`), which do it for you and return the secret link. The [encryption format](/docs/encryption) is documented for those writing their own client.
+Encrypting by hand is error-prone: use the [client module](https://www.npmjs.com/package/@scrt-link/client) (\`@scrt-link/client\`) or the [CLI](https://www.npmjs.com/package/@scrt-link/cli) (\`scrtlink\`), which do it for you and return the secret link. The [encryption format](${ORIGIN}/docs/encryption) is documented for those writing their own client.
 
 Through the API you can create **text-based secrets** (text, redirect, Neogram). File secrets need chunked, signed uploads and are only available in the web app.
 
