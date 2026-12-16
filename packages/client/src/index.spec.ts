@@ -111,6 +111,8 @@ describe('createSecret', () => {
 		await scrtLink('key').createSecret('hello');
 		const { body } = requests[0];
 
+		// Declared in the clear too, so the server applies plan and white-label type checks.
+		expect(body.secretType).toBe(SecretType.TEXT);
 		expect(body.expiresIn).toBe(7 * DAY);
 		expect(body.viewLimit).toBe(1);
 		expect(body.publicKey).toMatch(new RegExp(`^${pemHeader}[\\s\\S]+${pemFooter}$`));
@@ -127,7 +129,12 @@ describe('createSecret', () => {
 		});
 		const { body } = requests[0];
 
-		expect(body).toMatchObject({ expiresIn: DAY, viewLimit: 5, publicNote: 'For Bob' });
+		expect(body).toMatchObject({
+			secretType: SecretType.REDIRECT,
+			expiresIn: DAY,
+			viewLimit: 5,
+			publicNote: 'For Bob'
+		});
 	});
 
 	test('stores the secret type in the encrypted meta', async () => {

@@ -51,7 +51,10 @@ export const scrtLink = (apiKey: string) => {
 		encryptedMeta = await encryptString(encryptedMeta, masterKey);
 		encryptedContent = await encryptString(encryptedContent, masterKey);
 
+		// The type also travels in the clear (the server can't read `meta`), so the
+		// server can apply the plan's and the white-label site's type checks.
 		const body = JSON.stringify({
+			secretType,
 			secretIdHash,
 			meta: encryptedMeta,
 			content: encryptedContent,

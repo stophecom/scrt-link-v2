@@ -59,7 +59,7 @@ const createSecretBodySchema = describeProperties(
 		expiresIn:
 			'Lifetime in milliseconds: 600000 (10 min), 3600000 (1 h), 86400000 (1 day, the default), 604800000 (7 days) or 2592000000 (30 days). Other values than the default must be in your plan.',
 		secretType:
-			"The kind of secret, for the plan and white-label checks only: the server can't read the real type, which is in the encrypted `meta`. Defaults to `text`. Only `text`, `redirect` and `neogram` are meaningful through the API.",
+			"The kind of secret, for the plan and white-label checks only: the server can't read the real type, which is in the encrypted `meta`. Defaults to `text`; the client module sends it. Only `text`, `redirect` and `neogram` are meaningful through the API.",
 		viewLimit:
 			'How many times the secret can be viewed before it is destroyed (1 by default; up to 1000 on plans that allow more than one).'
 	}
@@ -75,7 +75,7 @@ const createSecretResponseSchema = z.object({
 const secretStatusSchema = z
 	.enum(['active', 'viewed', 'destroyed', 'expired'])
 	.describe(
-		'`active`: can still be viewed. `viewed`: retrieved (or destroyed by you) and gone. `destroyed`: content deleted without a retrieval. `expired`: past `expiresAt`.'
+		'`active`: can still be viewed. `viewed`: viewed as many times as allowed. `destroyed`: destroyed by you before that. `expired`: past `expiresAt` before being viewed as many times as allowed.'
 	);
 
 const secretSummarySchema = z.object({
@@ -83,7 +83,7 @@ const secretSummarySchema = z.object({
 	expiresAt: timestamp(),
 	retrievedAt: timestamp()
 		.nullable()
-		.describe('When the secret was retrieved for the last time (or destroyed), if it was.'),
+		.describe('When the secret was viewed for the last allowed time, or destroyed.'),
 	status: secretStatusSchema
 });
 
@@ -121,14 +121,14 @@ The server never returns a secret's content. What it tracks:
 | \`receiptId\` | 8 alphanumeric characters. Identifies the secret to you (list, destroy); not part of the link. |
 | \`expiresAt\` | When the secret expires and can no longer be viewed. |
 | \`viewLimit\` | Views allowed before it is destroyed. |
-| \`retrievedAt\` | Last retrieval (or when you destroyed it). |
+| \`retrievedAt\` | When it was viewed for the last allowed time, or destroyed. |
 | \`status\` | \`active\`, \`viewed\`, \`destroyed\` or \`expired\`. |
 
 ### Lifecycle
 
 1. **Created** (\`active\`) with a lifetime (\`expiresIn\`) and a view limit.
 2. **Viewed**: each view counts against the view limit; the last allowed view deletes the content (\`viewed\`).
-3. **Expired** after \`expiresAt\` if not viewed (\`expired\`). You can **destroy** an active secret at any time.
+3. **Expired** after \`expiresAt\` if not viewed (\`expired\`). You can **destroy** an active secret at any time (\`destroyed\`).
 4. Retrieved and expired secrets are deleted from the database after 7 days.
 
 Secrets are bound to the site they were created on: one created for a white-label domain (\`X-Host\`) opens only there, and one created on scrt.link never on a white-label domain.`
@@ -204,6 +204,7 @@ CORS is open (\`Access-Control-Allow-Origin: *\`), so browsers may call this end
 					'400': errorResponse(
 						`The request was refused.
 
+- \`Invalid JSON.\`: the body isn't JSON.
 - \`Invalid request\`: the body doesn't match the schema; \`issues\` lists the fields.
 - \`Checksum mismatch.\`: \`X-Checksum\` is missing or isn't the SHA-256 of the body.
 - \`Organization API keys require the X-Host header to be set to the organization's white-label domain.\`
@@ -315,7 +316,7 @@ Metadata only: never content, encrypted metadata or public notes.`,
 				operationId: 'destroySecret',
 				tags: [TAG],
 				summary: 'Destroy a secret',
-				description: `Deletes the content of one of your secrets right away, so its link no longer works. The secret then lists as \`viewed\`.
+				description: `Deletes the content of one of your secrets right away, so its link no longer works. The secret then lists as \`destroyed\`.
 
 Works for any secret the key's owner created, on the main site or a white-label domain. Destroying a secret that is already gone succeeds again. AI agents may destroy secrets even while agent access is turned off, to clean up.`,
 				security: bearerSecurity,

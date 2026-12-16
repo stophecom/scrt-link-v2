@@ -45,20 +45,30 @@ export const toJsonSchema = (
 	});
 	// The document declares the dialect once (`jsonSchemaDialect`).
 	delete jsonSchema.$schema;
-	return dropZodFormats(jsonSchema) as JsonSchema;
+	return withoutZodArtifacts(jsonSchema) as JsonSchema;
 };
 
 // Zod marks startsWith/endsWith/includes checks with formats of its own, which JSON
 // Schema tools reject as unknown; the patterns it emits next to them say the same.
 const ZOD_ONLY_FORMATS = new Set(['starts_with', 'ends_with', 'includes']);
+// For these standard formats Zod adds a long validation regex that says nothing more.
+const STANDARD_FORMATS = new Set(['date', 'date-time', 'uuid']);
 
-const dropZodFormats = (node: unknown): unknown => {
-	if (Array.isArray(node)) return node.map(dropZodFormats);
+/** Whether a keyword is noise Zod adds: see the sets above, and `.int()`'s safe-integer bounds. */
+const isZodArtifact = (node: Record<string, unknown>, key: string, value: unknown) =>
+	(key === 'format' && ZOD_ONLY_FORMATS.has(value as string)) ||
+	(key === 'pattern' && STANDARD_FORMATS.has(node.format as string)) ||
+	((key === 'minimum' || key === 'maximum') &&
+		Math.abs(value as number) === Number.MAX_SAFE_INTEGER);
+
+const withoutZodArtifacts = (node: unknown): unknown => {
+	if (Array.isArray(node)) return node.map(withoutZodArtifacts);
 	if (!node || typeof node !== 'object') return node;
+	const object = node as Record<string, unknown>;
 	return Object.fromEntries(
-		Object.entries(node)
-			.filter(([key, value]) => !(key === 'format' && ZOD_ONLY_FORMATS.has(value as string)))
-			.map(([key, value]) => [key, dropZodFormats(value)])
+		Object.entries(object)
+			.filter(([key, value]) => !isZodArtifact(object, key, value))
+			.map(([key, value]) => [key, withoutZodArtifacts(value)])
 	);
 };
 
