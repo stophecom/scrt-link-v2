@@ -100,13 +100,15 @@ const notConfigured = (name: string, detail: string): HealthCheck => ({
 	detail
 });
 
-const checkDatabase = () =>
+/** Runs `SELECT 1` against Postgres. Also behind the public /api/health. */
+export const checkDatabase = () =>
 	check('Database', async () => {
 		await db.execute(sql`SELECT 1`);
 		return { detail: 'Query answered' };
 	});
 
-const checkStorage = () =>
+/** Sends HeadBucket for the file bucket. Also behind the public /api/health. */
+export const checkStorage = () =>
 	check('File storage (S3)', async () => {
 		await s3Client.send(new HeadBucketCommand({ Bucket: PUBLIC_S3_BUCKET }));
 		return { detail: `Bucket ${PUBLIC_S3_BUCKET} reachable` };

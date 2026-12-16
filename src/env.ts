@@ -7,7 +7,7 @@ import { defineEnvVars } from '@sveltejs/kit/env';
 // `static: true` inlines the build-time value and fails the build when it is unset.
 // The `schema` passthroughs are read at startup and may be unset; their users handle that:
 // the database and MFA modules throw a descriptive error, the Brevo webhook rejects every
-// request, and the newsletter list ID is optional.
+// request, the newsletter list ID and the cron heartbeat URL are optional.
 export const variables = defineEnvVars({
 	PUBLIC_IMGIX_CDN_URL: { public: true, static: true },
 	STRIPE_WEBHOOK_SECRET: { static: true },
@@ -15,6 +15,7 @@ export const variables = defineEnvVars({
 	PUBLIC_S3_BUCKET: { public: true, static: true },
 	PUBLIC_S3_CDN_BUCKET: { public: true, static: true },
 	CRON_SECRET: { static: true },
+	CRON_HEARTBEAT_URL: { schema: (input) => input },
 	PUBLIC_PRODUCTION_URL: { public: true, static: true },
 	PUBLIC_ENV: { public: true, static: true },
 	RECAPTCHA_SERVER_KEY: { static: true },

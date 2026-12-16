@@ -24,7 +24,7 @@ Ask the assistant to share a secret, and a small **scrt.link form appears in the
 
 ### Connect
 
-Add scrt.link as a connector with this URL:
+Add scrt.link as a connector named **scrt.link MCP**, with this URL:
 
 ```
 https://scrt.link/api/mcp
@@ -33,14 +33,14 @@ https://scrt.link/api/mcp
 - **Claude** (claude.ai and the desktop app): Settings → Connectors → Add custom connector.
 - **ChatGPT**: Settings → Apps & Connectors → Create (developer mode).
 
-You're then asked to sign in to scrt.link and allow the connection. You can disconnect it at any time in the chat app.
+You're then asked to sign in to scrt.link and allow the connection. You can disconnect it at any time in the chat app. If the form says you're signed out, reconnect scrt.link in the same settings, then try again.
 
 ### What it can do
 
 - **`create_secret`**: shows the form. The assistant may suggest a public note (shown to the recipient before they open the secret), never the secret itself.
 - **`list_secrets`**: lists your recent links with their status ("waiting", "opened", "expired"), so you can ask "did Marta open it?". Never the secret or the link.
 
-The form offers what your plan includes: free accounts create text secrets of up to 150 characters that expire after a day; paid plans add passwords, longer secrets and the expiration choice. Every link works once.
+The form offers what your plan includes: free accounts create text secrets of up to 150 characters that expire after a day; paid plans add passwords, longer secrets and the expiration choice. Every link works once, and the form shows it only until you leave it: copy it right away. **New secret** clears the form for another one.
 
 ### How it works
 
