@@ -1,6 +1,8 @@
 import scrtLink, { SecretType } from '@scrt-link/client';
 import { program } from 'commander';
 
+declare const __CLI_VERSION__: string;
+
 const EXPIRES_MAP: Record<string, number> = {
 	'1h': 60 * 60 * 1000,
 	'1d': 24 * 60 * 60 * 1000,
@@ -17,7 +19,7 @@ const TYPE_MAP: Record<string, SecretType.TEXT | SecretType.REDIRECT | SecretTyp
 program
 	.name('scrtlink')
 	.description('Create end-to-end encrypted secrets from the command line')
-	.version('0.0.1')
+	.version(__CLI_VERSION__)
 	.argument('<secret>', 'The secret content to encrypt and share')
 	.option('--type <type>', 'Secret type: text | redirect | neogram (default: text)')
 	.option('--expires <duration>', 'Expiration: 1h | 1d | 1w | 1m (default: 1w)')
