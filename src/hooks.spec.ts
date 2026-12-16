@@ -1,9 +1,10 @@
 import { createRequire } from 'node:module';
 
+import type { Reroute } from '@sveltejs/kit/hooks';
 import Stripe from 'stripe';
 import { describe, expect, it } from 'vitest';
 
-import { transport } from './hooks';
+import { reroute, transport } from './hooks';
 
 // SvelteKit serializes `load` data with devalue, passing the `transport` hook's
 // encoders as reducers. Use the copy SvelteKit itself depends on.
@@ -40,5 +41,26 @@ describe('transport', () => {
 		expect(data.price.unit_amount_decimal).toBe('150');
 		expect(data.price.currency_options.eur.unit_amount_decimal).toBe('150');
 		expect(data.price.unit_amount).toBe(150);
+	});
+});
+
+describe('reroute', () => {
+	const rerouted = (url: string) => reroute({ url: new URL(url), fetch } as Parameters<Reroute>[0]);
+
+	it('serves white-label domains from /white-label/<domain>', () => {
+		expect(rerouted('https://secrets.acme.test/de/login')).toBe(
+			'/white-label/secrets.acme.test/login'
+		);
+	});
+
+	it.each([
+		'/api/mcp',
+		'/oauth/authorize',
+		'/oauth/token',
+		'/oauth/register',
+		'/.well-known/oauth-authorization-server',
+		'/.well-known/oauth-protected-resource/api/mcp'
+	])('keeps %s, which the hosted MCP discovery needs, on white-label domains', (path) => {
+		expect(rerouted(`https://secrets.acme.test${path}`)).toBe(path);
 	});
 });

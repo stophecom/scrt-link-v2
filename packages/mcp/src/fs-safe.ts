@@ -6,7 +6,7 @@
 
 import { execFile } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
-import { constants } from 'node:fs';
+import { constants, realpathSync } from 'node:fs';
 import { lstat, open, realpath, rename, rm } from 'node:fs/promises';
 import {
 	basename,
@@ -34,10 +34,21 @@ export class PathError extends Error {}
  * root, the home folder or one of its ancestors. GUI MCP hosts often start servers in
  * `/` or `$HOME`, which would let an agent read ~/.ssh or overwrite ~/.zshrc.
  */
+const realHomePath = (home: string) => {
+	try {
+		return realpathSync(home);
+	} catch {
+		return resolve(home);
+	}
+};
+
 export const assertSafeRoot = (root: string, home: string) => {
 	const normalized = resolve(root);
 	const isFsRoot = normalized === parse(normalized).root || /^[A-Za-z]:\\?$/.test(root);
-	const homeOrAbove = home && (normalized === resolve(home) || isInside(normalized, resolve(home)));
+	// The root is a real path, so the home folder must be one too (macOS /var → /private/var,
+	// a symlinked home directory), or the two never compare equal.
+	const realHome = home ? realHomePath(home) : '';
+	const homeOrAbove = realHome && (normalized === realHome || isInside(normalized, realHome));
 	if (isFsRoot || homeOrAbove) {
 		throw new PathError(
 			`Refusing to use "${root}" as the workspace. Set SCRT_LINK_MCP_ROOT to your project folder.`
@@ -253,7 +264,8 @@ export const upsertEnvVar = async (path: string, key: string, value: string) => 
 		next = `${line}\n`;
 	} else {
 		const lines = existing.split('\n');
-		const index = lines.findIndex((l) => lineFor(key).test(l));
+		// The last assignment is the one dotenv reads (see readEnvVar).
+		const index = lines.findLastIndex((l) => lineFor(key).test(l));
 		if (index >= 0) {
 			lines[index] = line;
 			next = lines.join('\n');
@@ -279,13 +291,18 @@ export const readEnvVar = async (path: string, key: string) => {
 	}
 	if (raw === null) return null;
 
-	if (raw.startsWith("'")) {
-		const end = raw.indexOf("'", 1);
-		return end > 0 ? raw.slice(1, end) : raw.slice(1);
-	}
-	if (raw.startsWith('"')) {
-		const end = raw.indexOf('"', 1);
-		return (end > 0 ? raw.slice(1, end) : raw.slice(1)).replace(/\\n/g, '\n');
+	// dotenv continues a quoted value that isn't closed on its line onto the next lines
+	// (multi-line keys). Reading only the first line would share part of the secret.
+	const quote = raw[0];
+	if (quote === "'" || quote === '"') {
+		const end = raw.indexOf(quote, 1);
+		if (end < 0) {
+			throw new PathError(
+				`The value of ${key} spans several lines (its quote is not closed on the first). Share it from a file instead.`
+			);
+		}
+		const value = raw.slice(1, end);
+		return quote === '"' ? value.replace(/\\n/g, '\n') : value;
 	}
 	return raw.replace(/\s+#.*$/, '').trim();
 };

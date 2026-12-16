@@ -1,6 +1,10 @@
 import { isRedirect, type RequestEvent } from '@sveltejs/kit';
+import { inArray } from 'drizzle-orm';
 import { describe, expect, test } from 'vitest';
 
+import { db } from '#lib/server/db/index.ts';
+import { oauthClient } from '#lib/server/db/schema.ts';
+import { purgeExpiredOAuthRows } from '#lib/server/oauth.ts';
 import { invoke, makeEvent } from '#test/integration/event.ts';
 import { createUser, sessionUser } from '#test/integration/factories.ts';
 
@@ -66,12 +70,12 @@ const authorizeSearch = (clientId: string, overrides: Record<string, string> = {
 		...overrides
 	})}`;
 
-/** Runs the whole flow (register, consent, code exchange) and returns the token response. */
-const signIn = async () => {
+/** Registers a client and consents for a new account; returns the authorization code. */
+const authorize = async (verifier = VERIFIER) => {
 	const account = await createUser();
 	const { body: client } = await registerClient();
 	const search = authorizeSearch(client.client_id, {
-		code_challenge: await challengeOf(VERIFIER)
+		code_challenge: await challengeOf(verifier)
 	});
 	const back = await redirectOf(
 		invoke(consent.actions.default, {
@@ -80,14 +84,23 @@ const signIn = async () => {
 			locals: { user: sessionUser(account) }
 		})
 	);
-	const response = await postForm(token.POST, '/oauth/token', {
+	return { account, client, code: back.searchParams.get('code')! };
+};
+
+const exchangeCode = (clientId: string, code: string, verifier = VERIFIER) =>
+	postForm(token.POST, '/oauth/token', {
 		grant_type: 'authorization_code',
-		client_id: client.client_id,
-		code: back.searchParams.get('code')!,
-		code_verifier: VERIFIER,
+		client_id: clientId,
+		code,
+		code_verifier: verifier,
 		redirect_uri: REDIRECT_URI
 	});
-	return { account, client, response, tokens: await response.json() };
+
+/** Runs the whole flow (register, consent, code exchange) and returns the token response. */
+const signIn = async () => {
+	const { account, client, code } = await authorize();
+	const response = await exchangeCode(client.client_id, code);
+	return { account, client, code, response, tokens: await response.json() };
 };
 
 const callMcp = (accessToken?: string) =>
@@ -289,5 +302,56 @@ describe('OAuth for the MCP endpoint', () => {
 		expect((await callMcp(rotated.access_token)).status).toBe(401);
 		expect((await callMcp(tokens.access_token)).status).toBe(401);
 		expect((await refresh(rotated.refresh_token)).status).toBe(400);
+	});
+
+	test('refuses a code_verifier outside the RFC 7636 format, even with a matching challenge', async () => {
+		const verifier = 'too-short';
+		const { client, code } = await authorize(verifier);
+		const response = await exchangeCode(client.client_id, code, verifier);
+		expect(response.status).toBe(400);
+		expect((await response.json()).error).toBe('invalid_grant');
+	});
+
+	test('a replayed code revokes the tokens it was exchanged for', async () => {
+		const { client, code, tokens } = await signIn();
+		expect((await callMcp(tokens.access_token)).status).toBe(200);
+
+		const replay = await exchangeCode(client.client_id, code);
+		expect(replay.status).toBe(400);
+		expect((await callMcp(tokens.access_token)).status).toBe(401);
+	});
+
+	test('a reused refresh token revokes the whole grant', async () => {
+		const { client, tokens } = await signIn();
+		const refresh = (refreshToken: string) =>
+			postForm(token.POST, '/oauth/token', {
+				grant_type: 'refresh_token',
+				client_id: client.client_id,
+				refresh_token: refreshToken
+			});
+
+		const rotated = await (await refresh(tokens.refresh_token)).json();
+		expect((await callMcp(rotated.access_token)).status).toBe(200);
+
+		// The old refresh token again: one of the two holders is not the client.
+		expect((await refresh(tokens.refresh_token)).status).toBe(400);
+		expect((await callMcp(rotated.access_token)).status).toBe(401);
+		expect((await refresh(rotated.refresh_token)).status).toBe(400);
+	});
+
+	test('the cleanup removes clients registered long ago that hold no tokens', async () => {
+		const longAgo = new Date(Date.now() - 31 * 24 * 60 * 60_000);
+		const { body: unused } = await registerClient();
+		const { client: inUse } = await signIn();
+		const { body: recent } = await registerClient();
+		await db
+			.update(oauthClient)
+			.set({ createdAt: longAgo })
+			.where(inArray(oauthClient.id, [unused.client_id, inUse.client_id]));
+
+		await purgeExpiredOAuthRows();
+
+		const left = (await db.select({ id: oauthClient.id }).from(oauthClient)).map((c) => c.id);
+		expect(left.sort()).toEqual([inUse.client_id, recent.client_id].sort());
 	});
 });

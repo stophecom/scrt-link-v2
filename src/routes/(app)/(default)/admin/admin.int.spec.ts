@@ -11,8 +11,9 @@ import { AuditAction } from '#lib/data/audit.ts';
 import { MembershipRole, Role, TierOptions } from '#lib/data/enums.ts';
 import { UsageMetric } from '#lib/data/usage.ts';
 import type { searchOrganizations, searchUsers } from '#lib/server/admin.ts';
+import { getAdoption } from '#lib/server/admin-stats.ts';
 import { db } from '#lib/server/db/index.ts';
-import { auditEvent, cronRun, user, userMfa } from '#lib/server/db/schema.ts';
+import { apiKey, auditEvent, cronRun, user, userMfa } from '#lib/server/db/schema.ts';
 import { generateHOTP } from '#lib/server/totp.ts';
 import { invoke, loaded, orHttpError } from '#test/integration/event.ts';
 import {
@@ -469,6 +470,21 @@ describe("role changes need the admin's two-factor code", () => {
 		expect(await roleOf(second.id)).toBe(Role.USER);
 	});
 
+	test("a change refused for other reasons doesn't use up the code", async () => {
+		const admin = await signedInAdmin();
+		const target = await createUser();
+		const code = admin.code();
+
+		expect(await setRole(admin, admin.id, Role.USER, code)).toMatchObject({ status: 403 });
+		expect(await setRole(admin, crypto.randomUUID(), Role.ADMIN, code)).toMatchObject({
+			status: 404
+		});
+		expect(await setRole(admin, target.id, Role.ADMIN, code)).toEqual({
+			success: true,
+			role: Role.ADMIN
+		});
+	});
+
 	test('backup codes are refused', async () => {
 		const admin = await signedIn(Role.ADMIN);
 		await mfa.startMfaSetup(admin.id, admin.email);
@@ -627,6 +643,19 @@ describe('stats', () => {
 		]);
 		expect(data.channels).toEqual([{ label: 'api', value: 4 }]);
 		expect(data.funnel[0]).toEqual({ label: 'Signed up', value: 1 });
+	});
+
+	test('counts only usable API keys towards adoption', async () => {
+		const [live, expired, revoked] = await Promise.all([createUser(), createUser(), createUser()]);
+		await createUser();
+		await db.insert(apiKey).values([
+			{ keyHash: 'live', userId: live.id },
+			{ keyHash: 'expired', userId: expired.id, expiresAt: new Date(Date.now() - 1000) },
+			{ keyHash: 'revoked', userId: revoked.id, revoked: true }
+		]);
+
+		const adoption = await getAdoption();
+		expect(adoption.find((bar) => bar.label === 'API key')?.value).toBe(25);
 	});
 
 	test('falls back to 30 days for an unknown range, hours for today', async () => {

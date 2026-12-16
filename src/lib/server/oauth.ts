@@ -11,7 +11,7 @@ import { randomBytes } from 'node:crypto';
 
 import { type AuthInfo, OAuthError, OAuthErrorCode } from '@modelcontextprotocol/server';
 import { sha256Hash } from '@scrt-link/core';
-import { and, eq, gt, lt } from 'drizzle-orm';
+import { and, eq, gt, isNotNull, isNull, lt, notExists } from 'drizzle-orm';
 
 import { db } from './db';
 import { oauthAuthorizationCode, oauthClient, oauthToken } from './db/schema';
@@ -22,6 +22,12 @@ const CODE_TTL_MS = 10 * 60_000;
 const ACCESS_TOKEN_TTL_MS = 60 * 60_000;
 // A connector stays signed in while used at least monthly; revoking it ends that at once.
 const REFRESH_TOKEN_TTL_MS = 30 * 24 * 60 * 60_000;
+
+// A registered client nobody holds a token or code for is deleted after this long.
+const UNUSED_CLIENT_TTL_MS = 30 * 24 * 60 * 60_000;
+
+// 43 to 128 unreserved characters (RFC 7636 section 4.1).
+const CODE_VERIFIER_PATTERN = /^[A-Za-z0-9\-._~]{43,128}$/;
 
 const MAX_REDIRECT_URIS = 10;
 const MAX_CLIENT_NAME_LENGTH = 100;
@@ -300,15 +306,31 @@ export const exchangeToken = async (params: URLSearchParams) => {
 		if (!code || !verifier) {
 			throw new OAuthRequestError('invalid_request', 'code and code_verifier are required.');
 		}
-		// Deleting claims the code: a replayed code finds nothing.
+		const codeHash = await hashToken(code);
+		const grantId = crypto.randomUUID();
+		// Marking the code used claims it (atomically: a concurrent exchange finds it used).
+		// Any failure below still uses it up, so a stolen code can't be retried.
 		const [row] = await db
-			.delete(oauthAuthorizationCode)
-			.where(eq(oauthAuthorizationCode.codeHash, await hashToken(code)))
+			.update(oauthAuthorizationCode)
+			.set({ usedAt: new Date(), grantId })
+			.where(
+				and(eq(oauthAuthorizationCode.codeHash, codeHash), isNull(oauthAuthorizationCode.usedAt))
+			)
 			.returning();
+		if (!row) {
+			// A replayed code: whoever exchanged it first may not be the client (RFC 6749
+			// section 4.1.2), so the tokens it was exchanged for are revoked.
+			const [used] = await db
+				.select({ grantId: oauthAuthorizationCode.grantId })
+				.from(oauthAuthorizationCode)
+				.where(eq(oauthAuthorizationCode.codeHash, codeHash));
+			if (used?.grantId) await revokeGrant(used.grantId);
+			throw new OAuthRequestError('invalid_grant', 'Invalid or expired authorization code.');
+		}
 		if (
-			!row ||
 			row.clientId !== clientId ||
 			row.expiresAt.getTime() < Date.now() ||
+			!CODE_VERIFIER_PATTERN.test(verifier) ||
 			row.codeChallenge !== (await pkceChallenge(verifier)) ||
 			// redirect_uri is optional in OAuth 2.1; when sent it must match the authorization.
 			(params.has('redirect_uri') && params.get('redirect_uri') !== row.redirectUri)
@@ -320,7 +342,7 @@ export const exchangeToken = async (params: URLSearchParams) => {
 			throw new OAuthRequestError('invalid_target', 'The resource does not match the grant.');
 		}
 		return issueTokens({
-			grantId: crypto.randomUUID(),
+			grantId,
 			clientId,
 			userId: row.userId,
 			resource: row.resource
@@ -332,14 +354,37 @@ export const exchangeToken = async (params: URLSearchParams) => {
 		if (!refreshToken) {
 			throw new OAuthRequestError('invalid_request', 'refresh_token is required.');
 		}
-		// Rotation: the old refresh token is used up here, so a stolen copy works at most once.
+		const tokenHash = await hashToken(refreshToken);
+		// Rotation: the old refresh token is marked used here (atomically), so a stolen copy
+		// works at most once, and its second use gives the theft away.
 		const [row] = await db
-			.delete(oauthToken)
+			.update(oauthToken)
+			.set({ usedAt: new Date() })
 			.where(
-				and(eq(oauthToken.tokenHash, await hashToken(refreshToken)), eq(oauthToken.kind, 'refresh'))
+				and(
+					eq(oauthToken.tokenHash, tokenHash),
+					eq(oauthToken.kind, 'refresh'),
+					isNull(oauthToken.usedAt)
+				)
 			)
 			.returning();
-		if (!row || row.clientId !== clientId || row.expiresAt.getTime() < Date.now()) {
+		if (!row) {
+			// Reuse: the attacker or the client holds the rotated token, and the server can't
+			// tell which, so the whole grant goes (OAuth 2.1 section 4.3.1).
+			const [used] = await db
+				.select({ grantId: oauthToken.grantId })
+				.from(oauthToken)
+				.where(
+					and(
+						eq(oauthToken.tokenHash, tokenHash),
+						eq(oauthToken.kind, 'refresh'),
+						isNotNull(oauthToken.usedAt)
+					)
+				);
+			if (used) await revokeGrant(used.grantId);
+			throw new OAuthRequestError('invalid_grant', 'Invalid or expired refresh token.');
+		}
+		if (row.clientId !== clientId || row.expiresAt.getTime() < Date.now()) {
 			throw new OAuthRequestError('invalid_grant', 'Invalid or expired refresh token.');
 		}
 		return issueTokens({
@@ -362,8 +407,12 @@ export const revokeToken = async (token: string) => {
 		.select({ grantId: oauthToken.grantId })
 		.from(oauthToken)
 		.where(eq(oauthToken.tokenHash, await hashToken(token)));
-	if (row) await db.delete(oauthToken).where(eq(oauthToken.grantId, row.grantId));
+	if (row) await revokeGrant(row.grantId);
 };
+
+/** Deletes every token of a grant (one consent). */
+const revokeGrant = (grantId: string) =>
+	db.delete(oauthToken).where(eq(oauthToken.grantId, grantId));
 
 /** Verifies an access token for the MCP SDK's bearer check. Throws for unknown tokens. */
 export const verifyAccessToken = async (token: string): Promise<AuthInfo> => {
@@ -393,11 +442,33 @@ export const verifyAccessToken = async (token: string): Promise<AuthInfo> => {
 
 // --- Cleanup ---
 
-/** Deletes expired codes and tokens (cron). */
+/**
+ * Deletes expired codes and tokens, and clients registered over 30 days ago that no
+ * longer hold any (cron). Registration is open, so unused clients would otherwise pile up.
+ */
 export const purgeExpiredOAuthRows = async () => {
 	const now = new Date();
 	await db.delete(oauthAuthorizationCode).where(lt(oauthAuthorizationCode.expiresAt, now));
 	await db.delete(oauthToken).where(lt(oauthToken.expiresAt, now));
+	await db
+		.delete(oauthClient)
+		.where(
+			and(
+				lt(oauthClient.createdAt, new Date(now.getTime() - UNUSED_CLIENT_TTL_MS)),
+				notExists(
+					db
+						.select({ one: oauthToken.clientId })
+						.from(oauthToken)
+						.where(eq(oauthToken.clientId, oauthClient.id))
+				),
+				notExists(
+					db
+						.select({ one: oauthAuthorizationCode.clientId })
+						.from(oauthAuthorizationCode)
+						.where(eq(oauthAuthorizationCode.clientId, oauthClient.id))
+				)
+			)
+		);
 };
 
 // --- Discovery ---

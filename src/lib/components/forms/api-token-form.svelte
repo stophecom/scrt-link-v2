@@ -54,6 +54,9 @@
 		// https://superforms.rocks/concepts/enhance#optimistic-updates
 		invalidateAll: 'force',
 		dataType: 'json',
+		// Required with dataType 'json' (superforms message updates), and keeps the one-time
+		// key out of page.form, where it would outlive the dialog that shows it.
+		applyAction: false,
 		onUpdate({ result }) {
 			if (result.type === 'success' && result.data.createdApiKey) {
 				onCreated(result.data.createdApiKey as { token: string; description: string | null });

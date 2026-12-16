@@ -177,13 +177,15 @@ export const GET: RequestHandler = async ({ request }) => {
 		`Cron: Deleted ${deletedEmailVerificationRequests.length} entries from the Email Verification Requests database.`
 	);
 
-	// Delete revoked API keys, and expired ones once their owners had a month to see
-	// them expired on the API keys page.
+	// Delete revoked API keys, expired ones once their owners had a month to see them
+	// expired on the API keys page, and personal keys whose owner is gone (unusable, and
+	// no page lists them).
 	const deletedRevokedRows = await db
 		.delete(apiKey)
 		.where(
 			or(
 				eq(apiKey.revoked, true),
+				and(isNull(apiKey.userId), isNull(apiKey.organizationId)),
 				lte(apiKey.expiresAt, new Date(Date.now() - API_KEY_EXPIRED_RETENTION_IN_DAYS * 86_400_000))
 			)
 		)

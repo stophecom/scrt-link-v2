@@ -13,6 +13,7 @@ import { ADMIN_TIME_ZONE, type Bucket, percentChange, type Period } from '#lib/a
 import { TierOptions } from '#lib/data/enums.ts';
 import { UsageMetric } from '#lib/data/usage.ts';
 
+import { isUsableApiKey } from './api-keys';
 import { db } from './db';
 
 type Row = Record<string, unknown>;
@@ -227,7 +228,8 @@ export const getAdoption = async (): Promise<Bar[]> => {
 			count(*) FILTER (WHERE mfa.enabled_at IS NOT NULL) AS mfa,
 			count(*) FILTER (WHERE u.google_id IS NOT NULL) AS google,
 			count(*) FILTER (WHERE u.marketing_opt_in) AS marketing,
-			(SELECT count(DISTINCT user_id) FROM api_key WHERE NOT coalesce(revoked, false)) AS api,
+			(SELECT count(DISTINCT user_id) FROM api_key
+				WHERE ${isUsableApiKey()}) AS api,
 			(SELECT count(DISTINCT user_id) FROM membership) AS organization
 		FROM "user" u LEFT JOIN user_mfa mfa ON mfa.user_id = u.id`);
 	const total = toNumber(row?.total);

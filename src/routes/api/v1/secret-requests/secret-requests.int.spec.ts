@@ -144,6 +144,16 @@ describe('POST /api/v1/secret-requests', () => {
 		});
 	});
 
+	test('answers 409 for a requestIdHash already in use', async () => {
+		const { token } = await apiUser();
+		const body = await requestBody();
+		expect((await create(token, body)).status).toBe(201);
+
+		const duplicate = await create(token, { ...body });
+		expect(duplicate.status).toBe(409);
+		expect(await db.select().from(secretRequest)).toHaveLength(1);
+	});
+
 	test("records the agent in the organization's audit log", async () => {
 		const { owner, token, keyId } = await apiUser(TierOptions.CONFIDENTIAL);
 		const org = await createOrganization([{ userId: owner.id, role: MembershipRole.MEMBER }], {

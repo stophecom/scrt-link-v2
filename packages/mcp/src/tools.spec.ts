@@ -188,6 +188,22 @@ describe('request_secret', () => {
 		expect(deps.pending.has('R1000000')).toBe(true);
 	});
 
+	test('forgets keys of requests that have expired', async () => {
+		let clock = Date.now();
+		deps.now = () => clock;
+		const first = data(
+			await requestSecret(deps, {
+				saveTo: { type: 'env', path: '.env', key: 'A' },
+				expiresIn: '1h'
+			})
+		);
+		clock += 2 * 60 * 60 * 1000;
+		await requestSecret(deps, { saveTo: { type: 'env', path: '.env', key: 'B' } });
+
+		expect(deps.pending.has(first.receiptId as string)).toBe(false);
+		expect(deps.pending.size).toBe(1);
+	});
+
 	test('refuses a destination git would commit, before creating anything', async () => {
 		await expect(
 			requestSecret(deps, { saveTo: { type: 'env', path: '.env.local', key: 'K' } })

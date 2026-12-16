@@ -382,6 +382,24 @@ export type SetUserRoleResult =
 	| { ok: false; reason: 'not_found' | 'self_demotion' | 'not_admin' };
 
 /**
+ * Why setUserRole would refuse this change, if it can tell up front: lets the caller
+ * refuse before the admin's one-time code is spent. setUserRole checks again, atomically.
+ */
+export const roleChangeRefusal = async ({
+	adminId,
+	targetUserId,
+	role
+}: {
+	adminId: string;
+	targetUserId: string;
+	role: Role;
+}): Promise<'self_demotion' | 'not_found' | null> => {
+	if (targetUserId === adminId && role !== Role.ADMIN) return 'self_demotion';
+	const [target] = await db.select({ id: user.id }).from(user).where(eq(user.id, targetUserId));
+	return target ? null : 'not_found';
+};
+
+/**
  * Grants or revokes the admin role. An admin can't revoke their own role, so the
  * last admin can never lock everyone out. The change and its audit event are
  * written in one transaction: no unrecorded role change.
