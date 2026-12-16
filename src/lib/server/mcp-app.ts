@@ -48,7 +48,14 @@ const rateLimitStore = new PostgresRateLimiterStore();
 
 const text = (message: string) => ({ type: 'text' as const, text: message });
 
-const toolError = (message: string) => ({ content: [text(message)], isError: true });
+/** Why `store_secret` failed, for the view to explain it; the text is for the model. */
+export type StoreSecretErrorCode = 'invalid' | 'plan_option' | 'rate_limited';
+
+const toolError = (message: string, code: StoreSecretErrorCode) => ({
+	content: [text(message)],
+	structuredContent: { code },
+	isError: true
+});
 
 // --- Server ---
 
@@ -147,17 +154,19 @@ export const createMcpAppServer = (context: McpAppContext) => {
 				expiresIn: args.expiresIn ?? defaultExpiresIn,
 				viewLimit: 1
 			});
-			if (!parsed.success) return toolError('The encrypted secret was not valid.');
+			if (!parsed.success) return toolError('The encrypted secret was not valid.', 'invalid');
 
 			const exceeded = exceededSecretOptionLimit(planLimits, parsed.data);
-			if (exceeded) return toolError(`Your plan doesn't include this ${exceeded} option.`);
+			if (exceeded)
+				return toolError(`Your plan doesn't include this ${exceeded} option.`, 'plan_option');
 
 			if (!context.skipRateLimit) {
 				const count = await rateLimitStore.add(
 					`mcp-app:store:${context.user.id}`,
 					STORE_RATE_LIMIT[1]
 				);
-				if (count > STORE_RATE_LIMIT[0]) return toolError('Too many requests. Try again later.');
+				if (count > STORE_RATE_LIMIT[0])
+					return toolError('Too many requests. Try again later.', 'rate_limited');
 			}
 
 			const { receiptId, expiresAt } = await saveSecret({
