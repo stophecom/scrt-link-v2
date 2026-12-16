@@ -6,7 +6,7 @@ export const incamail: Comparison = {
 	website: 'https://web.incamail.com',
 	category: 'secure-email',
 	published: true,
-	lastVerified: '2026-07-18',
+	lastVerified: '2026-12-16',
 
 	title: 'scrt.link vs IncaMail',
 	lead: "IncaMail is Swiss Post's service for legally-valid, registered email delivery. scrt.link is zero-knowledge secret sharing — a different tool for a different job.",
@@ -17,7 +17,7 @@ export const incamail: Comparison = {
 	metaKeywords:
 		'incamail alternative, scrt.link vs incamail, swiss post secure email alternative, zero-knowledge secure email, secure email sharing switzerland',
 
-	summary: `[IncaMail](https://web.incamail.com) is Swiss Post's secure email service. Its purpose is **compliant, verifiable, registered email delivery** — payslips, tax notices, insurance documents, and legally-valid correspondence for Swiss court, debt-collection and administrative proceedings. It is ISO/IEC 27001-certified and recognised by the Swiss Federal Department of Justice and Police as a secure delivery platform.
+	summary: `[IncaMail](https://web.incamail.com) is Swiss Post's secure email service. Its purpose is **compliant, verifiable, registered email delivery** — payslips, tax notices, insurance documents, and legally-valid correspondence for Swiss court, debt-collection and administrative proceedings. It is recognised by the Swiss Federal Department of Justice and Police as a secure delivery platform, and is now integrated into ePost, Swiss Post's digital communication platform.
 
 It is genuinely good at that job, and it is not really the same kind of tool as scrt.link. The two overlap only on "send something confidential to someone" — beyond that they diverge.
 
@@ -43,7 +43,7 @@ The core difference is the trust model. IncaMail is **platform encryption operat
 		{
 			label: 'Signed proof-of-delivery receipt',
 			scrtLink: false,
-			competitor: 'Yes (digitally signed PDF)'
+			competitor: 'Yes (digitally signed receipts)'
 		},
 		{ label: 'Read receipts', scrtLink: 'Yes (paid plans)', competitor: 'Yes (legally signed)' },
 		{ label: 'Self-destructing / one-time links', scrtLink: true, competitor: false },
@@ -52,7 +52,11 @@ The core difference is the trust model. IncaMail is **platform encryption operat
 			scrtLink: true,
 			competitor: 'Opens via password or key link'
 		},
-		{ label: 'File sharing', scrtLink: 'Up to 100 GB', competitor: 'Up to 1 GB, 7-day link' },
+		{
+			label: 'File sharing',
+			scrtLink: 'Up to 100 GB',
+			competitor: 'Up to 1 GB (mail client plans)'
+		},
 		{
 			label: 'Text secrets (passwords, keys, notes)',
 			scrtLink: true,
@@ -68,13 +72,13 @@ The core difference is the trust model. IncaMail is **platform encryption operat
 			scrtLink: false,
 			competitor: 'Yes (payslips, tax notices)'
 		},
-		{ label: 'ISO/IEC 27001 certified', scrtLink: false, competitor: true },
 		{ label: 'Open source', scrtLink: 'Yes (MIT)', competitor: false },
 		{ label: 'Self-hostable', scrtLink: true, competitor: false },
 		{
 			label: 'Pricing',
 			scrtLink: 'Free + paid plans',
-			competitor: 'Free tier; Premium CHF 99/yr; Business on request'
+			competitor:
+				'Basic free (10 messages/month); Premium CHF 99/yr; Business from CHF 32.70/user/month'
 		}
 	],
 
@@ -85,7 +89,7 @@ The core difference is the trust model. IncaMail is **platform encryption operat
 		},
 		{
 			title: 'Trusted operator versus zero-knowledge',
-			body: "IncaMail's encryption is real and its ISO 27001 certification is real — but it is platform encryption: Swiss Post runs the service, holds the keys, and decrypts messages to deliver them through its portal. You are trusting Swiss Post, which for a Swiss institution is often exactly the right thing to do. scrt.link removes that trust requirement entirely: the key is generated in your browser and never sent to us, so there is nothing on our side to read, subpoena, or leak."
+			body: "IncaMail's encryption is real — but it is platform encryption: Swiss Post runs the service, holds the keys, and decrypts messages to deliver them through its portal. You are trusting Swiss Post, which for a Swiss institution is often exactly the right thing to do. scrt.link removes that trust requirement entirely: the key is generated in your browser and never sent to us, so there is nothing on our side to read, subpoena, or leak."
 		},
 		{
 			title: 'Proof of delivery versus no paper trail',
@@ -107,14 +111,14 @@ The core difference is the trust model. IncaMail is **platform encryption operat
 	chooseCompetitor: [
 		'You need **legally-valid registered email** with a signed proof of delivery for Swiss court, debt-collection or administrative proceedings.',
 		'You send confidential documents in bulk from business software — payslips, tax notices, insurance statements.',
-		'Swiss Post as a named, ISO 27001-certified operator with Swiss data residency is a compliance requirement.',
+		'Swiss Post as a named operator, compliant with Swiss data protection law and the GDPR, is a compliance requirement.',
 		'You want encryption built into everyday email in Outlook, Office 365 or SAP, not a separate link.'
 	],
 
 	faq: [
 		{
 			heading: 'Is IncaMail end-to-end encrypted?',
-			body: 'Not in the zero-knowledge sense. IncaMail uses platform encryption — TLS in transit, encryption at rest — and Swiss Post operates the platform that decrypts messages to deliver them through its portal, so it can technically access content. It is ISO/IEC 27001-certified and legally recognised in Switzerland, so it is secure and compliant; it is simply a different model from scrt.link, where the key is generated in your browser and the server never holds it.'
+			body: 'Not in the zero-knowledge sense. IncaMail uses platform encryption — TLS in transit, encryption at rest — and Swiss Post operates the platform that decrypts messages to deliver them through its portal, so it can technically access content. It is legally recognised in Switzerland and built for compliant delivery; it is simply a different model from scrt.link, where the key is generated in your browser and the server never holds it.'
 		},
 		{
 			heading: 'What is the difference between IncaMail and scrt.link?',
@@ -122,7 +126,7 @@ The core difference is the trust model. IncaMail is **platform encryption operat
 		},
 		{
 			heading: 'Can I send files with IncaMail?',
-			body: 'Yes — IncaMail Large File Transfer handles files up to 1 GB, stored encrypted for up to 7 days before deletion. scrt.link supports files up to 100 GB, encrypted in your browser before upload, on self-destructing links.'
+			body: 'Yes — the IncaMail mail-client plans include secure sending of large files up to 1 GB. scrt.link supports files up to 100 GB, encrypted in your browser before upload, on self-destructing links.'
 		},
 		{
 			heading: 'Is scrt.link an IncaMail alternative?',
@@ -130,7 +134,7 @@ The core difference is the trust model. IncaMail is **platform encryption operat
 		},
 		{
 			heading: 'Does IncaMail require an account?',
-			body: 'The sender needs an IncaMail account. The recipient reads a message through the IncaMail platform using a password or a "key link"; a free Basic account enables receiving. scrt.link needs no account on either side to share an encrypted, self-destructing secret link.'
+			body: 'The sender needs an IncaMail account: the free Basic plan sends up to 10 encrypted messages a month, and registered (legally valid) mail needs Premium or a business contract. Receiving is free for everyone; the recipient reads a message through the IncaMail platform using a password or a "key link". scrt.link needs no account on either side to share an encrypted, self-destructing secret link.'
 		}
 	]
 };

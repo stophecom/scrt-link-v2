@@ -6,7 +6,7 @@ export const privnote: Comparison = {
 	website: 'https://privnote.com',
 	category: 'secret-sharing',
 	published: true,
-	lastVerified: '2026-07-14',
+	lastVerified: '2026-12-16',
 
 	title: 'scrt.link vs Privnote',
 	lead: 'Privnote encrypts in the browser too — but it is closed source, ad-funded, and you cannot check any of it.',
@@ -19,7 +19,7 @@ export const privnote: Comparison = {
 
 	summary: `[Privnote](https://privnote.com) is one of the oldest self-destructing note services, and — credit where it is due — it does encrypt your note in the browser rather than on the server.
 
-The problem is that you have to take that on faith. Privnote is **closed source**, so nobody outside the company can verify what the JavaScript served to your browser actually does on any given day. Its free service is funded by advertising: the page loads Google AdSense and an ad-consent dialog that cites hundreds of advertising partners.
+The problem is that you have to take that on faith. Privnote is **closed source**, so nobody outside the company can verify what the JavaScript served to your browser actually does on any given day. Its free service is funded by advertising: the page loads Google AdSense and an ad-consent dialog that names 199 advertising partners.
 
 scrt.link does the same client-side encryption, but the code is [MIT-licensed on GitHub](https://github.com/stophecom/scrt-link-v2), there are no ads and no advertising partners, and you can send files as well as text.`,
 
@@ -48,7 +48,7 @@ scrt.link does the same client-side encryption, but the code is [MIT-licensed on
 		{ label: 'One-time redirects & file requests', scrtLink: true, competitor: false },
 		{ label: 'REST API', scrtLink: true, competitor: 'None official' },
 		{ label: 'Official CLI', scrtLink: 'Yes (@scrt-link/cli)', competitor: 'None official' },
-		{ label: 'Browser extension', scrtLink: 'Chrome & Firefox', competitor: 'None official' },
+		{ label: 'Browser extension', scrtLink: 'Chrome, Firefox & Edge', competitor: 'None official' },
 		{ label: 'Custom domain / white-label', scrtLink: 'Yes (Business)', competitor: false },
 		{ label: 'Works without an account', scrtLink: true, competitor: true }
 	],
@@ -60,7 +60,7 @@ scrt.link does the same client-side encryption, but the code is [MIT-licensed on
 		},
 		{
 			title: 'You are the product, or you are the customer',
-			body: 'Privnote is free because it sells advertising: the page loads Google AdSense and a consent dialog listing hundreds of ad partners. That is a legitimate business model, but it puts an advertising stack on the same page as your password. scrt.link carries no ads, no trackers and no ad partners — paid plans fund it.'
+			body: 'Privnote is free because it sells advertising: the page loads Google AdSense and a consent dialog listing 199 ad partners. That is a legitimate business model, but it puts an advertising stack on the same page as your password. scrt.link carries no ads, no trackers and no ad partners — paid plans fund it.'
 		},
 		{
 			title: 'Beware the copycats',

@@ -6,7 +6,7 @@ export const firefoxSend: Comparison = {
 	website: 'https://github.com/timvisee/send',
 	category: 'file-transfer',
 	published: true,
-	lastVerified: '2026-07-14',
+	lastVerified: '2026-12-16',
 
 	title: 'scrt.link vs Firefox Send',
 	lead: 'Firefox Send was shut down by Mozilla in 2020. scrt.link is built on the same idea — and it is still here.',
@@ -17,14 +17,14 @@ export const firefoxSend: Comparison = {
 	metaKeywords:
 		'firefox send alternative, firefox send replacement, firefox send shut down, encrypted file sharing, send files securely, self-destructing file link',
 
-	summary: `**Firefox Send is gone.** Mozilla suspended it on 7 July 2020 and shut it down permanently on 17 September 2020, after — in Mozilla's words — "some abusive users were beginning to use Send to ship malware and conduct spear phishing attacks". The team declined to relaunch it while refocusing the company's portfolio.
+	summary: `**Firefox Send is gone.** Mozilla took it offline in July 2020 after — in Mozilla's words — "some abusive users were beginning to use Send to ship malware and conduct spear phishing attacks". On 17 September 2020 it announced the service would not be relaunched, as part of refocusing the company's portfolio.
 
 It was a genuinely great product: end-to-end encrypted in the browser, the key held in the URL fragment, and — its signature feature — **both the expiry time and the download count were yours to set**.
 
-scrt.link is built on exactly that model, and it is actively maintained. Files are encrypted in your browser, the key never reaches our servers, and you choose how long a link lives and how many times it can be opened. If you would rather run Send yourself, the community fork at [timvisee/send](https://github.com/timvisee/send) keeps the original alive and is worth your time.`,
+scrt.link is built on exactly that model, and it is actively maintained. Files are encrypted in your browser, the key never reaches our servers, and you choose how long a link lives and how many times it can be opened. If you would rather run Send yourself, the community fork at [timvisee/send](https://github.com/timvisee/send) keeps the original alive — it is still actively maintained — and is worth your time.`,
 
 	features: [
-		{ label: 'Still operating', scrtLink: true, competitor: 'Shut down in September 2020' },
+		{ label: 'Still operating', scrtLink: true, competitor: 'Discontinued in 2020' },
 		{ label: 'End-to-end encrypted in the browser', scrtLink: true, competitor: true },
 		{ label: 'Decryption key never reaches the server', scrtLink: true, competitor: true },
 		{ label: 'Open source', scrtLink: 'Yes (MIT)', competitor: 'Yes (MPL-2.0)' },
@@ -44,7 +44,7 @@ scrt.link is built on exactly that model, and it is actively maintained. Files a
 		{ label: 'Text secrets (passwords, keys, notes)', scrtLink: true, competitor: false },
 		{ label: 'REST API', scrtLink: true, competitor: false },
 		{ label: 'Official CLI', scrtLink: 'Yes (@scrt-link/cli)', competitor: 'ffsend (community)' },
-		{ label: 'Browser extension', scrtLink: 'Chrome & Firefox', competitor: false },
+		{ label: 'Browser extension', scrtLink: 'Chrome, Firefox & Edge', competitor: false },
 		{ label: 'Accounts, teams & audit logs', scrtLink: true, competitor: false },
 		{ label: 'Custom domain / white-label', scrtLink: 'Yes (Business)', competitor: false },
 		{ label: 'Commercial support / SLA', scrtLink: true, competitor: false }
@@ -53,7 +53,7 @@ scrt.link is built on exactly that model, and it is actively maintained. Files a
 	keyDifferences: [
 		{
 			title: 'What actually happened to Firefox Send',
-			body: 'Mozilla took Send offline in July 2020 after it was abused to distribute malware and host phishing payloads — the anonymity and legitimacy of a mozilla.org link made it attractive to attackers. In September 2020, amid a wider restructuring, Mozilla announced Send would not return. The code remains MPL-2.0 and lives on in forks.'
+			body: 'Mozilla took Send offline in the summer of 2020 after it was abused to distribute malware and run spear-phishing campaigns — the anonymity and legitimacy of a Firefox-branded link made it attractive to attackers. On 17 September 2020, amid a wider restructuring, Mozilla announced Send would not return. The code remains MPL-2.0 and lives on in forks.'
 		},
 		{
 			title: 'The same design, still maintained',
@@ -65,7 +65,7 @@ scrt.link is built on exactly that model, and it is actively maintained. Files a
 		},
 		{
 			title: 'If you want to run it yourself',
-			body: 'The community fork at [timvisee/send](https://github.com/timvisee/send) is the real continuation of the project — MPL-2.0, Docker-deployable, with a public instance at send.vis.ee. Worth knowing: that instance is funded and run by one person as a volunteer effort, with a documented wind-down plan, so treat it as a community service rather than infrastructure to depend on.'
+			body: "The community fork at [timvisee/send](https://github.com/timvisee/send) is the real continuation of the project — MPL-2.0, Docker-deployable, still receiving releases, and defaulting to 2.5 GB uploads, up to 7 days and up to 100 downloads. Its public instance at send.vis.ee is run by the fork's maintainer and funded by donations, so treat it as a community service rather than infrastructure with an SLA."
 		}
 	],
 
@@ -78,15 +78,15 @@ scrt.link is built on exactly that model, and it is actively maintained. Files a
 	chooseCompetitorTitle: 'Choose the Send community fork if…',
 	chooseCompetitor: [
 		'You want to self-host the original Firefox Send codebase, unchanged in spirit.',
-		'MPL-2.0 and a volunteer-run project are exactly what you are looking for.',
-		'You only send files, never text secrets, and 2.5 GB is plenty.',
+		'MPL-2.0 and a community-maintained project are exactly what you are looking for.',
+		"You only send files, never text secrets, and the fork's default 2.5 GB and 7 days are plenty.",
 		'You are comfortable operating and updating it yourself.'
 	],
 
 	faq: [
 		{
 			heading: 'Why was Firefox Send discontinued?',
-			body: 'Mozilla suspended Firefox Send on 7 July 2020 because it was being abused to distribute malware and run spear-phishing campaigns. On 17 September 2020, as part of a broader refocusing of its product portfolio after layoffs, Mozilla announced the service would be shut down permanently rather than relaunched.'
+			body: 'Mozilla took Firefox Send offline in July 2020 because it was being abused to distribute malware and run spear-phishing campaigns. On 17 September 2020, as part of a broader refocusing of its product portfolio after layoffs, Mozilla announced the service would not be relaunched.'
 		},
 		{
 			heading: 'What is the best Firefox Send alternative?',
@@ -94,11 +94,11 @@ scrt.link is built on exactly that model, and it is actively maintained. Files a
 		},
 		{
 			heading: 'Is Firefox Send coming back?',
-			body: 'Not from Mozilla. The service was permanently shut down in September 2020 and Mozilla has not announced any plan to revive it. The code lives on only through community forks.'
+			body: 'Not from Mozilla. In September 2020 Mozilla announced it would not relaunch the service, and it has not announced any plan to revive it. The code lives on only through community forks.'
 		},
 		{
 			heading: 'Can I still self-host Firefox Send?',
-			body: 'Yes — the maintained community fork at [timvisee/send](https://github.com/timvisee/send) is MPL-2.0 and can be deployed with Docker. Note that public instances of it are volunteer-run and not backed by any SLA.'
+			body: 'Yes — the maintained community fork at [timvisee/send](https://github.com/timvisee/send) is MPL-2.0, still receives releases, and can be deployed with Docker. Note that public instances of it are community-run and not backed by any SLA.'
 		},
 		{
 			heading: 'How large a file can scrt.link send?',

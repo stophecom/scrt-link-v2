@@ -6,7 +6,7 @@ export const yopass: Comparison = {
 	website: 'https://yopass.se',
 	category: 'secret-sharing',
 	published: true,
-	lastVerified: '2026-07-14',
+	lastVerified: '2026-12-16',
 
 	title: 'scrt.link vs Yopass',
 	lead: 'Both are open source and genuinely end-to-end encrypted. The difference is scale, expiration, and what you get without a licence.',
@@ -17,9 +17,9 @@ export const yopass: Comparison = {
 	metaKeywords:
 		'yopass alternative, scrt.link vs yopass, open source secret sharing, self-hosted one-time secret, end-to-end encrypted secret link',
 
-	summary: `[Yopass](https://yopass.se) is a good tool and we will not pretend otherwise. It encrypts with OpenPGP in the browser, the decryption key never reaches the server, and it is Apache-2.0 licensed. If you want a small Go binary to self-host, it is a strong choice.
+	summary: `[Yopass](https://yopass.se) is a good tool and we will not pretend otherwise. It encrypts with OpenPGP in the browser, the decryption key never reaches the server, and it is Apache-2.0 licensed. If you want a small server to self-host (Rust, with Valkey, Redis or Memcached behind it), it is a strong choice.
 
-The honest differences are practical rather than philosophical. Yopass caps uploads at **1 MB** without a paid licence and offers exactly **three expiration options — 1 hour, 1 day, 1 week**. Its branding, OIDC login, audit logs, read receipts and webhooks now sit behind a €149/year business licence.
+The honest differences are practical rather than philosophical. Yopass caps uploads at **1 MB** without a paid licence (512 KB by default), and out of the box offers **three expiration options — 1 hour, 1 day, 1 week**. Its branding, OIDC login, audit logs, read receipts, webhooks and secret requests sit behind a **€349/year** business licence.
 
 scrt.link is a hosted product with the same zero-knowledge model: files up to 100 GB, expiration from 10 minutes to 30 days, view limits up to 1,000, and accounts and teams built in.`,
 
@@ -36,12 +36,12 @@ scrt.link is a hosted product with the same zero-knowledge model: files up to 10
 		{
 			label: 'Text secret size',
 			scrtLink: 'Up to 100,000 characters',
-			competitor: '10,000 characters (default)'
+			competitor: '10,000 bytes encrypted (default)'
 		},
 		{
 			label: 'Expiration',
 			scrtLink: '10 minutes – 30 days',
-			competitor: '1 hour, 1 day or 1 week'
+			competitor: '1 hour, 1 day or 1 week (custom if the operator enables it)'
 		},
 		{
 			label: 'Configurable view limit',
@@ -59,7 +59,7 @@ scrt.link is a hosted product with the same zero-knowledge model: files up to 10
 		{ label: 'File requests (receive secrets)', scrtLink: true, competitor: 'Licence required' },
 		{ label: 'REST API', scrtLink: true, competitor: true },
 		{ label: 'Official CLI', scrtLink: 'Yes (@scrt-link/cli)', competitor: true },
-		{ label: 'Browser extension', scrtLink: 'Chrome & Firefox', competitor: 'None official' },
+		{ label: 'Browser extension', scrtLink: 'Chrome, Firefox & Edge', competitor: 'None official' },
 		{ label: 'Works without an account', scrtLink: true, competitor: true }
 	],
 
@@ -70,7 +70,7 @@ scrt.link is a hosted product with the same zero-knowledge model: files up to 10
 		},
 		{
 			title: 'Open core, and where the line falls',
-			body: 'Yopass has moved to an open-core model: a €149/year business licence gates custom branding, OpenID Connect, audit logging, read receipts, webhooks, secret requests — and lifts the 1 MB upload cap. That is a fair way to fund the work, but it means the free edition is more limited than it first appears.'
+			body: 'Yopass has moved to an open-core model: a €349/year business licence gates custom branding, OpenID Connect sign-in, audit logging, read receipts, webhooks, secret requests, restricted recipients and email notifications — and lifts the 1 MB upload cap. That is a fair way to fund the work, but it means the free edition is more limited than it first appears.'
 		},
 		{
 			title: 'Files, and how big they get',
@@ -78,7 +78,7 @@ scrt.link is a hosted product with the same zero-knowledge model: files up to 10
 		},
 		{
 			title: 'Expiration windows',
-			body: 'Yopass offers three fixed options: 1 hour, 1 day, 1 week. That is often enough, but not when a contractor needs the credential on Monday and it is Friday, or when you want a link that dies in 10 minutes. scrt.link runs from 10 minutes up to 30 days.'
+			body: 'Out of the box, Yopass offers three options: 1 hour, 1 day, 1 week. Someone running their own server can switch on custom durations (up to 90 days by default), but on a shared instance you get what the operator chose. On scrt.link, paid plans choose anything from 10 minutes to 30 days, no server required.'
 		}
 	],
 
@@ -90,9 +90,9 @@ scrt.link is a hosted product with the same zero-knowledge model: files up to 10
 	],
 
 	chooseCompetitor: [
-		'You want to self-host a single, small Go binary and be done with it.',
+		'You want to self-host a single, small server and be done with it.',
 		'Apache-2.0 matters to you, or you want OpenPGP specifically.',
-		'You never need to send more than 1 MB, and 1h/1d/1w covers your needs.',
+		'You never need to send more than 1 MB, and you are happy to configure expiry on your own server.',
 		'You want zero accounts anywhere in the system, by design.'
 	],
 

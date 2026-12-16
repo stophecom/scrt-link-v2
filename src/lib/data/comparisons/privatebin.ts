@@ -6,7 +6,7 @@ export const privatebin: Comparison = {
 	website: 'https://privatebin.info',
 	category: 'secret-sharing',
 	published: true,
-	lastVerified: '2026-07-14',
+	lastVerified: '2026-12-16',
 
 	title: 'scrt.link vs PrivateBin',
 	lead: 'PrivateBin is an excellent zero-knowledge pastebin — if you are willing to run a server. scrt.link is the hosted equivalent.',
@@ -19,7 +19,7 @@ export const privatebin: Comparison = {
 
 	summary: `[PrivateBin](https://privatebin.info) is a zero-knowledge pastebin: data is encrypted in the browser with AES-256-GCM and the key lives in the URL fragment, so the server genuinely cannot read it. It is open source, actively maintained, and refreshingly honest about its own threat model.
 
-The catch is that **PrivateBin is software, not a service**. There is no official hosted instance — you either run it yourself (PHP plus storage) or trust a stranger's public instance, which puts you back where you started. File upload is off by default, and it is a pastebin, so links stay readable until they expire unless you tick "burn after reading".
+The catch is that **PrivateBin is software, not a service**. Its site links a demo instance to try, but for real use you either run it yourself (PHP plus storage) or pick one of roughly 150 third-party instances from its directory — which means trusting whoever operates it. File upload is off by default, and it is a pastebin, so links stay readable until they expire unless you tick "burn after reading".
 
 scrt.link is the same zero-knowledge idea delivered as a product: nothing to operate, one-time by default, files up to 100 GB, accounts and teams when you need them.`,
 
@@ -31,7 +31,7 @@ scrt.link is the same zero-knowledge idea delivered as a product: nothing to ope
 		{
 			label: 'Official hosted service',
 			scrtLink: true,
-			competitor: 'None — self-host or use a third-party instance'
+			competitor: 'No — self-host or use a third-party instance'
 		},
 		{
 			label: 'One-time (burn after reading) by default',
@@ -46,22 +46,26 @@ scrt.link is the same zero-knowledge idea delivered as a product: nothing to ope
 		{
 			label: 'Expiration',
 			scrtLink: '10 minutes – 30 days',
-			competitor: '5 minutes – 1 year, or never'
+			competitor: '5 minutes – 1 year, or never (default 1 week)'
 		},
 		{ label: 'Configurable view limit', scrtLink: 'Up to 1,000 views', competitor: false },
 		{ label: 'Password protection', scrtLink: 'Yes (paid plans)', competitor: true },
 		{ label: 'Read receipts', scrtLink: 'Yes (paid plans)', competitor: false },
 		{ label: 'Accounts & teams', scrtLink: true, competitor: false },
 		{ label: 'One-time redirects & file requests', scrtLink: true, competitor: false },
-		{ label: 'Official CLI', scrtLink: 'Yes (@scrt-link/cli)', competitor: 'None official' },
-		{ label: 'Browser extension', scrtLink: 'Chrome & Firefox', competitor: 'None official' },
+		{
+			label: 'Official CLI',
+			scrtLink: 'Yes (@scrt-link/cli)',
+			competitor: 'Community clients only'
+		},
+		{ label: 'Browser extension', scrtLink: 'Chrome, Firefox & Edge', competitor: 'None official' },
 		{ label: 'Custom domain / white-label', scrtLink: 'Yes (Business)', competitor: 'Self-hosted' }
 	],
 
 	keyDifferences: [
 		{
 			title: 'A product versus a project',
-			body: 'PrivateBin deliberately ships no official hosted instance. That is philosophically clean, but in practice it means someone on your team has to run PHP, storage and updates forever — or you paste your secrets into a public instance run by a person you have never met, which defeats the purpose. scrt.link is a hosted service with the same zero-knowledge guarantees, and it can still be self-hosted if you want.'
+			body: 'PrivateBin is a project, not a hosting company: beyond a demo instance, it leaves hosting to you or to volunteers. That is philosophically clean, but in practice it means someone on your team has to run PHP, storage and updates forever — or you paste your secrets into a public instance run by a person you have never met, which defeats the purpose. scrt.link is a hosted service with the same zero-knowledge guarantees, and it can still be self-hosted if you want.'
 		},
 		{
 			title: 'Pastebin semantics, not one-time semantics',
@@ -98,7 +102,7 @@ scrt.link is the same zero-knowledge idea delivered as a product: nothing to ope
 		},
 		{
 			heading: 'Is there an official PrivateBin hosted service?',
-			body: 'No. PrivateBin is software you host yourself. There is a directory of third-party public instances, but using one means trusting whoever operates it. scrt.link offers a hosted service with the same encryption model, and is also self-hostable.'
+			body: 'Not as a product. PrivateBin is software you host yourself; its site links a demo instance at privatebin.net and a directory of roughly 150 third-party public instances, but using one means trusting whoever operates it. scrt.link offers a hosted service with the same encryption model, and is also self-hostable.'
 		},
 		{
 			heading: 'Can PrivateBin share files?',
