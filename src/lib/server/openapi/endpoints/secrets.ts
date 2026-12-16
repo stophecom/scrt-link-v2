@@ -108,7 +108,7 @@ export const secrets: Resource = {
 
 **Secrets are end-to-end encrypted.** The client generates a random 36-character master key, encrypts the content and metadata with it (AES-GCM, key derived with PBKDF2), and sends only ciphertext. The master key goes in the fragment of the secret link (\`${ORIGIN}/s#<masterKey>\`), which browsers never send to a server, so scrt.link can't read your secrets. The server identifies a secret by a hash of part of the key (\`secretIdHash\`).
 
-Encrypting by hand is error-prone: use the [client module](https://www.npmjs.com/package/@scrt-link/client) (\`@scrt-link/client\`) or the [CLI](https://www.npmjs.com/package/@scrt-link/cli) (\`scrtlink\`), which do it for you and return the secret link. The encryption format is documented for those writing their own client.
+Encrypting by hand is error-prone: use the [client module](https://www.npmjs.com/package/@scrt-link/client) (\`@scrt-link/client\`) or the [CLI](https://www.npmjs.com/package/@scrt-link/cli) (\`scrtlink\`), which do it for you and return the secret link. The [encryption format](/docs/encryption) is documented for those writing their own client.
 
 Through the API you can create **text-based secrets** (text, redirect, Neogram). File secrets need chunked, signed uploads and are only available in the web app.
 
@@ -127,7 +127,7 @@ The server never returns a secret's content. What it tracks:
 ### Lifecycle
 
 1. **Created** (\`active\`) with a lifetime (\`expiresIn\`) and a view limit.
-2. **Viewed**: each view counts against the view limit; the last allowed view deletes the content (\`viewed\`).
+2. **Viewed**: each view counts against the view limit; after the last allowed view it can no longer be opened (\`viewed\`).
 3. **Expired** after \`expiresAt\` if not viewed (\`expired\`). You can **destroy** an active secret at any time (\`destroyed\`).
 4. Retrieved and expired secrets are deleted from the database after 7 days.
 
