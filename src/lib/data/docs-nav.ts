@@ -1,7 +1,9 @@
 // Navigation of the developer docs (/docs): the sidebar, the previous/next links under each
 // page, and the order of /llms.txt. Shared by server and browser. English only, like the
 // docs themselves. A guide's title and description come from its frontmatter
-// (src/lib/docs/guides/<slug>.svx); keep `title` here in step with it.
+// (src/lib/docs/guides/<slug>.svx); keep `title` here in step with it. The API reference
+// entries mirror the OpenAPI spec (#lib/server/openapi, server only, so not imported
+// here): api-reference.spec.ts fails when they differ.
 
 // --- Types ---
 
@@ -61,7 +63,49 @@ export const docsNav: DocsNavSection[] = [
 	},
 	{
 		title: 'API reference',
-		items: [{ title: 'Overview', href: '/docs/api' }]
+		items: [
+			{ title: 'Overview', href: '/docs/api' },
+			{
+				title: 'Secrets',
+				href: '/docs/api/secrets',
+				items: [
+					{ title: 'Create a secret', href: '/docs/api/secrets#createSecret', method: 'POST' },
+					{ title: 'List secrets', href: '/docs/api/secrets#listSecrets', method: 'GET' },
+					{ title: 'Destroy a secret', href: '/docs/api/secrets#destroySecret', method: 'DELETE' }
+				]
+			},
+			{
+				title: 'Secret requests',
+				href: '/docs/api/secret-requests',
+				items: [
+					{
+						title: 'Create a secret request',
+						href: '/docs/api/secret-requests#createSecretRequest',
+						method: 'POST'
+					},
+					{
+						title: 'List secret requests',
+						href: '/docs/api/secret-requests#listSecretRequests',
+						method: 'GET'
+					},
+					{
+						title: 'Retrieve a secret request',
+						href: '/docs/api/secret-requests#getSecretRequest',
+						method: 'GET'
+					},
+					{
+						title: 'Delete a secret request',
+						href: '/docs/api/secret-requests#deleteSecretRequest',
+						method: 'DELETE'
+					}
+				]
+			},
+			{
+				title: 'Events',
+				href: '/docs/api/events',
+				items: [{ title: 'List events', href: '/docs/api/events#listEvents', method: 'GET' }]
+			}
+		]
 	}
 ];
 

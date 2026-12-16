@@ -2,9 +2,12 @@
 // /llms.txt (an index of the docs, https://llmstxt.org) and /llms-full.txt (every page in
 // full). Guides are read from their .svx sources, which are plain Markdown.
 //
-// Other docs (the API reference) plug in by adding an LlmsSource to `llmsSources`.
+// Other docs plug in by adding an LlmsSource to `llmsSources` (the API reference does,
+// from #lib/server/docs/api-reference.ts).
 
 import { docsNav, flattenDocsNav, isActiveDocsHref } from '#lib/data/docs-nav.ts';
+
+import { apiReferenceDocs } from './api-reference.ts';
 
 // --- Types ---
 
@@ -73,10 +76,10 @@ const guideSource: LlmsSource = () => {
 // --- Sources ---
 
 /**
- * What /llms.txt and /llms-full.txt list, in this order. The API reference appends its
- * source here (pages for /docs/api and /docs/api/<tag>, generated from the OpenAPI spec).
+ * What /llms.txt and /llms-full.txt list, in this order: the guides, then the API reference
+ * (/docs/api and /docs/api/<tag>, generated from the OpenAPI spec).
  */
-export const llmsSources: LlmsSource[] = [guideSource];
+export const llmsSources: LlmsSource[] = [guideSource, apiReferenceDocs];
 
 const allDocs = async () => (await Promise.all(llmsSources.map((source) => source()))).flat();
 
