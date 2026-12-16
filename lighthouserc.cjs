@@ -25,7 +25,9 @@ const pages = {
 	'/security': 470 * KB, // 415 KB
 	'/faq': 490 * KB, // 435 KB
 	'/login': 440 * KB, // 388 KB
-	'/signup': 440 * KB // 389 KB
+	'/signup': 440 * KB, // 389 KB
+	'/docs': 210 * KB, // 188 KB (measured uncompressed on a local build)
+	'/docs/quickstart': 210 * KB // 188 KB (measured uncompressed on a local build)
 };
 
 // Category floors sit just under the lowest page's score when this was set up,

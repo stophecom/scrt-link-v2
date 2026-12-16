@@ -1,0 +1,69 @@
+---
+title: Errors
+description: HTTP status codes, the error body, and the machine-readable error codes the API returns.
+---
+
+The API uses HTTP status codes to say whether a request worked. A failed request returns a JSON body with a human-readable `error`, and for some errors a stable `code` to branch on:
+
+```json
+{
+	"error": "This API key lacks the \"secrets:read\" scope.",
+	"code": "insufficient_scope"
+}
+```
+
+Validation errors also include `issues`, the fields that failed and why:
+
+```json
+{
+	"error": "Invalid request",
+	"issues": {
+		"formErrors": [],
+		"fieldErrors": { "viewLimit": ["Too big: expected number to be <=1000"] }
+	}
+}
+```
+
+> [!TIP]
+> Branch on `status` and `code`, never on the `error` text: messages may change, codes don't.
+
+## Status codes
+
+| Status | Meaning                | Common causes                                                                                                                  |
+| ------ | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `200`  | OK                     |                                                                                                                                |
+| `201`  | Created                | A secret request was created.                                                                                                  |
+| `400`  | Bad request            | Invalid JSON or fields (`issues`), checksum mismatch, a host you may not use, the wrong kind of key for the endpoint.            |
+| `401`  | Unauthorized           | No `Authorization: Bearer` header.                                                                                             |
+| `403`  | Forbidden              | Invalid, revoked or expired key, missing scope, a plan without API access or without the requested option, agent access turned off. |
+| `404`  | Not found              | No secret or request with this receipt id among yours.                                                                         |
+| `409`  | Conflict               | A secret request with this `requestIdHash` already exists.                                                                     |
+| `429`  | Too many requests      | A [rate limit](/docs/limits#rate-limits) was hit. Wait and retry.                                                              |
+| `5xx`  | Server error           | Something failed on our side. Retry with backoff; contact us if it persists.                                                   |
+
+`POST /api/v1/secrets` answers a missing bearer token with `403` rather than `401`, for compatibility with existing clients.
+
+## Error codes
+
+| `code`                   | Status | What happened                                                                                              | What to do                                                    |
+| ------------------------ | ------ | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| `insufficient_scope`     | `403`  | The key doesn't have the scope the endpoint needs.                                                         | Create a key with the scope (see [scopes](/docs/authentication#scopes)). |
+| `api_key_expired`        | `403`  | The key passed its expiry date.                                                                            | Create a new key and switch over.                             |
+| `agent_access_disabled`  | `403`  | The request came from an AI agent (`X-Scrt-Client: mcp/…`) and agent access is off for the key's organization. | An organization owner or admin can turn agent access back on. |
+
+## Errors without a code
+
+Some refusals have no `code` yet. Their `error` tells you what to fix:
+
+| `error`                                                                 | Status | Fix                                                                 |
+| ----------------------------------------------------------------------- | ------ | ------------------------------------------------------------------- |
+| `Invalid API key.`                                                      | `403`  | Check the key; it may have been revoked.                            |
+| `API access requires a premium plan.`                                   | `403`  | The key owner's plan has no API access.                             |
+| `The owner of this API key must turn on two-factor authentication.`     | `403`  | Turn on two-factor authentication for the key's owner.              |
+| `Your plan doesn't include this password option.` (or `expiresIn`, `viewLimit`) | `403` | Use an option your plan includes (see [limits](/docs/limits#plan-limits)). |
+| `Secret type not available for this plan or host.`                      | `403`  | Use a type the plan and the white-label site allow.                 |
+| `Checksum mismatch.`                                                    | `400`  | Hash exactly the body you send (see [encryption](/docs/encryption#the-checksum)). |
+| `Organization API keys require the X-Host header…`                      | `400`  | Send `X-Host` with your organization's white-label domain.          |
+| `Not allowed to create secret for host …`                               | `400`  | The key may not create secrets on that host.                        |
+| `… needs a personal API key.`                                           | `400`  | This endpoint doesn't take organization keys.                       |
+| `Too many requests.`                                                    | `429`  | Slow down; see [rate limits](/docs/limits#rate-limits).             |

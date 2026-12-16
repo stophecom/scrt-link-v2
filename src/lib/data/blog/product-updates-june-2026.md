@@ -37,7 +37,7 @@ The `scrtlink` CLI encrypts your secret locally and returns a one-time link, the
 - `--host` to point at your own white-label domain
 - `--note` to attach a note that only you, the creator, can see
 
-It's perfect for scripts, CI pipelines, and anyone who lives in a shell. Full documentation lives on the new [CLI page](/cli), and the CLI talks to the same public API that ships with the Top Secret plan.
+It's perfect for scripts, CI pipelines, and anyone who lives in a shell. Full documentation lives on the new [CLI page](/docs/cli), and the CLI talks to the same public API that ships with the Top Secret plan.
 
 ## More that shipped recently
 

@@ -1,3 +1,8 @@
+---
+title: MCP and AI assistants
+description: Share and request secrets from Claude, ChatGPT and coding agents without the AI ever seeing them.
+---
+
 AI assistants are where people now ask for help with logins, keys and passwords. The usual way to share one is to paste it into the chat, where it ends up in the model's context, in transcripts and logs, and with the model provider.
 
 scrt.link connects to AI assistants so that **secrets never enter the conversation**. There are two ways, depending on where you work:
@@ -48,6 +53,10 @@ The form runs in a sandboxed frame of the chat app, separate from the conversati
 
 Links you create this way are listed under [Secrets](/account/secrets) in your account.
 
+### Authorization
+
+The connector signs in with OAuth 2.1, so the chat app never sees your scrt.link password or an API key. Chat apps register themselves (Dynamic Client Registration), send you to scrt.link to sign in and allow the connection, and receive tokens that work only for `https://scrt.link/api/mcp`: access tokens last an hour, and a connection that isn't used for 30 days signs out. To disconnect, remove the connector in the chat app. Discovery documents are at `/.well-known/oauth-authorization-server` and `/.well-known/oauth-protected-resource`.
+
 ## In a code project
 
 AI coding agents constantly need credentials: an API key for a new integration, a database password for a migration, a token for a deploy.
@@ -56,7 +65,7 @@ The **scrt.link MCP server** lets an agent move secrets between people and your 
 
 **Who it's for:** developers who use an AI coding agent (Claude Code, Cursor, VS Code, …) inside a code project. Secrets end up in that project's `.env` file (a plain-text file of `NAME=value` settings that the app reads at runtime and git never commits) or in a key file next to it. To create a link from a chat, use the connector above.
 
-To use it, you need an active [subscription](/pricing) with API access and an API key from your [account page](/account/api).
+To use it, you need a plan with API access (see [pricing](/pricing)) and a personal API key from [Account → API keys](/account/api).
 
 ### What it can do
 
@@ -140,7 +149,7 @@ An AI agent that reads untrusted content (web pages, issues, emails) can be mani
 - **The link goes to you, not the agent.** Shared links go to your clipboard and are never part of a tool result. (An agent that can run commands could still read the clipboard or your files: see the limits below.)
 - **Files stay in the project.** Paths are confined to the workspace: no `..`, no absolute paths elsewhere, no symlinks out of it, nothing inside `.git`. Secrets are only written to secret files (`.env*`, key and certificate files such as `.pem` or `.key`, or files in a `secrets/` folder), never into code or `node_modules`, only if git ignores them, atomically and with `0600` permissions. Values are single-quoted so that an answer can't add a second variable to a `.env` file or run a command when a script sources it.
 - **Answers are data.** What a person types is written to disk as-is and never shown to the model, so it can't carry instructions.
-- **Logged for organizations.** For organization members, every secret and request an agent creates, views or deletes appears in the [audit log](/business), attributed to the member's API key and labeled with the agent (e.g. "MCP (claude-code)").
+- **Logged for organizations.** For organization members, every secret and request an agent creates, views or deletes appears in the [audit log](/docs/audit-log), attributed to the member's API key and labeled with the agent (e.g. "MCP (claude-code)").
 - **Organizations can turn agents off.** Owners and admins can switch off AI agent access in the organization settings. Requests from the scrt.link MCP server are then refused for every member and organization key. Agents can still delete what they created. The MCP server identifies itself with a header: this stops the official server and well-behaved clients, not someone scripting the API with a key. To stop all automation, revoke the API keys.
 - **Limits.** Agent requests are rate-limited per API key, links are always single-view and expire after at most 7 days.
 
@@ -160,7 +169,7 @@ Your code reads the values at runtime (`process.env.STRIPE_SECRET_KEY`), so the 
 
 ### API
 
-The MCP server uses the public API with your key. Other clients can use the same endpoints. Each request identifies as an agent with the `X-Scrt-Client: mcp/<version>` header.
+The MCP server uses the public API with your key. Other clients can use the same endpoints (see [Send a secret](/docs/send-a-secret) and [Request a secret](/docs/request-a-secret)). Each request identifies as an agent with the `X-Scrt-Client: mcp/<version>` header, and the agent's name in `X-Scrt-Agent`.
 
 | Endpoint                                     | Description                                               |
 | -------------------------------------------- | --------------------------------------------------------- |
