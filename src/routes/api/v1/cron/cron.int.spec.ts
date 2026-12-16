@@ -49,6 +49,12 @@ vi.mock('#lib/server/crm.ts', () => ({
 	})
 }));
 
+// The heartbeat ping (CRON_HEARTBEAT_URL in .env.test) is the job's only fetch.
+const heartbeat = vi.hoisted(() => ({
+	fetch: vi.fn<typeof fetch>(async () => new Response('ok'))
+}));
+vi.stubGlobal('fetch', heartbeat.fetch);
+
 const { GET } = await import('./+server');
 
 const CRON_SECRET = 'test-cron-secret'; // .env.test
@@ -69,6 +75,7 @@ beforeEach(() => {
 	audit.error = null;
 	crm.error = null;
 	crm.sync.mockClear();
+	heartbeat.fetch.mockReset().mockResolvedValue(new Response('ok'));
 });
 
 describe('GET /api/v1/cron: authorization', () => {
@@ -193,5 +200,39 @@ describe('GET /api/v1/cron: retention', () => {
 			(call) => (call as unknown as [{ input: { Key: string } }])[0].input.Key
 		);
 		expect(deletedKeys).toEqual(['old-chunk']);
+	});
+});
+
+describe('GET /api/v1/cron: heartbeat', () => {
+	test('pings the heartbeat URL after a clean run', async () => {
+		const response = await runCron(`Bearer ${CRON_SECRET}`);
+
+		expect((response as Response).status).toBe(200);
+		expect(heartbeat.fetch).toHaveBeenCalledTimes(1);
+		expect(heartbeat.fetch.mock.calls[0][0]).toBe('https://heartbeat.invalid/test');
+	});
+
+	test('does not ping when a step failed, so the monitor goes down', async () => {
+		crm.error = new Error('Brevo is down');
+
+		const response = await runCron(`Bearer ${CRON_SECRET}`);
+
+		expect((response as Response).status).toBe(500);
+		expect(heartbeat.fetch).not.toHaveBeenCalled();
+	});
+
+	test('does not ping for an unauthorized call', async () => {
+		await runCron('Bearer nope');
+
+		expect(heartbeat.fetch).not.toHaveBeenCalled();
+	});
+
+	test('a failed ping does not fail the run', async () => {
+		vi.spyOn(console, 'error').mockImplementation(() => {});
+		heartbeat.fetch.mockRejectedValue(new Error('network down'));
+
+		const response = await runCron(`Bearer ${CRON_SECRET}`);
+
+		expect((response as Response).status).toBe(200);
 	});
 });
