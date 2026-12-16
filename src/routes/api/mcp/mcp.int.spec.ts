@@ -200,6 +200,7 @@ describe('/api/mcp', () => {
 
 		expect(result.isError).toBe(true);
 		expect(textOf(result)).toContain('password');
+		expect(result.structuredContent).toEqual({ code: 'plan_option' });
 		expect(await db.select().from(secret)).toHaveLength(0);
 	});
 
@@ -263,6 +264,7 @@ describe('/api/mcp', () => {
 		});
 
 		expect(result.isError).toBe(true);
+		expect(result.structuredContent).toEqual({ code: 'invalid' });
 		expect(await db.select().from(secret)).toHaveLength(0);
 	});
 
