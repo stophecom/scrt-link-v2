@@ -20,11 +20,9 @@ const pair = () => {
 		close: async () => {},
 		send: async (message) => later(() => toClient?.(structuredClone(message)))
 	};
-	const port: HostPort = {
-		send: (message) =>
-			later(() => transport.onmessage?.(structuredClone(message) as JSONRPCMessage)),
-		listen: (handler) => (toClient = handler)
-	};
+	const toHost = (message: unknown) =>
+		later(() => transport.onmessage?.(structuredClone(message) as JSONRPCMessage));
+	const port: HostPort = { hello: toHost, send: toHost, listen: (handler) => (toClient = handler) };
 	return { transport, port };
 };
 
@@ -131,31 +129,36 @@ describe('parentWindowPort', () => {
 		const receive = (event: Partial<MessageEvent>) => listener?.(event);
 		return { parent, port, received, receive };
 	};
-	const message = { jsonrpc: '2.0' as const, method: 'x' };
+	const hello = { jsonrpc: '2.0' as const, id: 1, method: 'ui/initialize', params: {} };
+	const call = { jsonrpc: '2.0' as const, id: 2, method: 'tools/call', params: {} };
 
-	test('sends to any origin until the host answers, then to its origin only', () => {
+	test('sends only the handshake to any origin, the rest to the host origin', () => {
 		const { parent, port, receive } = frame();
-		port.send(message);
-		expect(parent.postMessage).toHaveBeenLastCalledWith(message, '*');
+		port.hello(hello);
+		expect(parent.postMessage).toHaveBeenLastCalledWith(hello, '*');
+		expect(() => port.hello(call)).toThrow();
+		// Nothing else leaves before the host has answered.
+		expect(() => port.send(call)).toThrow();
+		expect(parent.postMessage).toHaveBeenCalledTimes(1);
 
-		receive({ source: parent as never, origin: 'https://host.example', data: message });
-		port.send(message);
-		expect(parent.postMessage).toHaveBeenLastCalledWith(message, 'https://host.example');
+		receive({ source: parent as never, origin: 'https://host.example', data: {} });
+		port.send(call);
+		expect(parent.postMessage).toHaveBeenLastCalledWith(call, 'https://host.example');
 
 		// A later message can't move the target to another origin.
-		receive({ source: parent as never, origin: 'https://other.example', data: message });
-		port.send(message);
-		expect(parent.postMessage).toHaveBeenLastCalledWith(message, 'https://host.example');
+		receive({ source: parent as never, origin: 'https://other.example', data: {} });
+		port.send(call);
+		expect(parent.postMessage).toHaveBeenLastCalledWith(call, 'https://host.example');
 	});
 
-	test('ignores other windows, and keeps * for an opaque host origin', () => {
+	test('ignores other windows, and never sends to an opaque host origin', () => {
 		const { parent, port, received, receive } = frame();
-		receive({ source: {} as never, origin: 'https://evil.example', data: message });
+		receive({ source: {} as never, origin: 'https://evil.example', data: call });
 		expect(received).toEqual([]);
 
-		receive({ source: parent as never, origin: 'null', data: message });
-		expect(received).toEqual([message]);
-		port.send(message);
-		expect(parent.postMessage).toHaveBeenLastCalledWith(message, '*');
+		receive({ source: parent as never, origin: 'null', data: call });
+		expect(received).toEqual([call]);
+		expect(() => port.send(call)).toThrow();
+		expect(parent.postMessage).not.toHaveBeenCalled();
 	});
 });

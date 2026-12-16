@@ -32,6 +32,9 @@ type JsonRpcMessage = {
 
 /** A message channel to the host. */
 export type HostPort = {
+	/** Sends the ui/initialize request, before the host's origin is known. */
+	hello: (message: JsonRpcMessage) => void;
+	/** Sends any other message, to the host only. Throws if the host can't be addressed. */
 	send: (message: JsonRpcMessage) => void;
 	listen: (handler: (message: unknown) => void) => void;
 };
@@ -41,25 +44,31 @@ type MessageSource = Pick<Window, 'addEventListener'>;
 /**
  * The parent window as the host. Messages from any other window are ignored.
  *
- * The host's origin isn't known up front (it may be a sandbox proxy on its own origin),
- * so the first message (ui/initialize, nothing sensitive) goes to '*'. Everything after
- * the host's first message goes to that message's origin only: if the parent frame
- * navigates elsewhere, the secret's ciphertext and password aren't delivered to it.
- * A host on an opaque origin ("null") can't be addressed by origin, so it stays '*'.
+ * The host's origin isn't known up front (it may be a sandbox proxy on its own origin), so
+ * the ui/initialize request, which holds only the view's name and protocol version, goes
+ * to '*'. Everything else, tool calls with the ciphertext and password included, goes only
+ * to the origin of the host's first message: if the parent frame navigates elsewhere,
+ * nothing reaches it. A host on an opaque origin ("null") can't be addressed by origin, so
+ * sending to it fails instead of falling back to '*'.
  */
 export const parentWindowPort = (
 	parent: Pick<Window, 'postMessage'> = window.parent,
 	self: MessageSource = window
 ): HostPort => {
-	let targetOrigin = '*';
+	let hostOrigin: string | undefined;
 	return {
-		send: (message) => parent.postMessage(message, targetOrigin),
+		hello: ({ jsonrpc, id, method, params }) => {
+			if (method !== 'ui/initialize') throw new Error(`Not a handshake: ${method}`);
+			parent.postMessage({ jsonrpc, id, method, params }, '*');
+		},
+		send: (message) => {
+			if (!hostOrigin) throw new Error('The host origin is not known.');
+			parent.postMessage(message, hostOrigin);
+		},
 		listen: (handler) =>
 			self.addEventListener('message', (event) => {
 				if (event.source !== (parent as unknown)) return;
-				if (targetOrigin === '*' && event.origin && event.origin !== 'null') {
-					targetOrigin = event.origin;
-				}
+				if (!hostOrigin && event.origin && event.origin !== 'null') hostOrigin = event.origin;
 				handler(event.data);
 			})
 	};
@@ -113,11 +122,11 @@ export class HostClient {
 
 	/** Performs the handshake, then reports the view's size whenever it changes. */
 	async connect({ autoResize = true } = {}) {
-		const result = (await this.request('ui/initialize', {
-			appInfo: this.appInfo,
-			appCapabilities: {},
-			protocolVersion: PROTOCOL_VERSION
-		})) as { hostContext?: McpUiHostContext; hostCapabilities?: McpUiHostCapabilities };
+		const result = (await this.request(
+			'ui/initialize',
+			{ appInfo: this.appInfo, appCapabilities: {}, protocolVersion: PROTOCOL_VERSION },
+			{ hello: true }
+		)) as { hostContext?: McpUiHostContext; hostCapabilities?: McpUiHostCapabilities };
 		this.hostContext = result?.hostContext ?? {};
 		this.hostCapabilities = result?.hostCapabilities ?? {};
 		this.notify('ui/notifications/initialized');
@@ -142,18 +151,26 @@ export class HostClient {
 		return !result?.isError;
 	}
 
-	request(method: string, params: Record<string, unknown>) {
+	request(method: string, params: Record<string, unknown>, { hello = false } = {}) {
 		const id = this.#nextId++;
+		const message: JsonRpcMessage = { jsonrpc: '2.0', id, method, params };
 		return new Promise<unknown>((resolve, reject) => {
 			const timer = setTimeout(() => {
 				this.#pending.delete(id);
 				reject(new Error(`${method} timed out`));
 			}, REQUEST_TIMEOUT_MS);
+			const settle = () => (clearTimeout(timer), this.#pending.delete(id));
 			this.#pending.set(id, {
-				resolve: (value) => (clearTimeout(timer), resolve(value)),
-				reject: (error) => (clearTimeout(timer), reject(error))
+				resolve: (value) => (settle(), resolve(value)),
+				reject: (error) => (settle(), reject(error))
 			});
-			this.port.send({ jsonrpc: '2.0', id, method, params });
+			try {
+				if (hello) this.port.hello(message);
+				else this.port.send(message);
+			} catch (error) {
+				settle();
+				reject(error);
+			}
 		});
 	}
 
