@@ -30,6 +30,7 @@ const STATIC_PATHS: { path: string; localized?: boolean }[] = [
 	{ path: '/use-cases/legal-compliance' },
 	{ path: '/api-documentation', localized: false },
 	{ path: '/cli', localized: false },
+	{ path: '/mcp', localized: false },
 	{ path: '/blog', localized: false },
 	{ path: '/alternatives', localized: false },
 	{ path: '/acceptable-use-policy', localized: false },

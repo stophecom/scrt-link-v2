@@ -57,6 +57,62 @@
 			"when": 1796829816014,
 			"tag": "0007_email_verification_attempts",
 			"breakpoints": true
+		},
+		{
+			"idx": 8,
+			"version": "7",
+			"when": 1797280941701,
+			"tag": "0008_signup_attribution",
+			"breakpoints": true
+		},
+		{
+			"idx": 9,
+			"version": "7",
+			"when": 1797282963392,
+			"tag": "0009_audit_event_nullable_org",
+			"breakpoints": true
+		},
+		{
+			"idx": 10,
+			"version": "7",
+			"when": 1797316691894,
+			"tag": "0010_agent_access",
+			"breakpoints": true
+		},
+		{
+			"idx": 11,
+			"version": "7",
+			"when": 1797338830160,
+			"tag": "0011_api_key_hash_scopes_expiry",
+			"breakpoints": true
+		},
+		{
+			"idx": 12,
+			"version": "7",
+			"when": 1797356468877,
+			"tag": "0012_org_api_keys_outlive_creator",
+			"breakpoints": true
+		},
+		{
+			"idx": 13,
+			"version": "7",
+			"when": 1797365545141,
+			"tag": "0013_mcp_oauth",
+			"breakpoints": true
+		},
+		{
+			"idx": 14,
+			"version": "7",
+			"when": 1797368845638,
+			"tag": "0014_admin_usage_counters",
+			"breakpoints": true
+		},
+		{
+			"idx": 15,
+			"version": "7",
+			"when": 1797372422729,
+			"tag": "0015_oauth_reuse_detection",
+			"breakpoints": true
 		}
 	]
 }

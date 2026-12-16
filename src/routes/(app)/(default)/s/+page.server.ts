@@ -5,6 +5,7 @@ import { zod4 } from 'sveltekit-superforms/adapters';
 
 import { verifyPassword } from '#lib/crypto.ts';
 import { AuditAction } from '#lib/data/audit.ts';
+import { UsageMetric } from '#lib/data/usage.ts';
 import { m } from '#lib/paraglide/messages.js';
 import { isSecretServedFrom } from '#lib/secret-policy.ts';
 import {
@@ -16,6 +17,7 @@ import { db } from '#lib/server/db/index.ts';
 import { secret as secretSchema, user as userSchema, userSettings } from '#lib/server/db/schema.ts';
 import { devLog } from '#lib/server/logger.ts';
 import { sendReadReceiptEmail } from '#lib/server/transactional-email.ts';
+import { tryRecordUsage } from '#lib/server/usage.ts';
 import { revealSecretFormSchema } from '#lib/validators/formSchemas.ts';
 
 import type { Actions, PageServerLoad } from './$types';
@@ -192,6 +194,8 @@ export const actions: Actions = {
 				)
 			)
 			.returning();
+
+		if (updated?.retrievedAt) await tryRecordUsage(UsageMetric.SECRET_RETRIEVED);
 
 		if (!updated) {
 			// A concurrent request claimed the last slot between our SELECT and this UPDATE.

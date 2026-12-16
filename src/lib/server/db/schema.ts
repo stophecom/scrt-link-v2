@@ -1,5 +1,6 @@
 import {
 	boolean,
+	date,
 	index,
 	integer,
 	jsonb,
@@ -22,6 +23,14 @@ import {
 	SecretType,
 	TierOptions
 } from '../../data/enums';
+
+/** utm_* parameters of the visit in which an account was created (see `user.signupAttribution`). */
+export type SignupAttribution = {
+	source: string;
+	medium?: string;
+	campaign?: string;
+	term?: string;
+};
 
 export const subscriptionTier = pgEnum('subscription_tier', [
 	TierOptions.CONFIDENTIAL,
@@ -59,6 +68,10 @@ export const user = pgTable('user', {
 	// When the user was last asked for that consent (welcome wizard, the in-app prompt or
 	// a change in Settings). The in-app prompt only shows to users never asked.
 	marketingPromptedAt: timestamp('marketing_prompted_at', { mode: 'date' }),
+	// Campaign (utm_* parameters) of the visit in which the account was created, so
+	// signups and revenue can be attributed to campaigns without an ad-network tag.
+	// Null for most users; written once at signup, never updated.
+	signupAttribution: jsonb('signup_attribution').$type<SignupAttribution>(),
 	createdAt: timestamp('created_at', { mode: 'date' }).defaultNow().notNull(),
 	updatedAt: timestamp('updated_at', { mode: 'date' })
 		.notNull()
@@ -128,7 +141,13 @@ export const organization = pgTable('organization', {
 	// and recipients). Off by default; turning it off erases them from past events.
 	auditIpLogging: boolean('audit_ip_logging').notNull().default(false),
 	// Members must have two-factor authentication (TOTP) on to use their account.
-	requireMfa: boolean('require_mfa').notNull().default(false)
+	requireMfa: boolean('require_mfa').notNull().default(false),
+	// Members may connect AI agents (the scrt.link MCP server) to their account. Off:
+	// API requests that identify as an agent are refused for members and org keys.
+	allowAgentAccess: boolean('allow_agent_access').notNull().default(true),
+	// Null for organizations created before this column existed (backfilled from the
+	// audit log where it had an `organization.created` event).
+	createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).defaultNow()
 });
 
 export const membershipRole = pgEnum('membership_role', [
@@ -316,8 +335,10 @@ export const secretRequest = pgTable(
 		requestIdHash: text('request_id_hash').notNull().unique(),
 		// RSA public key (JWK) — used by responder to encrypt
 		publicKey: text('public_key').notNull(),
-		// RSA private key wrapped with user's Master Key (AES-GCM)
-		encryptedPrivateKey: text('encrypted_private_key').notNull(),
+		// RSA private key wrapped with user's Master Key (AES-GCM). Null when an API
+		// client (the MCP server) holds the private key itself: then only that client
+		// can decrypt the response, and the owner's dashboard can't.
+		encryptedPrivateKey: text('encrypted_private_key'),
 		// Request note encrypted with noteKey (key lives in URL hash)
 		encryptedNote: text('encrypted_note'),
 		// Same note encrypted with user's Master Key (for owner's dashboard)
@@ -364,21 +385,46 @@ export const rateLimit = pgTable(
 	(table) => [index('rate_limit_expires_at_idx').on(table.expiresAt)]
 );
 
-export const apiKey = pgTable('api_key', {
-	id: uuid('id').defaultRandom().primaryKey(),
-	key: text('key').notNull(),
-	description: text('description'),
-	createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
-	revoked: boolean('revoked').default(false),
-	// The user who created the key. Set for both personal and organization keys —
-	// secrets created via an organization key are attributed to the creator.
-	userId: uuid('user_id').references(() => user.id, { onDelete: 'cascade' }),
-	// Set only for organization keys. Such keys are restricted to the
-	// organization's white-label domain.
-	organizationId: uuid('organization_id').references(() => organization.id, {
-		onDelete: 'cascade'
-	})
-});
+export const apiKey = pgTable(
+	'api_key',
+	{
+		id: uuid('id').defaultRandom().primaryKey(),
+		// Legacy plaintext key. New keys store only keyHash; the migration that added keyHash
+		// backfilled it, and this column stays (nullable) so a deployment from before the
+		// hashing can still authenticate during a rollout or rollback. Drop it in a later
+		// migration once that deployment is gone.
+		key: text('key'),
+		// SHA-256 hex of the full key (`ak_…`). Keys are 256-bit random tokens, so a fast
+		// hash is enough: there is nothing to brute-force.
+		keyHash: text('key_hash').unique(),
+		// The prefix and last characters (`ak_…wxyz`), to recognize a key in the UI.
+		keyHint: text('key_hint'),
+		description: text('description'),
+		// Granted ApiKeyScope values (#lib/data/api-keys). Null for keys created before
+		// scopes existed: they keep every scope of their kind (effectiveApiKeyScopes).
+		scopes: text('scopes').array(),
+		createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+		// Null: never expires (the only option before expiration existed).
+		expiresAt: timestamp('expires_at', { withTimezone: true, mode: 'date' }),
+		// Updated at most hourly (see api-auth), to tell unused keys apart.
+		lastUsedAt: timestamp('last_used_at', { withTimezone: true, mode: 'date' }),
+		revoked: boolean('revoked').default(false),
+		// The user who created the key. Set for both personal and organization keys —
+		// secrets created via an organization key are attributed to the creator. Deleting
+		// the account clears it on organization keys, which belong to the organization and
+		// keep working; the deletion removes the account's personal keys itself.
+		userId: uuid('user_id').references(() => user.id, { onDelete: 'set null' }),
+		// Set only for organization keys. Such keys are restricted to the
+		// organization's white-label domain.
+		organizationId: uuid('organization_id').references(() => organization.id, {
+			onDelete: 'cascade'
+		})
+	},
+	(table) => [
+		index('api_key_user_id_idx').on(table.userId),
+		index('api_key_organization_id_idx').on(table.organizationId)
+	]
+);
 
 export const stripeWebhookEventStatus = pgEnum('stripe_webhook_event_status', [
 	'received',
@@ -442,9 +488,12 @@ export const auditEvent = pgTable(
 	'audit_event',
 	{
 		id: uuid('id').defaultRandom().primaryKey(),
-		organizationId: uuid('organization_id')
-			.notNull()
-			.references(() => organization.id, { onDelete: 'cascade' }),
+		// Null for platform admin actions (`admin.*`), which belong to no organization.
+		// Org logs filter by organization, so they never show these; retention only
+		// deletes events of an organization, so admin events are kept.
+		organizationId: uuid('organization_id').references(() => organization.id, {
+			onDelete: 'cascade'
+		}),
 		occurredAt: timestamp('occurred_at', { withTimezone: true, mode: 'date' })
 			.notNull()
 			.defaultNow(),
@@ -478,6 +527,118 @@ export const auditEvent = pgTable(
 	]
 );
 
+// Platform usage over time, for the admin Stats page: how often something happened
+// per hour, never who did it. `stats` only keeps running totals and secrets are
+// deleted after use, so this is the only history there is. See #lib/server/usage.
+export const usageCounter = pgTable(
+	'usage_counter',
+	{
+		// Start of the hour (UTC) the events fell in.
+		hour: timestamp('hour', { withTimezone: true, mode: 'date' }).notNull(),
+		// UsageMetric (#lib/data/usage), e.g. `secret.created`. Text so new metrics
+		// need no migration.
+		metric: text('metric').notNull(),
+		// One breakdown of the metric (secret type, sign-in method, …); '' for none.
+		dimension: text('dimension').notNull().default(''),
+		count: integer('count').notNull().default(0)
+	},
+	(table) => [primaryKey({ columns: [table.hour, table.metric, table.dimension] })]
+);
+
+export const cronRunStatus = pgEnum('cron_run_status', ['running', 'succeeded', 'failed']);
+
+// One row per run of the nightly cron job, for admin Monitoring: a job that stopped
+// running or keeps failing is otherwise only visible in the platform logs.
+export const cronRun = pgTable(
+	'cron_run',
+	{
+		id: uuid('id').defaultRandom().primaryKey(),
+		job: text('job').notNull(),
+		status: cronRunStatus('status').notNull().default('running'),
+		startedAt: timestamp('started_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+		finishedAt: timestamp('finished_at', { withTimezone: true, mode: 'date' }),
+		// What each step did (rows deleted, contacts synced) and which steps failed.
+		summary: jsonb('summary').$type<Record<string, unknown>>()
+	},
+	(table) => [index('cron_run_job_started_at_idx').on(table.job, table.startedAt)]
+);
+
+// Days with at least one sign-in per user, without times: "active users" for a
+// period are the distinct users here. Kept 400 days (cron), enough for every range.
+export const userActiveDay = pgTable(
+	'user_active_day',
+	{
+		userId: uuid('user_id')
+			.notNull()
+			.references(() => user.id, { onDelete: 'cascade' }),
+		day: date('day', { mode: 'string' }).notNull()
+	},
+	(table) => [
+		primaryKey({ columns: [table.userId, table.day] }),
+		index('user_active_day_day_idx').on(table.day)
+	]
+);
+
+// --- OAuth for the hosted MCP server (#lib/server/oauth.ts) ---
+
+// Clients registered through Dynamic Client Registration (RFC 7591), e.g. Claude or
+// ChatGPT when someone adds scrt.link as a connector. Public clients: no secret, PKCE.
+export const oauthClient = pgTable('oauth_client', {
+	id: text('id').primaryKey(),
+	// Self-declared by the client, so shown on the consent page next to the redirect host.
+	clientName: text('client_name'),
+	redirectUris: text('redirect_uris').array().notNull(),
+	createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow()
+});
+
+// Authorization codes: single use, minutes long. Only the SHA-256 of the code is stored.
+export const oauthAuthorizationCode = pgTable('oauth_authorization_code', {
+	codeHash: text('code_hash').primaryKey(),
+	clientId: text('client_id')
+		.notNull()
+		.references(() => oauthClient.id, { onDelete: 'cascade' }),
+	userId: uuid('user_id')
+		.notNull()
+		.references(() => user.id, { onDelete: 'cascade' }),
+	redirectUri: text('redirect_uri').notNull(),
+	codeChallenge: text('code_challenge').notNull(),
+	// RFC 8707 resource the token will be bound to (the MCP endpoint URL).
+	resource: text('resource').notNull(),
+	expiresAt: timestamp('expires_at', { withTimezone: true, mode: 'date' }).notNull(),
+	// Set when the code is exchanged, with the grant it was exchanged for: a replayed code
+	// (RFC 6749 section 4.1.2) revokes that grant's tokens. The row stays until it expires.
+	usedAt: timestamp('used_at', { withTimezone: true, mode: 'date' }),
+	grantId: uuid('grant_id')
+});
+
+// Access and refresh tokens. Only the SHA-256 of each token is stored; tokens are 256-bit
+// random strings, so a fast hash is enough. A grant (one consent) shares a grantId, so
+// revoking a connected app removes all its tokens at once.
+export const oauthToken = pgTable(
+	'oauth_token',
+	{
+		tokenHash: text('token_hash').primaryKey(),
+		kind: text('kind').$type<'access' | 'refresh'>().notNull(),
+		grantId: uuid('grant_id').notNull(),
+		clientId: text('client_id')
+			.notNull()
+			.references(() => oauthClient.id, { onDelete: 'cascade' }),
+		userId: uuid('user_id')
+			.notNull()
+			.references(() => user.id, { onDelete: 'cascade' }),
+		resource: text('resource').notNull(),
+		createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+		expiresAt: timestamp('expires_at', { withTimezone: true, mode: 'date' }).notNull(),
+		// Set when a refresh token is rotated. The used row stays until it expires, so a
+		// second use is recognized as theft and revokes the grant (OAuth 2.1 section 4.3.1).
+		usedAt: timestamp('used_at', { withTimezone: true, mode: 'date' })
+	},
+	(table) => [
+		index('oauth_token_user_idx').on(table.userId),
+		index('oauth_token_grant_idx').on(table.grantId)
+	]
+);
+
 export type User = typeof user.$inferSelect;
 export type UserEncryptionKey = typeof userEncryptionKey.$inferSelect;
 export type Organization = typeof organization.$inferSelect;
@@ -494,3 +655,6 @@ export type StripeWebhookEvent = typeof stripeWebhookEvent.$inferSelect;
 export type AuditEvent = typeof auditEvent.$inferSelect;
 export type UserMfa = typeof userMfa.$inferSelect;
 export type MfaChallenge = typeof mfaChallenge.$inferSelect;
+export type CronRun = typeof cronRun.$inferSelect;
+export type OAuthClient = typeof oauthClient.$inferSelect;
+export type OAuthToken = typeof oauthToken.$inferSelect;

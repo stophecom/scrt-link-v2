@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { generateBase64Token } from '#lib/crypto.ts';
 import { AuditAction } from '#lib/data/audit.ts';
 import { ThemeOptions, TierOptions } from '#lib/data/enums.ts';
+import { UsageMetric } from '#lib/data/usage.ts';
 import {
 	auditRequestContext,
 	getOrganizationIdsForMember,
@@ -16,6 +17,7 @@ import { db } from '#lib/server/db/index.ts';
 import * as table from '#lib/server/db/schema.ts';
 import { clearMfaChallengeCookie, createMfaChallenge, isMfaEnabled } from '#lib/server/mfa.ts';
 import { effectiveTierFromMemberships } from '#lib/server/organization.ts';
+import { tryRecordActiveDay, tryRecordUsage } from '#lib/server/usage.ts';
 import { dev } from '$app/env';
 
 const DAY_IN_MS = 1000 * 60 * 60 * 24;
@@ -80,6 +82,10 @@ export async function createSession(
 		.returning({ email: table.user.email });
 
 	setSessionTokenCookie(event, sessionToken, session.expiresAt);
+
+	if (signedIn) {
+		await Promise.all([tryRecordUsage(UsageMetric.USER_SIGNED_IN), tryRecordActiveDay(userId)]);
+	}
 
 	// LAST_LOGIN is a date: one CRM sync per user and day is enough.
 	const today = new Date().toISOString().slice(0, 10);

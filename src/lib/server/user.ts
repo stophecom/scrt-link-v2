@@ -1,17 +1,13 @@
-import { and, eq, isNull } from 'drizzle-orm';
+import { eq } from 'drizzle-orm';
 
 import { verifyPassword } from '#lib/crypto.ts';
+import { UsageMetric } from '#lib/data/usage.ts';
 import type { PartialExcept } from '#lib/typescript-helpers.ts';
 
 import { db } from './db';
-import {
-	apiKey,
-	type User,
-	user as userSchema,
-	userEncryptionKey,
-	userSettings
-} from './db/schema';
+import { type User, user as userSchema, userEncryptionKey, userSettings } from './db/schema';
 import { sendWelcomeEmail } from './transactional-email';
+import { tryRecordUsage } from './usage';
 
 // --- Encryption Key Management Actions ---
 
@@ -85,7 +81,9 @@ export const createOrUpdateUser = async ({
 	picture,
 	// Whether a brand-new account should see the welcome wizard. Invited members
 	// skip it (they're onboarded into an existing organization instead).
-	showWelcomeWizard = true
+	showWelcomeWizard = true,
+	// Campaign of the signup visit. Stored only when the account is created.
+	signupAttribution
 }: PartialExcept<User, 'email'> & { showWelcomeWizard?: boolean }) => {
 	// Determine newness before the upsert — afterwards the row always exists.
 	const isNewUser = !(await checkIfUserExists(email));
@@ -110,13 +108,19 @@ export const createOrUpdateUser = async ({
 			// Only new accounts get the welcome wizard (and invited members opt out
 			// via `showWelcomeWizard: false`). On conflict we use `updateSet`
 			// (which omits preferences), so existing users' preferences are untouched.
-			preferences: { showWelcomeWizard }
+			preferences: { showWelcomeWizard },
+			// Insert only: `updateSet` omits it, so a later sign-in never overwrites it.
+			signupAttribution: signupAttribution ?? null
 		})
 		.onConflictDoUpdate({
 			target: userSchema.email,
 			set: updateSet
 		})
 		.returning();
+
+	if (isNewUser) {
+		await tryRecordUsage(UsageMetric.USER_SIGNED_UP, { dimension: googleId ? 'google' : 'email' });
+	}
 
 	// Note: We no longer create a Stripe customer here. A personal Stripe customer
 	// is created lazily on first checkout (see src/routes/api/v1/plans/checkout/+server.ts),
@@ -156,11 +160,3 @@ export const welcomeNewUser = async ({
 		console.error(`Failed to send welcome email.`, JSON.stringify(error));
 	}
 };
-
-export const getActiveApiKeys = async (userId: User['id']) =>
-	await db
-		.select()
-		.from(apiKey)
-		.where(
-			and(eq(apiKey.userId, userId), eq(apiKey.revoked, false), isNull(apiKey.organizationId))
-		);

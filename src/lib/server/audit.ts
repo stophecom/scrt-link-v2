@@ -185,7 +185,8 @@ export type AuditActor =
 	| { type: 'system' };
 
 export type AuditEventInput = {
-	organizationId: string;
+	/** Null only for platform admin actions (see recordAdminAuditEvent). */
+	organizationId: string | null;
 	action: AuditAction;
 	actor: AuditActor;
 	target?: { type: string; id?: string | null; label?: string | null };
@@ -223,7 +224,9 @@ export const recordAuditEvents = async (inputs: AuditEventInput[], executor: Exe
 	const needsIpSetting = inputs.some((i) => i.context?.ipAddress || i.context?.userAgent);
 	const ipLoggingOrgs = new Set<string>();
 	if (needsIpSetting) {
-		const orgIds = [...new Set(inputs.map((i) => i.organizationId))];
+		const orgIds = [
+			...new Set(inputs.flatMap((i) => (i.organizationId ? [i.organizationId] : [])))
+		];
 		const rows = await executor
 			.select({ id: organization.id })
 			.from(organization)
@@ -234,7 +237,7 @@ export const recordAuditEvents = async (inputs: AuditEventInput[], executor: Exe
 	await executor.insert(auditEvent).values(
 		inputs.map((input) => {
 			const context = input.context ?? emptyContext;
-			const withIp = ipLoggingOrgs.has(input.organizationId);
+			const withIp = !!input.organizationId && ipLoggingOrgs.has(input.organizationId);
 			return {
 				organizationId: input.organizationId,
 				action: input.action,
@@ -270,6 +273,15 @@ export const tryRecordAuditEvents = async (inputs: AuditEventInput[]) => {
 };
 
 export const tryRecordAuditEvent = (input: AuditEventInput) => tryRecordAuditEvents([input]);
+
+/**
+ * Records a platform admin action (`admin.*`). It belongs to no organization, so
+ * no org log shows it; it never stores IP address or user agent.
+ */
+export const recordAdminAuditEvent = (
+	input: Omit<AuditEventInput, 'organizationId' | 'whiteLabelSiteId'>,
+	executor: Executor = db
+) => recordAuditEvent({ ...input, organizationId: null }, executor);
 
 /** Erases stored IP addresses and user agents from an organization's events. */
 export const eraseAuditIpData = async (organizationId: string, executor: Executor = db) =>

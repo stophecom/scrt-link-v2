@@ -9,7 +9,8 @@ import {
 	MAX_API_KEYS_PER_USER,
 	MAX_ORGANIZATIONS_PER_USER
 } from '#lib/constants.ts';
-import { generateBase64Token, scryptHash } from '#lib/crypto.ts';
+import { scryptHash } from '#lib/crypto.ts';
+import { ApiKeyScope, scopesForKeyOwner } from '#lib/data/api-keys.ts';
 import { AuditAction } from '#lib/data/audit.ts';
 import { InviteStatus, MembershipRole, ReadReceiptOptions, SecretType } from '#lib/data/enums.ts';
 import { getUserPlanLimits } from '#lib/data/plans.ts';
@@ -39,6 +40,7 @@ import {
 	userSettings,
 	whiteLabelSite
 } from '#lib/server/db/schema.ts';
+import { postLoginPath } from '#lib/server/login-return.ts';
 import type { LocalizedWhiteLabelMessage, Theme } from '#lib/types.ts';
 import { dropUndefinedValuesFromObject } from '#lib/utils.ts';
 import {
@@ -55,9 +57,11 @@ import {
 	organizationFormSchema,
 	passwordChangeWithEncryptionFormSchema,
 	passwordFormSchema,
+	PERSONAL_API_KEY_OWNER,
 	recoverySetupFormSchema,
 	recoveryVerifyFormSchema,
 	resetEncryptionSchema,
+	revokeApiKeyFormSchema,
 	secretFormSchema,
 	secretRequestFormSchema,
 	secretResponseFormSchema,
@@ -72,6 +76,11 @@ import {
 	whiteLabelSiteSchema
 } from '#lib/validators/formSchemas.ts';
 
+import {
+	countUsableOrganizationApiKeys,
+	countUsablePersonalApiKeys,
+	createApiKey
+} from '../api-keys';
 import {
 	type AuditEventInput,
 	auditRequestContext,
@@ -106,7 +115,6 @@ import {
 	deleteEmailVerificationRequests
 } from '../email-verification';
 import {
-	getActiveApiKeysByOrgId,
 	getOrganizationById,
 	getOrganizationsByUserId,
 	getOrgMemberUsage,
@@ -121,6 +129,7 @@ import {
 	submitSecretResponse
 } from '../secret-requests';
 import { saveSecret } from '../secrets';
+import { deleteSignupAttributionCookie, getSignupAttribution } from '../signup-attribution';
 import stripeInstance from '../stripe';
 import { cancelSubscription, getActiveSubscription } from '../stripe';
 import { sendSecretRequestResponseReceiptEmail } from '../transactional-email';
@@ -128,7 +137,6 @@ import {
 	checkIfUserExists,
 	checkIsEmailVerified,
 	createOrUpdateUser,
-	getActiveApiKeys,
 	getUserByEmail,
 	getUserEncryptionKeyStore,
 	verifyUserPassword,
@@ -1277,7 +1285,10 @@ export const loginWithPassword: Action = async (event) => {
 		}
 
 		// Where the sign-in continues. With encryption on, the client unlocks the master key first.
-		const next = user.encryptionEnabled ? '/account/secrets' : '/encryption';
+		const next = postLoginPath(
+			event.cookies,
+			user.encryptionEnabled ? '/account/secrets' : '/encryption'
+		);
 
 		const { mfaRequired } = await auth.createSession(event, user.id, {
 			next,
@@ -1303,7 +1314,7 @@ export const loginWithPassword: Action = async (event) => {
 					form,
 					userId: user.id,
 					keyStore,
-					redirect: '/account/secrets'
+					redirect: next
 				};
 			}
 		}
@@ -1312,7 +1323,7 @@ export const loginWithPassword: Action = async (event) => {
 		return {
 			form,
 			userId: user.id,
-			redirect: '/encryption'
+			redirect: next
 		};
 	} catch (e) {
 		console.error(e);
@@ -1425,11 +1436,15 @@ export const verifyEmailVerificationCode: Action = async (event) => {
 		// Create or update user
 		const { userId, name, isNewUser } = await createOrUpdateUser({
 			email: email,
-			emailVerified: true
+			emailVerified: true,
+			signupAttribution: getSignupAttribution(event)
 		});
 
-		// Signal the client to fire a one-off Plausible "Signup" event after redirect.
-		if (isNewUser) setSignupTrackingCookie(event, 'email');
+		if (isNewUser) {
+			// Signal the client to fire a one-off Plausible "Signup" event after redirect.
+			setSignupTrackingCookie(event, 'email');
+			deleteSignupAttributionCookie(event);
+		}
 
 		// This is only triggered, if new user
 		await welcomeNewUser({ email, name, isNewUser });
@@ -1860,10 +1875,21 @@ export const createAPIToken: Action = async (event) => {
 		return redirectLocalized(307, '/signup');
 	}
 
-	const { description, organizationId } = form.data;
+	const { description, owner, scopes, expiresInDays } = form.data;
+	const organizationId = owner === PERSONAL_API_KEY_OWNER ? null : owner;
 
 	if (organizationId) {
-		if (!(await isUserOrgOwnerOrAdmin(user.id, organizationId))) {
+		const role = (
+			await db.query.membership.findFirst({
+				columns: { role: true },
+				where: and(eq(membership.userId, user.id), eq(membership.organizationId, organizationId))
+			})
+		)?.role;
+		if (role !== MembershipRole.OWNER && role !== MembershipRole.ADMIN) {
+			return fail(403, { form });
+		}
+		// The activity log is for owners only (see api/v1/events).
+		if (scopes.includes(ApiKeyScope.AUDIT_READ) && role !== MembershipRole.OWNER) {
 			return fail(403, { form });
 		}
 
@@ -1881,9 +1907,7 @@ export const createAPIToken: Action = async (event) => {
 			);
 		}
 
-		const activeOrgApiKeys = await getActiveApiKeysByOrgId(organizationId);
-
-		if (activeOrgApiKeys.length >= MAX_API_KEYS_PER_ORGANIZATION) {
+		if ((await countUsableOrganizationApiKeys(organizationId)) >= MAX_API_KEYS_PER_ORGANIZATION) {
 			return message(
 				form,
 				{
@@ -1895,10 +1919,12 @@ export const createAPIToken: Action = async (event) => {
 			);
 		}
 	} else {
-		const activeApiKeys = await getActiveApiKeys(user.id);
+		if (!getUserPlanLimits(event.locals.effectiveTier).apiAccess) {
+			return fail(403, { form });
+		}
 
 		// Too many API keys
-		if (activeApiKeys.length >= MAX_API_KEYS_PER_USER) {
+		if ((await countUsablePersonalApiKeys(user.id)) >= MAX_API_KEYS_PER_USER) {
 			return message(
 				form,
 				{
@@ -1913,40 +1939,43 @@ export const createAPIToken: Action = async (event) => {
 		}
 	}
 
-	const [createdKey] = await db
-		.insert(apiKey)
-		.values({
-			userId: user.id,
-			organizationId: organizationId || null,
-			description: description || m.real_fluffy_clownfish_fetch(),
-			key: `ak_${generateBase64Token()}`
-		})
-		.returning({ id: apiKey.id, description: apiKey.description });
+	const allowedScopes = scopesForKeyOwner(!!organizationId);
+	if (!scopes.every((scope) => allowedScopes.includes(scope))) {
+		return fail(400, { form });
+	}
+
+	const createdKey = await createApiKey({
+		userId: user.id,
+		organizationId,
+		description,
+		scopes,
+		expiresInDays: Number(expiresInDays)
+	});
 
 	if (organizationId) {
 		await recordAdminEvent(event, {
 			organizationId,
 			action: AuditAction.API_KEY_CREATED,
-			target: { type: 'api_key', id: createdKey.id, label: createdKey.description }
+			target: { type: 'api_key', id: createdKey.id, label: createdKey.description },
+			metadata: { scopes, expiresAt: createdKey.expiresAt?.toISOString() ?? null }
 		});
 	}
 
 	await syncContact(user.id);
 
-	return message(form, {
-		status: 'success',
-		title: m.sleek_heavy_shad_exhale()
-	});
+	form.message = { status: 'success', title: m.sleek_heavy_shad_exhale() };
+	// The only time the full key leaves the server: it is stored hashed.
+	return { form, createdApiKey: { token: createdKey.token, description: createdKey.description } };
 };
 
 export const revokeAPIToken: Action = async (event) => {
-	const apiKeyForm = await superValidate(event.request, zod4(apiKeyFormSchema()), {
+	const apiKeyForm = await superValidate(event.request, zod4(revokeApiKeyFormSchema()), {
 		id: 'api-token-form'
 	});
 	const { keyId, organizationId } = apiKeyForm.data;
 	const user = event.locals.user;
 
-	if (!user || !keyId) {
+	if (!user || !apiKeyForm.valid) {
 		return fail(401);
 	}
 

@@ -87,8 +87,9 @@ export const userFormValidator = async (user: App.Locals['user']) => {
 	);
 };
 
-export const apiKeyFormValidator = async (organizationId?: string) =>
-	await superValidate({ organizationId }, zod4(apiKeyFormSchema()), {
+/** The create-key form, preset to `owner` (an organization id) when given. */
+export const apiKeyFormValidator = async (owner?: string) =>
+	await superValidate(owner ? { owner } : {}, zod4(apiKeyFormSchema()), {
 		id: 'api-token-form',
 		errors: false
 	});

@@ -3,6 +3,11 @@ import type { RequestEvent } from '@sveltejs/kit';
 import * as auth from '#lib/server/auth.ts';
 import { getGoogleOAuthCookies, setSignupTrackingCookie } from '#lib/server/cookies.ts';
 import { exchangeGoogleAuthorizationCode, fetchGoogleUserInfo } from '#lib/server/google-oauth.ts';
+import { postLoginPath } from '#lib/server/login-return.ts';
+import {
+	deleteSignupAttributionCookie,
+	getSignupAttribution
+} from '#lib/server/signup-attribution.ts';
 import { createOrUpdateUser, welcomeNewUser } from '#lib/server/user.ts';
 
 export async function GET(event: RequestEvent): Promise<Response> {
@@ -33,11 +38,15 @@ export async function GET(event: RequestEvent): Promise<Response> {
 			emailVerified: true,
 			googleId: googleUser.sub,
 			picture: googleUser.picture,
-			name: googleUser.name
+			name: googleUser.name,
+			signupAttribution: getSignupAttribution(event)
 		});
 
-		// Signal the client to fire a one-off Plausible "Signup" event after redirect.
-		if (isNewUser) setSignupTrackingCookie(event, 'google');
+		if (isNewUser) {
+			// Signal the client to fire a one-off Plausible "Signup" event after redirect.
+			setSignupTrackingCookie(event, 'google');
+			deleteSignupAttributionCookie(event);
+		}
 
 		await welcomeNewUser({ email: googleUser.email, name, isNewUser });
 
@@ -53,6 +62,9 @@ export async function GET(event: RequestEvent): Promise<Response> {
 			// Encryption enabled — need to unlock MK with password
 			location = '/encryption';
 		}
+
+		// A flow that sent the person to sign in (OAuth consent) continues after it.
+		if (location !== '/set-password') location = postLoginPath(event.cookies, location);
 
 		// With two-factor authentication on, Google is the first factor only.
 		const { mfaRequired } = await auth.createSession(event, userId, { next: location });

@@ -1,5 +1,4 @@
 <script lang="ts">
-	import ChartNoAxesCombined from '@lucide/svelte/icons/chart-no-axes-combined';
 	import ConciergeBell from '@lucide/svelte/icons/concierge-bell';
 	import Factory from '@lucide/svelte/icons/factory';
 	import KeyRound from '@lucide/svelte/icons/key-round';
@@ -23,7 +22,6 @@
 	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.js';
 	import { Separator } from '#lib/components/ui/separator/index.ts';
 	import { Spinner } from '#lib/components/ui/spinner/index.ts';
-	import { Role } from '#lib/data/enums.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { localizeHref } from '#lib/paraglide/runtime.js';
 	import { withReturnPath } from '#lib/return-path.ts';
@@ -92,7 +90,6 @@
 	};
 
 	// Navigation items
-	const isAdmin = $derived(page.data.user?.role === Role.ADMIN);
 	const userOrganizations = $derived(
 		(page.data.userOrganizations ?? []) as { id: string; name: string }[]
 	);
@@ -127,16 +124,7 @@
 			href: localizeHref('/account/api'),
 			label: m.super_funny_jackal_pause(),
 			icon: KeyRound
-		},
-		...(isAdmin
-			? [
-					{
-						href: localizeHref('/account/admin'),
-						label: 'Admin',
-						icon: ChartNoAxesCombined
-					}
-				]
-			: [])
+		}
 	]);
 
 	const orgNavItems: NavItem[] = $derived(

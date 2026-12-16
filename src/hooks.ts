@@ -16,6 +16,12 @@ export const transport: Transport = {
 	}
 };
 
+// Routes every host serves as they are: the API, and the OAuth endpoints and discovery
+// documents of the hosted MCP server (/api/mcp), which a client finds from the host it
+// connected to.
+const SHARED_ROUTE = /^\/(api|oauth)(\/|$)|^\/\.well-known\/oauth-/;
+const isSharedRoute = (pathname: string) => SHARED_ROUTE.test(pathname);
+
 // We use reroute (rewrite) for
 // 1. Localization: A request to '/de/foo' will use route '/foo'
 // 2. For handling custom-domain, which we use for white-label sites.
@@ -30,10 +36,7 @@ export const reroute: Reroute = (request) => {
 		return deLocalizeUrl(request.url).pathname;
 	}
 
-	// We need to exclude requests to api routes
-	const regexApiRoute = /^\/api.*$/;
-
-	if (isOriginalHostname(hostname) || regexApiRoute.test(originalUrl.pathname)) {
+	if (isOriginalHostname(hostname) || isSharedRoute(originalUrl.pathname)) {
 		return deLocalizeUrl(request.url).pathname;
 	}
 

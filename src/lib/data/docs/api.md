@@ -1,6 +1,25 @@
 This documentation is intended for developers who want to interact with the service programmatically via the API. Since the product uses client-side encryption, it is strongly recommended to use the provided client module, as outlined below.
 
-To use the API, you’ll need an active [subscription](/pricing) that unlocks this feature and allows you to generate an access (bearer) token from your [account page](/account).
+To use the API, you’ll need an active [subscription](/pricing) that unlocks this feature and allows you to generate an access (bearer) token from your [account page](/account/api).
+
+## 🔑 API Keys
+
+Send the key as a bearer token: `Authorization: Bearer ak_…`. When you create a key, you choose:
+
+- **Who it belongs to.** A personal key acts for you. An organization key uses the organization's plan, works only on its white-label domain (set the `X-Host` header, or the client module's `host` option), and can be revoked by any owner or admin. Personal keys are under Account → API Keys; organization keys are in the organization's settings, under API Keys.
+- **Its permissions (scopes).** Grant only what your integration needs:
+
+| Scope            | Allows                                                      | Keys                     |
+| ---------------- | ----------------------------------------------------------- | ------------------------ |
+| `secrets:write`  | Create secrets, destroy your secrets                        | Personal, organization   |
+| `secrets:read`   | List your secrets (metadata only)                           | Personal                 |
+| `requests:write` | Create and delete secret requests                           | Personal                 |
+| `requests:read`  | Read secret requests and their encrypted answers            | Personal                 |
+| `audit:read`     | Read the organization's activity log (`GET /api/v1/events`) | Organization, owner-made |
+
+- **When it expires:** after 30, 90 (recommended) or 365 days, or never. Create a new key before the old one expires and switch over.
+
+The full key is shown only once, when it is created: scrt.link stores only a hash of it. Keys created before scopes existed keep every permission of their kind and never expire. A key without the needed scope gets `403` with `"code": "insufficient_scope"`; an expired one gets `403` with `"code": "api_key_expired"`.
 
 ## 💡 API Limitations
 
@@ -82,6 +101,21 @@ const response = await client.createSecret('Your secret text...', {
 		.then(console.log);
 </script>
 ```
+
+## 🤖 AI Agents (MCP)
+
+AI agents can use scrt.link through the [MCP server](/mcp), which keeps secret values out of the model's context. It uses these endpoints, which other clients can use too (bearer API key; agents send `X-Scrt-Client: mcp/<version>` so organizations can control and audit them):
+
+| Endpoint                                     | Scope            | Description                                                       |
+| -------------------------------------------- | ---------------- | ----------------------------------------------------------------- |
+| `GET /api/v1/secrets`                        | `secrets:read`   | Your secrets on the main site: receipt id, status, expiry.        |
+| `DELETE /api/v1/secrets/{receiptId}`         | `secrets:write`  | Destroy one of your secrets.                                      |
+| `POST /api/v1/secret-requests`               | `requests:write` | Create a text-only request whose RSA private key you keep.        |
+| `GET /api/v1/secret-requests`                | `requests:read`  | Your API-created requests (metadata).                             |
+| `GET /api/v1/secret-requests/{receiptId}`    | `requests:read`  | Status, and the encrypted answer (RSA-wrapped AES key + AES-GCM). |
+| `DELETE /api/v1/secret-requests/{receiptId}` | `requests:write` | Delete a request and its answer.                                  |
+
+These need a personal API key. Requests made in the browser are not reachable through the API: only your browser can decrypt their answers.
 
 ## Contribute
 

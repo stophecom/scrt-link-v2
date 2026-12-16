@@ -91,7 +91,11 @@
 		[AuditAction.ORGANIZATION_IP_LOGGING_ENABLED]: m.audit_action_organization_ip_logging_enabled,
 		[AuditAction.ORGANIZATION_IP_LOGGING_DISABLED]: m.audit_action_organization_ip_logging_disabled,
 		[AuditAction.ORGANIZATION_MFA_REQUIRED]: m.audit_action_organization_mfa_required,
-		[AuditAction.ORGANIZATION_MFA_NOT_REQUIRED]: m.audit_action_organization_mfa_not_required
+		[AuditAction.ORGANIZATION_MFA_NOT_REQUIRED]: m.audit_action_organization_mfa_not_required,
+		[AuditAction.ORGANIZATION_AGENT_ACCESS_ENABLED]:
+			m.audit_action_organization_agent_access_enabled,
+		[AuditAction.ORGANIZATION_AGENT_ACCESS_DISABLED]:
+			m.audit_action_organization_agent_access_disabled
 	};
 
 	const categoryLabels: Record<AuditCategory, () => string> = {

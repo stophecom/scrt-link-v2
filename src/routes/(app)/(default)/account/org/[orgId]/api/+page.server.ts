@@ -1,32 +1,30 @@
 import { error } from '@sveltejs/kit';
 
-import { getUserPlanLimits } from '#lib/data/plans.ts';
+import { MembershipRole } from '#lib/data/enums.ts';
 import { redirectLocalized } from '#lib/i18n.ts';
 import { m } from '#lib/paraglide/messages.js';
+import { organizationApiKeyOwner } from '#lib/server/api-key-owners.ts';
 import { createAPIToken, revokeAPIToken } from '#lib/server/form/actions.ts';
 import { apiKeyFormValidator } from '#lib/server/form/validators.ts';
-import { getActiveApiKeysByOrgId } from '#lib/server/organization.ts';
-import { getWhiteLabelSiteByOrgId } from '#lib/server/whiteLabelSite.ts';
 
 import type { Actions, PageServerLoad } from './$types';
 
+// The organization's keys: for its integrations, on its plan and its white-label domain.
+// Owners and admins manage them; the actions check the role again.
 export const load: PageServerLoad = async ({ locals, parent }) => {
-	const user = locals.user;
-	if (!user) return redirectLocalized(307, '/signup');
+	if (!locals.user) return redirectLocalized(307, '/signup');
 
 	const { org, isOrgOwner, isOrgAdmin } = await parent();
-	if (!isOrgOwner && !isOrgAdmin)
+	if (!isOrgOwner && !isOrgAdmin) {
 		return error(403, 'Only org owners and admins can manage API keys.');
-
-	const whiteLabel = await getWhiteLabelSiteByOrgId(org.id);
+	}
 
 	return {
-		user,
-		apiKeys: await getActiveApiKeysByOrgId(org.id),
+		owner: await organizationApiKeyOwner(
+			org,
+			isOrgOwner ? MembershipRole.OWNER : MembershipRole.ADMIN
+		),
 		apiKeyForm: await apiKeyFormValidator(org.id),
-		// Organization keys are gated on the organization's own plan, not the member's.
-		hasApiAccess: getUserPlanLimits(org.subscriptionTier).apiAccess,
-		whiteLabelDomain: whiteLabel?.customDomain ?? null,
 		pageTitle: m.super_funny_jackal_pause()
 	};
 };

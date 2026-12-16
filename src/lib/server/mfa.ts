@@ -18,6 +18,7 @@ import { renderSVG } from 'uqr';
 import { generateBase64Token } from '#lib/crypto.ts';
 import { db } from '#lib/server/db/index.ts';
 import * as table from '#lib/server/db/schema.ts';
+import { revokeUserGrants } from '#lib/server/oauth.ts';
 import { createTOTPKeyURI, encodeBase32, totpCounter, verifyHOTP } from '#lib/server/totp.ts';
 import { dev } from '$app/env';
 import { MFA_ENCRYPTION_KEY } from '$app/env/private';
@@ -491,7 +492,7 @@ export function clearMfaChallengeCookie(event: RequestEvent) {
 	event.cookies.delete(MFA_CHALLENGE_COOKIE, { path: '/' });
 }
 
-/** Signs the user out everywhere else: other sessions and pending sign-ins. */
+/** Signs the user out everywhere else: other sessions, pending sign-ins and connected MCP clients. */
 export async function revokeOtherSessions(userId: string, keepSessionId?: string) {
 	await db
 		.delete(table.session)
@@ -501,6 +502,8 @@ export async function revokeOtherSessions(userId: string, keepSessionId?: string
 				: eq(table.session.userId, userId)
 		);
 	await db.delete(table.mfaChallenge).where(eq(table.mfaChallenge.userId, userId));
+	// A client connected by whoever was signed in elsewhere must not outlive that session.
+	await revokeUserGrants(userId);
 }
 
 /** Members of an organization and whether each has two-factor authentication on. */

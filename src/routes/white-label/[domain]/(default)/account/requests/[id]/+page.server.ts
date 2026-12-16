@@ -31,6 +31,11 @@ export const load: PageServerLoad = async (event) => {
 		error(404, 'Request not found.');
 	}
 
+	// An agent kept this request's private key: the browser has nothing to decrypt with.
+	if (!request.encryptedPrivateKey) {
+		error(400, 'This request was made by an AI agent. Only that agent can read the answer.');
+	}
+
 	if (
 		(!request.encryptedResponseContent && !request.encryptedResponseFile) ||
 		!request.wrappedResponseKey

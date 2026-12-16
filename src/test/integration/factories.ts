@@ -1,7 +1,9 @@
 import { randomUUID } from 'node:crypto';
 
 import { scryptHash } from '#lib/crypto.ts';
+import { type ApiKeyScope, scopesForKeyOwner } from '#lib/data/api-keys.ts';
 import { MembershipRole, TierOptions } from '#lib/data/enums.ts';
+import { createApiKey } from '#lib/server/api-keys.ts';
 import { preferencesSchema } from '#lib/server/auth.ts';
 import { db } from '#lib/server/db/index.ts';
 import {
@@ -123,3 +125,21 @@ export const createSecret = async (overrides: Partial<NewSecret> & { password?: 
 		.returning();
 	return row;
 };
+
+/**
+ * An API key as the API keys page creates it (hashed, scoped). Defaults: every scope of
+ * its kind, never expires. Returns the row and the one-time `token`.
+ */
+export const issueApiKey = async (options: {
+	userId: string;
+	organizationId?: string | null;
+	scopes?: ApiKeyScope[];
+	expiresInDays?: number;
+}) =>
+	createApiKey({
+		userId: options.userId,
+		organizationId: options.organizationId ?? null,
+		description: 'Test key',
+		scopes: options.scopes ?? scopesForKeyOwner(!!options.organizationId),
+		expiresInDays: options.expiresInDays ?? 0
+	});

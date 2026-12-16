@@ -2,13 +2,16 @@ import { isRedirect } from '@sveltejs/kit';
 import { eq } from 'drizzle-orm';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 
-import { MembershipRole } from '#lib/data/enums.ts';
+import { ApiKeyScope } from '#lib/data/api-keys.ts';
+import { MembershipRole, TierOptions } from '#lib/data/enums.ts';
+import { authenticateApiKey } from '#lib/server/api-auth.ts';
 import { db } from '#lib/server/db/index.ts';
-import { organization, user as userTable } from '#lib/server/db/schema.ts';
+import { apiKey, organization, user as userTable } from '#lib/server/db/schema.ts';
 import { invoke } from '#test/integration/event.ts';
 import {
 	createOrganization,
 	createUser,
+	issueApiKey,
 	sessionUser,
 	type User
 } from '#test/integration/factories.ts';
@@ -95,5 +98,38 @@ describe('deleteAccount: billing', () => {
 
 		expect(stripe.subscriptions.cancel).toHaveBeenCalledWith('sub_org_trial');
 		expect(stripe.subscriptions.update).not.toHaveBeenCalled();
+	});
+});
+
+describe('deleteAccount: API keys', () => {
+	const keyExists = async (id: string) =>
+		(await db.select().from(apiKey).where(eq(apiKey.id, id))).length === 1;
+
+	test("removes the account's personal keys but keeps the organization keys it created", async () => {
+		const account = await createUser({ subscriptionTier: TierOptions.TOP_SECRET_SERVICE });
+		const coOwner = await createUser();
+		const org = await createOrganization(
+			[
+				{ userId: account.id, role: MembershipRole.OWNER },
+				{ userId: coOwner.id, role: MembershipRole.OWNER }
+			],
+			{ subscriptionTier: TierOptions.TOP_SECRET_SERVICE }
+		);
+		const personalKey = await issueApiKey({ userId: account.id });
+		const organizationKey = await issueApiKey({ userId: account.id, organizationId: org.id });
+
+		await deleteAccount(account);
+
+		expect(await userExists(account.id)).toBe(false);
+		expect(await keyExists(personalKey.id)).toBe(false);
+		// The organization's integration keeps working without the person who set it up.
+		const result = await authenticateApiKey(
+			new Request('http://localhost/api/v1/secrets', {
+				headers: { authorization: `Bearer ${organizationKey.token}` }
+			}),
+			{ scope: ApiKeyScope.SECRETS_WRITE }
+		);
+		expect(result.ok && result.auth.organizationId).toBe(org.id);
+		expect(result.ok && result.auth.user).toBeNull();
 	});
 });

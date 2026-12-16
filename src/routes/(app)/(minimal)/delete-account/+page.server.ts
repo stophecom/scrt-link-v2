@@ -1,5 +1,5 @@
 import { error } from '@sveltejs/kit';
-import { eq } from 'drizzle-orm';
+import { and, eq, isNull } from 'drizzle-orm';
 import { fail, message, superValidate } from 'sveltekit-superforms';
 import { zod4 } from 'sveltekit-superforms/adapters';
 
@@ -10,7 +10,7 @@ import { getOrganizationIdsForMember } from '#lib/server/audit.ts';
 import * as auth from '#lib/server/auth.ts';
 import { deleteContact, syncOrganizationMembers } from '#lib/server/crm.ts';
 import { db } from '#lib/server/db/index.ts';
-import { organization, user as userSchema } from '#lib/server/db/schema.ts';
+import { apiKey, organization, user as userSchema } from '#lib/server/db/schema.ts';
 import { getOwnedOrganizationStates } from '#lib/server/organization.ts';
 import { cancelSubscription, getActiveSubscription } from '#lib/server/stripe.ts';
 import { deleteAccountSchema } from '#lib/validators/formSchemas.ts';
@@ -99,7 +99,13 @@ async function deleteAccount(event: RequestEvent) {
 		// (The orphaned ones were deleted above.)
 		const remainingOrganizationIds = await getOrganizationIdsForMember(event.locals.user.id);
 
-		await db.delete(userSchema).where(eq(userSchema.id, event.locals.user.id));
+		const userId = event.locals.user.id;
+		await db.transaction(async (tx) => {
+			// Personal keys go with the account. Organization keys it created stay: they
+			// belong to the organization (api_key.user_id is set to null).
+			await tx.delete(apiKey).where(and(eq(apiKey.userId, userId), isNull(apiKey.organizationId)));
+			await tx.delete(userSchema).where(eq(userSchema.id, userId));
+		});
 		// GDPR: the marketing contact goes with the account.
 		await deleteContact(event.locals.user.email);
 		for (const organizationId of remainingOrganizationIds) {

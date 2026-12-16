@@ -1,11 +1,13 @@
 import type { RequestEvent } from '@sveltejs/kit';
 import { RateLimiter } from 'sveltekit-rate-limiter/server';
 
+import { UsageMetric } from '#lib/data/usage.ts';
 import { m } from '#lib/paraglide/messages.js';
 import { dev } from '$app/env';
 import { RATE_LIMIT_COOKIE_SECRET } from '$app/env/private';
 
 import { PostgresRateLimiterStore } from './rate-limit-store';
+import { tryRecordUsage } from './usage';
 
 export const limiter = new RateLimiter({
 	// Shared store across all serverless instances. The default in-memory store
@@ -28,6 +30,7 @@ export const limiter = new RateLimiter({
 	},
 	onLimited: async (_event, reason) => {
 		console.warn(`[rate-limit] blocked: reason=${reason}`);
+		await tryRecordUsage(UsageMetric.RATE_LIMITED, { dimension: String(reason) });
 	}
 });
 
