@@ -25,7 +25,7 @@ import {
 } from '#lib/server/db/schema.ts';
 import { purgeExpiredOAuthRows } from '#lib/server/oauth.ts';
 import { deleteExpiredActiveDays } from '#lib/server/usage.ts';
-import { CRON_SECRET } from '$app/env/private';
+import { CRON_HEARTBEAT_URL, CRON_SECRET } from '$app/env/private';
 import { PUBLIC_S3_BUCKET } from '$app/env/public';
 
 // Needs up to 300 s (the nightly CRM sync imports every user). That limit is set for
@@ -40,6 +40,20 @@ function subtractDays(date: Date, days: number) {
 }
 
 type ObjectList = { Key: string }[];
+
+/**
+ * Tells the heartbeat monitor (CRON_HEARTBEAT_URL) that the nightly run succeeded.
+ * A failed ping is logged only: the cleanup itself has already happened.
+ */
+const sendHeartbeat = async () => {
+	if (!CRON_HEARTBEAT_URL) return;
+	try {
+		const response = await fetch(CRON_HEARTBEAT_URL, { signal: AbortSignal.timeout(10_000) });
+		if (!response.ok) throw new Error(`HTTP ${response.status}`);
+	} catch (e) {
+		console.error('Cron: Heartbeat ping failed.', e);
+	}
+};
 
 /** Constant-time check of `Authorization: Bearer <CRON_SECRET>`; never passes for an unset secret. */
 const isAuthorized = (authorization: string | null) => {
@@ -224,5 +238,7 @@ export const GET: RequestHandler = async ({ request }) => {
 
 	const failed = Boolean(fileCleanupError || auditError || crmError);
 	await finishCronRun(runId, { failed, summary });
+	// Only a clean run pings, so a partial failure also shows the monitor as down.
+	if (!failed) await sendHeartbeat();
 	return json({ success: !failed }, { status: failed ? 500 : 200 });
 };
