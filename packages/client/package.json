@@ -1,6 +1,6 @@
 {
 	"name": "@scrt-link/client",
-	"version": "0.0.11",
+	"version": "0.0.12",
 	"description": "Client module for scrt.link",
 	"keywords": [
 		"scrt.link",
