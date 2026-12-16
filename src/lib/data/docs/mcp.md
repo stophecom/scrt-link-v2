@@ -24,7 +24,7 @@ Ask the assistant to share a secret, and a small **scrt.link form appears in the
 
 ### Connect
 
-Add scrt.link as a connector with this URL:
+Add scrt.link as a connector named **scrt.link MCP**, with this URL:
 
 ```
 https://scrt.link/api/mcp
