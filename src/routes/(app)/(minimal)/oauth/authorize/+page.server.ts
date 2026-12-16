@@ -39,17 +39,10 @@ const parse = async (search: string, origin: string) => {
 
 export const load: PageServerLoad = async ({ url, locals, cookies }) => {
 	const parsed = await parse(url.search, url.origin);
-	// An unknown client or redirect URI is shown, never redirected to.
-	if (!parsed) return { status: 'invalid' as const };
-	if (!parsed.ok) {
-		toClient(
-			302,
-			clientRedirect(parsed.redirectUri, parsed.state, {
-				error: parsed.error,
-				error_description: parsed.description
-			})
-		);
-	}
+	// Errors are shown, never redirected to the client. Anyone can register a client with
+	// any HTTPS redirect URI, so redirecting before the person has acted on this page
+	// would make scrt.link an open redirect (RFC 9700 §4.11.2).
+	if (!parsed?.ok) return { status: 'invalid' as const };
 
 	if (!locals.user) {
 		setLoginReturn(cookies, `/oauth/authorize${url.search}`);

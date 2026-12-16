@@ -15,6 +15,7 @@ import { UsageMetric } from '#lib/data/usage.ts';
 
 import { isUsableApiKey } from './api-keys';
 import { db } from './db';
+import { ACTIVE_DAY_RETENTION_DAYS } from './usage';
 
 type Row = Record<string, unknown>;
 const toNumber = (value: unknown) => Number(value ?? 0);
@@ -68,14 +69,22 @@ const totalOf = async (source: Source, window: Window) => {
 	return toNumber(row?.total);
 };
 
-/** Distinct users who signed in on a day within the window (whole days, UTC). */
+/**
+ * Distinct users who signed in on a day within the window. Days are ADMIN_TIME_ZONE
+ * calendar days (as `tryRecordActiveDay` records them): from the day `from` falls on
+ * to the day just before `to`, so a period and the one before it share no day.
+ */
 const activeUsers = async ({ from, to }: Window) => {
 	const [row] = await db.execute<Row>(sql`
 		SELECT count(DISTINCT user_id) AS total FROM user_active_day
-		WHERE day >= (${at(from)} AT TIME ZONE 'UTC')::date
-			AND day <= (${at(to)} AT TIME ZONE 'UTC')::date`);
+		WHERE day >= (${at(from)} AT TIME ZONE ${ADMIN_TIME_ZONE})::date
+			AND day <= ((${at(to)} - interval '1 millisecond') AT TIME ZONE ${ADMIN_TIME_ZONE})::date`);
 	return toNumber(row?.total);
 };
+
+/** Whether `user_active_day` still holds the days of a window starting at `from`. */
+const activeDaysKept = (from: Date) =>
+	from.getTime() >= Date.now() - (ACTIVE_DAY_RETENTION_DAYS - 1) * 86_400_000;
 
 // --- KPIs ---
 
@@ -114,7 +123,10 @@ export const getKpis = async (
 		definitions.map(async (definition): Promise<Kpi> => {
 			const [value, previous] = await Promise.all([
 				kpiValue(definition.key, period),
-				period.previous ? kpiValue(definition.key, period.previous) : null
+				// Active days past retention are gone: no comparison rather than a false one.
+				period.previous && (definition.key !== 'active' || activeDaysKept(period.previous.from))
+					? kpiValue(definition.key, period.previous)
+					: null
 			]);
 			return { ...definition, value, previous, change: percentChange(value, previous) };
 		})

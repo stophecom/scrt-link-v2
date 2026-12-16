@@ -37,18 +37,55 @@ export const isRange = (value: string | null): value is RangeKey =>
 
 // --- Periods ---
 
+const zonedParts = new Intl.DateTimeFormat('en-CA', {
+	timeZone: ADMIN_TIME_ZONE,
+	year: 'numeric',
+	month: '2-digit',
+	day: '2-digit',
+	hour: '2-digit',
+	minute: '2-digit',
+	second: '2-digit',
+	hourCycle: 'h23'
+});
+
+/** Wall-clock date and time of `at` in ADMIN_TIME_ZONE. */
+function wallClockOf(at: Date) {
+	const parts = zonedParts.formatToParts(at);
+	const get = (type: string) => Number(parts.find((part) => part.type === type)?.value);
+	return {
+		year: get('year'),
+		month: get('month'),
+		day: get('day'),
+		hour: get('hour'),
+		minute: get('minute'),
+		second: get('second')
+	};
+}
+
+/** How far ADMIN_TIME_ZONE is ahead of UTC at `at`, in milliseconds. */
+function zoneOffset(at: Date): number {
+	const { year, month, day, hour, minute, second } = wallClockOf(at);
+	const wallAsUtc = Date.UTC(year, month - 1, day, hour, minute, second);
+	return wallAsUtc - (at.getTime() - at.getMilliseconds());
+}
+
+/**
+ * The instant midnight starts the calendar day `year-month-day` in ADMIN_TIME_ZONE.
+ * Days out of range roll over (day 0 is the last of the month before).
+ */
+function startOfZonedDay(year: number, month: number, day: number): Date {
+	const wallAsUtc = Date.UTC(year, month - 1, day);
+	// The offset at UTC midnight can differ from the one at local midnight (on the day
+	// the clocks change), so check it again at the first guess. Zurich never changes
+	// its clocks at midnight, so local midnight always exists exactly once.
+	const guess = wallAsUtc - zoneOffset(new Date(wallAsUtc));
+	return new Date(wallAsUtc - zoneOffset(new Date(guess)));
+}
+
 /** Midnight in ADMIN_TIME_ZONE of the day `now` falls on. */
 export function zonedMidnight(now: Date): Date {
-	const parts = new Intl.DateTimeFormat('en-CA', {
-		timeZone: ADMIN_TIME_ZONE,
-		hour: '2-digit',
-		minute: '2-digit',
-		second: '2-digit',
-		hourCycle: 'h23'
-	}).formatToParts(now);
-	const get = (type: string) => Number(parts.find((part) => part.type === type)?.value);
-	const sinceMidnight = ((get('hour') * 60 + get('minute')) * 60 + get('second')) * 1000;
-	return new Date(now.getTime() - sinceMidnight - now.getMilliseconds());
+	const { year, month, day } = wallClockOf(now);
+	return startOfZonedDay(year, month, day);
 }
 
 /**
@@ -58,7 +95,10 @@ export function zonedMidnight(now: Date): Date {
  */
 export function periodFor(key: RangeKey, now: Date, first: Date | null = null): Period {
 	const to = now;
-	const midnight = zonedMidnight(now);
+	const today = wallClockOf(now);
+	const midnight = startOfZonedDay(today.year, today.month, today.day);
+	// Calendar days, not 24-hour steps: a day the clocks change lasts 23 or 25 hours.
+	const daysBack = (days: number) => startOfZonedDay(today.year, today.month, today.day - days);
 	const back = (from: Date, bucket: Bucket): Period => {
 		const length = to.getTime() - from.getTime();
 		return {
@@ -73,19 +113,15 @@ export function periodFor(key: RangeKey, now: Date, first: Date | null = null): 
 		case 'today':
 			return back(midnight, 'hour');
 		case '7d':
-			return back(new Date(midnight.getTime() - 6 * DAY), 'day');
+			return back(daysBack(6), 'day');
 		case '30d':
-			return back(new Date(midnight.getTime() - 29 * DAY), 'day');
+			return back(daysBack(29), 'day');
 		case 'ytd': {
-			const year = new Intl.DateTimeFormat('en-CA', {
-				timeZone: ADMIN_TIME_ZONE,
-				year: 'numeric'
-			}).format(now);
-			const january1 = zonedMidnight(new Date(`${year}-01-01T12:00:00Z`));
+			const january1 = startOfZonedDay(today.year, 1, 1);
 			return back(january1, to.getTime() - january1.getTime() > 62 * DAY ? 'week' : 'day');
 		}
 		case '1y':
-			return back(new Date(midnight.getTime() - 364 * DAY), 'week');
+			return back(daysBack(364), 'week');
 		case 'all': {
 			const from = first && first < now ? first : midnight;
 			const span = to.getTime() - from.getTime();

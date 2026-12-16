@@ -44,6 +44,34 @@ describe('periodFor', () => {
 			'2026-06-30T22:00:00.000Z'
 		);
 	});
+
+	test('midnight is right on the days the clocks change', () => {
+		// 29 Mar 2026: CET to CEST at 02:00. 25 Oct 2026: CEST to CET at 03:00.
+		expect(zonedMidnight(new Date('2026-03-29T10:00:00Z')).toISOString()).toBe(
+			'2026-03-28T23:00:00.000Z'
+		);
+		expect(zonedMidnight(new Date('2026-10-25T10:00:00Z')).toISOString()).toBe(
+			'2026-10-24T22:00:00.000Z'
+		);
+		expect(periodFor('today', new Date('2026-10-25T10:00:00Z')).from.toISOString()).toBe(
+			'2026-10-24T22:00:00.000Z'
+		);
+	});
+
+	test('ranges across a clock change start at local midnight', () => {
+		// 27 Oct 2026 (CET); 7 days back is 21 Oct (CEST).
+		expect(periodFor('7d', new Date('2026-10-27T10:00:00Z')).from.toISOString()).toBe(
+			'2026-10-20T22:00:00.000Z'
+		);
+		// 2 Apr 2026 (CEST); 30 days back is 4 Mar (CET).
+		expect(periodFor('30d', new Date('2026-04-02T10:00:00Z')).from.toISOString()).toBe(
+			'2026-03-03T23:00:00.000Z'
+		);
+		// 1 Jul 2026 (CEST); 1 January is CET.
+		expect(periodFor('ytd', new Date('2026-07-01T10:00:00Z')).from.toISOString()).toBe(
+			'2025-12-31T23:00:00.000Z'
+		);
+	});
 });
 
 describe('helpers', () => {

@@ -3,10 +3,13 @@
 // keys never appear in a result. Requests' private keys live in this process's memory
 // only, so an answer can be received only by the server process that asked.
 
+import { relative } from 'node:path';
+
 import { type Api, ApiError, type RemoteRequest } from './api';
 import { generatePassword, openResponse, prepareRequest, sealSecret } from './crypto';
 import {
 	assertDestinationName,
+	assertFileDestinationName,
 	assertGitSafe,
 	readEnvVar,
 	readSourceFile,
@@ -77,6 +80,7 @@ const describeDestination = (d: Destination) =>
 
 const prepareDestination = async (root: string, destination: Destination) => {
 	assertDestinationName(destination.path);
+	if (destination.type === 'file') assertFileDestinationName(destination.path);
 	const path = await resolveInRoot(root, destination.path);
 	await assertGitSafe(path);
 	return path;
@@ -209,6 +213,9 @@ export const receiveSecret = async (
 
 // --- share_secret ---
 
+// The confirmation names the file really read: `public/../.env` must read ".env".
+const shownPath = (root: string, path: string) => relative(root, path);
+
 const readSource = async (root: string, source: Source) => {
 	switch (source.type) {
 		case 'env': {
@@ -217,13 +224,13 @@ const readSource = async (root: string, source: Source) => {
 			if (value === null || value === '') {
 				throw new ToolError(`${source.key} is not set in ${source.path}.`);
 			}
-			return { value, label: `${source.key} from ${source.path}` };
+			return { value, label: `${source.key} from ${shownPath(root, path)}` };
 		}
 		case 'file': {
 			const path = await resolveInRoot(root, source.path);
 			const value = await readSourceFile(path);
 			if (!value) throw new ToolError(`${source.path} is empty.`);
-			return { value, label: source.path };
+			return { value, label: shownPath(root, path) };
 		}
 		case 'generate': {
 			const length = source.length ?? 32;

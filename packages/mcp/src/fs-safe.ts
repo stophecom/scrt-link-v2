@@ -61,6 +61,7 @@ export const assertSafeRoot = (root: string, home: string) => {
 /** Names a secret may be written to: .env files, key and certificate files, secrets folders. */
 const SECRET_FILE = /^\.env(\..+)?$|\.(pem|key|crt|p12|pfx|jks|keystore|secret)$/i;
 const SECRET_DIR = /^\.?secrets?$/i;
+const DOTENV_FILE = /^\.env(\..+)?$/i;
 const NEVER = new Set([
 	'node_modules',
 	'vendor',
@@ -71,6 +72,19 @@ const NEVER = new Set([
 	'.next',
 	'.svelte-kit'
 ]);
+
+/**
+ * Refuses raw file writes to .env files. An answer written raw could add variables
+ * (`A=1\nNODE_OPTIONS=--require ./x.js`); `type: "env"` writes one quoted value.
+ */
+export const assertFileDestinationName = (path: string) => {
+	const name = normalize(path).split(/[\\/]/).filter(Boolean).at(-1) ?? '';
+	if (DOTENV_FILE.test(name)) {
+		throw new PathError(
+			`Write to "${path}" with type "env" and a key, so the value is quoted as one variable.`
+		);
+	}
+};
 
 /**
  * Refuses destinations that aren't secret files: an answer comes from whoever opens the
@@ -122,6 +136,11 @@ const deepestExisting = async (path: string): Promise<string> => {
 export const resolveInRoot = async (root: string, path: string) => {
 	if (!path || typeof path !== 'string' || path.includes('\0')) {
 		throw new PathError('A path is required.');
+	}
+	// Paths are shown to the person in confirmations: a newline could forge their text.
+	// eslint-disable-next-line no-control-regex
+	if (/[\x00-\x1f\x7f]/.test(path)) {
+		throw new PathError('Paths with control characters are not allowed.');
 	}
 	if (path.startsWith('~')) {
 		throw new PathError('Paths must be inside the workspace; "~" is not expanded.');

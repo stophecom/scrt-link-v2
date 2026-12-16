@@ -4,7 +4,7 @@ import { decryptString, SECRET_ID_LENGTH, sha256Hash } from '@scrt-link/core';
 import { eq } from 'drizzle-orm';
 import { describe, expect, test } from 'vitest';
 
-import { TierOptions } from '#lib/data/enums.ts';
+import { MembershipRole, TierOptions } from '#lib/data/enums.ts';
 import { defaultExpiresIn, expiresInOptions } from '#lib/data/secretSettings.ts';
 import { DAY } from '#lib/data/units.ts';
 import { sealTextSecret } from '#lib/mcp-app/seal.ts';
@@ -18,7 +18,7 @@ import {
 	registerClient
 } from '#lib/server/oauth.ts';
 import { invoke } from '#test/integration/event.ts';
-import { createUser } from '#test/integration/factories.ts';
+import { createOrganization, createUser } from '#test/integration/factories.ts';
 
 const endpoint = await import('./+server');
 
@@ -169,6 +169,24 @@ describe('/api/mcp', () => {
 		});
 		expect(await decryptString(row.content!, masterKey)).toBe(SECRET);
 		expect(row.content).not.toContain(SECRET);
+	});
+
+	test('store_secret records the secret in the organization whose plan the member uses', async () => {
+		const client = await connect();
+		const org = await createOrganization(
+			[{ userId: client.account.id, role: MembershipRole.OWNER }],
+			{ subscriptionTier: TierOptions.SECRET_SERVICE }
+		);
+		const sealed = await sealTextSecret(SECRET, { origin: ORIGIN });
+
+		const result = await client.callTool({ name: 'store_secret', arguments: sealed.body });
+
+		expect(result.isError).toBeFalsy();
+		const [row] = await db
+			.select({ organizationId: secret.organizationId })
+			.from(secret)
+			.where(eq(secret.userId, client.account.id));
+		expect(row.organizationId).toBe(org.id);
 	});
 
 	test('store_secret refuses options the plan lacks, and stores nothing', async () => {

@@ -13,7 +13,14 @@ import { UsageMetric } from '#lib/data/usage.ts';
 import type { searchOrganizations, searchUsers } from '#lib/server/admin.ts';
 import { getAdoption } from '#lib/server/admin-stats.ts';
 import { db } from '#lib/server/db/index.ts';
-import { apiKey, auditEvent, cronRun, user, userMfa } from '#lib/server/db/schema.ts';
+import {
+	apiKey,
+	auditEvent,
+	cronRun,
+	user,
+	userActiveDay,
+	userMfa
+} from '#lib/server/db/schema.ts';
 import { generateHOTP } from '#lib/server/totp.ts';
 import { invoke, loaded, orHttpError } from '#test/integration/event.ts';
 import {
@@ -40,7 +47,7 @@ const monitoring = await import('./monitoring/+page.server');
 const emailPreviews = await import('./email-previews/+page.server');
 const oldAdmin = await import('../account/admin/[...path]/+server');
 const mfa = await import('#lib/server/mfa.ts');
-const { recordUsage } = await import('#lib/server/usage.ts');
+const { recordUsage, tryRecordActiveDay } = await import('#lib/server/usage.ts');
 
 const signedIn = async (role: Role = Role.USER, overrides: Parameters<typeof createUser>[0] = {}) =>
 	sessionUser(await createUser({ role, ...overrides }));
@@ -54,6 +61,22 @@ const listUsers = async (search: string, viewer: Awaited<ReturnType<typeof signe
 		url: `https://scrt.link/admin/users${search}`,
 		locals: { user: viewer }
 	})) as UserList;
+
+/**
+ * Runs a dashboard load a second from now. The dashboards end their period at
+ * `new Date()` (Node's clock, whole milliseconds, exclusive), while the rows a test
+ * just inserted carry the database's `now()` (its clock, microseconds). On a fast
+ * runner a row can land in the same millisecond as the load, on or after the end,
+ * and go uncounted.
+ */
+const loadLater = async <T>(load: () => T | Promise<T>, offset = 1000): Promise<T> => {
+	vi.useFakeTimers({ toFake: ['Date'], now: Date.now() + offset });
+	try {
+		return await load();
+	} finally {
+		vi.useRealTimers();
+	}
+};
 
 /** Turns on two-factor authentication for a user; returns their TOTP secret. */
 const enableMfa = async (userId: string, email: string) => {
@@ -185,7 +208,7 @@ describe('admin access', () => {
 
 	test('an admin gets the overview', async () => {
 		const admin = await signedIn(Role.ADMIN);
-		const data = await invoke(overview.load, { locals: { user: admin } });
+		const data = await loadLater(() => invoke(overview.load, { locals: { user: admin } }));
 		expect(data).toMatchObject({
 			totals: { users: 1 },
 			kpis: expect.arrayContaining([expect.objectContaining({ key: 'signups', value: 1 })])
@@ -623,10 +646,12 @@ describe('stats', () => {
 		await createOrganization([]);
 
 		const data = loaded(
-			await invoke(stats.load, {
-				url: 'https://scrt.link/admin/stats?range=7d',
-				locals: { user: admin }
-			})
+			await loadLater(() =>
+				invoke(stats.load, {
+					url: 'https://scrt.link/admin/stats?range=7d',
+					locals: { user: admin }
+				})
+			)
 		);
 
 		const kpi = (key: string) => data.kpis.find((item: { key: string }) => item.key === key);
@@ -656,6 +681,29 @@ describe('stats', () => {
 
 		const adoption = await getAdoption();
 		expect(adoption.find((bar) => bar.label === 'API key')?.value).toBe(25);
+	});
+
+	test('counts active users by Zurich calendar day, each day in one period only', async () => {
+		const admin = await signedIn(Role.ADMIN);
+		const today = await createUser();
+		const yesterday = await createUser();
+		await tryRecordActiveDay(today.id);
+		const [{ day }] = await db.select().from(userActiveDay);
+		const before = new Date(`${day}T12:00:00Z`);
+		before.setUTCDate(before.getUTCDate() - 1);
+		await db
+			.insert(userActiveDay)
+			.values({ userId: yesterday.id, day: before.toISOString().slice(0, 10) });
+
+		const data = loaded(
+			await invoke(stats.load, {
+				url: 'https://scrt.link/admin/stats?range=today',
+				locals: { user: admin }
+			})
+		);
+
+		const active = data.kpis.find((item: { key: string }) => item.key === 'active');
+		expect(active).toMatchObject({ value: 1, previous: 1 });
 	});
 
 	test('falls back to 30 days for an unknown range, hours for today', async () => {
@@ -688,10 +736,12 @@ describe('marketing', () => {
 		await createUser({ email: 'someone@acme-corp.test' });
 
 		const data = loaded(
-			await invoke(marketing.load, {
-				url: 'https://scrt.link/admin/marketing?range=7d',
-				locals: { user: admin }
-			})
+			await loadLater(() =>
+				invoke(marketing.load, {
+					url: 'https://scrt.link/admin/marketing?range=7d',
+					locals: { user: admin }
+				})
+			)
 		);
 
 		expect(data).toMatchObject({ signups: 4, attributed: 2 });

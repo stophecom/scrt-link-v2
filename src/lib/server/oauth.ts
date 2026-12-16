@@ -78,6 +78,15 @@ export const normalizeResource = (value: string) => {
 	return url.href.replace(/\/$/, '');
 };
 
+/** Whether a client-sent resource names `granted`; a value that isn't a URL never does. */
+const isSameResource = (value: string, granted: string) => {
+	try {
+		return normalizeResource(value) === granted;
+	} catch {
+		return false;
+	}
+};
+
 /**
  * Redirect URIs a client may register: HTTPS, or HTTP on a loopback address (desktop and
  * CLI clients, RFC 8252). No fragments, no credentials.
@@ -338,7 +347,7 @@ export const exchangeToken = async (params: URLSearchParams) => {
 			throw new OAuthRequestError('invalid_grant', 'Invalid or expired authorization code.');
 		}
 		const resource = params.get('resource');
-		if (resource && normalizeResource(resource) !== row.resource) {
+		if (resource && !isSameResource(resource, row.resource)) {
 			throw new OAuthRequestError('invalid_target', 'The resource does not match the grant.');
 		}
 		return issueTokens({
@@ -413,6 +422,15 @@ export const revokeToken = async (token: string) => {
 /** Deletes every token of a grant (one consent). */
 const revokeGrant = (grantId: string) =>
 	db.delete(oauthToken).where(eq(oauthToken.grantId, grantId));
+
+/**
+ * Disconnects every MCP client of a user: deletes their tokens and pending codes. For
+ * security events that sign the user out elsewhere (turning two-factor on or off).
+ */
+export const revokeUserGrants = async (userId: string) => {
+	await db.delete(oauthToken).where(eq(oauthToken.userId, userId));
+	await db.delete(oauthAuthorizationCode).where(eq(oauthAuthorizationCode.userId, userId));
+};
 
 /** Verifies an access token for the MCP SDK's bearer check. Throws for unknown tokens. */
 export const verifyAccessToken = async (token: string): Promise<AuthInfo> => {
