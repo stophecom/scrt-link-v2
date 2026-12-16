@@ -1,0 +1,44 @@
+---
+title: scrt.link developer docs
+description: Create end-to-end encrypted, one-time secret links from your own code, scripts and AI agents.
+---
+
+scrt.link turns a password, key or note into a link that works once. The secret is encrypted on the sender's device with a key that only exists in the link, so scrt.link stores ciphertext it can't read. These docs cover everything around that: the REST API, the encryption format, and the tools built on them.
+
+## Start here
+
+- [Quickstart](/docs/quickstart): create your first secret link from the command line in a few minutes.
+- [Authentication](/docs/authentication): API keys, their scopes and expiry, personal and organization keys.
+- [End-to-end encryption](/docs/encryption): the exact format, to build a client in any language.
+- [API reference](/docs/api): every endpoint, its parameters and responses.
+
+## Pick a tool
+
+| You want to                                         | Use                                        |
+| --------------------------------------------------- | ------------------------------------------ |
+| Create secrets from JavaScript or TypeScript        | [Client SDK](/docs/client) (`@scrt-link/client`) |
+| Create secrets from a terminal, script or CI job    | [CLI](/docs/cli) (`scrtlink`)                     |
+| Share or request secrets with Claude, ChatGPT or a coding agent | [MCP and AI assistants](/docs/mcp)  |
+| Pull your organization's activity into a SIEM       | [Audit log](/docs/audit-log)                       |
+| Integrate from another language                     | [Encryption](/docs/encryption) and the [API reference](/docs/api) |
+
+## How it works
+
+1. Your code generates a random key and encrypts the secret with it, locally.
+2. It sends only the ciphertext to `POST /api/v1/secrets`, together with a hash of part of the key that serves as the secret's id.
+3. It builds the link `https://scrt.link/s#<key>`. The part after `#` is never sent to a server.
+4. The recipient opens the link once. Their browser finds the secret by the hashed id, downloads the ciphertext and decrypts it. Then the secret is gone.
+
+Because the encryption happens in your code, using the API doesn't mean trusting scrt.link with your plaintext: the [client SDK](/docs/client) and [CLI](/docs/cli) do exactly what the website does, on your machine.
+
+## Requirements
+
+API access, the CLI and the coding-agent MCP server need a plan with API access: **Top Secret** for individuals, **Top Secret Service** for organizations. See [pricing](/pricing). The connector for Claude and ChatGPT works with every account, including free ones.
+
+## Machine-readable docs
+
+Every page has a Markdown version: add `.md` to its URL, or use **Copy as Markdown** at the top of the page. For AI tools, [/llms.txt](/llms.txt) indexes the docs and [/llms-full.txt](/llms-full.txt) contains all of them in one file.
+
+## Open source
+
+scrt.link is open source. The API, the website and every package these docs describe live in the [GitHub repository](https://github.com/stophecom/scrt-link-v2). Questions or problems: [contact us](/contact) or open an issue.

@@ -133,7 +133,7 @@
 			<p class="text-muted-foreground text-sm">{description ?? m.api_keys_page_description()}</p>
 		</div>
 		<div class="flex flex-wrap gap-2">
-			<Button variant="outline" href={localizeHref('/api-documentation')}>
+			<Button variant="outline" href={localizeHref('/docs/authentication')}>
 				<Code class="me-2 h-4 w-4" />
 				{m.deft_bright_insect_attend()}
 			</Button>

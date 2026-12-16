@@ -83,3 +83,19 @@ describe('POST /api/v1/secrets: white-label secret types', () => {
 		expect(response.status).toBe(200);
 	});
 });
+
+describe('POST /api/v1/secrets: malformed body', () => {
+	test('answers invalid JSON with 400 and CORS headers', async () => {
+		const { token } = await apiUser();
+		const rawJson = '{"secretIdHash": ';
+
+		const response = await invoke(POST, {
+			rawJson,
+			headers: { authorization: `Bearer ${token}`, 'x-checksum': await sha256Hash(rawJson) }
+		});
+
+		expect(response.status).toBe(400);
+		expect(await response.json()).toEqual({ error: 'Invalid JSON.' });
+		expect(response.headers.get('access-control-allow-origin')).toBe('*');
+	});
+});

@@ -95,7 +95,7 @@ https://scrt.link/api/mcp
 - **Claude** (claude.ai and the desktop app): Settings → Connectors → Add custom connector.
 - **ChatGPT**: Settings → Apps & Connectors → Create (developer mode).
 
-Then sign in to scrt.link and allow the connection. Ask the assistant to share a secret, and the form appears. Details are in the [documentation](/mcp), and the source is in our [repository](https://github.com/stophecom/scrt-link-v2), as always.
+Then sign in to scrt.link and allow the connection. Ask the assistant to share a secret, and the form appears. Details are in the [documentation](/docs/mcp), and the source is in our [repository](https://github.com/stophecom/scrt-link-v2), as always.
 
 If you work in a code editor with an agent, have a look at the [MCP server for coding agents](/blog/secrets-for-ai-agents) too.
 

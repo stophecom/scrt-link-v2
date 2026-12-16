@@ -12,6 +12,8 @@ export type EventInit = {
 	superform?: Record<string, SuperformValue>;
 	/** Sent as a JSON body. */
 	json?: unknown;
+	/** Sent as is, labeled JSON: for malformed bodies. */
+	rawJson?: string;
 	headers?: Record<string, string>;
 	params?: Record<string, string>;
 	/** Factory rows (e.g. `createUser()`) can be passed as `user` directly. */
@@ -77,6 +79,9 @@ export const makeEvent = <Event = RequestEvent>(init: EventInit = {}) => {
 		body = data;
 	} else if (init.json !== undefined) {
 		body = JSON.stringify(init.json);
+		headers.set('content-type', 'application/json');
+	} else if (init.rawJson !== undefined) {
+		body = init.rawJson;
 		headers.set('content-type', 'application/json');
 	}
 

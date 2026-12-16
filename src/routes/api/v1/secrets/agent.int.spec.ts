@@ -129,6 +129,36 @@ describe('GET /api/v1/secrets', () => {
 	});
 });
 
+describe('GET /api/v1/secrets: status', () => {
+	test('tells viewed secrets from ones the owner destroyed', async () => {
+		const { owner, token } = await apiUser();
+		// Viewing keeps the ciphertext (the cleanup job deletes it); destroying wipes it.
+		await createSecret({ userId: owner.id, receiptId: 'VIEWED01', retrievedAt: new Date() });
+		await createSecret({
+			userId: owner.id,
+			receiptId: 'BURNED01',
+			retrievedAt: new Date(),
+			meta: null,
+			content: null
+		});
+		await createSecret({
+			userId: owner.id,
+			receiptId: 'EXPIRED1',
+			expiresAt: new Date(Date.now() - 1000)
+		});
+
+		const response = await invoke(secrets.GET, { headers: { authorization: `Bearer ${token}` } });
+		const statuses = Object.fromEntries(
+			(await response.json()).secrets.map((s: { receiptId: string; status: string }) => [
+				s.receiptId,
+				s.status
+			])
+		);
+
+		expect(statuses).toEqual({ VIEWED01: 'viewed', BURNED01: 'destroyed', EXPIRED1: 'expired' });
+	});
+});
+
 describe('DELETE /api/v1/secrets/[id] with an API key', () => {
 	const destroy = (token: string, receiptId: string) =>
 		invoke(single.DELETE, {

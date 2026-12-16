@@ -15,7 +15,7 @@
 	lead={m.mellow_lost_dragonfly_dance()}
 >
 	<ApiPreview />
-	<Button variant="outline" href={localizeHref('/api-documentation')}>
+	<Button variant="outline" href={localizeHref('/docs')}>
 		<Code class="me-2 h-4 w-4" />
 		{m.this_sleek_toucan_radiate()}
 	</Button>

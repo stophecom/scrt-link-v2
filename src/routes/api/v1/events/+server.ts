@@ -1,5 +1,6 @@
 import { json, type RequestHandler } from '@sveltejs/kit';
 import { and, eq } from 'drizzle-orm';
+import { z } from 'zod';
 
 import { ApiKeyScope } from '#lib/data/api-keys.ts';
 import { MembershipRole } from '#lib/data/enums.ts';
@@ -12,8 +13,11 @@ import {
 } from '#lib/server/audit-log.ts';
 import { db } from '#lib/server/db/index.ts';
 import { membership } from '#lib/server/db/schema.ts';
-
-const MAX_LIMIT = 500;
+import {
+	AUDIT_EVENTS_MAX_LIMIT,
+	auditEventsQuerySchema,
+	queryParamsObject
+} from '#lib/validators/apiSchemas.ts';
 
 /**
  * An organization's audit log, for SIEM and other security tools to pull.
@@ -22,7 +26,8 @@ const MAX_LIMIT = 500;
  *
  * Query: `since`, `until` (ISO 8601), `category`, `action`, `q`, `actor`,
  * `site` (`main` or `white_label`), `limit` (≤ 500),
- * `cursor` (the previous response's `nextCursor`). Newest events first.
+ * `cursor` (the previous response's `nextCursor`). Newest events first. Invalid values
+ * get 400 (see auditEventsQuerySchema).
  */
 export const GET: RequestHandler = async ({ request, url }) => {
 	const result = await authenticateApiKey(request, { scope: ApiKeyScope.AUDIT_READ });
@@ -61,8 +66,11 @@ export const GET: RequestHandler = async ({ request, url }) => {
 		);
 	}
 
-	const requestedLimit = Number(url.searchParams.get('limit')) || 100;
-	const limit = Math.min(Math.max(Math.floor(requestedLimit), 1), MAX_LIMIT);
+	const query = auditEventsQuerySchema.safeParse(queryParamsObject(url.searchParams));
+	if (!query.success) {
+		return json({ error: 'Invalid request', issues: z.flattenError(query.error) }, { status: 400 });
+	}
+	const limit = Math.min(query.data.limit ?? 100, AUDIT_EVENTS_MAX_LIMIT);
 
 	// Without `since`, the whole retention window is returned (paged).
 	const params = new URLSearchParams(url.searchParams);

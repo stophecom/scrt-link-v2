@@ -65,7 +65,7 @@
 		<div class="text-muted-foreground text-sm leading-normal">
 			<p>{allowAgentAccess ? m.org_agents_status_allowed() : m.org_agents_status_blocked()}</p>
 			<p class="mt-2">
-				<a href={localizeHref('/mcp')} class="underline">{m.org_agents_learn_more()}</a>
+				<a href={localizeHref('/docs/mcp')} class="underline">{m.org_agents_learn_more()}</a>
 			</p>
 		</div>
 	</div>
