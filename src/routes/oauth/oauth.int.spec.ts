@@ -209,16 +209,46 @@ describe('OAuth for the MCP endpoint', () => {
 		expect(Object.fromEntries(back.searchParams)).toEqual({ error: 'access_denied', state: 'xyz' });
 	});
 
-	test('a request without PKCE goes back to the client with an error', async () => {
+	test('an invalid request is shown, never redirected to the client', async () => {
+		// Anyone can register a client: an error redirect without the person acting on
+		// the page would be an open redirect to any HTTPS URL.
 		const account = await createUser();
 		const { body: client } = await registerClient();
+		const search = authorizeSearch(client.client_id, {
+			code_challenge_method: 'plain',
+			code_challenge: 'abc'
+		});
+		for (const user of [sessionUser(account), null]) {
+			const data = await invoke(consent.load, {
+				url: `${ORIGIN}/oauth/authorize${search}`,
+				locals: { user }
+			});
+			expect(data).toEqual({ status: 'invalid' });
+		}
+	});
+
+	test('a resource that is not a URL is invalid_target, not a server error', async () => {
+		const account = await createUser();
+		const { body: client } = await registerClient();
+		const search = authorizeSearch(client.client_id, {
+			code_challenge: await challengeOf(VERIFIER)
+		});
 		const back = await redirectOf(
-			invoke(consent.load, {
-				url: `${ORIGIN}/oauth/authorize${authorizeSearch(client.client_id, { code_challenge_method: 'plain', code_challenge: 'abc' })}`,
+			invoke(consent.actions.default, {
+				url: `${ORIGIN}/oauth/authorize`,
+				form: { search, decision: 'allow' },
 				locals: { user: sessionUser(account) }
 			})
 		);
-		expect(back.searchParams.get('error')).toBe('invalid_request');
+		const response = await postForm(token.POST, '/oauth/token', {
+			grant_type: 'authorization_code',
+			client_id: client.client_id,
+			code: back.searchParams.get('code')!,
+			code_verifier: VERIFIER,
+			resource: 'not a url'
+		});
+		expect(response.status).toBe(400);
+		expect(await response.json()).toMatchObject({ error: 'invalid_target' });
 	});
 
 	test('allowing issues tokens that open /api/mcp for that account', async () => {

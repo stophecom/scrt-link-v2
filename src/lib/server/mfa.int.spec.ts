@@ -8,6 +8,8 @@ import { db } from '#lib/server/db/index.ts';
 import {
 	apiKey,
 	mfaChallenge,
+	oauthClient,
+	oauthToken,
 	organization,
 	session,
 	user as userTable,
@@ -281,6 +283,35 @@ describe('managing two-factor authentication', () => {
 		expect(result).toHaveProperty('backupCodes');
 		expect((await sessionsOf(account.id)).map((s) => s.id)).toEqual(['current']);
 		expect(trySendMfaAlertEmail).toHaveBeenCalledWith(account.email, 'enabled');
+	});
+
+	test('turning it on disconnects MCP clients too', async () => {
+		// A client connected from a stolen session must not outlive the sign-out.
+		const account = await createUser({ passwordHash: await scryptHash(VERIFIER), authVersion: 2 });
+		const other = await createUser();
+		await db.insert(oauthClient).values({ id: 'mcp_test', redirectUris: ['https://claude.ai/cb'] });
+		const token = (tokenHash: string, userId: string) => ({
+			tokenHash,
+			kind: 'refresh' as const,
+			grantId: crypto.randomUUID(),
+			clientId: 'mcp_test',
+			userId,
+			resource: 'https://scrt.link/api/mcp',
+			expiresAt: new Date(Date.now() + 1e9)
+		});
+		await db.insert(oauthToken).values([token('mine', account.id), token('theirs', other.id)]);
+		const locals = { user: sessionUser(account) };
+		await run(mfaActions.startMfaSetup, { form: { password: VERIFIER }, locals });
+		const [row] = await db.select().from(userMfa);
+		const secret = await mfa.decryptTotpSecret(account.id, row.encryptedSecret);
+
+		const { result } = await run(mfaActions.confirmMfaSetup, {
+			form: { code: codeFor(secret) },
+			locals
+		});
+
+		expect(result).toHaveProperty('backupCodes');
+		expect((await db.select().from(oauthToken)).map((t) => t.tokenHash)).toEqual(['theirs']);
 	});
 
 	test('turning it off needs the password and a code', async () => {

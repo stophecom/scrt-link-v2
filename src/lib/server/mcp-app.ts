@@ -19,11 +19,11 @@ import { McpServer } from '@modelcontextprotocol/server';
 import createSecretViewHtml from 'virtual:mcp-app/create-secret';
 import { z } from 'zod';
 
-import { SecretType } from '#lib/data/enums.ts';
+import { SecretType, type TierOptions } from '#lib/data/enums.ts';
 import type { getUserPlanLimits } from '#lib/data/plans.ts';
 import { defaultExpiresIn } from '#lib/data/secretSettings.ts';
 import { exceededSecretOptionLimit } from '#lib/secret-policy.ts';
-import type { AuditRequestContext } from '#lib/server/audit.ts';
+import { type AuditRequestContext, resolveAuditOrganizationId } from '#lib/server/audit.ts';
 import { PostgresRateLimiterStore } from '#lib/server/rate-limit-store.ts';
 import { fetchSecrets, saveSecret } from '#lib/server/secrets.ts';
 import { secretFormSchema } from '#lib/validators/formSchemas.ts';
@@ -55,8 +55,16 @@ const toolError = (message: string) => ({ content: [text(message)], isError: tru
 export type McpAppContext = {
 	/** Origin the links point to, e.g. https://scrt.link. */
 	origin: string;
-	/** The signed-in account (OAuth access token) and its effective plan's limits. */
-	user: { id: string; email: string; planLimits: ReturnType<typeof getUserPlanLimits> };
+	/**
+	 * The signed-in account (OAuth access token), its own plan (which decides the
+	 * organization its secrets are audited in) and its effective plan's limits.
+	 */
+	user: {
+		id: string;
+		email: string;
+		subscriptionTier: TierOptions | null;
+		planLimits: ReturnType<typeof getUserPlanLimits>;
+	};
 	auditContext: AuditRequestContext;
 	/** Skips the rate limit (development). */
 	skipRateLimit?: boolean;
@@ -157,7 +165,12 @@ export const createMcpAppServer = (context: McpAppContext) => {
 				secretRequest: parsed.data,
 				secretType: SecretType.TEXT,
 				audit: {
-					organizationId: null,
+					// Like the website and the API: an organization whose plan the member uses
+					// sees these secrets in its audit log.
+					organizationId: await resolveAuditOrganizationId({
+						userId: context.user.id,
+						personalTier: context.user.subscriptionTier
+					}),
 					actor: { type: 'user', userId: context.user.id, email: context.user.email },
 					context: context.auditContext,
 					source: 'mcp'

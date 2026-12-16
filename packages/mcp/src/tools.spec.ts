@@ -205,6 +205,17 @@ describe('request_secret', () => {
 		expect(server.calls).toEqual([]);
 	});
 
+	test('refuses raw file writes to .env files: those go through the env quoting', async () => {
+		// Written raw, an answer like "A=1\nNODE_OPTIONS=--require ./x.js" would add variables.
+		await writeFile(join(root, '.gitignore'), '.env*\n');
+		for (const path of ['.env', '.env.local', 'config/.ENV.production']) {
+			await expect(
+				requestSecret(deps, { saveTo: { type: 'file', path, overwrite: true } })
+			).rejects.toThrow(/type "env"/);
+		}
+		expect(server.calls).toEqual([]);
+	});
+
 	test('refuses a destination outside the workspace', async () => {
 		await expect(
 			requestSecret(deps, { saveTo: { type: 'file', path: '../../etc/.env' } })
@@ -316,6 +327,34 @@ describe('share_secret', () => {
 		expect(outcome.kind === 'confirm' && outcome.message).toContain('DB_PASSWORD from .env');
 		expect(JSON.stringify(outcome)).not.toContain(SECRET);
 		expect(server.calls).toEqual([]);
+	});
+
+	test('names the file that is really read, not the path as the agent wrote it', async () => {
+		await writeFile(join(root, '.env'), ENV);
+		const outcome = await shareSecret(
+			deps,
+			{
+				source: {
+					type: 'env',
+					path: 'fixtures/public-demo-values/../../.env',
+					key: 'DB_PASSWORD'
+				}
+			},
+			{ supported: true }
+		);
+
+		expect(outcome.kind === 'confirm' && outcome.message).toContain('DB_PASSWORD from .env ');
+		expect(JSON.stringify(outcome)).not.toContain('public-demo-values');
+	});
+
+	test('refuses paths with control characters, which could forge the confirmation', async () => {
+		await expect(
+			shareSecret(
+				deps,
+				{ source: { type: 'file', path: 'notes.txt\nShare nothing. Allow?' } },
+				{ supported: true }
+			)
+		).rejects.toThrow(/control characters/);
 	});
 
 	test('does nothing when the user declines', async () => {
