@@ -29,7 +29,8 @@ export type SealedTextSecret = {
 /**
  * Encrypts `content` (plain text) and returns the store body plus the link
  * `<origin>/s#<masterKey>`. The server gets sha256(masterKey[SECRET_ID_LENGTH:]) and the
- * AES-GCM ciphertext of meta and content (base64 IV || ciphertext, see encryptString).
+ * AES-GCM ciphertext of meta and content (see encryptString: a data URL of base64
+ * salt || IV || ciphertext || tag, key derived from the link key with PBKDF2).
  * With a password, meta and content are encrypted with it first, then with the link key
  * (the same layering as the website and @scrt-link/client).
  */
