@@ -73,7 +73,7 @@ export type McpAppContext = {
 /** Builds the MCP server: `create_secret` and `list_secrets` (model), `store_secret` (app only) and the view. */
 export const createMcpAppServer = (context: McpAppContext) => {
 	const server = new McpServer(
-		{ name: 'scrt-link', title: 'scrt.link', version: SERVER_VERSION },
+		{ name: 'scrt-link', title: 'scrt.link MCP', version: SERVER_VERSION },
 		{ instructions: SERVER_INSTRUCTIONS }
 	);
 
