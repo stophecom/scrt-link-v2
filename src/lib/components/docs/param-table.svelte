@@ -8,17 +8,24 @@
 		required?: boolean;
 		/** Plain text, or a snippet for rich content (links, code, rendered Markdown). */
 		description?: string | Snippet;
+		/**
+		 * Trusted HTML rendered on the server (the API reference's Markdown descriptions);
+		 * used when there is no `description`.
+		 */
+		descriptionHtml?: string;
 		/** Default value, shown as code. */
 		default?: string;
-		/** Fields of an object or array element, listed indented below. */
+		/** Fields of an object or array element, behind a "Show child fields" toggle. */
 		children?: DocsField[];
+		/** Show the children without a click (e.g. the only field of a response). */
+		open?: boolean;
 	};
 </script>
 
 <script lang="ts">
 	// A list of parameters or response fields: name, type, required flag, description.
 	// Stacked rows rather than a table, so long descriptions and nested fields stay readable
-	// in a narrow column.
+	// in a narrow column. Nested fields fold into a <details>, so no script is needed.
 	import { cn } from '#lib/client/utils.ts';
 
 	import Self from './param-table.svelte';
@@ -66,9 +73,25 @@
 							{@render field.description()}
 						{/if}
 					</dd>
+				{:else if field.descriptionHtml}
+					<!-- Server-rendered from our own OpenAPI spec, not user input. -->
+					<!-- eslint-disable-next-line svelte/no-at-html-tags -->
+					<dd class="docs-param-description">{@html field.descriptionHtml}</dd>
 				{/if}
 				{#if field.children?.length}
-					<dd><Self fields={field.children} nested /></dd>
+					<dd>
+						<details class="docs-param-children" open={field.open}>
+							<summary>
+								<span class="docs-when-closed">
+									Show {field.children.length === 1
+										? 'child field'
+										: `${field.children.length} child fields`}
+								</span>
+								<span class="docs-when-open">Hide child fields</span>
+							</summary>
+							<Self fields={field.children} nested />
+						</details>
+					</dd>
 				{/if}
 			</div>
 		{/each}

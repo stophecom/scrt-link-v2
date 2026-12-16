@@ -27,7 +27,10 @@ const pages = {
 	'/login': 440 * KB, // 388 KB
 	'/signup': 440 * KB, // 389 KB
 	'/docs': 210 * KB, // 188 KB (measured uncompressed on a local build)
-	'/docs/quickstart': 210 * KB // 188 KB (measured uncompressed on a local build)
+	'/docs/quickstart': 210 * KB, // 188 KB (measured uncompressed on a local build)
+	// The largest API reference page; loads the same JavaScript as /docs (its HTML and
+	// highlighting are rendered on the server).
+	'/docs/api/secrets': 210 * KB
 };
 
 // Category floors sit just under the lowest page's score when this was set up,

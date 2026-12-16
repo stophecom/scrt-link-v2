@@ -309,3 +309,339 @@
 .docs-prose :where(blockquote:not(.docs-callout)) {
 	font-style: normal;
 }
+
+/* --- Parameter lists (ParamTable.svelte) --- */
+
+.docs-param-description {
+	margin-top: 0.25rem;
+	color: var(--color-muted-foreground);
+	font-size: 0.875rem;
+	line-height: 1.6;
+}
+
+.docs-param-description > * + * {
+	margin-top: 0.375rem;
+}
+
+.docs-param-description code {
+	color: var(--color-foreground);
+	font-size: 0.8125rem;
+}
+
+.docs-param-description a {
+	color: var(--color-foreground);
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+.docs-param-description ul {
+	margin-left: 1.125rem;
+	list-style: disc;
+}
+
+.docs-param-values {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem 0.375rem;
+	align-items: baseline;
+}
+
+.docs-param-values code {
+	padding: 0.0625rem 0.375rem;
+	border: 1px solid var(--color-border);
+	border-radius: 0.25rem;
+	font-size: 0.75rem;
+}
+
+.docs-param-children {
+	margin-top: 0.625rem;
+}
+
+.docs-param-children > summary {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.375rem;
+	padding: 0.125rem 0.625rem;
+	cursor: pointer;
+	border: 1px solid var(--color-border);
+	border-radius: 999px;
+	color: var(--color-muted-foreground);
+	font-size: 0.75rem;
+	font-weight: 500;
+	list-style: none;
+}
+
+.docs-param-children > summary::-webkit-details-marker {
+	display: none;
+}
+
+.docs-param-children > summary::before {
+	content: '+';
+	font-family: var(--font-mono);
+}
+
+.docs-param-children[open] > summary::before {
+	content: '−';
+}
+
+.docs-param-children > summary:hover {
+	color: var(--color-foreground);
+}
+
+.docs-param-children[open] > summary .docs-when-closed,
+.docs-param-children:not([open]) > summary .docs-when-open {
+	display: none;
+}
+
+/* --- API reference (/docs/api) --- */
+
+/* Method badges and status codes: text a step darker (light) or lighter (dark, code
+   panels) than the semantic color, so it keeps 4.5:1 on its own tint. */
+.docs-root {
+	--docs-api-get: color-mix(in oklch, var(--color-success) 80%, black);
+	--docs-api-post: color-mix(in oklch, var(--color-info) 80%, black);
+	--docs-api-delete: color-mix(in oklch, var(--color-destructive) 85%, black);
+}
+
+:where(.dark) .docs-root,
+.docs-root .docs-code {
+	--docs-api-get: hsl(142 55% 62%);
+	--docs-api-post: hsl(205 85% 72%);
+	--docs-api-delete: hsl(0 85% 74%);
+}
+
+.docs-api-method {
+	--docs-api-color: var(--docs-api-post);
+	display: inline-flex;
+	flex-shrink: 0;
+	align-items: center;
+	padding: 0.1875rem 0.375rem;
+	border-radius: 0.25rem;
+	background: oklch(from var(--docs-api-color) l c h / 0.12);
+	color: var(--docs-api-color);
+	font-family: var(--font-mono);
+	font-size: 0.6875rem;
+	font-weight: 600;
+	letter-spacing: 0.025em;
+	line-height: 1;
+}
+
+.docs-api-method[data-method='GET'] {
+	--docs-api-color: var(--docs-api-get);
+}
+
+.docs-api-method[data-method='DELETE'] {
+	--docs-api-color: var(--docs-api-delete);
+}
+
+.docs-api-operation {
+	margin-top: 3.5rem;
+	padding-top: 3.5rem;
+	border-top: 1px solid var(--color-border);
+}
+
+.docs-api-heading {
+	scroll-margin-top: calc(var(--docs-topbar-height) + 1.5rem);
+	color: var(--color-foreground);
+	font-size: 1.5rem;
+	font-weight: 600;
+	letter-spacing: -0.015em;
+}
+
+.docs-api-heading a {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5rem;
+}
+
+.docs-api-path {
+	color: var(--color-foreground);
+	font-family: var(--font-mono);
+	font-size: 0.875rem;
+}
+
+.docs-api-path-param {
+	color: var(--color-accent);
+}
+
+.docs-api-meta {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem 1.75rem;
+	margin-top: 1.25rem;
+	padding: 0.75rem 1rem;
+	border: 1px solid var(--color-border);
+	border-radius: 0.5rem;
+	font-size: 0.8125rem;
+}
+
+.docs-api-meta dt {
+	color: var(--color-muted-foreground);
+	font-size: 0.6875rem;
+	font-weight: 600;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+}
+
+.docs-api-meta dd {
+	margin-top: 0.125rem;
+	color: var(--color-foreground);
+}
+
+.docs-api-meta code {
+	font-size: 0.8125rem;
+	font-weight: 500;
+}
+
+.docs-api-subheading {
+	margin-top: 2rem;
+	margin-bottom: 0.5rem;
+	color: var(--color-foreground);
+	font-size: 0.875rem;
+	font-weight: 600;
+}
+
+.docs-api-disclosure {
+	margin-block: 1.5rem;
+	border-top: 1px solid var(--color-border);
+	border-bottom: 1px solid var(--color-border);
+}
+
+.docs-api-disclosure > summary {
+	padding-block: 0.75rem;
+	cursor: pointer;
+	color: var(--color-foreground);
+	font-size: 0.875rem;
+	font-weight: 600;
+}
+
+.docs-api-disclosure > summary span {
+	color: var(--color-muted-foreground);
+	font-weight: 400;
+}
+
+.docs-api-returns {
+	display: flex;
+	gap: 0.75rem;
+	align-items: baseline;
+}
+
+.docs-api-returns .prose p {
+	margin: 0;
+}
+
+.docs-api-status {
+	--docs-api-color: var(--docs-api-delete);
+	flex-shrink: 0;
+	padding: 0.125rem 0.4375rem;
+	border-radius: 0.25rem;
+	background: oklch(from var(--docs-api-color) l c h / 0.1);
+	color: var(--docs-api-color);
+	font-family: var(--font-mono);
+	font-size: 0.75rem;
+	font-weight: 600;
+}
+
+.docs-api-status[data-ok] {
+	--docs-api-color: var(--docs-api-get);
+}
+
+.docs-api-errors {
+	border-top: 1px solid var(--color-border);
+}
+
+.docs-api-errors > li {
+	border-bottom: 1px solid var(--color-border);
+	font-size: 0.875rem;
+}
+
+.docs-api-errors summary,
+.docs-api-error-row {
+	display: flex;
+	gap: 0.75rem;
+	align-items: baseline;
+	padding-block: 0.625rem;
+	color: var(--color-foreground);
+}
+
+.docs-api-errors summary {
+	cursor: pointer;
+	list-style: none;
+}
+
+.docs-api-errors summary::-webkit-details-marker {
+	display: none;
+}
+
+.docs-api-errors summary::after {
+	content: '+';
+	margin-left: auto;
+	color: var(--color-muted-foreground);
+	font-family: var(--font-mono);
+}
+
+.docs-api-errors details[open] summary::after {
+	content: '−';
+}
+
+.docs-api-errors code,
+.docs-param-description code {
+	/* Error messages and long values are sentences: let them wrap on narrow screens. */
+	white-space: normal;
+	overflow-wrap: anywhere;
+}
+
+.docs-api-errors code {
+	font-size: 0.8125rem;
+}
+
+.docs-api-errors details > .prose {
+	padding-bottom: 0.75rem;
+	font-size: 0.8125rem;
+}
+
+.docs-api-errors details > .prose ul {
+	margin-block: 0;
+}
+
+/* The sticky code column can't scroll on its own: keep long examples within the screen. */
+.docs-api-code .docs-code-panels > pre {
+	max-height: min(28rem, calc(50vh - 3rem));
+}
+
+@media (max-width: 79.99rem) {
+	.docs-api-code .docs-code-panels > pre {
+		max-height: 28rem;
+	}
+}
+
+.docs-api-code .docs-code + .docs-code,
+.docs-api-code .docs-code + div {
+	margin-top: 1rem;
+}
+
+.docs-api-endpoints ul {
+	padding: 0.5rem;
+}
+
+.docs-api-endpoints a {
+	display: flex;
+	min-width: 0;
+	align-items: center;
+	gap: 0.625rem;
+	padding: 0.375rem 0.5rem;
+	border-radius: 0.375rem;
+}
+
+.docs-api-endpoints a:hover {
+	background: var(--docs-code-bar);
+}
+
+.docs-api-endpoints .docs-api-path {
+	color: var(--docs-code-fg);
+	font-size: 0.8125rem;
+}
+
+.docs-api-endpoints .docs-api-path-param {
+	color: var(--docs-code-muted);
+}

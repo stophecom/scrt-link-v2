@@ -2,6 +2,7 @@ import { getBaseUrl } from '#lib/constants.ts';
 import { getComparisons } from '#lib/data/comparisons/index.ts';
 import { baseLocale, locales, localizeHref } from '#lib/paraglide/runtime.js';
 import { getBlogPosts } from '#lib/server/blog.ts';
+import { getOperationsByTag } from '#lib/server/openapi/index.ts';
 
 import type { RequestHandler } from './$types';
 
@@ -96,6 +97,10 @@ export const GET: RequestHandler = async () => {
 
 	const entries = [
 		...STATIC_PATHS.map(({ path, localized }) => buildUrlEntry(baseUrl, path, { localized })),
+		// API reference: one page per resource of the OpenAPI spec (English only).
+		...getOperationsByTag().map(({ slug }) =>
+			buildUrlEntry(baseUrl, `/docs/api/${slug}`, { localized: false })
+		),
 		...posts.map((post) =>
 			buildUrlEntry(baseUrl, `/blog/${post.slug}`, {
 				lastmod: new Date(post.date).toISOString(),
