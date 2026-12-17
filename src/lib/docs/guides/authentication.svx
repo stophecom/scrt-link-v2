@@ -1,0 +1,67 @@
+---
+title: Authentication
+description: API keys, their scopes and expiry, personal and organization keys, and the X-Host header.
+---
+
+The API authenticates every request with an API key, sent as a bearer token:
+
+```http
+Authorization: Bearer ak_your_key
+```
+
+Keys start with `ak_`. scrt.link stores only a hash of each key, so the full key is shown once, when you create it. A key works only while its owner's plan includes API access (**Top Secret** or **Top Secret Service**).
+
+## Personal and organization keys
+
+|                  | Personal key                                  | Organization key                                                  |
+| ---------------- | --------------------------------------------- | ----------------------------------------------------------------- |
+| Acts for         | You                                           | The organization                                                  |
+| Plan and limits  | Your plan (or your organization's, if higher) | The organization's plan                                           |
+| Works on         | scrt.link, and white-label sites you own or belong to | Only the organization's [white-label domain](/docs/white-label) |
+| Created in       | [Account → API keys](/account/api)            | The organization's settings → API keys (owners and admins)        |
+| Revoked by       | You                                           | Any owner or admin                                                |
+| Possible scopes  | `secrets:read`, `secrets:write`, `requests:read`, `requests:write` | `secrets:write`, `audit:read`               |
+
+An organization key keeps working when the member who created it leaves: it belongs to the organization. Secrets it creates are then no longer attributed to that member.
+
+## Scopes
+
+Each key carries the permissions you chose when creating it. Grant only what an integration needs.
+
+| Scope            | Allows                                                                 | Keys                           |
+| ---------------- | ---------------------------------------------------------------------- | ------------------------------ |
+| `secrets:write`  | Create secrets, and destroy your own                                   | Personal, organization         |
+| `secrets:read`   | List your secrets (metadata only: never content or links)              | Personal                       |
+| `requests:write` | Create and delete [secret requests](/docs/request-a-secret)            | Personal                       |
+| `requests:read`  | Read secret requests and their encrypted answers                       | Personal                       |
+| `audit:read`     | Read the organization's [audit log](/docs/audit-log)                   | Organization, created by an owner |
+
+A request with a key that lacks the endpoint's scope fails with `403` and `"code": "insufficient_scope"`. Keys created before scopes existed keep every scope of their kind.
+
+## Expiry
+
+A key expires after 30, 90 (the default) or 365 days, or never. An expired key fails with `403` and `"code": "api_key_expired"`. Create the new key before the old one expires, switch your integration over, then revoke the old one. The API keys page shows when each key was last used (to the hour), which helps find keys nobody uses anymore.
+
+## The X-Host header
+
+`X-Host` names the site a secret is created on. Leave it out (or set it to `scrt.link`) for the main site. Set it to a white-label domain to create the secret there, so the link opens on that domain:
+
+```http
+X-Host: secrets.example.com
+```
+
+Organization keys work only with `X-Host` set to the organization's own white-label domain. See [White-label hosts](/docs/white-label).
+
+## Other conditions
+
+A valid key can still be refused:
+
+- **Two-factor authentication.** If the key's owner belongs to an organization that requires two-factor authentication and hasn't turned it on, their keys stop working until they do.
+- **AI agents.** Requests from the scrt.link MCP server identify themselves with `X-Scrt-Client: mcp/<version>`. An organization can switch agent access off; such requests then fail with `"code": "agent_access_disabled"`. See [MCP and AI assistants](/docs/mcp#security).
+
+## Keep keys safe
+
+- Store keys in environment variables or a secret manager, never in source control.
+- Don't use a key in browser code that other people load: anyone can read it there.
+- Give each integration its own key, so you can revoke one without breaking the others.
+- If a key leaks, revoke it on the API keys page. Revocation is immediate.

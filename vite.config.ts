@@ -11,6 +11,7 @@ import { searchForWorkspaceRoot } from 'vite';
 import { defineConfig } from 'vitest/config';
 
 import { mcpAppViews } from './src/lib/mcp-app/vite-plugin.ts';
+import { remarkDocs } from './src/lib/server/docs/remark-docs.ts';
 
 const httpsConfig = fs.existsSync('./wl.scrt.link-key.pem')
 	? { key: fs.readFileSync('./wl.scrt.link-key.pem'), cert: fs.readFileSync('./wl.scrt.link.pem') }
@@ -46,7 +47,19 @@ export default defineConfig({
 			extensions: ['.svelte', '.svx', '.md'],
 			// mdsvex 0.12 types `markup` as requiring `filename`, which Svelte 5 makes optional.
 			// The runtime contract is the same; only the declared type lags.
-			preprocess: [vitePreprocess(), mdsvex({ extensions: ['.md'] }) as PreprocessorGroup],
+			// `.svx` are the docs guides (src/lib/docs/guides): plain Markdown, with code
+			// blocks, callouts and heading anchors added by remarkDocs at build time. The
+			// highlighter is a no-op only so mdsvex leaves code fences to remarkDocs.
+			preprocess: [
+				vitePreprocess(),
+				mdsvex({ extensions: ['.md'] }) as PreprocessorGroup,
+				mdsvex({
+					extensions: ['.svx'],
+					smartypants: false,
+					remarkPlugins: [remarkDocs],
+					highlight: { highlighter: (code: string) => code }
+				}) as PreprocessorGroup
+			],
 
 			adapter:
 				process.env.ADAPTER === 'node'

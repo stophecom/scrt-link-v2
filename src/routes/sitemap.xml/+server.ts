@@ -2,6 +2,7 @@ import { getBaseUrl } from '#lib/constants.ts';
 import { getComparisons } from '#lib/data/comparisons/index.ts';
 import { baseLocale, locales, localizeHref } from '#lib/paraglide/runtime.js';
 import { getBlogPosts } from '#lib/server/blog.ts';
+import { getOperationsByTag } from '#lib/server/openapi/index.ts';
 
 import type { RequestHandler } from './$types';
 
@@ -28,9 +29,21 @@ const STATIC_PATHS: { path: string; localized?: boolean }[] = [
 	{ path: '/use-cases/it-security' },
 	{ path: '/use-cases/journalists' },
 	{ path: '/use-cases/legal-compliance' },
-	{ path: '/api-documentation', localized: false },
-	{ path: '/cli', localized: false },
-	{ path: '/mcp', localized: false },
+	{ path: '/docs', localized: false },
+	{ path: '/docs/quickstart', localized: false },
+	{ path: '/docs/authentication', localized: false },
+	{ path: '/docs/errors', localized: false },
+	{ path: '/docs/limits', localized: false },
+	{ path: '/docs/encryption', localized: false },
+	{ path: '/docs/secret-types', localized: false },
+	{ path: '/docs/white-label', localized: false },
+	{ path: '/docs/send-a-secret', localized: false },
+	{ path: '/docs/request-a-secret', localized: false },
+	{ path: '/docs/audit-log', localized: false },
+	{ path: '/docs/client', localized: false },
+	{ path: '/docs/cli', localized: false },
+	{ path: '/docs/mcp', localized: false },
+	{ path: '/docs/api', localized: false },
 	{ path: '/blog', localized: false },
 	{ path: '/alternatives', localized: false },
 	{ path: '/acceptable-use-policy', localized: false },
@@ -84,6 +97,10 @@ export const GET: RequestHandler = async () => {
 
 	const entries = [
 		...STATIC_PATHS.map(({ path, localized }) => buildUrlEntry(baseUrl, path, { localized })),
+		// API reference: one page per resource of the OpenAPI spec (English only).
+		...getOperationsByTag().map(({ slug }) =>
+			buildUrlEntry(baseUrl, `/docs/api/${slug}`, { localized: false })
+		),
 		...posts.map((post) =>
 			buildUrlEntry(baseUrl, `/blog/${post.slug}`, {
 				lastmod: new Date(post.date).toISOString(),

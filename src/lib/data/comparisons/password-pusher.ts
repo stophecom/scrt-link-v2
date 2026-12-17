@@ -6,7 +6,7 @@ export const passwordPusher: Comparison = {
 	website: 'https://pwpush.com',
 	category: 'secret-sharing',
 	published: true,
-	lastVerified: '2026-07-14',
+	lastVerified: '2026-12-16',
 
 	title: 'scrt.link vs Password Pusher',
 	lead: 'Password Pusher is a mature, feature-rich tool for teams. It encrypts on the server — which means the server can read your secret.',
@@ -21,7 +21,7 @@ export const passwordPusher: Comparison = {
 
 The architectural difference is encryption. Password Pusher encrypts secrets **in its database, with keys the application holds**. Their own FAQ concedes that users of the hosted service cannot verify the running code matches the open-source code, and recommends self-hosting for maximum assurance. scrt.link encrypts in your browser: the key lives in the URL fragment and never reaches us, so there is nothing on our side to compromise.
 
-The other practical catch: on the hosted pwpush.com, **file sharing is a paid feature**. It is free if you self-host.`,
+Two practical catches: on the hosted pwpush.com, **file sharing is a paid feature** (from $19/month; free if you self-host), and uploaded files are **not encrypted by the application at all** — their security docs leave that to storage-level encryption.`,
 
 	features: [
 		{ label: 'End-to-end encrypted in the browser', scrtLink: true, competitor: false },
@@ -48,12 +48,25 @@ The other practical catch: on the hosted pwpush.com, **file sharing is a paid fe
 			competitor: '1 – 100 views'
 		},
 		{ label: 'Password protection', scrtLink: 'Yes (paid plans)', competitor: true },
-		{ label: 'Audit logs', scrtLink: 'Yes (Business)', competitor: 'Paid plans' },
+		{
+			label: 'Audit logs',
+			scrtLink: 'Yes (Business)',
+			competitor: 'Basic free, advanced on paid plans'
+		},
 		{ label: 'One-time redirects', scrtLink: true, competitor: false },
-		{ label: 'File requests (receive secrets)', scrtLink: true, competitor: 'Paid plans' },
+		{
+			label: 'Secret requests (receive secrets)',
+			scrtLink: 'Yes (paid plans)',
+			competitor: 'Text free, files on paid plans'
+		},
+		{
+			label: 'Files encrypted by the app',
+			scrtLink: 'Yes, in the browser',
+			competitor: 'No (storage-level only)'
+		},
 		{ label: 'REST API', scrtLink: true, competitor: true },
 		{ label: 'Official CLI', scrtLink: 'Yes (@scrt-link/cli)', competitor: true },
-		{ label: 'Browser extension', scrtLink: 'Chrome & Firefox', competitor: 'Chrome (beta)' },
+		{ label: 'Browser extension', scrtLink: 'Chrome, Firefox & Edge', competitor: 'Chrome (beta)' },
 		{ label: 'Custom domain / white-label', scrtLink: 'Yes (Business)', competitor: 'Paid plans' },
 		{ label: 'Works without an account', scrtLink: true, competitor: true }
 	],
@@ -69,11 +82,11 @@ The other practical catch: on the hosted pwpush.com, **file sharing is a paid fe
 		},
 		{
 			title: 'Where the paywall sits',
-			body: 'On the hosted service, file uploads moved behind a paid plan (they remain free in the self-hosted edition), along with branding, audit logs and teams. scrt.link also has paid plans — but end-to-end encryption, one-time links and free file sharing are not among the things you have to pay for.'
+			body: 'On the hosted service, file uploads moved behind a paid plan (Solo, $19/month; they remain free in the self-hosted edition), along with custom domains, branding, advanced audit logs and teams. And the files themselves are not encrypted by Password Pusher — only text payloads are — so their protection depends on how the storage bucket is configured. scrt.link also has paid plans — but end-to-end encryption, one-time links and free file sharing are not among the things you have to pay for.'
 		},
 		{
 			title: 'What Password Pusher does well',
-			body: 'Credit where it is due: expiry by both days and views, detailed audit logs, teams with policies, enforced 2FA, 31 languages, a decade of releases. If your threat model is "stop passwords living in Slack" rather than "the provider must not be able to read this", it is a strong, mature product.'
+			body: 'Credit where it is due: expiry by both days and views, detailed audit logs, teams with role-based access and policies, enforced 2FA, webhooks, EU/US/Australian regions, 31 languages, and well over a decade of releases. If your threat model is "stop passwords living in Slack" rather than "the provider must not be able to read this", it is a strong, mature product.'
 		}
 	],
 
@@ -85,7 +98,7 @@ The other practical catch: on the hosted pwpush.com, **file sharing is a paid fe
 	],
 
 	chooseCompetitor: [
-		'You want deep IT-admin features: audit trails, team policies, enforced 2FA, SSO.',
+		'You want deep IT-admin features: audit trails, team policies, enforced 2FA, SSO (Organization plan).',
 		'You are self-hosting anyway, which makes server-side encryption far less of a concern.',
 		'You need retention up to 90 days.',
 		'You want a decade-old tool with a very active release cadence and 31 languages.'
@@ -98,7 +111,7 @@ The other practical catch: on the hosted pwpush.com, **file sharing is a paid fe
 		},
 		{
 			heading: 'Is Password Pusher free?',
-			body: 'The self-hosted edition is Apache-2.0 and free, including file uploads. On the hosted pwpush.com, text links are free but file sharing, branding, audit logs, teams and custom domains require a paid plan.'
+			body: 'The self-hosted edition is Apache-2.0 and free, including file uploads. On the hosted pwpush.com, text links, text requests and API access are free; file sharing, custom domains and branding start with Solo ($19/month), teams with Team ($29/month) and SSO with Organization ($49/month).'
 		},
 		{
 			heading: 'Can I set how many times a link can be viewed?',

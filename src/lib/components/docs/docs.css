@@ -1,0 +1,647 @@
+/* Developer docs (/docs): code blocks, callouts and prose tweaks. Imported by the docs
+   layout. Plain CSS on the site's tokens (app.css), so it follows light and dark mode.
+   Code panels are a deep navy surface in both modes, like a sealed secret. */
+
+.docs-root {
+	--docs-code-bg: hsl(218 45% 11%);
+	--docs-code-bar: hsl(218 40% 15%);
+	--docs-code-border: hsl(218 30% 22%);
+	--docs-code-fg: hsl(38 25% 88%);
+	--docs-code-muted: hsl(217 18% 62%);
+	--docs-topbar-height: 3.5rem;
+}
+
+:where(.dark) .docs-root {
+	--docs-code-bg: hsl(218 48% 5%);
+	--docs-code-bar: hsl(218 42% 9%);
+	--docs-code-border: hsl(218 30% 18%);
+}
+
+/* --- Code blocks (CodeBlock.svelte and the guide pipeline share this markup) --- */
+
+.docs-code {
+	margin-block: 1.5rem;
+	overflow: hidden;
+	border: 1px solid var(--docs-code-border);
+	border-radius: 0.625rem;
+	background: var(--docs-code-bg);
+	color: var(--docs-code-fg);
+	font-size: 0.8125rem;
+}
+
+.docs-code-bar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.5rem;
+	min-height: 2.5rem;
+	padding-inline: 0.5rem 0.375rem;
+	border-bottom: 1px solid var(--docs-code-border);
+	background: var(--docs-code-bar);
+}
+
+.docs-code-title {
+	padding-inline: 0.5rem;
+	color: var(--docs-code-muted);
+	font-size: 0.75rem;
+	font-weight: 500;
+}
+
+.docs-code-tabs {
+	display: flex;
+	gap: 0.125rem;
+	overflow-x: auto;
+	scrollbar-width: none;
+}
+
+.docs-code-tabs label {
+	position: relative;
+	cursor: pointer;
+	border-radius: 0.375rem;
+}
+
+.docs-code-tabs input {
+	position: absolute;
+	opacity: 0;
+	pointer-events: none;
+}
+
+.docs-code-tabs span {
+	display: block;
+	padding: 0.25rem 0.625rem;
+	border-radius: 0.375rem;
+	color: var(--docs-code-muted);
+	font-size: 0.75rem;
+	font-weight: 500;
+	white-space: nowrap;
+}
+
+.docs-code-tabs label:hover span {
+	color: var(--docs-code-fg);
+}
+
+.docs-code-tabs input:checked + span {
+	background: hsl(218 30% 26%);
+	color: var(--docs-code-fg);
+}
+
+.docs-code-tabs input:focus-visible + span {
+	outline: 2px solid var(--color-primary);
+	outline-offset: 1px;
+}
+
+.docs-code-copy {
+	flex-shrink: 0;
+	padding: 0.25rem 0.625rem;
+	border: 1px solid var(--docs-code-border);
+	border-radius: 0.375rem;
+	color: var(--docs-code-muted);
+	font-size: 0.75rem;
+	font-weight: 500;
+}
+
+.docs-code-copy:hover,
+.docs-code-copy[data-copied] {
+	color: var(--docs-code-fg);
+}
+
+.docs-code-copy:focus-visible {
+	outline: 2px solid var(--color-primary);
+	outline-offset: 1px;
+}
+
+.docs-code-panels > pre {
+	display: none;
+	margin: 0;
+	padding: 1rem 1.125rem;
+	overflow-x: auto;
+	background: transparent;
+	color: inherit;
+	font-size: inherit;
+	line-height: 1.65;
+	tab-size: 2;
+}
+
+.docs-code-panels > pre > code {
+	display: block;
+	padding: 0;
+	background: transparent;
+	color: inherit;
+	font-size: inherit;
+	white-space: pre;
+}
+
+/* One panel visible: the first, or the one whose radio is checked (no script needed). */
+.docs-code:not(:has(.docs-code-tabs)) .docs-code-panels > pre:first-child,
+.docs-code:has(.docs-code-tabs label:nth-child(1) input:checked)
+	.docs-code-panels
+	> pre:nth-child(1),
+.docs-code:has(.docs-code-tabs label:nth-child(2) input:checked)
+	.docs-code-panels
+	> pre:nth-child(2),
+.docs-code:has(.docs-code-tabs label:nth-child(3) input:checked)
+	.docs-code-panels
+	> pre:nth-child(3),
+.docs-code:has(.docs-code-tabs label:nth-child(4) input:checked)
+	.docs-code-panels
+	> pre:nth-child(4),
+.docs-code:has(.docs-code-tabs label:nth-child(5) input:checked)
+	.docs-code-panels
+	> pre:nth-child(5),
+.docs-code:has(.docs-code-tabs label:nth-child(6) input:checked)
+	.docs-code-panels
+	> pre:nth-child(6) {
+	display: block;
+}
+
+/* Syntax colors for the navy surface. Two classes plus an element outrank the site-wide
+   highlight.js themes (highlight.css), whichever stylesheet loads last. */
+.docs-code pre .hljs {
+	background: transparent;
+	color: var(--docs-code-fg);
+}
+.docs-code pre .hljs-keyword,
+.docs-code pre .hljs-built_in,
+.docs-code pre .hljs-meta,
+.docs-code pre .hljs-selector-tag,
+.docs-code pre .hljs-type {
+	color: hsl(214 70% 74%);
+}
+.docs-code pre .hljs-string,
+.docs-code pre .hljs-regexp,
+.docs-code pre .hljs-meta .hljs-string {
+	color: hsl(38 65% 72%);
+}
+.docs-code pre .hljs-number,
+.docs-code pre .hljs-literal,
+.docs-code pre .hljs-variable,
+.docs-code pre .hljs-template-variable {
+	color: hsl(0 75% 74%);
+}
+.docs-code pre .hljs-attr,
+.docs-code pre .hljs-attribute,
+.docs-code pre .hljs-property,
+.docs-code pre .hljs-name {
+	color: hsl(175 40% 66%);
+}
+.docs-code pre .hljs-title,
+.docs-code pre .hljs-title.function_,
+.docs-code pre .hljs-title.class_ {
+	color: hsl(262 60% 80%);
+}
+.docs-code pre .hljs-comment,
+.docs-code pre .hljs-quote {
+	color: var(--docs-code-muted);
+	font-style: italic;
+}
+.docs-code pre .hljs-params,
+.docs-code pre .hljs-punctuation,
+.docs-code pre .hljs-tag,
+.docs-code pre .hljs-symbol,
+.docs-code pre .hljs-operator {
+	color: var(--docs-code-fg);
+}
+
+/* --- Callouts --- */
+
+.docs-callout {
+	--callout-color: var(--color-info);
+	margin-block: 1.5rem;
+	padding: 0.875rem 1.125rem;
+	border: 1px solid oklch(from var(--callout-color) l c h / 0.35);
+	border-left: 3px solid var(--callout-color);
+	border-radius: 0.5rem;
+	background: oklch(from var(--callout-color) l c h / 0.06);
+	color: var(--color-foreground);
+	font-style: normal;
+	font-size: 0.9375rem;
+}
+
+.docs-callout[data-variant='tip'] {
+	--callout-color: var(--color-success);
+}
+.docs-callout[data-variant='warning'] {
+	--callout-color: hsl(35 90% 40%);
+}
+:where(.dark) .docs-callout[data-variant='warning'] {
+	--callout-color: hsl(38 90% 60%);
+}
+.docs-callout[data-variant='danger'] {
+	--callout-color: var(--color-destructive);
+}
+
+.docs-callout > :first-child {
+	margin-top: 0;
+}
+.docs-callout > :last-child {
+	margin-bottom: 0;
+}
+.docs-callout p {
+	margin-block: 0.5rem;
+}
+
+.docs-callout .docs-callout-title {
+	margin-bottom: 0.25rem;
+	color: var(--callout-color);
+	font-size: 0.8125rem;
+	font-weight: 600;
+}
+
+/* --- Prose (guides) --- */
+
+.docs-prose {
+	font-size: 0.975rem;
+	line-height: 1.7;
+}
+
+.docs-prose :where(h2, h3) {
+	scroll-margin-top: calc(var(--docs-topbar-height) + 1.5rem);
+	letter-spacing: -0.01em;
+}
+
+.docs-prose :where(h2) {
+	margin-top: 2.75rem;
+	padding-top: 1.75rem;
+	border-top: 1px solid var(--color-border);
+	font-size: 1.375rem;
+}
+
+.docs-prose :where(h3) {
+	margin-top: 2rem;
+	font-size: 1.0625rem;
+}
+
+.docs-prose :where(a) {
+	text-decoration-color: oklch(from var(--color-foreground) l c h / 0.35);
+	text-underline-offset: 3px;
+}
+
+.docs-prose :where(a):hover {
+	text-decoration-color: currentColor;
+}
+
+.docs-prose :where(:not(pre) > code) {
+	font-size: 0.85em;
+	font-weight: 500;
+	white-space: nowrap;
+}
+
+.docs-prose :where(td code, th code) {
+	white-space: nowrap;
+}
+
+.docs-prose :where(table) {
+	display: block;
+	overflow-x: auto;
+	font-size: 0.875rem;
+}
+
+.docs-prose :where(thead th) {
+	color: var(--color-muted-foreground);
+	font-size: 0.8125rem;
+	font-weight: 600;
+}
+
+.docs-prose :where(td) {
+	vertical-align: top;
+}
+
+.docs-prose :where(blockquote:not(.docs-callout)) {
+	font-style: normal;
+}
+
+/* --- Parameter lists (ParamTable.svelte) --- */
+
+.docs-param-description {
+	margin-top: 0.25rem;
+	color: var(--color-muted-foreground);
+	font-size: 0.875rem;
+	line-height: 1.6;
+}
+
+.docs-param-description > * + * {
+	margin-top: 0.375rem;
+}
+
+.docs-param-description code {
+	color: var(--color-foreground);
+	font-size: 0.8125rem;
+}
+
+.docs-param-description a {
+	color: var(--color-foreground);
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+.docs-param-description ul {
+	margin-left: 1.125rem;
+	list-style: disc;
+}
+
+.docs-param-values {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem 0.375rem;
+	align-items: baseline;
+}
+
+.docs-param-values code {
+	padding: 0.0625rem 0.375rem;
+	border: 1px solid var(--color-border);
+	border-radius: 0.25rem;
+	font-size: 0.75rem;
+}
+
+.docs-param-children {
+	margin-top: 0.625rem;
+}
+
+.docs-param-children > summary {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.375rem;
+	padding: 0.125rem 0.625rem;
+	cursor: pointer;
+	border: 1px solid var(--color-border);
+	border-radius: 999px;
+	color: var(--color-muted-foreground);
+	font-size: 0.75rem;
+	font-weight: 500;
+	list-style: none;
+}
+
+.docs-param-children > summary::-webkit-details-marker {
+	display: none;
+}
+
+.docs-param-children > summary::before {
+	content: '+';
+	font-family: var(--font-mono);
+}
+
+.docs-param-children[open] > summary::before {
+	content: '−';
+}
+
+.docs-param-children > summary:hover {
+	color: var(--color-foreground);
+}
+
+.docs-param-children[open] > summary .docs-when-closed,
+.docs-param-children:not([open]) > summary .docs-when-open {
+	display: none;
+}
+
+/* --- API reference (/docs/api) --- */
+
+/* Method badges and status codes: text a step darker (light) or lighter (dark, code
+   panels) than the semantic color, so it keeps 4.5:1 on its own tint. */
+.docs-root {
+	--docs-api-get: color-mix(in oklch, var(--color-success) 80%, black);
+	--docs-api-post: color-mix(in oklch, var(--color-info) 80%, black);
+	--docs-api-delete: color-mix(in oklch, var(--color-destructive) 85%, black);
+}
+
+:where(.dark) .docs-root,
+.docs-root .docs-code {
+	--docs-api-get: hsl(142 55% 62%);
+	--docs-api-post: hsl(205 85% 72%);
+	--docs-api-delete: hsl(0 85% 74%);
+}
+
+.docs-api-method {
+	--docs-api-color: var(--docs-api-post);
+	display: inline-flex;
+	flex-shrink: 0;
+	align-items: center;
+	padding: 0.1875rem 0.375rem;
+	border-radius: 0.25rem;
+	background: oklch(from var(--docs-api-color) l c h / 0.12);
+	color: var(--docs-api-color);
+	font-family: var(--font-mono);
+	font-size: 0.6875rem;
+	font-weight: 600;
+	letter-spacing: 0.025em;
+	line-height: 1;
+}
+
+.docs-api-method[data-method='GET'] {
+	--docs-api-color: var(--docs-api-get);
+}
+
+.docs-api-method[data-method='DELETE'] {
+	--docs-api-color: var(--docs-api-delete);
+}
+
+.docs-api-operation {
+	margin-top: 3.5rem;
+	padding-top: 3.5rem;
+	border-top: 1px solid var(--color-border);
+}
+
+.docs-api-heading {
+	scroll-margin-top: calc(var(--docs-topbar-height) + 1.5rem);
+	color: var(--color-foreground);
+	font-size: 1.5rem;
+	font-weight: 600;
+	letter-spacing: -0.015em;
+}
+
+.docs-api-heading a {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5rem;
+}
+
+.docs-api-path {
+	color: var(--color-foreground);
+	font-family: var(--font-mono);
+	font-size: 0.875rem;
+}
+
+.docs-api-path-param {
+	color: var(--color-accent);
+}
+
+.docs-api-meta {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem 1.75rem;
+	margin-top: 1.25rem;
+	padding: 0.75rem 1rem;
+	border: 1px solid var(--color-border);
+	border-radius: 0.5rem;
+	font-size: 0.8125rem;
+}
+
+.docs-api-meta dt {
+	color: var(--color-muted-foreground);
+	font-size: 0.6875rem;
+	font-weight: 600;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+}
+
+.docs-api-meta dd {
+	margin-top: 0.125rem;
+	color: var(--color-foreground);
+}
+
+.docs-api-meta code {
+	font-size: 0.8125rem;
+	font-weight: 500;
+}
+
+.docs-api-subheading {
+	margin-top: 2rem;
+	margin-bottom: 0.5rem;
+	color: var(--color-foreground);
+	font-size: 0.875rem;
+	font-weight: 600;
+}
+
+.docs-api-disclosure {
+	margin-block: 1.5rem;
+	border-top: 1px solid var(--color-border);
+	border-bottom: 1px solid var(--color-border);
+}
+
+.docs-api-disclosure > summary {
+	padding-block: 0.75rem;
+	cursor: pointer;
+	color: var(--color-foreground);
+	font-size: 0.875rem;
+	font-weight: 600;
+}
+
+.docs-api-disclosure > summary span {
+	color: var(--color-muted-foreground);
+	font-weight: 400;
+}
+
+.docs-api-returns {
+	display: flex;
+	gap: 0.75rem;
+	align-items: baseline;
+}
+
+.docs-api-returns .prose p {
+	margin: 0;
+}
+
+.docs-api-status {
+	--docs-api-color: var(--docs-api-delete);
+	flex-shrink: 0;
+	padding: 0.125rem 0.4375rem;
+	border-radius: 0.25rem;
+	background: oklch(from var(--docs-api-color) l c h / 0.1);
+	color: var(--docs-api-color);
+	font-family: var(--font-mono);
+	font-size: 0.75rem;
+	font-weight: 600;
+}
+
+.docs-api-status[data-ok] {
+	--docs-api-color: var(--docs-api-get);
+}
+
+.docs-api-errors {
+	border-top: 1px solid var(--color-border);
+}
+
+.docs-api-errors > li {
+	border-bottom: 1px solid var(--color-border);
+	font-size: 0.875rem;
+}
+
+.docs-api-errors summary,
+.docs-api-error-row {
+	display: flex;
+	gap: 0.75rem;
+	align-items: baseline;
+	padding-block: 0.625rem;
+	color: var(--color-foreground);
+}
+
+.docs-api-errors summary {
+	cursor: pointer;
+	list-style: none;
+}
+
+.docs-api-errors summary::-webkit-details-marker {
+	display: none;
+}
+
+.docs-api-errors summary::after {
+	content: '+';
+	margin-left: auto;
+	color: var(--color-muted-foreground);
+	font-family: var(--font-mono);
+}
+
+.docs-api-errors details[open] summary::after {
+	content: '−';
+}
+
+.docs-api-errors code,
+.docs-param-description code {
+	/* Error messages and long values are sentences: let them wrap on narrow screens. */
+	white-space: normal;
+	overflow-wrap: anywhere;
+}
+
+.docs-api-errors code {
+	font-size: 0.8125rem;
+}
+
+.docs-api-errors details > .prose {
+	padding-bottom: 0.75rem;
+	font-size: 0.8125rem;
+}
+
+.docs-api-errors details > .prose ul {
+	margin-block: 0;
+}
+
+/* The sticky code column can't scroll on its own: keep long examples within the screen. */
+.docs-api-code .docs-code-panels > pre {
+	max-height: min(28rem, calc(50vh - 3rem));
+}
+
+@media (max-width: 79.99rem) {
+	.docs-api-code .docs-code-panels > pre {
+		max-height: 28rem;
+	}
+}
+
+.docs-api-code .docs-code + .docs-code,
+.docs-api-code .docs-code + div {
+	margin-top: 1rem;
+}
+
+.docs-api-endpoints ul {
+	padding: 0.5rem;
+}
+
+.docs-api-endpoints a {
+	display: flex;
+	min-width: 0;
+	align-items: center;
+	gap: 0.625rem;
+	padding: 0.375rem 0.5rem;
+	border-radius: 0.375rem;
+}
+
+.docs-api-endpoints a:hover {
+	background: var(--docs-code-bar);
+}
+
+.docs-api-endpoints .docs-api-path {
+	color: var(--docs-code-fg);
+	font-size: 0.8125rem;
+}
+
+.docs-api-endpoints .docs-api-path-param {
+	color: var(--docs-code-muted);
+}

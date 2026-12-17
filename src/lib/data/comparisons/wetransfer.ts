@@ -6,10 +6,10 @@ export const wetransfer: Comparison = {
 	website: 'https://wetransfer.com',
 	category: 'file-transfer',
 	published: true,
-	lastVerified: '2026-07-14',
+	lastVerified: '2026-12-16',
 
 	title: 'scrt.link vs WeTransfer',
-	lead: 'WeTransfer is a convenient, ad-funded way to move big files. It is not end-to-end encrypted — it can read what you upload.',
+	lead: 'WeTransfer is a convenient, ad-funded way to move big files. Outside its Enterprise plan it is not end-to-end encrypted — it can read what you upload.',
 
 	metaTitle: 'WeTransfer Alternative — scrt.link vs WeTransfer',
 	metaDescription:
@@ -19,29 +19,33 @@ export const wetransfer: Comparison = {
 
 	summary: `[WeTransfer](https://wetransfer.com) is the default way a lot of people send big files, and it is genuinely good at that job. But it was built for convenience, not confidentiality.
 
-WeTransfer encrypts your files **in transit (TLS) and at rest (AES-256)** — it holds the keys. That means WeTransfer can technically read your uploads, and their terms grant them a license to use your content "for the purposes of operating, developing, and improving the Service". Their free tier is funded by advertising.
+WeTransfer encrypts your files **in transit (TLS) and at rest (AES-256)** — it holds the keys. End-to-end encryption appears only on its custom-priced Enterprise plan. On Free, Starter, Ultimate and Teams, WeTransfer can technically read your uploads, and their terms grant them a royalty-free license to use your content "for the purposes of operating, developing, and improving the Service". The free plan is funded by advertising, requires an account, and is for non-commercial use only.
 
 scrt.link encrypts files in your browser before upload. The key lives in the URL fragment and is never sent to us, so we cannot read your file — and there is nothing to hand over, sell, or lose.
 
-To be fair to them: WeTransfer's current terms of service contain **no AI or machine-learning training clause**. A clause added in July 2025 caused an outcry and was withdrawn within days. Their privacy policy also says advertising is never targeted on the contents of your files.`,
+To be fair to them: WeTransfer's current terms (last updated August 2026) state plainly that **your content isn't used to train AI**. A clause added in July 2025 caused an outcry and was withdrawn within days.`,
 
 	features: [
-		{ label: 'End-to-end encrypted in the browser', scrtLink: true, competitor: false },
+		{ label: 'End-to-end encryption', scrtLink: 'Every plan', competitor: 'Enterprise plan only' },
 		{
 			label: 'Provider can technically read your files',
 			scrtLink: 'No',
-			competitor: 'Yes (holds the keys)'
+			competitor: 'Yes, on self-serve plans (holds the keys)'
 		},
-		{ label: 'Max file size', scrtLink: 'Up to 100 GB', competitor: '3 GB free, up to 1 TB paid' },
+		{
+			label: 'Max file size',
+			scrtLink: 'Up to 100 GB',
+			competitor: 'No limit on Ultimate'
+		},
 		{
 			label: 'Free tier limits',
 			scrtLink: 'No transfer quota',
-			competitor: '10 transfers / 3 GB per 30 days'
+			competitor: '100 GB / month, non-commercial use only'
 		},
 		{
 			label: 'Link expiration',
 			scrtLink: '10 minutes – 30 days',
-			competitor: 'Up to 3 days free, custom on paid'
+			competitor: 'Up to 7 days, unlimited on Ultimate'
 		},
 		{ label: 'Self-destructs after being opened', scrtLink: true, competitor: false },
 		{
@@ -51,7 +55,7 @@ To be fair to them: WeTransfer's current terms of service contain **no AI or mac
 		},
 		{ label: 'Password protection', scrtLink: 'Yes (paid plans)', competitor: 'Paid plans only' },
 		{ label: 'Text secrets (passwords, keys, notes)', scrtLink: true, competitor: false },
-		{ label: 'Ad-free', scrtLink: true, competitor: 'Free tier is ad-funded' },
+		{ label: 'Ad-free', scrtLink: true, competitor: 'Free & Starter show ad wallpapers' },
 		{ label: 'Open source', scrtLink: 'Yes (MIT)', competitor: false },
 		{ label: 'Self-hostable', scrtLink: true, competitor: false },
 		{ label: 'Public API', scrtLink: true, competitor: 'Retired in 2022' },
@@ -61,17 +65,17 @@ To be fair to them: WeTransfer's current terms of service contain **no AI or mac
 			scrtLink: 'Yes (Business)',
 			competitor: 'Paid plans only'
 		},
-		{ label: 'Works without an account', scrtLink: true, competitor: 'Quota is tracked per user' }
+		{ label: 'Send without an account', scrtLink: true, competitor: 'Account required' }
 	],
 
 	keyDifferences: [
 		{
 			title: 'Encrypted for them, or encrypted from them',
-			body: 'WeTransfer describes its security accurately: files are encrypted in transit with TLS and at rest with AES-256. What that protects against is someone stealing the disks or sniffing the wire. It does not protect against WeTransfer itself, a rogue employee, a subpoena, or an attacker who gets into the account that holds the keys. scrt.link never has the key, so none of those are attack paths.'
+			body: 'WeTransfer describes its security accurately: files are encrypted in transit with TLS and at rest with AES-256. What that protects against is someone stealing the disks or sniffing the wire. It does not protect against WeTransfer itself, a rogue employee, a subpoena, or an attacker who gets into the account that holds the keys. WeTransfer now lists end-to-end encryption as an Enterprise feature — which tells you the self-serve plans do not have it. scrt.link never has the key, on any plan, so none of those are attack paths.'
 		},
 		{
 			title: 'The business model shows up in the product',
-			body: 'WeTransfer\'s free tier is paid for by advertising — their privacy policy lists "serving you ads from our advertising clients" as a purpose, with a free product as the stated justification. To their credit, they say personalised ads explicitly exclude your uploaded content. scrt.link has no ads and no advertising partners; paid plans fund the product.'
+			body: "WeTransfer's free tier is paid for by advertising: the Free and Starter plans show advertising wallpapers, and the site's consent dialog lists 657 partners. The free plan is also restricted to non-commercial use, so sending client work on it is against their terms. scrt.link has no ads and no advertising partners; paid plans fund the product."
 		},
 		{
 			title: 'A download link is not a secret link',
@@ -94,17 +98,17 @@ To be fair to them: WeTransfer's current terms of service contain **no AI or mac
 		'You are sending large, non-sensitive files — a video cut, photo set, or design assets.',
 		'Your recipients already know and trust the WeTransfer flow, and simplicity beats everything.',
 		'You want a polished, mainstream product with a long track record and mobile apps.',
-		'You need transfers up to 1 TB on a single link, which is beyond our largest plan.'
+		'You need transfers larger than 100 GB — Ultimate has no transfer size limit.'
 	],
 
 	faq: [
 		{
 			heading: 'Is WeTransfer end-to-end encrypted?',
-			body: 'No. WeTransfer encrypts files in transit with TLS and at rest with AES-256, but it holds the encryption keys, which means it can technically access your files. End-to-end encryption means the provider never holds the key — that is what scrt.link does, by encrypting in your browser before upload.'
+			body: 'Not on its self-serve plans. WeTransfer encrypts files in transit with TLS and at rest with AES-256, but it holds the encryption keys, which means it can technically access your files. Its pricing page lists end-to-end encryption only for the custom-priced Enterprise plan. scrt.link encrypts every file in your browser before upload, on every plan, including free.'
 		},
 		{
 			heading: 'Does WeTransfer train AI on my files?',
-			body: 'No. In July 2025 WeTransfer briefly added terms that mentioned machine-learning training; after public backlash the clause was withdrawn within days. The current terms of service contain no AI or machine-learning language. They do retain a broad license to use content for "operating, developing, and improving the Service", and their free tier is funded by advertising — though they state ads are not targeted on your file contents.'
+			body: 'No. In July 2025 WeTransfer briefly added terms that mentioned machine-learning training; after public backlash the clause was withdrawn within days. The current terms (last updated August 2026) say your content isn\'t used to train AI. They do retain a royalty-free license to use content for "operating, developing, and improving the Service", and their free tier is funded by advertising.'
 		},
 		{
 			heading: 'What is the most secure WeTransfer alternative?',
@@ -116,7 +120,7 @@ To be fair to them: WeTransfer's current terms of service contain **no AI or mac
 		},
 		{
 			heading: 'How long does a WeTransfer link last compared to scrt.link?',
-			body: 'WeTransfer free transfers are available for up to 3 days, and paid plans allow custom expiration. scrt.link links expire between 10 minutes and 30 days, and — unlike WeTransfer — are destroyed as soon as they have been opened the configured number of times.'
+			body: 'WeTransfer transfers last up to 7 days on Free and Starter; Ultimate allows unlimited expiration and can recover expired transfers. scrt.link links expire between 10 minutes and 30 days, and — unlike WeTransfer — are destroyed as soon as they have been opened the configured number of times.'
 		}
 	]
 };

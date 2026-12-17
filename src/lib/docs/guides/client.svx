@@ -1,0 +1,106 @@
+---
+title: Client SDK
+description: Create end-to-end encrypted secrets from JavaScript and TypeScript with @scrt-link/client.
+---
+
+`@scrt-link/client` encrypts secrets in your code and stores the ciphertext through the API. It works in Node.js 18 or newer, Deno, Bun and browsers, has no runtime dependencies, and ships with TypeScript types. The source is in [packages/client](https://github.com/stophecom/scrt-link-v2/tree/main/packages/client).
+
+You need an API key with the `secrets:write` scope. See [Authentication](/docs/authentication).
+
+## Install
+
+```bash tab="npm"
+npm install @scrt-link/client
+```
+
+```bash tab="pnpm"
+pnpm add @scrt-link/client
+```
+
+```bash tab="yarn"
+yarn add @scrt-link/client
+```
+
+## Create a secret
+
+```typescript
+import { scrtLink, SecretType } from '@scrt-link/client';
+
+const client = scrtLink(process.env.SCRT_LINK_API_KEY!);
+
+const result = await client.createSecret('Your secret text', {
+	secretType: SecretType.TEXT
+});
+
+console.log(result.secretLink);
+```
+
+## Reference
+
+### `scrtLink(apiKey)`
+
+Returns a client for the API key. Throws if the key is empty.
+
+### `client.createSecret(content, options?)`
+
+Encrypts `content` and creates a secret. Returns a promise of the result.
+
+| Option       | Type                                                          | Default             |
+| ------------ | ------------------------------------------------------------- | ------------------- |
+| `secretType` | `SecretType.TEXT`, `SecretType.REDIRECT`, `SecretType.NEOGRAM` | `SecretType.TEXT`   |
+| `password`   | `string`, 6 to 512 characters                                 | none                |
+| `publicNote` | `string`, up to 150 characters, shown before the secret is opened | none            |
+| `expiresIn`  | `number`, milliseconds; one of your plan's [expiry options](/docs/limits#plan-limits) | 7 days |
+| `viewLimit`  | `number`, 1 to 1,000                                          | `1`                 |
+| `host`       | `string`, a [white-label domain](/docs/white-label)           | `scrt.link`         |
+
+On success, the result has:
+
+| Field        | Description                                                          |
+| ------------ | -------------------------------------------------------------------- |
+| `secretLink` | The one-time link, with the key after `#`. Only your code has it.    |
+| `receiptId`  | The secret's id, for listing and destroying it.                      |
+| `expiresIn`  | Lifetime in milliseconds.                                            |
+| `expiresAt`  | Expiry time, ISO 8601.                                               |
+| `viewLimit`  | How many times the link opens.                                       |
+
+If the API refuses the request, the promise resolves with the API's [error body](/docs/errors) (`{ error, code? }`) instead of throwing. Network failures reject.
+
+```typescript
+const result = await client.createSecret(secret);
+if (!('secretLink' in result)) {
+	throw new Error(`scrt.link: ${result.error}`);
+}
+```
+
+## In the browser
+
+For quick experiments, the client is also served as an ES module, without a build step:
+
+```html
+<script type="module">
+	import { scrtLink } from 'https://scrt.link/api/v1/client-module';
+
+	const client = scrtLink('ak_your_key');
+	client
+		.createSecret('https://example.com', {
+			secretType: 'redirect',
+			password: 'foobar123',
+			expiresIn: 86400000,
+			viewLimit: 3,
+			publicNote: 'Bitcoin wallet address'
+		})
+		.then(console.log);
+</script>
+```
+
+> [!DANGER]
+> A key in a web page is readable by everyone who loads the page. Use the browser module only on pages you alone use, or create secrets on your server and pass the link to the page.
+
+A small demo app is in the [scrt-link-demo](https://github.com/stophecom/scrt-link-demo) repository.
+
+## What the SDK does
+
+`createSecret` generates a 36-character key, encrypts the content and meta with AES-256-GCM, sends the ciphertext with a checksum to `POST /api/v1/secrets`, and builds the link `https://<host>/s#<key>`. The key never leaves your process. [End-to-end encryption](/docs/encryption) specifies every step, if you want to verify it or port it.
+
+The SDK creates secrets. To list or destroy them, call the API directly (see [Send a secret](/docs/send-a-secret#track-a-secret)); for secret requests, see [Request a secret](/docs/request-a-secret).

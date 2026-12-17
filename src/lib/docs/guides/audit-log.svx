@@ -1,0 +1,94 @@
+---
+title: Audit log
+description: Pull your organization's activity (secrets, requests, members, keys, settings) into a SIEM or your own tools.
+---
+
+Organizations keep an activity log of what happens in them: secrets created, viewed and deleted, members joining, keys created, settings changed. Owners see it in the organization's settings and can export it. `GET /api/v1/events` serves the same log to security tools.
+
+## Requirements
+
+- The **Top Secret Service** plan, which keeps 365 days of history.
+- An **organization API key** with the `audit:read` scope, created by an **owner** of the organization. Keys created by admins can't read the log. The key stops working for the log if its creator is no longer an owner.
+
+## Fetch events
+
+```bash tab="cURL"
+curl "https://scrt.link/api/v1/events?since=2026-12-01T00:00:00Z&limit=100" \
+  -H "Authorization: Bearer $SCRT_LINK_AUDIT_KEY"
+```
+
+```typescript tab="TypeScript"
+const url = new URL('https://scrt.link/api/v1/events');
+url.searchParams.set('since', '2026-12-01T00:00:00Z');
+
+const response = await fetch(url, {
+	headers: { Authorization: `Bearer ${process.env.SCRT_LINK_AUDIT_KEY}` }
+});
+const { events, nextCursor } = await response.json();
+```
+
+```json
+{
+	"events": [
+		{
+			"id": "0193c1b2-7d4e-7a51-9f0e-3b2c1d4e5f60",
+			"occurredAt": "2026-12-16T09:41:07.512Z",
+			"action": "secret.viewed",
+			"actor": { "type": "anonymous", "email": null, "apiKeyId": null },
+			"target": { "type": "secret", "id": "Ab3dE7gH", "label": null },
+			"whiteLabelSiteId": "c5a1…",
+			"country": "CH",
+			"client": null,
+			"ipAddress": null,
+			"userAgent": null,
+			"metadata": null
+		}
+	],
+	"nextCursor": "MjAyNi0xMi0xNlQwOTo0MTowNy41MTJa…"
+}
+```
+
+Events are newest first. While `nextCursor` isn't `null`, pass it as `cursor` to get the next page.
+
+## Query parameters
+
+| Parameter  | Description                                                                          |
+| ---------- | ------------------------------------------------------------------------------------ |
+| `since`    | ISO 8601 time. Default: the start of your retention window.                          |
+| `until`    | ISO 8601 time.                                                                       |
+| `category` | `secret`, `secret_request`, `invite`, `member`, `api_key`, `white_label`, `organization`. |
+| `action`   | One action, e.g. `secret.viewed`.                                                    |
+| `actor`    | An actor's email.                                                                    |
+| `q`        | Text search in actor emails and target labels.                                       |
+| `site`     | `main` or `white_label`.                                                             |
+| `limit`    | 1 to 500. Default: 100.                                                              |
+| `cursor`   | `nextCursor` from the previous page.                                                 |
+
+## Events
+
+| Field              | Description                                                                                  |
+| ------------------ | -------------------------------------------------------------------------------------------- |
+| `action`           | What happened, `<category>.<verb>`. See the list below.                                      |
+| `actor`            | Who did it: `type` is `user`, `api_key`, `anonymous` (a recipient) or `system`, with `email` and `apiKeyId` where known. |
+| `target`           | What it happened to: `type`, `id` (e.g. a receipt id) and a readable `label`.                |
+| `whiteLabelSiteId` | The white-label site, or `null` for the main site.                                           |
+| `client`           | How it was done: `API`, `MCP`, `MCP (<agent>)`, a browser such as `Firefox on macOS`, or `null` (recipients).                   |
+| `country`          | Country of the request. Recipients are anonymous: by default only their country is recorded. |
+| `ipAddress`, `userAgent` | Only if the organization turned on IP logging.                                         |
+| `metadata`         | Details specific to the action, or `null`.                                                   |
+
+Actions:
+
+- **Secrets**: `secret.created`, `secret.viewed`, `secret.password_failed`, `secret.locked`, `secret.deleted`, `secret.expired`
+- **Secret requests**: `secret_request.created`, `secret_request.answered`, `secret_request.response_viewed`, `secret_request.deleted`, `secret_request.expired`
+- **Invites**: `invite.created`, `invite.updated`, `invite.revoked`
+- **Members**: `member.joined`, `member.role_changed`, `member.removed`, `member.signed_in`, `member.mfa_enabled`, `member.mfa_disabled`
+- **API keys**: `api_key.created`, `api_key.revoked`
+- **White-label**: `white_label.updated`, `white_label.domain_changed`
+- **Organization**: `organization.created`, `organization.updated`, `organization.billing_contact_changed`, `organization.plan_changed`, `organization.ip_logging_enabled`, `organization.ip_logging_disabled`, `organization.mfa_required`, `organization.mfa_not_required`, `organization.agent_access_enabled`, `organization.agent_access_disabled`
+
+New actions may be added; ignore ones you don't know.
+
+## Sync to a SIEM
+
+To keep a copy up to date, poll every few minutes with `since` set to the `occurredAt` of the newest event you stored, page through with `cursor`, and de-duplicate by `id`. The audit log never contains secret contents or links.

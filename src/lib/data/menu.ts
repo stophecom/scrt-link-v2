@@ -89,15 +89,15 @@ export const productMenu = (): MenuItem[] => [
 
 export const integrationsMenu = (): MenuItem[] => [
 	{
-		href: '/api-documentation',
-		label: 'API Docs'
+		href: '/docs',
+		label: 'Developer docs'
 	},
 	{
-		href: '/cli',
+		href: '/docs/cli',
 		label: 'CLI'
 	},
 	{
-		href: '/mcp',
+		href: '/docs/mcp',
 		label: 'MCP (AI agents)'
 	},
 	{
@@ -150,9 +150,8 @@ export const helpMenu = (): MenuItem[] => [
 		label: m.civil_dizzy_gopher_glow()
 	},
 	{
-		href: 'https://deepwiki.com/stophecom/scrt-link-v2',
-		externalLink: true,
-		label: 'Wiki'
+		href: '/docs',
+		label: 'Docs'
 	}
 ];
 

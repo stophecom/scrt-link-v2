@@ -212,14 +212,16 @@ export const createMcpAppServer = (context: McpAppContext) => {
 				.map((row) => ({
 					receiptId: row.receiptId,
 					publicNote: row.publicNote,
-					status: row.retrievedAt
-						? 'opened'
-						: row.destroyed
-							? 'deleted'
+					// Opening keeps the ciphertext until the cleanup job; only deleting wipes it.
+					status: row.destroyed
+						? 'deleted'
+						: row.retrievedAt
+							? 'opened'
 							: row.expiresAt.getTime() < now
 								? 'expired'
 								: 'waiting',
-					openedAt: row.retrievedAt?.toISOString() ?? null,
+					// A deleted secret's retrievedAt is when it was deleted, not opened.
+					openedAt: row.destroyed ? null : (row.retrievedAt?.toISOString() ?? null),
 					expiresAt: row.expiresAt.toISOString()
 				}));
 			return {

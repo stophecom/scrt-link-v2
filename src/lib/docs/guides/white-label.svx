@@ -1,0 +1,54 @@
+---
+title: White-label hosts
+description: Create secrets on your organization's own domain with the X-Host header and organization API keys.
+---
+
+Organizations on a white-label plan run scrt.link on their own domain, for example `secrets.example.com`, with their own branding. Secrets created there open only there, so recipients see a link from a domain they know.
+
+## How hosts work
+
+Every secret is bound to the site it was created on:
+
+- A secret created on `scrt.link` opens only on `scrt.link`.
+- A secret created on `secrets.example.com` opens only on `secrets.example.com`.
+
+Opening it anywhere else behaves as if the secret doesn't exist. This keeps one site's secrets (and redirects) from being served under another site's trusted domain.
+
+## Creating secrets on your domain
+
+Set the `X-Host` header to your white-label domain, and build the link with the same host:
+
+```bash
+X-Host: secrets.example.com
+# link: https://secrets.example.com/s#<link key>
+```
+
+With the client SDK and the CLI, the `host` option does both:
+
+```typescript tab="TypeScript"
+const result = await client.createSecret('correct horse battery staple', {
+	host: 'secrets.example.com'
+});
+// result.secretLink: https://secrets.example.com/s#…
+```
+
+```bash tab="CLI"
+scrtlink "correct horse battery staple" --host secrets.example.com
+```
+
+## Which keys may use a host
+
+| Key                | `scrt.link` | Your white-label domain                                              |
+| ------------------ | ----------- | -------------------------------------------------------------------- |
+| Personal key       | Yes         | If you own the site, or are a member of the organization that owns it |
+| Organization key   | No          | Only its own organization's domain, and `X-Host` is required          |
+
+A host the key may not use fails with `400`. See [Authentication](/docs/authentication#personal-and-organization-keys).
+
+## Secret types per site
+
+A white-label site can limit which [secret types](/docs/secret-types) it offers. Creating a type the site doesn't offer fails with `403` (`Secret type not available for this plan or host.`).
+
+## Auditing
+
+Secrets created on an organization's site, through its keys or by its members, appear in the organization's [audit log](/docs/audit-log), attributed to the key that created them.

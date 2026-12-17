@@ -1,0 +1,197 @@
+---
+title: End-to-end encryption
+description: The exact encryption format of scrt.link secrets, precise enough to build a compatible client in any language.
+---
+
+Secrets are encrypted before they leave the sender's device and decrypted only in the recipient's browser. The server stores ciphertext and a hash of the secret's id. It never sees the plaintext or the key. This page specifies the format so you can create secrets from any language; the [client SDK](/docs/client) implements it in JavaScript (`@scrt-link/core`).
+
+## Overview
+
+```text
+link:      https://scrt.link/s#Xk3o9vQe1p0RZ8cB-u7hT2nW_aLm4Yd6sJfK
+                               ^----------------------------------^  link key, 36 characters
+                                                           ^------^  characters 28 to 35
+
+secretIdHash = SHA-256(characters 28 to 35), sent to the server
+content      = AES-256-GCM, key = PBKDF2-SHA256(link key, random salt, 100,000 iterations)
+```
+
+1. Generate a random **link key**.
+2. Derive the secret's id from the key and hash it: the server looks secrets up by this hash.
+3. Encrypt the secret's **content** and its **meta** (the secret type) with the link key.
+4. Send the ciphertext and the id hash. Build the link with the key after `#`.
+
+Browsers never send the URL fragment (the part after `#`) to a server, so the key stays with whoever holds the link.
+
+## The link key
+
+36 characters, each chosen uniformly from the 64-character base64url alphabet:
+
+```text
+ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_
+```
+
+Map 36 random bytes from a cryptographically secure generator to characters with `byte % 64` (uniform, because 256 is a multiple of 64). That gives 216 bits of entropy. The alphabet needs no percent-encoding and survives email and chat clients.
+
+## The secret id
+
+The server finds a secret by `secretIdHash`: the lowercase hex SHA-256 of the **last 8 characters** of the link key (characters 28 to 35, zero-based), encoded as UTF-8.
+
+```text
+secretIdHash = hex(sha256(utf8(linkKey[28:36])))
+```
+
+The id is a part of the key, so the link alone is enough to find the secret, but the server can't reconstruct the key from the hash.
+
+## Encrypting a string
+
+`content` and `meta` are both encrypted with the same function, a password-based AES-256-GCM:
+
+| Step            | Parameters                                                                     |
+| --------------- | ------------------------------------------------------------------------------ |
+| Salt            | 16 random bytes, new for every encryption                                      |
+| Key derivation  | PBKDF2 with HMAC-SHA-256, 100,000 iterations, password = the UTF-8 link key, 32-byte output |
+| Cipher          | AES-256-GCM, 16-byte random IV, no additional data, 128-bit tag                |
+| Plaintext       | The string, UTF-8 encoded                                                      |
+| Output bytes    | `salt (16) ‖ IV (16) ‖ ciphertext ‖ tag (16)`                                  |
+| Output encoding | `data:application/octet-stream;base64,` followed by standard base64 (with padding) of the output bytes |
+
+The IV is 16 bytes, not the usual 12. Both are valid for GCM, but a decryptor that assumes 12 bytes will fail. Most libraries accept a 16-byte nonce (Web Crypto, Python `cryptography`, Go `cipher.NewGCMWithNonceSize`, Java `GCMParameterSpec`).
+
+> [!NOTE]
+> This format is fixed: existing secrets and links depend on it. The 100,000 PBKDF2 iterations protect a random 216-bit key, which needs no key stretching; passwords that people choose are handled separately (see below).
+
+## Content and meta
+
+- **content**: the secret itself. For a redirect secret, the URL.
+- **meta**: JSON with the secret type, for example `{"secretType":"text"}`. Types available through the API: `text`, `redirect`, `neogram`. See [Secret types](/docs/secret-types).
+
+Both are encrypted with the link key as described above.
+
+## Password protection
+
+A password adds a second layer for secrets the link alone shouldn't open:
+
+1. Encrypt `content` and `meta` with the password (same function, password as the key).
+2. Encrypt the results again with the link key.
+3. Send the password in the request body's `password` field.
+
+The server stores only a scrypt hash of the password. When the recipient opens the link, the server releases the ciphertext only after the right password, and locks the secret after 5 wrong attempts. The recipient's browser then decrypts with the link key, then with the password.
+
+## The request body
+
+`POST /api/v1/secrets` with these JSON fields:
+
+| Field          | Type    | Required | Description                                                                 |
+| -------------- | ------- | -------- | --------------------------------------------------------------------------- |
+| `secretIdHash` | string  | yes      | 64 hex characters, see [the secret id](#the-secret-id).                     |
+| `meta`         | string  | yes      | Encrypted meta (data URL).                                                  |
+| `content`      | string  | yes      | Encrypted content (data URL), up to 1,000,000 characters.                   |
+| `publicKey`    | string  | yes      | An ECDSA P-384 public key, PEM (see below). 212 characters.                 |
+| `expiresIn`    | integer | no       | Lifetime in milliseconds. See [limits](/docs/limits#plan-limits). Default: one day. |
+| `viewLimit`    | integer | no       | How many times the link opens, 1 to 1,000. Default: 1.                      |
+| `password`     | string  | no       | 6 to 512 characters. Only with [password protection](#password-protection). |
+| `publicNote`   | string  | no       | Up to 150 characters, shown to the recipient before they open the secret. Not encrypted. |
+| `secretType`   | string  | no       | `text`, `redirect` or `neogram`, checked against the plan. The real type is in the encrypted meta. |
+
+`publicKey` is the SPKI public key of an ECDSA P-384 key pair, base64 on one line between `-----BEGIN PUBLIC KEY-----\n` and `\n-----END PUBLIC KEY-----`. File secrets use it to sign their chunk names; for text secrets it's required but unused, so generate a fresh pair and discard the private key.
+
+## The checksum
+
+Send `X-Checksum`: the hex SHA-256 of the JSON body. The server parses the body, serializes it again with JavaScript's `JSON.stringify` and compares hashes, so the body must be **compact JSON** (no whitespace between tokens), with keys in the order you hash them. Hash the exact string you send.
+
+## The link
+
+```text
+https://<host>/s#<link key>
+```
+
+`<host>` is `scrt.link`, or the [white-label domain](/docs/white-label) the secret was created on. The response of `POST /api/v1/secrets` doesn't include the link: only your code knows the key.
+
+## Reference implementation (Python)
+
+A complete client in about 50 lines, using the [`cryptography`](https://cryptography.io) package. It produces exactly what the client SDK produces.
+
+```python title="scrt_link.py"
+import base64, hashlib, json, os, urllib.request
+
+from cryptography.hazmat.primitives import hashes, serialization
+from cryptography.hazmat.primitives.asymmetric import ec
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
+
+ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'
+
+
+def generate_link_key(length=36):
+    return ''.join(ALPHABET[byte % 64] for byte in os.urandom(length))
+
+
+def encrypt_string(text, password):
+    salt, iv = os.urandom(16), os.urandom(16)
+    key = PBKDF2HMAC(algorithm=hashes.SHA256(), length=32, salt=salt, iterations=100_000).derive(
+        password.encode()
+    )
+    ciphertext = AESGCM(key).encrypt(iv, text.encode(), None)  # ciphertext || tag
+    return 'data:application/octet-stream;base64,' + base64.b64encode(salt + iv + ciphertext).decode()
+
+
+def public_key_pem():
+    der = ec.generate_private_key(ec.SECP384R1()).public_key().public_bytes(
+        serialization.Encoding.DER, serialization.PublicFormat.SubjectPublicKeyInfo
+    )
+    return '-----BEGIN PUBLIC KEY-----\n' + base64.b64encode(der).decode() + '\n-----END PUBLIC KEY-----'
+
+
+def create_secret(text, api_key, host='scrt.link', secret_type='text', expires_in=86_400_000, view_limit=1, password=None):
+    link_key = generate_link_key()
+    meta, content = json.dumps({'secretType': secret_type}), text
+    if password:
+        meta, content = encrypt_string(meta, password), encrypt_string(content, password)
+
+    body = {
+        'secretIdHash': hashlib.sha256(link_key[28:].encode()).hexdigest(),
+        'meta': encrypt_string(meta, link_key),
+        'content': encrypt_string(content, link_key),
+        'publicKey': public_key_pem(),
+        'expiresIn': expires_in,
+        'viewLimit': view_limit,
+        'secretType': secret_type,
+    }
+    if password:
+        body['password'] = password
+
+    payload = json.dumps(body, separators=(',', ':'), ensure_ascii=False)
+    request = urllib.request.Request(
+        f'https://{host}/api/v1/secrets',
+        data=payload.encode(),
+        method='POST',
+        headers={
+            'Content-Type': 'application/json',
+            'Authorization': f'Bearer {api_key}',
+            'X-Checksum': hashlib.sha256(payload.encode()).hexdigest(),
+            'X-Host': host,
+        },
+    )
+    with urllib.request.urlopen(request) as response:
+        result = json.load(response)
+    return {'secretLink': f'https://{host}/s#{link_key}', **result}
+
+
+print(create_secret('correct horse battery staple', os.environ['SCRT_LINK_API_KEY']))
+```
+
+## Decrypting
+
+Recipients open secrets in the browser; there is no API to read a secret. For completeness, decryption reverses the steps: base64-decode the data URL's payload, split it into salt (bytes 0 to 15), IV (16 to 31) and ciphertext with tag (the rest), derive the key with PBKDF2 from the link key and the salt, and decrypt with AES-256-GCM. A wrong key or modified data fails the tag check.
+
+## What the server can and can't see
+
+| The server sees                                          | The server never sees                 |
+| -------------------------------------------------------- | ------------------------------------- |
+| `secretIdHash`, the ciphertext, sizes                    | The link key or the link              |
+| Expiry, view limit, public note, the declared secret type | The content or the real secret type  |
+| The password, if any, when it's set and checked (stored only as a scrypt hash) | Anything the password protects |
+| Who created the secret (API key, account)                | Who the recipient is                  |
+
+Secret requests use a different scheme, with an RSA key pair: see [Request a secret](/docs/request-a-secret#encryption). For the reasoning behind the design, read [how secret links work](/blog/how-secret-links-work).
