@@ -8,10 +8,12 @@ import { DAY, decryptString, SecretType } from '@scrt-link/core';
 import { build } from 'esbuild';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 
+import pkg from '../package.json' with { type: 'json' };
+
 /**
  * Runs the real CLI in a child process. The bundle is built from source like
  * tsup builds it (`@scrt-link/*` inlined, from source rather than `dist`;
- * `commander` left as an import), and a preloaded
+ * `commander` left as an import; `__CLI_VERSION__` defined), and a preloaded
  * module replaces `fetch` so no request leaves the machine: it records what the
  * CLI sends and answers with `STUB_STATUS` / `STUB_BODY`.
  */
@@ -37,6 +39,8 @@ beforeAll(async () => {
 		outfile: cli,
 		external: ['commander'],
 		alias: { '@scrt-link/client': resolve(__dirname, '../../client/src/index.ts') },
+		// Same as tsup.config.ts: the version is inlined at build time.
+		define: { __CLI_VERSION__: JSON.stringify(pkg.version) },
 		logLevel: 'silent'
 	});
 
@@ -103,6 +107,13 @@ const scrtlink = async (
 const masterKeyFrom = (stdout: string) => stdout.trim().split('#')[1];
 
 describe('scrtlink CLI', () => {
+	test('--version prints the package version', async () => {
+		const { code, stdout } = await scrtlink(['--version']);
+
+		expect(code).toBe(0);
+		expect(stdout.trim()).toBe(pkg.version);
+	});
+
 	test('prints only the secret link on success', async () => {
 		const { code, stdout, stderr, requests } = await scrtlink(['hello', '--api-key', 'k1']);
 
