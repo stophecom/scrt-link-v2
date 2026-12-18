@@ -15,15 +15,8 @@
 		Ticket
 	} from '@lucide/svelte';
 
-	import FaqSection from '#lib/components/blocks/faq-section.svelte';
-	import FeatureCard from '#lib/components/blocks/feature-card.svelte';
-	import IntegrationSection from '#lib/components/blocks/integration-section.svelte';
-	import IntersectionObserver from '#lib/components/helpers/intersection-observer.svelte';
 	import Page from '#lib/components/page/use-case-page.svelte';
-	import Button from '#lib/components/ui/button/button.svelte';
-	import { Section } from '#lib/components/ui/section/index.ts';
 	import { m } from '#lib/paraglide/messages.js';
-	import { localizeHref } from '#lib/paraglide/runtime.js';
 
 	const painPoints = [
 		{
@@ -106,65 +99,8 @@
 	metaTitle={m.grand_keen_puma_support()}
 	metaDescription={m.terse_bright_hawk_help()}
 	metaKeywords={m.quick_tidy_owl_desk()}
->
-	<Section wide variant="card" title={m.clear_warm_otter_leak()} lead={m.ready_firm_fox_tools()}>
-		<IntersectionObserver top={-50} once={true}>
-			{#snippet children(intersecting)}
-				<div class="grid gap-4 md:grid-cols-2">
-					{#each painPoints as item, i (item.title)}
-						<div
-							style="transition-delay: {i * 80}ms;"
-							class="flex transition-all {intersecting
-								? 'translate-y-0 scale-100 opacity-100 duration-700'
-								: 'translate-y-10 scale-95 opacity-0'}"
-						>
-							<FeatureCard Icon={item.icon} title={item.title} description={item.description} />
-						</div>
-					{/each}
-				</div>
-			{/snippet}
-		</IntersectionObserver>
-	</Section>
-
-	<Section wide title={m.clear_tidy_hare_deliver()} lead={m.trim_keen_swift_ship()}>
-		<div class="grid gap-4 md:grid-cols-3">
-			{#each workflow as step, i (step.title)}
-				<div class="bg-muted/30 rounded-lg p-6">
-					<div class="text-muted-foreground mb-3 text-sm font-medium tracking-wider uppercase">
-						{String(i + 1).padStart(2, '0')}
-					</div>
-					<div class="bg-muted mb-4 inline-flex rounded p-2">
-						<step.icon class="h-5 w-5" />
-					</div>
-					<h3 class="mb-2 text-xl font-semibold">{step.title}</h3>
-					<p class="text-muted-foreground">{step.description}</p>
-				</div>
-			{/each}
-		</div>
-	</Section>
-
-	<Section wide variant="muted" title={m.stout_bold_heron_equip()}>
-		<div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-			{#each features as feat (feat.title)}
-				<FeatureCard Icon={feat.icon} title={feat.title} description={feat.description} />
-			{/each}
-		</div>
-	</Section>
-
-	<IntegrationSection />
-	<FaqSection />
-
-	<Section
-		wide
-		Icon={ShieldCheck}
-		variant="card"
-		title={m.bold_firm_heron_solve()}
-		lead={m.brisk_bright_finch_ship()}
-	>
-		<div class="flex flex-wrap gap-2">
-			<Button size="lg" href={localizeHref('/pricing')}>
-				{m.early_keen_eagle_trial()}
-			</Button>
-		</div>
-	</Section>
-</Page>
+	problems={{ title: m.clear_warm_otter_leak(), lead: m.ready_firm_fox_tools(), items: painPoints }}
+	workflow={{ title: m.clear_tidy_hare_deliver(), lead: m.trim_keen_swift_ship(), steps: workflow }}
+	features={{ title: m.stout_bold_heron_equip(), items: features }}
+	closing={{ title: m.bold_firm_heron_solve(), lead: m.brisk_bright_finch_ship() }}
+/>
