@@ -3,6 +3,7 @@
 
 	import { setMasterKey } from '#lib/client/key-manager.ts';
 	import { getPendingPassword, setPendingPassword } from '#lib/client/pending-password.ts';
+	import OtpInput from '#lib/components/forms/otp-input.svelte';
 	import Alert from '#lib/components/ui/alert/alert.svelte';
 	import Button from '#lib/components/ui/button/button.svelte';
 	import { Input } from '#lib/components/ui/input/index.ts';
@@ -95,17 +96,12 @@
 				data-testid="input-mfa-code"
 			/>
 		{:else}
-			<Input
+			<OtpInput
 				id="mfa-code"
 				name="code"
 				bind:value={code}
-				inputmode="numeric"
-				autocomplete="one-time-code"
-				pattern={'[0-9]{6}'}
-				maxlength={6}
 				placeholder="123456"
-				required
-				class="mt-2 font-mono text-lg tracking-[0.3em]"
+				class="mt-2 text-lg tracking-[0.3em]"
 				data-testid="input-mfa-code"
 			/>
 		{/if}

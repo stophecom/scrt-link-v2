@@ -11,8 +11,7 @@
 
 	let { name = '' }: Props = $props();
 
-	// Same promo code offered in the in-app welcome wizard.
-	const PROMO_CODE = 'WELCOMEPROMOTION';
+	const utm = 'utm_source=email&utm_medium=welcome&utm_campaign=new_signup';
 </script>
 
 <EmailLayout>
@@ -23,15 +22,15 @@
 		<strong>{m.stock_round_finch_support()}</strong>
 	</p>
 
-	<p style={styles.text}>{m.welcome_email_promo()}</p>
-	<p style={styles.tag}>{PROMO_CODE}</p>
+	<p style="margin:16px 0 24px;">
+		<a style={styles.buttonPrimary} href={`${getBaseUrl()}/?${utm}`}>
+			{m.welcome_email_cta()}
+		</a>
+	</p>
 
-	<p>
-		<a
-			style={styles.buttonOutline}
-			href={`${getBaseUrl()}/pricing?utm_source=email&utm_medium=welcome&utm_campaign=new_signup`}
-		>
-			{m.antsy_moving_hare_bloom()}
+	<p style={styles.muted}>
+		<a style={styles.footerLink} href={`${getBaseUrl()}/pricing?${utm}`}>
+			{m.welcome_email_plans()}
 		</a>
 	</p>
 </EmailLayout>

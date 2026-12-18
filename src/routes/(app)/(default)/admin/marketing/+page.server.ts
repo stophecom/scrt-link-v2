@@ -1,4 +1,4 @@
-import { isRange, periodFor, type RangeKey } from '#lib/admin/period.ts';
+import { DEFAULT_RANGE, isRange, periodFor, type RangeKey } from '#lib/admin/period.ts';
 import { m } from '#lib/paraglide/messages.js';
 import { requireAdmin } from '#lib/server/admin.ts';
 import { getMarketing } from '#lib/server/admin-marketing.ts';
@@ -10,7 +10,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	requireAdmin(locals);
 
 	const raw = url.searchParams.get('range');
-	const range: RangeKey = isRange(raw) ? raw : '30d';
+	const range: RangeKey = isRange(raw) ? raw : DEFAULT_RANGE;
 	const period = periodFor(range, new Date(), range === 'all' ? await getFirstActivity() : null);
 
 	return {

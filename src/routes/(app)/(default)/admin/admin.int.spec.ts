@@ -706,7 +706,7 @@ describe('stats', () => {
 		expect(active).toMatchObject({ value: 1, previous: 1 });
 	});
 
-	test('falls back to 30 days for an unknown range, hours for today', async () => {
+	test('falls back to 7 days for an unknown range, hours for today', async () => {
 		const admin = await signedIn(Role.ADMIN);
 
 		const fallback = loaded(
@@ -722,8 +722,8 @@ describe('stats', () => {
 			})
 		);
 
-		expect(fallback).toMatchObject({ range: '30d', bucket: 'day' });
-		expect(fallback.series).toHaveLength(30);
+		expect(fallback).toMatchObject({ range: '7d', bucket: 'day' });
+		expect(fallback.series).toHaveLength(7);
 		expect(today).toMatchObject({ range: 'today', bucket: 'hour' });
 	});
 });
