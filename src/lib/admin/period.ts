@@ -10,6 +10,9 @@ export const ADMIN_TIME_ZONE = 'Europe/Zurich';
 export const RANGES = ['today', '7d', '30d', 'ytd', '1y', 'all'] as const;
 export type RangeKey = (typeof RANGES)[number];
 
+/** The range a dashboard shows when the URL names none (or an unknown one). */
+export const DEFAULT_RANGE: RangeKey = '7d';
+
 export const RANGE_LABELS: Record<RangeKey, string> = {
 	today: 'Today',
 	'7d': '7 days',
