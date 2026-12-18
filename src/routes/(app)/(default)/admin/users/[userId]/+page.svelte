@@ -3,11 +3,11 @@
 	import ExternalLink from '@lucide/svelte/icons/external-link';
 	import ShieldUser from '@lucide/svelte/icons/shield-user';
 
+	import OtpInput from '#lib/components/forms/otp-input.svelte';
 	import Alert from '#lib/components/ui/alert/alert.svelte';
 	import * as Avatar from '#lib/components/ui/avatar/index.ts';
 	import Button from '#lib/components/ui/button/button.svelte';
 	import Card from '#lib/components/ui/card/card.svelte';
-	import Input from '#lib/components/ui/input/input.svelte';
 	import { Role } from '#lib/data/enums.ts';
 	import { formatDate, formatNumber } from '#lib/i18n.ts';
 	import { m } from '#lib/paraglide/messages.js';
@@ -208,16 +208,11 @@
 				{m.admin_user_role_code_hint()}
 			</p>
 			<div class="flex flex-wrap items-center gap-3">
-				<Input
+				<OtpInput
 					id="admin-role-code"
 					name="code"
-					inputmode="numeric"
-					autocomplete="one-time-code"
-					pattern={'[0-9]{6}'}
-					maxlength={6}
-					required
 					aria-describedby="admin-role-code-hint"
-					class="w-32 font-mono tracking-widest"
+					class="w-32 tracking-widest"
 					data-testid="admin-role-code"
 				/>
 				<Button

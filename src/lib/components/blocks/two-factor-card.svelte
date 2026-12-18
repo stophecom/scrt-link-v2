@@ -3,6 +3,7 @@
 	import { deriveAuthVerifier } from '@scrt-link/core';
 	import { Checkbox } from 'bits-ui';
 
+	import OtpInput from '#lib/components/forms/otp-input.svelte';
 	import Alert from '#lib/components/ui/alert/alert.svelte';
 	import Button from '#lib/components/ui/button/button.svelte';
 	import Card from '#lib/components/ui/card/index.ts';
@@ -273,15 +274,10 @@
 		<form method="POST" action="?/confirmMfaSetup" use:enhance={submit(showBackupCodes)}>
 			<div class="py-2">
 				<Label for="mfa-confirm-code">{m.mfa_code_label()}</Label>
-				<Input
+				<OtpInput
 					id="mfa-confirm-code"
 					name="code"
-					inputmode="numeric"
-					autocomplete="one-time-code"
-					pattern={'[0-9]{6}'}
-					maxlength={6}
-					required
-					class="mt-2 font-mono text-lg tracking-[0.3em]"
+					class="mt-2 text-lg tracking-[0.3em]"
 					data-testid="input-mfa-confirm-code"
 				/>
 			</div>
