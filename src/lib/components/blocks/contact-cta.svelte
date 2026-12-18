@@ -2,16 +2,19 @@
 	import { MessageCircleQuestionMark } from '@lucide/svelte';
 
 	import Button from '#lib/components/ui/button/button.svelte';
-	import { Section } from '#lib/components/ui/section/index.ts';
+	import { Section, type Variant } from '#lib/components/ui/section/index.ts';
 	import { githubUrl } from '#lib/data/app.ts';
 	import { m } from '#lib/paraglide/messages.js';
 	import { localizeHref } from '#lib/paraglide/runtime.js';
+
+	type Props = { variant?: Variant };
+	let { variant = 'card' }: Props = $props();
 </script>
 
 <Section
 	wide
 	Icon={MessageCircleQuestionMark}
-	variant="card"
+	{variant}
 	title={m.same_tidy_macaw_sail()}
 	lead={m.least_gross_midge_thrive()}
 >
