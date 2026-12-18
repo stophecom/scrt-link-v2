@@ -31,8 +31,6 @@ export const sendWelcomeEmail = async (email: string, name?: string) => {
 	await sendTransactionalEmail({
 		subject: m.pink_crisp_snail_flow(),
 		to: email,
-		// The email invites a reply; the default sender is no-reply.
-		replyTo: emailSupport,
 		html: wrapEmailDocument(head, body)
 	});
 };

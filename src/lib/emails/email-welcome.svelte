@@ -33,6 +33,4 @@
 			{m.welcome_email_plans()}
 		</a>
 	</p>
-
-	<p style={styles.muted}>{m.welcome_email_reply()}</p>
 </EmailLayout>
