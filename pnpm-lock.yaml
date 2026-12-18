@@ -7,7 +7,7 @@ settings:
 overrides:
   shell-quote: ^1.8.4
   js-cookie: ^3.0.7
-  kysely: ^0.28.17
+  kysely: ^0.29.0
   esbuild: ^0.28.1
 
 packageExtensionsChecksum: sha256-LpSMpS8pW0glazxZWCVE9lyo/2aDF776OnRpIOWn15U=
@@ -60,10 +60,10 @@ importers:
         version: 1.22.0
       drizzle-orm:
         specifier: ^0.45.2
-        version: 0.45.4(gel@2.2.0)(kysely@0.28.20)(postgres@4.3.0)
+        version: 0.45.4(gel@2.2.0)(kysely@0.29.10)(postgres@4.3.0)
       drizzle-zod:
         specifier: ^0.8.3
-        version: 0.8.3(drizzle-orm@0.45.4(gel@2.2.0)(kysely@0.28.20)(postgres@4.3.0))(zod@4.6.7)
+        version: 0.8.3(drizzle-orm@0.45.4(gel@2.2.0)(kysely@0.29.10)(postgres@4.3.0))(zod@4.6.7)
       highlight.js:
         specifier: ^11.12.0
         version: 11.12.0
@@ -2504,7 +2504,7 @@ packages:
       expo-sqlite: '>=14.0.0'
       gel: '>=2'
       knex: '*'
-      kysely: ^0.28.17
+      kysely: ^0.29.0
       mysql2: '>=2'
       pg: '>=8'
       postgres: '>=3'
@@ -3238,9 +3238,9 @@ packages:
     resolution: {integrity: sha512-9zy9lkjac+TR1c2tG+mkNSVlyOpInnWdSMiue4F+kq8TwJSgv6o8jhLRg8Ho6SnZ9wOYUq/yozts9qQCfk7bIw==}
     engines: {node: '>=18'}
 
-  kysely@0.28.20:
-    resolution: {integrity: sha512-D7rXCs0Psxq2hqjg15PGzk/k2bsWY1ohT9o/Xzl8SzgWExT6GiHCz4Z0NP1z5uOE3WBG7gJ46kYdgLYCOlaLoA==}
-    engines: {node: '>=20.0.0'}
+  kysely@0.29.10:
+    resolution: {integrity: sha512-iA90P/U8gpUd2LNn3rm4Y+aZnOdBkN+AWzHHgBPe8tVNC3BtOvmMY1uYngwFSK/bZ71a9b6EXY8hoEwAt2rgNA==}
+    engines: {node: '>=22.0.0'}
 
   latest-version@9.0.0:
     resolution: {integrity: sha512-7W0vV3rqv5tokqkBAFV1LbR7HPOWzXQDpDgEuib/aJ1jsZZx6x3c2mBI+TJhJzOhkGeaLbCKEHXEXLfirtG2JA==}
@@ -5594,7 +5594,7 @@ snapshots:
     dependencies:
       '@lix-js/sdk': 0.20.1
       '@sinclair/typebox': 0.31.30
-      kysely: 0.28.20
+      kysely: 0.29.10
       uuid: 14.0.3
 
   '@internationalized/date@3.12.4':
@@ -7020,15 +7020,15 @@ snapshots:
       esbuild: 0.28.2
       tsx: 4.23.15
 
-  drizzle-orm@0.45.4(gel@2.2.0)(kysely@0.28.20)(postgres@4.3.0):
+  drizzle-orm@0.45.4(gel@2.2.0)(kysely@0.29.10)(postgres@4.3.0):
     optionalDependencies:
       gel: 2.2.0
-      kysely: 0.28.20
+      kysely: 0.29.10
       postgres: 4.3.0
 
-  drizzle-zod@0.8.3(drizzle-orm@0.45.4(gel@2.2.0)(kysely@0.28.20)(postgres@4.3.0))(zod@4.6.7):
+  drizzle-zod@0.8.3(drizzle-orm@0.45.4(gel@2.2.0)(kysely@0.29.10)(postgres@4.3.0))(zod@4.6.7):
     dependencies:
-      drizzle-orm: 0.45.4(gel@2.2.0)(kysely@0.28.20)(postgres@4.3.0)
+      drizzle-orm: 0.45.4(gel@2.2.0)(kysely@0.29.10)(postgres@4.3.0)
       zod: 4.6.7
 
   dunder-proto@1.0.1:
@@ -7672,7 +7672,7 @@ snapshots:
 
   ky@1.14.3: {}
 
-  kysely@0.28.20: {}
+  kysely@0.29.10: {}
 
   latest-version@9.0.0:
     dependencies:

@@ -27,7 +27,7 @@ minimumReleaseAgeExclude:
 overrides:
   shell-quote: ^1.8.4
   js-cookie: ^3.0.7
-  kysely: ^0.28.17
+  kysely: ^0.29.0
   esbuild: ^0.28.1
 
 # sveltekit-rate-limiter 0.8 imports nanoid without declaring it; it only resolved
