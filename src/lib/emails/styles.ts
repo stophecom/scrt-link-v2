@@ -34,8 +34,6 @@ export const styles = {
 	muted: `margin:0 0 16px;font-size:16px;line-height:1.5;color:${colors.mutedForeground};`,
 	// Monospace box used for OTP codes / receipt IDs.
 	code: `display:inline-block;margin:0 0 24px;padding:8px 16px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:22px;font-weight:700;letter-spacing:0.15em;color:${colors.foreground};background-color:${colors.card};border:1px solid ${colors.border};border-radius:6px;`,
-	// Highlighted value inline in a paragraph (e.g. promo code).
-	tag: `display:inline-block;margin:0 0 32px;padding:8px 16px;font-size:18px;font-weight:700;letter-spacing:0.1em;color:${colors.foreground};border:1px solid ${colors.border};border-radius:6px;`,
 	buttonPrimary: `display:inline-block;padding:12px 20px;font-size:14px;font-weight:500;line-height:1;text-decoration:none;border-radius:6px;color:${colors.primaryForeground};background-color:${colors.primary};`,
 	buttonOutline: `display:inline-block;padding:12px 20px;font-size:14px;font-weight:500;line-height:1;text-decoration:none;border-radius:6px;color:${colors.foreground};background-color:${colors.background};border:1px solid ${colors.foreground};`,
 	hr: `margin:32px 0 16px;border:none;border-top:1px solid ${colors.border};`,
