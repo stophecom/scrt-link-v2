@@ -9,6 +9,12 @@
 	let successMessage = $state('');
 </script>
 
+<!-- A secret request link: personal to one recipient, no search value. robots.txt blocks
+     `/r/` but not the localized `/de/r/…`, so the tag covers those. -->
+<svelte:head>
+	<meta name="robots" content="noindex, follow" />
+</svelte:head>
+
 <Page
 	title={m.brave_kind_lamb_give()}
 	lead={m.warm_safe_dove_tell()}
