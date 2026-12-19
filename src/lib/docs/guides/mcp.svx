@@ -40,6 +40,8 @@ https://scrt.link/api/mcp
 
 You're then asked to sign in to scrt.link and allow the connection. You can disconnect it at any time in the chat app. If the form says you're signed out, reconnect scrt.link in the same settings, then try again.
 
+The connector is listed in the [official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.stophecom/scrt-link) as `io.github.stophecom/scrt-link` and on [Glama](https://glama.ai/mcp/connectors/io.github.stophecom/scrt-link).
+
 ### What it can do
 
 - **`create_secret`**: shows the form. The assistant may suggest a public note (shown to the recipient before they open the secret), never the secret itself.
@@ -183,4 +185,4 @@ The MCP server uses the public API with your key. Other clients can use the same
 
 ### Source
 
-The MCP server is open source, like the rest of scrt.link: [packages/mcp](https://github.com/stophecom/scrt-link-v2/tree/main/packages/mcp).
+The MCP server is open source, like the rest of scrt.link: [packages/mcp](https://github.com/stophecom/scrt-link-v2/tree/main/packages/mcp). It's published on npm as [`@scrt-link/mcp`](https://www.npmjs.com/package/@scrt-link/mcp) and listed on [Glama](https://glama.ai/mcp/servers/stophecom/scrt-link-v2).
