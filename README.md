@@ -1,3 +1,6 @@
+[![CI](https://github.com/stophecom/scrt-link-v2/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/stophecom/scrt-link-v2/actions/workflows/ci.yml?query=branch%3Amain)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/stophecom/scrt-link-v2/badge)](https://scorecard.dev/viewer/?uri=github.com/stophecom/scrt-link-v2)
+[![License: MIT](https://img.shields.io/github/license/stophecom/scrt-link-v2)](LICENSE)
 [![GitGem](https://gitgem.org/api/badge/github/stophecom/scrt-link-v2.svg)](https://gitgem.org/github/stophecom/scrt-link-v2)
 
 # scrt-link-v2
@@ -11,6 +14,7 @@ Live: [scrt.link](https://scrt.link)
 ## MCP server
 
 [![stophecom/scrt-link-v2 MCP server](https://glama.ai/mcp/servers/stophecom/scrt-link-v2/badges/score.svg)](https://glama.ai/mcp/servers/stophecom/scrt-link-v2)
+[![npm](https://img.shields.io/npm/v/@scrt-link/mcp)](https://www.npmjs.com/package/@scrt-link/mcp)
 
 [`@scrt-link/mcp`](packages/mcp) lets AI agents (Claude Code, Cursor, VS Code, Windsurf, …) request and share secrets without the values ever entering the model's context. A person enters the secret in the browser; it is decrypted locally and written to a git-ignored `.env` entry or secret file, and the agent only learns where it was stored.
 
@@ -235,6 +239,8 @@ Authorization: Bearer {{apiAccessToken}}
 
 ### Client Module
 
+[![npm](https://img.shields.io/npm/v/@scrt-link/client)](https://www.npmjs.com/package/@scrt-link/client)
+
 Usage in Node.js / Browser:
 
 ```html
@@ -287,6 +293,8 @@ npm publish --access public
 ```
 
 ### CLI
+
+[![npm](https://img.shields.io/npm/v/@scrt-link/cli)](https://www.npmjs.com/package/@scrt-link/cli)
 
 Install and use the `scrtlink` CLI to create encrypted secrets from the command line.
 
@@ -422,6 +430,8 @@ Expected errors are returned with `error(404, 'Some message')` and might be show
 - Emails with [Brevo](https://www.brevo.com)
 
 ## License
+
+Security issues: see [SECURITY.md](SECURITY.md).
 
 [MIT](https://opensource.org/license/mit/) (Code)
 
