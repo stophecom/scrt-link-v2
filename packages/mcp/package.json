@@ -1,6 +1,6 @@
 {
 	"name": "@scrt-link/mcp",
-	"version": "0.1.0",
+	"version": "0.1.2",
 	"description": "MCP server for scrt.link: let AI agents request and share secrets without the secrets ever reaching the model",
 	"keywords": [
 		"scrt.link",
@@ -22,7 +22,7 @@
 	"author": "stophe",
 	"type": "module",
 	"bin": {
-		"scrt-link-mcp": "./dist/index.js"
+		"scrt-link-mcp": "dist/index.js"
 	},
 	"files": [
 		"dist"
@@ -47,5 +47,6 @@
 	},
 	"publishConfig": {
 		"access": "public"
-	}
+	},
+	"mcpName": "io.github.stophecom/scrt-link"
 }

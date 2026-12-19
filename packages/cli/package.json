@@ -21,7 +21,7 @@
 	"author": "stophe",
 	"type": "module",
 	"bin": {
-		"scrtlink": "./dist/index.js"
+		"scrtlink": "dist/index.js"
 	},
 	"files": [
 		"dist"
