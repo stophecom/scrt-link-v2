@@ -6,9 +6,10 @@ import { getOperationsByTag } from '#lib/server/openapi/index.ts';
 
 import type { RequestHandler } from './$types';
 
-// Public, crawlable marketing and info pages. Excludes auth flows,
-// account pages, secret retrieval links (/s, /r, /l), the API, and
-// white-label routes (those live on their own custom domains).
+// Public, crawlable marketing, product and info pages. Excludes auth flows,
+// account pages, secret retrieval links (/s, /r, /l), /farewell (shown after an
+// account is deleted; noindex), the API, and white-label routes (those live on
+// their own custom domains).
 //
 // `localized: false` mirrors `markNotTranslated` on the page itself. Those pages
 // emit an English-only canonical and no hreflang, so advertising alternates here
@@ -16,6 +17,13 @@ import type { RequestHandler } from './$types';
 // Google accepts. Keep the two in sync when a page gains or loses translations.
 const STATIC_PATHS: { path: string; localized?: boolean }[] = [
 	{ path: '/' },
+	// One page per secret type: each targets its own search ("share a secret file").
+	{ path: '/text' },
+	{ path: '/file' },
+	{ path: '/snap' },
+	{ path: '/redirect' },
+	{ path: '/neogram' },
+	{ path: '/request' },
 	{ path: '/about' },
 	{ path: '/pricing' },
 	{ path: '/business' },
@@ -23,7 +31,6 @@ const STATIC_PATHS: { path: string; localized?: boolean }[] = [
 	{ path: '/contact' },
 	{ path: '/security' },
 	{ path: '/privacy' },
-	{ path: '/farewell' },
 	{ path: '/imprint' },
 	{ path: '/use-cases/customer-support' },
 	{ path: '/use-cases/it-security' },

@@ -5,6 +5,11 @@
 	import { m } from '#lib/paraglide/messages.js';
 </script>
 
+<!-- Shown after an account is deleted: thin, and nobody searches for it. -->
+<svelte:head>
+	<meta name="robots" content="noindex, follow" />
+</svelte:head>
+
 <Page title={m.ok_known_mule_cherish()} lead={m.sleek_ornate_baboon_transform()}>
 	<Container>
 		<Markdown markdown={m.keen_lost_oryx_stab()} format={true} />
