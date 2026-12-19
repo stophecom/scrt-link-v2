@@ -10,6 +10,8 @@ Live: [scrt.link](https://scrt.link)
 
 ## MCP server
 
+[![stophecom/scrt-link-v2 MCP server](https://glama.ai/mcp/servers/stophecom/scrt-link-v2/badges/score.svg)](https://glama.ai/mcp/servers/stophecom/scrt-link-v2)
+
 [`@scrt-link/mcp`](packages/mcp) lets AI agents (Claude Code, Cursor, VS Code, Windsurf, …) request and share secrets without the values ever entering the model's context. A person enters the secret in the browser; it is decrypted locally and written to a git-ignored `.env` entry or secret file, and the agent only learns where it was stored.
 
 Tools: `request_secret`, `receive_secret`, `share_secret`, `list_secrets`, `delete_secret`, `cancel_secret_request`.
@@ -36,7 +38,7 @@ Other clients:
 
 Chat clients like Claude and ChatGPT can use the hosted server at `https://scrt.link/api/mcp` (Streamable HTTP, OAuth sign-in) to create one-time secret links.
 
-Docs and security model: [scrt.link/mcp](https://scrt.link/mcp) · Package README: [packages/mcp](packages/mcp/README.md)
+Docs and security model: [scrt.link/mcp](https://scrt.link/mcp) · Package README: [packages/mcp](packages/mcp/README.md) · [Glama listing](https://glama.ai/mcp/servers/stophecom/scrt-link-v2) (browse the tools, try it in the MCP Inspector)
 
 ## Developing
 
