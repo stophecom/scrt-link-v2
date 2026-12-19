@@ -7,7 +7,7 @@ import { sha256Hash } from '@scrt-link/core';
 import { linkOrigin, type SealedSecret } from './crypto';
 import { sanitizeExternalText } from './guard';
 
-export const MCP_VERSION = '0.1.0';
+export const MCP_VERSION = '0.1.1';
 
 export class ApiError extends Error {
 	constructor(

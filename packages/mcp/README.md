@@ -28,7 +28,7 @@ Requires Node.js 22+, a scrt.link plan with API access and an API key ([Account 
 Claude Code:
 
 ```bash
-claude mcp add scrt-link --env SCRT_LINK_API_KEY=ak_your_key -- npx -y @scrt-link/mcp@0.1.0
+claude mcp add scrt-link --env SCRT_LINK_API_KEY=ak_your_key -- npx -y @scrt-link/mcp@0.1.1
 ```
 
 Other clients:
@@ -38,7 +38,7 @@ Other clients:
 	"mcpServers": {
 		"scrt-link": {
 			"command": "npx",
-			"args": ["-y", "@scrt-link/mcp@0.1.0"],
+			"args": ["-y", "@scrt-link/mcp@0.1.1"],
 			"env": { "SCRT_LINK_API_KEY": "ak_your_key" }
 		}
 	}

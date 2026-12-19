@@ -109,9 +109,19 @@ type ServerOptions = Omit<ToolDeps, 'api'> & {
 	createApi: (agentName: () => string | undefined) => ToolDeps['api'];
 	/** Refuse to share when the client can't ask the user for confirmation (default on). */
 	requireConfirmation: boolean;
+	/**
+	 * Why the server can't run tools (e.g. no API key). Tools are still listed, so that
+	 * directories can read them from an unconfigured server; every call returns this error.
+	 */
+	configError?: string;
 };
 
-export const createServer = ({ createApi, requireConfirmation, ...rest }: ServerOptions) => {
+export const createServer = ({
+	createApi,
+	requireConfirmation,
+	configError,
+	...rest
+}: ServerOptions) => {
 	const server = new McpServer(
 		{ name: 'scrt-link', version: MCP_VERSION },
 		{
@@ -136,6 +146,9 @@ export const createServer = ({ createApi, requireConfirmation, ...rest }: Server
 		const info = envelope(ctx)[CLIENT_INFO_META_KEY] as { name?: string } | undefined;
 		clientName = info?.name ?? server.server.getClientVersion()?.name ?? clientName;
 	};
+	const notConfigured = () =>
+		configError &&
+		toError(`The scrt.link MCP server is not configured: ${configError} See https://scrt.link/mcp`);
 	const canElicit = (ctx: Ctx) => {
 		const caps = (envelope(ctx)[CLIENT_CAPABILITIES_META_KEY] ??
 			server.server.getClientCapabilities()) as { elicitation?: unknown } | undefined;
@@ -163,6 +176,8 @@ export const createServer = ({ createApi, requireConfirmation, ...rest }: Server
 		},
 		async (args, ctx) => {
 			remember(ctx);
+			const refused = notConfigured();
+			if (refused) return refused;
 			return run(() => requestSecret(deps, args));
 		}
 	);
@@ -182,6 +197,8 @@ export const createServer = ({ createApi, requireConfirmation, ...rest }: Server
 		},
 		async (args, ctx) => {
 			remember(ctx);
+			const refused = notConfigured();
+			if (refused) return refused;
 			return run(() => receiveSecret(deps, args));
 		}
 	);
@@ -207,6 +224,8 @@ export const createServer = ({ createApi, requireConfirmation, ...rest }: Server
 		},
 		async (args, ctx) => {
 			remember(ctx);
+			const refused = notConfigured();
+			if (refused) return refused;
 			const confirmSchema = z.object({ share: z.boolean() });
 			const answer = acceptedContent(ctx.mcpReq.inputResponses, 'confirm', confirmSchema);
 			const responded = ctx.mcpReq.inputResponses?.confirm !== undefined;
@@ -246,6 +265,8 @@ export const createServer = ({ createApi, requireConfirmation, ...rest }: Server
 		},
 		async (_args, ctx) => {
 			remember(ctx);
+			const refused = notConfigured();
+			if (refused) return refused;
 			return run(() => listSecrets(deps));
 		}
 	);
@@ -265,6 +286,8 @@ export const createServer = ({ createApi, requireConfirmation, ...rest }: Server
 		},
 		async (args, ctx) => {
 			remember(ctx);
+			const refused = notConfigured();
+			if (refused) return refused;
 			return run(() => deleteSecret(deps, args));
 		}
 	);
@@ -284,6 +307,8 @@ export const createServer = ({ createApi, requireConfirmation, ...rest }: Server
 		},
 		async (args, ctx) => {
 			remember(ctx);
+			const refused = notConfigured();
+			if (refused) return refused;
 			return run(() => cancelRequest(deps, args));
 		}
 	);

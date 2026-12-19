@@ -51,7 +51,7 @@ afterEach(async () => {
 const connect = async (
 	capabilities: Record<string, unknown>,
 	onElicit?: (params: { message: string }) => Record<string, unknown>,
-	options: { requireConfirmation?: boolean } = {}
+	options: { requireConfirmation?: boolean; configError?: string } = {}
 ) => {
 	const server = createServer({
 		createApi: api,
@@ -59,7 +59,8 @@ const connect = async (
 		host: 'scrt.link',
 		clipboard: async (text) => void clipboard.push(text),
 		pending: new Map<string, PendingRequest>(),
-		requireConfirmation: options.requireConfirmation ?? true
+		requireConfirmation: options.requireConfirmation ?? true,
+		configError: options.configError
 	});
 	const [clientSide, serverSide] = InMemoryTransport.createLinkedPair();
 	const responses = new Map<number, (message: JSONRPCMessage) => void>();
@@ -193,5 +194,34 @@ describe('MCP wiring', () => {
 
 		expect(response.result!.isError).toBe(true);
 		expect(JSON.stringify(response.result!.content)).toContain('not a place for a secret file');
+	});
+
+	test('without configuration, lists the tools but refuses to run them', async () => {
+		// Directories (mcp.io, Glama, Smithery) start the server with no environment to
+		// read its tool list.
+		const configError = 'SCRT_LINK_API_KEY is not set.';
+		const { request } = await connect(
+			{ elicitation: { form: {} } },
+			() => ({
+				action: 'accept',
+				content: { share: true }
+			}),
+			{ configError }
+		);
+
+		const { result } = await request('tools/list', {});
+		expect(result!.tools).toHaveLength(6);
+
+		for (const [name, args] of [
+			['list_secrets', {}],
+			['share_secret', share],
+			['request_secret', { saveTo: { type: 'env', path: '.env', key: 'API_KEY' } }]
+		] as const) {
+			const response = await request('tools/call', { name, arguments: args });
+			expect(response.result!.isError).toBe(true);
+			expect(JSON.stringify(response.result!.content)).toContain(configError);
+		}
+		expect(created).toEqual([]);
+		expect(clipboard).toEqual([]);
 	});
 });
