@@ -1,0 +1,52 @@
+{
+	"$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+	"name": "io.github.stophecom/scrt-link",
+	"title": "scrt.link",
+	"description": "Let AI agents request and share secrets without the values ever entering the model's context.",
+	"websiteUrl": "https://scrt.link/mcp",
+	"repository": {
+		"url": "https://github.com/stophecom/scrt-link-v2",
+		"source": "github",
+		"subfolder": "packages/mcp"
+	},
+	"version": "0.1.2",
+	"packages": [
+		{
+			"registryType": "npm",
+			"registryBaseUrl": "https://registry.npmjs.org",
+			"identifier": "@scrt-link/mcp",
+			"version": "0.1.2",
+			"transport": { "type": "stdio" },
+			"environmentVariables": [
+				{
+					"name": "SCRT_LINK_API_KEY",
+					"description": "Personal API key with the secrets:* and requests:* scopes (scrt.link → Account → API Keys).",
+					"isRequired": true,
+					"isSecret": true
+				},
+				{
+					"name": "SCRT_LINK_HOST",
+					"description": "API host, for white-label scrt.link instances.",
+					"default": "scrt.link"
+				},
+				{
+					"name": "SCRT_LINK_MCP_ROOT",
+					"description": "Project folder the tools may read and write. Defaults to the working folder; / and the home folder are refused.",
+					"format": "filepath"
+				},
+				{
+					"name": "SCRT_LINK_MCP_REQUIRE_CONFIRMATION",
+					"description": "Set to false to allow share_secret in clients that can't show a confirmation dialog.",
+					"format": "boolean",
+					"default": "true"
+				}
+			]
+		}
+	],
+	"remotes": [
+		{
+			"type": "streamable-http",
+			"url": "https://scrt.link/api/mcp"
+		}
+	]
+}

@@ -88,7 +88,7 @@ The server runs locally, next to your agent, over stdio. It needs Node.js 22 or 
 #### Claude Code
 
 ```bash
-claude mcp add scrt-link --env SCRT_LINK_API_KEY=ak_your_key -- npx -y @scrt-link/mcp@0.1.1
+claude mcp add scrt-link --env SCRT_LINK_API_KEY=ak_your_key -- npx -y @scrt-link/mcp@0.1.2
 ```
 
 #### Cursor, Windsurf, VS Code and other clients
@@ -100,7 +100,7 @@ Add the server to the client's MCP configuration (for Cursor: `~/.cursor/mcp.jso
 	"mcpServers": {
 		"scrt-link": {
 			"command": "npx",
-			"args": ["-y", "@scrt-link/mcp@0.1.1"],
+			"args": ["-y", "@scrt-link/mcp@0.1.2"],
 			"env": { "SCRT_LINK_API_KEY": "ak_your_key" }
 		}
 	}
