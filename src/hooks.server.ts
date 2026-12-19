@@ -5,6 +5,7 @@ import { isOriginalHostname } from '#lib/app-routing.ts';
 import { ThemeOptions } from '#lib/data/enums.ts';
 import { paraglideMiddleware } from '#lib/paraglide/server.js';
 import * as auth from '#lib/server/auth.js';
+import { handleBaseLocaleRedirect } from '#lib/server/base-locale-redirect.ts';
 import { createCsrfHandle } from '#lib/server/csrf.ts';
 import { handleMfaRequirement } from '#lib/server/mfa-guard.ts';
 import { applyFrameHeaders } from '#lib/server/security-headers.ts';
@@ -160,6 +161,8 @@ const handleCsrf = createCsrfHandle({ enabled: !dev && __CSRF_CHECK_ORIGIN__ });
 export const handle: Handle = sequence(
 	handleCsrf,
 	handleSecurityHeaders,
+	// Before auth: the redirect needs no session, so it skips the database round trip.
+	handleBaseLocaleRedirect,
 	handleAuth,
 	handleMfaRequirement,
 	handleSignupAttribution,

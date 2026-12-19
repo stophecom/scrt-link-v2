@@ -9,6 +9,13 @@
 	let { data }: { data: PageData } = $props();
 </script>
 
+<!-- The reveal page: the secret's key is in the URL fragment, which crawlers never send,
+     so every crawl sees an empty shell (a soft 404 in Search Console). Not blocked in
+     robots.txt, so Google can read this tag; `/s/` there never matched `/s` or `/de/s`. -->
+<svelte:head>
+	<meta name="robots" content="noindex, follow" />
+</svelte:head>
+
 <Page title={m.each_light_mare_bump()} lead={m.warm_clean_horse_seek()}>
 	<Container>
 		<SPage form={data.form} />

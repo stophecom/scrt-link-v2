@@ -107,7 +107,7 @@ Finally, if you paste a secret into a chat anyway, it's in the chat. No tool can
 You need a plan with API access and an API key from your [account](/account/api). Then, for Claude Code:
 
 ```bash
-claude mcp add scrt-link --env SCRT_LINK_API_KEY=ak_your_key -- npx -y @scrt-link/mcp@0.1.0
+claude mcp add scrt-link --env SCRT_LINK_API_KEY=ak_your_key -- npx -y @scrt-link/mcp@0.1.2
 ```
 
 Setup for other clients, all tools and the full security model are in the [MCP documentation](/docs/mcp). The source is in our [repository](https://github.com/stophecom/scrt-link-v2/tree/main/packages/mcp), as always.
