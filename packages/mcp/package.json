@@ -22,7 +22,7 @@
 	"author": "stophe",
 	"type": "module",
 	"bin": {
-		"scrt-link-mcp": "./dist/index.js"
+		"scrt-link-mcp": "dist/index.js"
 	},
 	"files": [
 		"dist"
