@@ -8,6 +8,36 @@ Version 2 — built with [SvelteKit](https://svelte.dev) and [TypeScript](https:
 
 Live: [scrt.link](https://scrt.link)
 
+## MCP server
+
+[`@scrt-link/mcp`](packages/mcp) lets AI agents (Claude Code, Cursor, VS Code, Windsurf, …) request and share secrets without the values ever entering the model's context. A person enters the secret in the browser; it is decrypted locally and written to a git-ignored `.env` entry or secret file, and the agent only learns where it was stored.
+
+Tools: `request_secret`, `receive_secret`, `share_secret`, `list_secrets`, `delete_secret`, `cancel_secret_request`.
+
+Requires Node.js 22+ and an API key ([Account → API Keys](https://scrt.link/account/api)). Claude Code:
+
+```bash
+claude mcp add scrt-link --env SCRT_LINK_API_KEY=ak_your_key -- npx -y @scrt-link/mcp
+```
+
+Other clients:
+
+```json
+{
+	"mcpServers": {
+		"scrt-link": {
+			"command": "npx",
+			"args": ["-y", "@scrt-link/mcp"],
+			"env": { "SCRT_LINK_API_KEY": "ak_your_key" }
+		}
+	}
+}
+```
+
+Chat clients like Claude and ChatGPT can use the hosted server at `https://scrt.link/api/mcp` (Streamable HTTP, OAuth sign-in) to create one-time secret links.
+
+Docs and security model: [scrt.link/mcp](https://scrt.link/mcp) · Package README: [packages/mcp](packages/mcp/README.md)
+
 ## Developing
 
 ```bash
