@@ -36,7 +36,7 @@
 							class={cn(
 								'relative flex items-center gap-2 rounded-md px-3 py-1.5 transition-colors',
 								active
-									? 'bg-muted text-foreground font-medium before:bg-accent before:absolute before:top-1.5 before:bottom-1.5 before:left-0 before:w-0.5 before:rounded-full'
+									? 'bg-muted text-foreground before:bg-accent font-medium before:absolute before:top-1.5 before:bottom-1.5 before:left-0 before:w-0.5 before:rounded-full'
 									: 'text-muted-foreground hover:text-foreground hover:bg-muted/60'
 							)}
 						>
