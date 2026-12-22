@@ -1,3 +1,4 @@
+import { scrtLinkClaims } from './scrt-link';
 import type { Comparison } from './types';
 
 export const yopass: Comparison = {
@@ -23,6 +24,18 @@ The honest differences are practical rather than philosophical. Yopass caps uplo
 
 scrt.link is a hosted product with the same zero-knowledge model: files up to 100 GB, expiration from 10 minutes to 30 days, view limits up to 1,000, and accounts and teams built in.`,
 
+	overview: {
+		encrypted: { verdict: 'yes' },
+		openSource: { verdict: 'yes' },
+		selfHost: { verdict: 'yes' },
+		shares: 'Text, files to 1 MB',
+		maxExpiry: '1 week (default)',
+		bestFor: 'A small self-hosted setup',
+		goodFor: 'Teams that want a small open-source server with a command-line tool.',
+		keepInMind: 'Larger files, branding and read receipts need a business licence.',
+		pricing: 'Free, business licence €349/year'
+	},
+
 	features: [
 		{ label: 'End-to-end encrypted in the browser', scrtLink: true, competitor: true },
 		{ label: 'Decryption key never reaches the server', scrtLink: true, competitor: true },
@@ -30,22 +43,22 @@ scrt.link is a hosted product with the same zero-knowledge model: files up to 10
 		{ label: 'Self-hostable', scrtLink: true, competitor: true },
 		{
 			label: 'File sharing',
-			scrtLink: 'Up to 100 GB',
+			scrtLink: scrtLinkClaims.files,
 			competitor: '1 MB without a licence'
 		},
 		{
 			label: 'Text secret size',
-			scrtLink: 'Up to 100,000 characters',
+			scrtLink: scrtLinkClaims.text,
 			competitor: '10,000 bytes encrypted (default)'
 		},
 		{
 			label: 'Expiration',
-			scrtLink: '10 minutes – 30 days',
+			scrtLink: scrtLinkClaims.expiration,
 			competitor: '1 hour, 1 day or 1 week (custom if the operator enables it)'
 		},
 		{
 			label: 'Configurable view limit',
-			scrtLink: 'Up to 1,000 views',
+			scrtLink: scrtLinkClaims.viewLimit,
 			competitor: 'One-time on/off'
 		},
 		{ label: 'Password protection', scrtLink: 'Yes (paid plans)', competitor: true },
@@ -55,12 +68,24 @@ scrt.link is a hosted product with the same zero-knowledge model: files up to 10
 			scrtLink: 'Yes (Business)',
 			competitor: 'Licence required'
 		},
-		{ label: 'Hosted service with accounts & teams', scrtLink: true, competitor: false },
-		{ label: 'File requests (receive secrets)', scrtLink: true, competitor: 'Licence required' },
-		{ label: 'REST API', scrtLink: true, competitor: true },
-		{ label: 'Official CLI', scrtLink: 'Yes (@scrt-link/cli)', competitor: true },
-		{ label: 'Browser extension', scrtLink: 'Chrome, Firefox & Edge', competitor: 'None official' },
-		{ label: 'Works without an account', scrtLink: true, competitor: true }
+		{
+			label: 'Hosted service with accounts & teams',
+			scrtLink: scrtLinkClaims.teams,
+			competitor: false
+		},
+		{
+			label: 'File requests (receive secrets)',
+			scrtLink: scrtLinkClaims.requests,
+			competitor: 'Licence required'
+		},
+		{ label: 'REST API', scrtLink: scrtLinkClaims.api, competitor: true },
+		{ label: 'Official CLI', scrtLink: scrtLinkClaims.cli, competitor: true },
+		{
+			label: 'Browser extension',
+			scrtLink: scrtLinkClaims.browserExtension,
+			competitor: 'None official'
+		},
+		{ label: 'Works without an account', scrtLink: scrtLinkClaims.withoutAccount, competitor: true }
 	],
 
 	keyDifferences: [
@@ -85,7 +110,7 @@ scrt.link is a hosted product with the same zero-knowledge model: files up to 10
 	chooseScrtLink: [
 		'You need to send **real files**, not just a 1 MB payload.',
 		'You want expiration windows shorter than an hour or longer than a week.',
-		'You want branding, read receipts and file requests without buying a licence.',
+		'You want branding, read receipts and file requests on a hosted plan, without running a server.',
 		'You want a hosted service with accounts and teams rather than something to operate yourself.'
 	],
 

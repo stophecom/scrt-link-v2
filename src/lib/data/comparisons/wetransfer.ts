@@ -1,3 +1,4 @@
+import { scrtLinkClaims } from './scrt-link';
 import type { Comparison } from './types';
 
 export const wetransfer: Comparison = {
@@ -25,6 +26,18 @@ scrt.link encrypts files in your browser before upload. The key lives in the URL
 
 To be fair to them: WeTransfer's current terms (last updated August 2026) state plainly that **your content isn't used to train AI**. A clause added in July 2025 caused an outcry and was withdrawn within days.`,
 
+	overview: {
+		encrypted: { verdict: 'partial', text: 'Enterprise only' },
+		openSource: { verdict: 'no' },
+		selfHost: { verdict: 'no' },
+		shares: 'Files',
+		maxExpiry: 'No limit (top plan)',
+		bestFor: 'Large files that aren’t sensitive',
+		goodFor: 'Moving very large files that aren’t confidential.',
+		keepInMind: 'Outside the Enterprise plan it holds the keys and is able to read your files.',
+		pricing: 'Free for non-commercial use, paid plans available'
+	},
+
 	features: [
 		{ label: 'End-to-end encryption', scrtLink: 'Every plan', competitor: 'Enterprise plan only' },
 		{
@@ -34,7 +47,7 @@ To be fair to them: WeTransfer's current terms (last updated August 2026) state 
 		},
 		{
 			label: 'Max file size',
-			scrtLink: 'Up to 100 GB',
+			scrtLink: scrtLinkClaims.files,
 			competitor: 'No limit on Ultimate'
 		},
 		{
@@ -44,13 +57,13 @@ To be fair to them: WeTransfer's current terms (last updated August 2026) state 
 		},
 		{
 			label: 'Link expiration',
-			scrtLink: '10 minutes – 30 days',
+			scrtLink: scrtLinkClaims.expiration,
 			competitor: 'Up to 7 days, unlimited on Ultimate'
 		},
 		{ label: 'Self-destructs after being opened', scrtLink: true, competitor: false },
 		{
 			label: 'Configurable view / download limit',
-			scrtLink: 'Up to 1,000 views',
+			scrtLink: scrtLinkClaims.viewLimit,
 			competitor: false
 		},
 		{ label: 'Password protection', scrtLink: 'Yes (paid plans)', competitor: 'Paid plans only' },
@@ -58,14 +71,18 @@ To be fair to them: WeTransfer's current terms (last updated August 2026) state 
 		{ label: 'Ad-free', scrtLink: true, competitor: 'Free & Starter show ad wallpapers' },
 		{ label: 'Open source', scrtLink: 'Yes (MIT)', competitor: false },
 		{ label: 'Self-hostable', scrtLink: true, competitor: false },
-		{ label: 'Public API', scrtLink: true, competitor: 'Retired in 2022' },
-		{ label: 'Official CLI', scrtLink: 'Yes (@scrt-link/cli)', competitor: false },
+		{ label: 'Public API', scrtLink: scrtLinkClaims.api, competitor: 'Retired in 2022' },
+		{ label: 'Official CLI', scrtLink: scrtLinkClaims.cli, competitor: false },
 		{
 			label: 'Custom domain / white-label',
 			scrtLink: 'Yes (Business)',
 			competitor: 'Paid plans only'
 		},
-		{ label: 'Send without an account', scrtLink: true, competitor: 'Account required' }
+		{
+			label: 'Send without an account',
+			scrtLink: scrtLinkClaims.withoutAccount,
+			competitor: 'Account required'
+		}
 	],
 
 	keyDifferences: [

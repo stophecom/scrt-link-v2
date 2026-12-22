@@ -1,3 +1,4 @@
+import { scrtLinkClaims } from './scrt-link';
 import type { Comparison } from './types';
 
 export const tresoritSend: Comparison = {
@@ -23,30 +24,46 @@ The limits are fixed rather than chosen: **5 GB per upload, up to 100 files, 7 d
 
 scrt.link is the open-source counterpart: MIT-licensed, self-hostable, files up to 100 GB, expiry from 10 minutes to 30 days, and text secrets alongside files.`,
 
+	overview: {
+		encrypted: { verdict: 'yes' },
+		openSource: { verdict: 'no' },
+		selfHost: { verdict: 'no' },
+		shares: 'Files to 5 GB',
+		maxExpiry: '7 days (fixed)',
+		bestFor: 'Existing Tresorit customers',
+		goodFor: 'Free encrypted file transfers from an established vendor.',
+		keepInMind: 'Files only, with fixed limits: 7 days and 10 downloads per file.',
+		pricing: 'Free'
+	},
+
 	features: [
 		{ label: 'End-to-end encrypted in the browser', scrtLink: true, competitor: true },
 		{ label: 'Decryption key never reaches the server', scrtLink: true, competitor: true },
 		{ label: 'Open source', scrtLink: 'Yes (MIT)', competitor: false },
 		{ label: 'Self-hostable', scrtLink: true, competitor: false },
-		{ label: 'Max file size', scrtLink: 'Up to 100 GB', competitor: '5 GB, max 100 files' },
-		{ label: 'Expiration', scrtLink: '10 minutes – 30 days', competitor: '7 days (fixed)' },
+		{ label: 'Max file size', scrtLink: scrtLinkClaims.files, competitor: '5 GB, max 100 files' },
+		{ label: 'Expiration', scrtLink: scrtLinkClaims.expiration, competitor: '7 days (fixed)' },
 		{
 			label: 'Configurable view / download limit',
-			scrtLink: 'Up to 1,000 views',
+			scrtLink: scrtLinkClaims.viewLimit,
 			competitor: '10 downloads per file (fixed)'
 		},
 		{ label: 'Password protection', scrtLink: 'Yes (paid plans)', competitor: true },
 		{ label: 'Revoke a link after sending', scrtLink: true, competitor: 'Yes (admin link)' },
 		{ label: 'Read receipts', scrtLink: 'Yes (paid plans)', competitor: 'Yes (email when opened)' },
 		{ label: 'Text secrets (passwords, keys, notes)', scrtLink: true, competitor: false },
-		{ label: 'One-time redirects & file requests', scrtLink: true, competitor: false },
-		{ label: 'REST API', scrtLink: true, competitor: 'None official' },
-		{ label: 'Official CLI', scrtLink: 'Yes (@scrt-link/cli)', competitor: false },
-		{ label: 'Browser extension', scrtLink: 'Chrome, Firefox & Edge', competitor: 'Chrome' },
+		{
+			label: 'One-time redirects & file requests',
+			scrtLink: scrtLinkClaims.redirectsAndRequests,
+			competitor: false
+		},
+		{ label: 'REST API', scrtLink: scrtLinkClaims.api, competitor: 'None official' },
+		{ label: 'Official CLI', scrtLink: scrtLinkClaims.cli, competitor: false },
+		{ label: 'Browser extension', scrtLink: scrtLinkClaims.browserExtension, competitor: 'Chrome' },
 		{ label: 'Custom domain / white-label', scrtLink: 'Yes (Business)', competitor: false },
 		{
 			label: 'Works without an account',
-			scrtLink: true,
+			scrtLink: scrtLinkClaims.withoutAccount,
 			competitor: 'Yes (sender email required)'
 		},
 		{
