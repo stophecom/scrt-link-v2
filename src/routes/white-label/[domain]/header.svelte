@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { mode } from 'mode-watcher';
 	import type { SvelteHTMLElements } from 'svelte/elements';
 
 	import * as Avatar from '#lib/components/ui/avatar/index.ts';
@@ -23,16 +22,28 @@
 	let { logo, logoDarkMode, user, wide, name, ...rest }: Props & SvelteHTMLElements['header'] =
 		$props();
 
-	let logoSrc = $derived(mode.current === 'dark' ? logoDarkMode : logo);
+	// Both logos are rendered and CSS picks one: the server doesn't know the visitor's color
+	// mode, and hydration keeps a server-rendered `src`, so choosing in JS would leave
+	// dark-mode visitors with the light logo.
+	let darkLogo = $derived(logoDarkMode ?? logo);
 </script>
 
 <header class="bg-card shadow-sm" {...rest}>
 	<Container class="flex justify-between py-2" variant={wide ? 'wide' : 'default'}>
 		<a class="inline-flex h-12 w-36 items-center" href={localizeHref('/')}>
-			{#if logoSrc}
-				<img src={logoSrc} alt="Logo" class="max-h-full max-w-full object-contain" />
+			{#if logo}
+				<img src={logo} alt="Logo" class="max-h-full max-w-full object-contain dark:hidden" />
 			{:else}
-				<span class="font-medium">{name}</span>
+				<span class="font-medium dark:hidden">{name}</span>
+			{/if}
+			{#if darkLogo}
+				<img
+					src={darkLogo}
+					alt="Logo"
+					class="hidden max-h-full max-w-full object-contain dark:block"
+				/>
+			{:else}
+				<span class="hidden font-medium dark:inline">{name}</span>
 			{/if}
 		</a>
 		<div class="ml-auto flex items-center">
