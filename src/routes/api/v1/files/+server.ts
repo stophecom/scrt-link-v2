@@ -35,7 +35,8 @@ export const POST = async ({ url, locals }: RequestEvent) => {
 	const Conditions: Conditions[] = [
 		['starts-with', '$Content-Type', 'image/'],
 		{ acl: 'public-read' },
-		['content-length-range', 1024, 10 * 1024 * 1024] // min 1KB, max 10MB
+		// Simple SVG logos can be a few hundred bytes, so only empty files are refused.
+		['content-length-range', 1, 10 * 1024 * 1024] // max 10MB
 	];
 
 	try {
