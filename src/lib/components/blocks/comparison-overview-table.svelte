@@ -11,8 +11,8 @@
 	} from '#lib/data/comparisons/index.ts';
 	import { localizeHref } from '#lib/paraglide/runtime.js';
 
-	type Props = { groups: { title: string; comparisons: Comparison[] }[] };
-	let { groups }: Props = $props();
+	type Props = { comparisons: Comparison[] };
+	let { comparisons }: Props = $props();
 
 	const columns = [
 		'End-to-end encrypted',
@@ -30,6 +30,9 @@
 	};
 
 	const cell = 'px-3 py-3 text-left align-top';
+	// Column headings stay below the site header. Only from `lg`, where the table fits:
+	// on smaller screens the wrapper scrolls sideways, which confines `sticky` to it.
+	const headCell = 'bg-card font-semibold lg:sticky lg:top-[var(--sticky-top)] lg:z-20';
 	// Stays in place while the other columns scroll on small screens.
 	const stickyCell = `${cell} sticky left-0 z-10 w-32 min-w-32 border-r border-border md:w-40`;
 </script>
@@ -54,7 +57,7 @@
 <!-- Focusable, so keyboard users can scroll it sideways. `isolate` keeps the sticky column below the site header. -->
 <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 <div
-	class="border-border bg-card focus-visible:outline-ring isolate overflow-x-auto rounded border focus-visible:outline-2"
+	class="border-border bg-card focus-visible:outline-ring isolate overflow-x-auto rounded border focus-visible:outline-2 lg:overflow-visible"
 	role="region"
 	aria-label="Comparison of all services"
 	tabindex="0"
@@ -65,9 +68,9 @@
 		</caption>
 		<thead>
 			<tr class="[&>th]:border-border [&>th]:border-b">
-				<th scope="col" class="{stickyCell} bg-card font-semibold">Service</th>
+				<th scope="col" class="{stickyCell} {headCell} rounded-tl">Service</th>
 				{#each columns as column (column)}
-					<th scope="col" class="{cell} font-semibold">{column}</th>
+					<th scope="col" class="{cell} {headCell} last:rounded-tr">{column}</th>
 				{/each}
 			</tr>
 		</thead>
@@ -76,37 +79,24 @@
 				<th scope="row" class="{stickyCell} bg-muted text-primary font-bold">{appName}</th>
 				{@render cells(scrtLinkOverview)}
 			</tr>
-		</tbody>
-		{#each groups as group (group.title)}
-			<tbody>
-				<tr>
-					<th
-						scope="rowgroup"
-						colspan={columns.length + 1}
-						class="border-border text-muted-foreground border-y px-3 pt-5 pb-2 text-left font-medium"
-					>
-						<span class="sticky left-3">{group.title}</span>
+			{#each comparisons as { slug, name, overview } (slug)}
+				<tr class="[&:not(:last-child)>*]:border-border [&:not(:last-child)>*]:border-b">
+					<th scope="row" class="{stickyCell} bg-card font-semibold">
+						<a
+							class="hover:text-primary underline underline-offset-4"
+							href={localizeHref(`/alternatives/${slug}`)}
+						>
+							{name}
+						</a>
+						{#if overview.status}
+							<span class="text-muted-foreground block text-xs font-normal">
+								{overview.status}
+							</span>
+						{/if}
 					</th>
+					{@render cells(overview)}
 				</tr>
-				{#each group.comparisons as { slug, name, overview } (slug)}
-					<tr class="[&:not(:last-child)>*]:border-border [&:not(:last-child)>*]:border-b">
-						<th scope="row" class="{stickyCell} bg-card font-semibold">
-							<a
-								class="hover:text-primary underline underline-offset-4"
-								href={localizeHref(`/alternatives/${slug}`)}
-							>
-								{name}
-							</a>
-							{#if overview.status}
-								<span class="text-muted-foreground block text-xs font-normal">
-									{overview.status}
-								</span>
-							{/if}
-						</th>
-						{@render cells(overview)}
-					</tr>
-				{/each}
-			</tbody>
-		{/each}
+			{/each}
+		</tbody>
 	</table>
 </div>
