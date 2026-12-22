@@ -1,3 +1,4 @@
+import { scrtLinkClaims } from './scrt-link';
 import type { Comparison } from './types';
 
 export const wormhole: Comparison = {
@@ -23,6 +24,18 @@ Wormhole now offers a custom expiry and a download limit, but the ceiling is low
 
 scrt.link covers the same zero-knowledge ground and adds the range: expiry from 10 minutes to 30 days, view limits up to 1,000, passwords, text secrets, an API and a CLI, all MIT-licensed.`,
 
+	overview: {
+		encrypted: { verdict: 'yes' },
+		openSource: { verdict: 'partial', text: 'Partly' },
+		selfHost: { verdict: 'no' },
+		shares: 'Files to 10 GB',
+		maxExpiry: '24 hours',
+		bestFor: 'Free transfers within a day',
+		goodFor: 'Sending up to 10 GB for free, without an account.',
+		keepInMind: 'Links last 24 hours at most, and there is no password option.',
+		pricing: 'Free'
+	},
+
 	features: [
 		{ label: 'End-to-end encrypted in the browser', scrtLink: true, competitor: true },
 		{ label: 'Decryption key never reaches the server', scrtLink: true, competitor: true },
@@ -32,23 +45,31 @@ scrt.link covers the same zero-knowledge ground and adds the range: expiry from 
 			competitor: 'Partial (streaming encryption only)'
 		},
 		{ label: 'Self-hostable', scrtLink: true, competitor: false },
-		{ label: 'Max file size', scrtLink: 'Up to 100 GB', competitor: '10 GB (P2P above 5 GB)' },
-		{ label: 'Expiration', scrtLink: '10 minutes – 30 days', competitor: '1 – 24 hours' },
+		{
+			label: 'Max file size',
+			scrtLink: scrtLinkClaims.files,
+			competitor: '10 GB (P2P above 5 GB)'
+		},
+		{ label: 'Expiration', scrtLink: scrtLinkClaims.expiration, competitor: '1 – 24 hours' },
 		{
 			label: 'Configurable view / download limit',
-			scrtLink: 'Up to 1,000 views',
+			scrtLink: scrtLinkClaims.viewLimit,
 			competitor: '1 – 100 downloads'
 		},
 		{ label: 'Password protection', scrtLink: 'Yes (paid plans)', competitor: 'Not implemented' },
 		{ label: 'Text secrets (passwords, keys, notes)', scrtLink: true, competitor: false },
-		{ label: 'One-time redirects & file requests', scrtLink: true, competitor: false },
-		{ label: 'REST API', scrtLink: true, competitor: 'None official' },
-		{ label: 'Official CLI', scrtLink: 'Yes (@scrt-link/cli)', competitor: 'None official' },
-		{ label: 'Browser extension', scrtLink: 'Chrome, Firefox & Edge', competitor: false },
-		{ label: 'Accounts, teams & audit logs', scrtLink: true, competitor: false },
+		{
+			label: 'One-time redirects & file requests',
+			scrtLink: scrtLinkClaims.redirectsAndRequests,
+			competitor: false
+		},
+		{ label: 'REST API', scrtLink: scrtLinkClaims.api, competitor: 'None official' },
+		{ label: 'Official CLI', scrtLink: scrtLinkClaims.cli, competitor: 'None official' },
+		{ label: 'Browser extension', scrtLink: scrtLinkClaims.browserExtension, competitor: false },
+		{ label: 'Accounts, teams & audit logs', scrtLink: scrtLinkClaims.teams, competitor: false },
 		{ label: 'Custom domain / white-label', scrtLink: 'Yes (Business)', competitor: false },
 		{ label: 'Ad-free', scrtLink: true, competitor: true },
-		{ label: 'Works without an account', scrtLink: true, competitor: true }
+		{ label: 'Works without an account', scrtLink: scrtLinkClaims.withoutAccount, competitor: true }
 	],
 
 	keyDifferences: [

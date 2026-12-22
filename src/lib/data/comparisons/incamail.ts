@@ -1,3 +1,4 @@
+import { scrtLinkClaims } from './scrt-link';
 import type { Comparison } from './types';
 
 export const incamail: Comparison = {
@@ -22,6 +23,18 @@ export const incamail: Comparison = {
 It is genuinely good at that job, and it is not really the same kind of tool as scrt.link. The two overlap only on "send something confidential to someone" — beyond that they diverge.
 
 The core difference is the trust model. IncaMail is **platform encryption operated by a trusted party**: messages travel over TLS, are encrypted at rest, and Swiss Post runs the platform that decrypts and delivers them through a portal. scrt.link is **zero-knowledge**: the secret is encrypted in your browser and the key lives in the URL fragment, so our server never holds it. Neither is "more secure" in the abstract — they answer different questions. IncaMail answers "can I prove I legally delivered this?"; scrt.link answers "can I share this so that not even the provider can read it?"`,
+
+	overview: {
+		encrypted: { verdict: 'no' },
+		openSource: { verdict: 'no' },
+		selfHost: { verdict: 'no' },
+		shares: 'Email, files to 1 GB',
+		maxExpiry: 'Not applicable',
+		bestFor: 'Legally valid delivery',
+		goodFor: 'Registered email with signed proof of delivery under Swiss law.',
+		keepInMind: 'Swiss Post operates the encryption and is technically able to access content.',
+		pricing: 'Free for 10 messages/month, Premium CHF 99/year'
+	},
 
 	features: [
 		{ label: 'Zero-knowledge / end-to-end encrypted', scrtLink: true, competitor: false },
@@ -54,7 +67,7 @@ The core difference is the trust model. IncaMail is **platform encryption operat
 		},
 		{
 			label: 'File sharing',
-			scrtLink: 'Up to 100 GB',
+			scrtLink: scrtLinkClaims.files,
 			competitor: 'Up to 1 GB (mail client plans)'
 		},
 		{
@@ -105,7 +118,7 @@ The core difference is the trust model. IncaMail is **platform encryption operat
 		'You want the provider to be **structurally unable** to read the content, not a trusted operator that can.',
 		'You are sharing ad-hoc secrets — a password, an API key, a file — not sending compliant business mail.',
 		"Your recipient shouldn't need an account, app, or portal login — just a link.",
-		'You want it free, open source, self-hostable, and able to send files up to 100 GB.'
+		'You want something open source and self-hostable, with a free tier and files up to 100 GB on paid plans.'
 	],
 
 	chooseCompetitor: [

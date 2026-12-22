@@ -1,3 +1,4 @@
+import { scrtLinkClaims } from './scrt-link';
 import type { Comparison } from './types';
 
 export const privatebin: Comparison = {
@@ -23,6 +24,18 @@ The catch is that **PrivateBin is software, not a service**. Its site links a de
 
 scrt.link is the same zero-knowledge idea delivered as a product: nothing to operate, one-time by default, files up to 100 GB, accounts and teams when you need them.`,
 
+	overview: {
+		encrypted: { verdict: 'yes' },
+		openSource: { verdict: 'yes' },
+		selfHost: { verdict: 'yes' },
+		shares: 'Text, small files (off by default)',
+		maxExpiry: 'No limit',
+		bestFor: 'A pastebin on your own server',
+		goodFor: 'Running a small, auditable pastebin on your own server.',
+		keepInMind: 'There is no official hosted service: you run it or trust someone else’s instance.',
+		pricing: 'Free'
+	},
+
 	features: [
 		{ label: 'End-to-end encrypted in the browser', scrtLink: true, competitor: true },
 		{ label: 'Decryption key never reaches the server', scrtLink: true, competitor: true },
@@ -40,25 +53,33 @@ scrt.link is the same zero-knowledge idea delivered as a product: nothing to ope
 		},
 		{
 			label: 'File sharing',
-			scrtLink: 'Up to 100 GB',
+			scrtLink: scrtLinkClaims.files,
 			competitor: 'Disabled by default, ~10 MB limit'
 		},
 		{
 			label: 'Expiration',
-			scrtLink: '10 minutes – 30 days',
+			scrtLink: scrtLinkClaims.expiration,
 			competitor: '5 minutes – 1 year, or never (default 1 week)'
 		},
-		{ label: 'Configurable view limit', scrtLink: 'Up to 1,000 views', competitor: false },
+		{ label: 'Configurable view limit', scrtLink: scrtLinkClaims.viewLimit, competitor: false },
 		{ label: 'Password protection', scrtLink: 'Yes (paid plans)', competitor: true },
 		{ label: 'Read receipts', scrtLink: 'Yes (paid plans)', competitor: false },
-		{ label: 'Accounts & teams', scrtLink: true, competitor: false },
-		{ label: 'One-time redirects & file requests', scrtLink: true, competitor: false },
+		{ label: 'Accounts & teams', scrtLink: scrtLinkClaims.teams, competitor: false },
+		{
+			label: 'One-time redirects & file requests',
+			scrtLink: scrtLinkClaims.redirectsAndRequests,
+			competitor: false
+		},
 		{
 			label: 'Official CLI',
-			scrtLink: 'Yes (@scrt-link/cli)',
+			scrtLink: scrtLinkClaims.cli,
 			competitor: 'Community clients only'
 		},
-		{ label: 'Browser extension', scrtLink: 'Chrome, Firefox & Edge', competitor: 'None official' },
+		{
+			label: 'Browser extension',
+			scrtLink: scrtLinkClaims.browserExtension,
+			competitor: 'None official'
+		},
 		{ label: 'Custom domain / white-label', scrtLink: 'Yes (Business)', competitor: 'Self-hosted' }
 	],
 

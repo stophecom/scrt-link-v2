@@ -1,3 +1,4 @@
+import { scrtLinkClaims } from './scrt-link';
 import type { Comparison } from './types';
 
 export const onetimesecret: Comparison = {
@@ -23,6 +24,19 @@ The difference that matters is **where encryption happens**. OneTimeSecret encry
 
 OneTimeSecret also shares text only — no files — and every link is strictly one view.`,
 
+	overview: {
+		encrypted: { verdict: 'no' },
+		openSource: { verdict: 'yes' },
+		selfHost: { verdict: 'yes' },
+		shares: 'Text',
+		maxExpiry: '30 days (paid)',
+		bestFor: 'Choosing a data region',
+		goodFor: 'Sharing text through a long-established service, with a choice of five data regions.',
+		keepInMind:
+			'Secrets are encrypted on their server, so the service is able to read them. No file sharing.',
+		pricing: 'Free plan, paid plans available'
+	},
+
 	features: [
 		{ label: 'End-to-end encrypted in the browser', scrtLink: true, competitor: false },
 		{
@@ -32,16 +46,16 @@ OneTimeSecret also shares text only — no files — and every link is strictly 
 		},
 		{ label: 'Open source', scrtLink: 'Yes (MIT)', competitor: 'Yes (MIT)' },
 		{ label: 'Self-hostable', scrtLink: true, competitor: true },
-		{ label: 'File sharing', scrtLink: 'Up to 100 GB', competitor: 'Not supported' },
+		{ label: 'File sharing', scrtLink: scrtLinkClaims.files, competitor: 'Not supported' },
 		{ label: 'One-time (burn after reading) links', scrtLink: true, competitor: true },
 		{
 			label: 'Configurable view limit',
-			scrtLink: 'Up to 1,000 views',
+			scrtLink: scrtLinkClaims.viewLimit,
 			competitor: 'One view only'
 		},
 		{
 			label: 'Expiration',
-			scrtLink: '10 minutes – 30 days',
+			scrtLink: scrtLinkClaims.expiration,
 			competitor: '7 days anonymous, 14 days free account, 30 days paid'
 		},
 		{
@@ -49,19 +63,27 @@ OneTimeSecret also shares text only — no files — and every link is strictly 
 			scrtLink: 'Yes (paid plans)',
 			competitor: 'Yes (access check, not part of the key)'
 		},
-		{ label: 'Secret requests (receive secrets)', scrtLink: 'Yes (paid plans)', competitor: true },
-		{ label: 'One-time redirects', scrtLink: true, competitor: false },
+		{
+			label: 'Secret requests (receive secrets)',
+			scrtLink: scrtLinkClaims.requests,
+			competitor: true
+		},
+		{ label: 'One-time redirects', scrtLink: scrtLinkClaims.redirects, competitor: false },
 		{ label: 'Choice of data region', scrtLink: false, competitor: 'EU, UK, US, CA, NZ' },
 		{ label: 'Single sign-on (SSO)', scrtLink: 'Yes (Enterprise)', competitor: 'Yes (Team Plus)' },
-		{ label: 'REST API', scrtLink: true, competitor: true },
-		{ label: 'Official CLI', scrtLink: 'Yes (@scrt-link/cli)', competitor: 'None official' },
+		{ label: 'REST API', scrtLink: scrtLinkClaims.api, competitor: true },
+		{ label: 'Official CLI', scrtLink: scrtLinkClaims.cli, competitor: 'None official' },
 		{
 			label: 'Browser extension',
-			scrtLink: 'Chrome, Firefox & Edge',
+			scrtLink: scrtLinkClaims.browserExtension,
 			competitor: 'None official'
 		},
 		{ label: 'Custom domain / white-label', scrtLink: 'Yes (Business)', competitor: true },
-		{ label: 'Works without an account', scrtLink: true, competitor: true },
+		{
+			label: 'Works without an account',
+			scrtLink: scrtLinkClaims.withoutAccount,
+			competitor: true
+		},
 		{ label: 'Ad-free', scrtLink: true, competitor: true }
 	],
 

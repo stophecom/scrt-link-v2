@@ -1,3 +1,4 @@
+import { scrtLinkClaims } from './scrt-link';
 import type { Comparison } from './types';
 
 export const privnote: Comparison = {
@@ -23,6 +24,18 @@ The problem is that you have to take that on faith. Privnote is **closed source*
 
 scrt.link does the same client-side encryption, but the code is [MIT-licensed on GitHub](https://github.com/stophecom/scrt-link-v2), there are no ads and no advertising partners, and you can send files as well as text.`,
 
+	overview: {
+		encrypted: { verdict: 'yes' },
+		openSource: { verdict: 'no' },
+		selfHost: { verdict: 'no' },
+		shares: 'Text',
+		maxExpiry: '30 days',
+		bestFor: 'Quick, low-stakes notes',
+		goodFor: 'Sending a quick note with a free email notification when it is read.',
+		keepInMind: 'Closed source and funded by ads, so its encryption is hard to verify.',
+		pricing: 'Free, with ads'
+	},
+
 	features: [
 		{ label: 'Encrypted in the browser', scrtLink: true, competitor: true },
 		{
@@ -32,25 +45,33 @@ scrt.link does the same client-side encryption, but the code is [MIT-licensed on
 		},
 		{ label: 'Self-hostable', scrtLink: true, competitor: false },
 		{ label: 'Ad-free', scrtLink: true, competitor: 'Ad-funded (AdSense)' },
-		{ label: 'File sharing', scrtLink: 'Up to 100 GB', competitor: 'Not supported' },
+		{ label: 'File sharing', scrtLink: scrtLinkClaims.files, competitor: 'Not supported' },
 		{
 			label: 'Expiration',
-			scrtLink: '10 minutes – 30 days',
+			scrtLink: scrtLinkClaims.expiration,
 			competitor: 'After reading, 1h, 24h, 7 days, 30 days'
 		},
 		{
 			label: 'Configurable view limit',
-			scrtLink: 'Up to 1,000 views',
+			scrtLink: scrtLinkClaims.viewLimit,
 			competitor: 'One-time, or unlimited until expiry'
 		},
 		{ label: 'Password protection', scrtLink: 'Yes (paid plans)', competitor: true },
 		{ label: 'Read receipts', scrtLink: 'Yes (paid plans)', competitor: 'Yes (email)' },
-		{ label: 'One-time redirects & file requests', scrtLink: true, competitor: false },
-		{ label: 'REST API', scrtLink: true, competitor: 'None official' },
-		{ label: 'Official CLI', scrtLink: 'Yes (@scrt-link/cli)', competitor: 'None official' },
-		{ label: 'Browser extension', scrtLink: 'Chrome, Firefox & Edge', competitor: 'None official' },
+		{
+			label: 'One-time redirects & file requests',
+			scrtLink: scrtLinkClaims.redirectsAndRequests,
+			competitor: false
+		},
+		{ label: 'REST API', scrtLink: scrtLinkClaims.api, competitor: 'None official' },
+		{ label: 'Official CLI', scrtLink: scrtLinkClaims.cli, competitor: 'None official' },
+		{
+			label: 'Browser extension',
+			scrtLink: scrtLinkClaims.browserExtension,
+			competitor: 'None official'
+		},
 		{ label: 'Custom domain / white-label', scrtLink: 'Yes (Business)', competitor: false },
-		{ label: 'Works without an account', scrtLink: true, competitor: true }
+		{ label: 'Works without an account', scrtLink: scrtLinkClaims.withoutAccount, competitor: true }
 	],
 
 	keyDifferences: [
