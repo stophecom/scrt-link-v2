@@ -53,7 +53,7 @@
 		: '/apple-touch-icon.png';
 
 	const ogImage = data.ogImage
-		? `${data.appIcon}?auto=compress&w=1200&h=630&fit=crop&fm=png`
+		? `${data.ogImage}?auto=compress&w=1200&h=630&fit=crop&fm=png`
 		: '/og-image.png';
 </script>
 
