@@ -195,10 +195,11 @@
 				title={m.fair_sad_parakeet_jest()}
 				description={m.smart_direct_penguin_trust()}
 			>
+				<!-- Fixed backdrops: each logo must stay visible whichever mode the editor is in. -->
 				<div class="grid grid-cols-2 gap-4">
 					<Form.Field {form} name="logo">
 						<FileUpload
-							class="h-24 max-w-22"
+							class="h-24 max-w-22 rounded bg-[#fff] px-2"
 							label={m.fair_sad_parakeet_jest()}
 							bind:value={$formData.logo}
 							labelButton={m.ago_crisp_kangaroo_grasp()}
@@ -207,7 +208,7 @@
 					</Form.Field>
 					<Form.Field {form} name="logoDarkMode">
 						<FileUpload
-							class="h-24 max-w-22"
+							class="h-24 max-w-22 rounded bg-[#000] px-2"
 							label="{m.fair_sad_parakeet_jest()} {m.lofty_plain_cod_learn()}"
 							bind:value={$formData.logoDarkMode}
 							labelButton={m.ago_crisp_kangaroo_grasp()}
