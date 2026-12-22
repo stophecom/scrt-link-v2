@@ -259,8 +259,9 @@
 			<li>{m.mfa_setup_step_code()}</li>
 		</ol>
 		<div class="mb-4 flex flex-col items-start gap-4 sm:flex-row sm:items-center">
-			<!-- SVG rendered on the server by uqr from our own otpauth:// URI. -->
-			<div class="w-44 shrink-0 rounded bg-white p-2 text-black" data-testid="mfa-qr-code">
+			<!-- SVG rendered on the server by uqr from our own otpauth:// URI. The white padding is part of
+			     the light margin scanners need, in dark mode too. The theme has no `bg-white`. -->
+			<div class="w-44 shrink-0 rounded bg-[white] p-2" data-testid="mfa-qr-code">
 				<!-- eslint-disable-next-line svelte/no-at-html-tags -->
 				{@html setup.qrCodeSvg}
 			</div>
