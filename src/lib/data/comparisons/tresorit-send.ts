@@ -5,6 +5,7 @@ export const tresoritSend: Comparison = {
 	slug: 'tresorit-send',
 	name: 'Tresorit Send',
 	website: 'https://send.tresorit.com',
+	icon: '/images/comparisons/tresorit-send.webp',
 	category: 'file-transfer',
 	published: true,
 	lastVerified: '2026-12-16',
@@ -31,8 +32,8 @@ scrt.link is the open-source counterpart: MIT-licensed, self-hostable, files up 
 		shares: 'Files to 5 GB',
 		maxExpiry: '7 days (fixed)',
 		bestFor: 'Existing Tresorit customers',
-		goodFor: 'Free encrypted file transfers from an established vendor.',
-		keepInMind: 'Files only, with fixed limits: 7 days and 10 downloads per file.',
+		goodFor: 'encrypted transfers from an established vendor.',
+		keepInMind: 'Fixed limits: 7 days and 10 downloads per file.',
 		pricing: 'Free'
 	},
 

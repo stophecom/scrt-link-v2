@@ -5,6 +5,7 @@ export const wetransfer: Comparison = {
 	slug: 'wetransfer',
 	name: 'WeTransfer',
 	website: 'https://wetransfer.com',
+	icon: '/images/comparisons/wetransfer.webp',
 	category: 'file-transfer',
 	published: true,
 	lastVerified: '2026-12-16',
@@ -33,8 +34,8 @@ To be fair to them: WeTransfer's current terms (last updated August 2026) state 
 		shares: 'Files',
 		maxExpiry: 'No limit (top plan)',
 		bestFor: 'Large files that aren’t sensitive',
-		goodFor: 'Moving very large files that aren’t confidential.',
-		keepInMind: 'Outside the Enterprise plan it holds the keys and is able to read your files.',
+		goodFor: 'very large files that aren’t confidential.',
+		keepInMind: 'Except on Enterprise, the service is able to read files.',
 		pricing: 'Free for non-commercial use, paid plans available'
 	},
 

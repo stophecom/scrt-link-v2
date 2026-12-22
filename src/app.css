@@ -27,6 +27,8 @@
 		interpolate-size: allow-keywords;
 
 		--header-height: 64px; /* Default value. May be overwritten in Header. */
+		/* Where page content can stick: right below the fixed header. */
+		--sticky-top: var(--header-height);
 
 		/* Theme colors */
 		--primary: var(--theme-color-navy);
@@ -54,6 +56,11 @@
 		--illustration-navy-deep: hsl(217, 51%, 12%); /* ≈ foreground */
 		--illustration-cream: #eeebe3;
 		--illustration-slate: #5b8392;
+	}
+
+	/* The announcement bar makes the header taller (see header.svelte). */
+	:root:has([data-announcement]) {
+		--sticky-top: 104px;
 	}
 
 	.dark {

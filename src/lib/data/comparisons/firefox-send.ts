@@ -5,6 +5,7 @@ export const firefoxSend: Comparison = {
 	slug: 'firefox-send',
 	name: 'Firefox Send',
 	website: 'https://github.com/timvisee/send',
+	icon: '/images/comparisons/firefox-send.webp',
 	category: 'file-transfer',
 	published: true,
 	lastVerified: '2026-12-16',
@@ -31,8 +32,8 @@ scrt.link is built on exactly that model, and it is actively maintained. Files a
 		shares: 'Files to 2.5 GB',
 		maxExpiry: '7 days (fork default)',
 		bestFor: 'Running the community fork',
-		goodFor: 'Self-hosting the community fork of the original code.',
-		keepInMind: 'Mozilla shut the service down in 2020. Only the fork is maintained.',
+		goodFor: 'self-hosting the community fork.',
+		keepInMind: 'Mozilla shut it down in 2020. Only the fork is maintained.',
 		pricing: 'Free (fork)',
 		status: 'Discontinued'
 	},

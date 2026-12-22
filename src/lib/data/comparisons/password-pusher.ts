@@ -5,6 +5,7 @@ export const passwordPusher: Comparison = {
 	slug: 'password-pusher',
 	name: 'Password Pusher',
 	website: 'https://pwpush.com',
+	icon: '/images/comparisons/password-pusher.webp',
 	category: 'secret-sharing',
 	published: true,
 	lastVerified: '2026-12-16',
@@ -31,8 +32,8 @@ Two practical catches: on the hosted pwpush.com, **file sharing is a paid featur
 		shares: 'Text, files (paid if hosted)',
 		maxExpiry: '90 days',
 		bestFor: 'IT teams that need audit trails',
-		goodFor: 'IT teams that want audit logs, access policies and long retention.',
-		keepInMind: 'Encrypts text on the server and leaves files to storage-level encryption.',
+		goodFor: 'IT teams that want audit logs and long retention.',
+		keepInMind: 'Text is encrypted on the server, files only at storage level.',
 		pricing: 'Free for text, paid from $19/month'
 	},
 
