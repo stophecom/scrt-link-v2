@@ -1,3 +1,4 @@
+import { scrtLinkClaims } from './scrt-link';
 import type { Comparison } from './types';
 
 export const passwordPusher: Comparison = {
@@ -23,6 +24,18 @@ The architectural difference is encryption. Password Pusher encrypts secrets **i
 
 Two practical catches: on the hosted pwpush.com, **file sharing is a paid feature** (from $19/month; free if you self-host), and uploaded files are **not encrypted by the application at all** — their security docs leave that to storage-level encryption.`,
 
+	overview: {
+		encrypted: { verdict: 'no' },
+		openSource: { verdict: 'partial', text: 'Open core' },
+		selfHost: { verdict: 'yes' },
+		shares: 'Text, files (paid if hosted)',
+		maxExpiry: '90 days',
+		bestFor: 'IT teams that need audit trails',
+		goodFor: 'IT teams that want audit logs, access policies and long retention.',
+		keepInMind: 'Encrypts text on the server and leaves files to storage-level encryption.',
+		pricing: 'Free for text, paid from $19/month'
+	},
+
 	features: [
 		{ label: 'End-to-end encrypted in the browser', scrtLink: true, competitor: false },
 		{
@@ -34,17 +47,17 @@ Two practical catches: on the hosted pwpush.com, **file sharing is a paid featur
 		{ label: 'Self-hostable', scrtLink: true, competitor: true },
 		{
 			label: 'File sharing',
-			scrtLink: 'Up to 100 GB',
+			scrtLink: scrtLinkClaims.files,
 			competitor: 'Paid on pwpush.com, free self-hosted'
 		},
 		{
 			label: 'Expiration',
-			scrtLink: '10 minutes – 30 days',
+			scrtLink: scrtLinkClaims.expiration,
 			competitor: '1 – 90 days'
 		},
 		{
 			label: 'Configurable view limit',
-			scrtLink: 'Up to 1,000 views',
+			scrtLink: scrtLinkClaims.viewLimit,
 			competitor: '1 – 100 views'
 		},
 		{ label: 'Password protection', scrtLink: 'Yes (paid plans)', competitor: true },
@@ -53,10 +66,10 @@ Two practical catches: on the hosted pwpush.com, **file sharing is a paid featur
 			scrtLink: 'Yes (Business)',
 			competitor: 'Basic free, advanced on paid plans'
 		},
-		{ label: 'One-time redirects', scrtLink: true, competitor: false },
+		{ label: 'One-time redirects', scrtLink: scrtLinkClaims.redirects, competitor: false },
 		{
 			label: 'Secret requests (receive secrets)',
-			scrtLink: 'Yes (paid plans)',
+			scrtLink: scrtLinkClaims.requests,
 			competitor: 'Text free, files on paid plans'
 		},
 		{
@@ -64,11 +77,15 @@ Two practical catches: on the hosted pwpush.com, **file sharing is a paid featur
 			scrtLink: 'Yes, in the browser',
 			competitor: 'No (storage-level only)'
 		},
-		{ label: 'REST API', scrtLink: true, competitor: true },
-		{ label: 'Official CLI', scrtLink: 'Yes (@scrt-link/cli)', competitor: true },
-		{ label: 'Browser extension', scrtLink: 'Chrome, Firefox & Edge', competitor: 'Chrome (beta)' },
+		{ label: 'REST API', scrtLink: scrtLinkClaims.api, competitor: true },
+		{ label: 'Official CLI', scrtLink: scrtLinkClaims.cli, competitor: true },
+		{
+			label: 'Browser extension',
+			scrtLink: scrtLinkClaims.browserExtension,
+			competitor: 'Chrome (beta)'
+		},
 		{ label: 'Custom domain / white-label', scrtLink: 'Yes (Business)', competitor: 'Paid plans' },
-		{ label: 'Works without an account', scrtLink: true, competitor: true }
+		{ label: 'Works without an account', scrtLink: scrtLinkClaims.withoutAccount, competitor: true }
 	],
 
 	keyDifferences: [

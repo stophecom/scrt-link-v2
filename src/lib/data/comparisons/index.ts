@@ -1,6 +1,7 @@
 import { firefoxSend } from './firefox-send';
 import { incamail } from './incamail';
 import { onetimesecret } from './onetimesecret';
+import { passwordLink } from './password-link';
 import { passwordPusher } from './password-pusher';
 import { privatebin } from './privatebin';
 import { privnote } from './privnote';
@@ -10,7 +11,15 @@ import { wetransfer } from './wetransfer';
 import { wormhole } from './wormhole';
 import { yopass } from './yopass';
 
-export type { Comparison, ComparisonCategory, FeatureRow, FeatureValue } from './types';
+export { scrtLinkOverview } from './scrt-link';
+export type {
+	Comparison,
+	ComparisonCategory,
+	ComparisonOverview,
+	FeatureRow,
+	FeatureValue,
+	OverviewFact
+} from './types';
 
 const comparisons: Comparison[] = [
 	onetimesecret,
@@ -18,6 +27,7 @@ const comparisons: Comparison[] = [
 	yopass,
 	privatebin,
 	passwordPusher,
+	passwordLink,
 	wetransfer,
 	firefoxSend,
 	wormhole,

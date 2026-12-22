@@ -1,3 +1,4 @@
+import { scrtLinkClaims } from './scrt-link';
 import type { Comparison } from './types';
 
 export const firefoxSend: Comparison = {
@@ -23,6 +24,19 @@ It was a genuinely great product: end-to-end encrypted in the browser, the key h
 
 scrt.link is built on exactly that model, and it is actively maintained. Files are encrypted in your browser, the key never reaches our servers, and you choose how long a link lives and how many times it can be opened. If you would rather run Send yourself, the community fork at [timvisee/send](https://github.com/timvisee/send) keeps the original alive — it is still actively maintained — and is worth your time.`,
 
+	overview: {
+		encrypted: { verdict: 'yes' },
+		openSource: { verdict: 'yes' },
+		selfHost: { verdict: 'partial', text: 'Via fork' },
+		shares: 'Files to 2.5 GB',
+		maxExpiry: '7 days (fork default)',
+		bestFor: 'Running the community fork',
+		goodFor: 'Self-hosting the community fork of the original code.',
+		keepInMind: 'Mozilla shut the service down in 2020. Only the fork is maintained.',
+		pricing: 'Free (fork)',
+		status: 'Discontinued'
+	},
+
 	features: [
 		{ label: 'Still operating', scrtLink: true, competitor: 'Discontinued in 2020' },
 		{ label: 'End-to-end encrypted in the browser', scrtLink: true, competitor: true },
@@ -31,21 +45,21 @@ scrt.link is built on exactly that model, and it is actively maintained. Files a
 		{ label: 'Self-hostable', scrtLink: true, competitor: 'Via the community fork' },
 		{
 			label: 'Max file size',
-			scrtLink: 'Up to 100 GB',
+			scrtLink: scrtLinkClaims.files,
 			competitor: '1 GB, or 2.5 GB signed in'
 		},
 		{
 			label: 'Configurable expiration',
-			scrtLink: '10 minutes – 30 days',
+			scrtLink: scrtLinkClaims.expiration,
 			competitor: true
 		},
-		{ label: 'Configurable download limit', scrtLink: 'Up to 1,000 views', competitor: true },
+		{ label: 'Configurable download limit', scrtLink: scrtLinkClaims.viewLimit, competitor: true },
 		{ label: 'Password protection', scrtLink: 'Yes (paid plans)', competitor: true },
 		{ label: 'Text secrets (passwords, keys, notes)', scrtLink: true, competitor: false },
-		{ label: 'REST API', scrtLink: true, competitor: false },
-		{ label: 'Official CLI', scrtLink: 'Yes (@scrt-link/cli)', competitor: 'ffsend (community)' },
-		{ label: 'Browser extension', scrtLink: 'Chrome, Firefox & Edge', competitor: false },
-		{ label: 'Accounts, teams & audit logs', scrtLink: true, competitor: false },
+		{ label: 'REST API', scrtLink: scrtLinkClaims.api, competitor: false },
+		{ label: 'Official CLI', scrtLink: scrtLinkClaims.cli, competitor: 'ffsend (community)' },
+		{ label: 'Browser extension', scrtLink: scrtLinkClaims.browserExtension, competitor: false },
+		{ label: 'Accounts, teams & audit logs', scrtLink: scrtLinkClaims.teams, competitor: false },
 		{ label: 'Custom domain / white-label', scrtLink: 'Yes (Business)', competitor: false },
 		{ label: 'Commercial support / SLA', scrtLink: true, competitor: false }
 	],

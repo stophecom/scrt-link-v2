@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 44 1700 356">
+	<!-- Hills -->
+	<polygon fill="var(--color-illustration-cream)" points="620,400 1240,150 1690,400" />
+	<polygon fill="var(--color-illustration-slate)" points="0,400 548,316 1000,372 1290,216 1650,400" />
+	<polygon fill="var(--color-illustration-navy)" points="30,400 548,322 1000,382 1290,228 1560,400" />
+	<polygon fill="var(--color-illustration-navy-deep)" points="1290,228 1560,400 1130,400" />
+	<!-- Post -->
+	<rect fill="var(--color-illustration-navy)" x="536" y="44" width="12" height="286" />
+	<rect fill="var(--color-illustration-navy-deep)" x="548" y="44" width="12" height="286" />
+	<!-- Signs -->
+	<polygon fill="var(--color-illustration-slate)" points="536,72 356,72 334,94 356,116 536,116" />
+	<polygon fill="var(--color-accent)" points="560,128 778,128 800,150 778,172 560,172" />
+	<polygon fill="var(--color-illustration-slate)" points="536,184 416,184 394,206 416,228 536,228" />
+</svg>

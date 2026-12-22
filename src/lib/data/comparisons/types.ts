@@ -9,6 +9,25 @@ export type FeatureRow = {
 	competitor: FeatureValue;
 };
 
+// `text` replaces the default "Yes" / "Partial" / "No" next to the icon.
+export type OverviewFact = { verdict: 'yes' | 'partial' | 'no'; text?: string };
+
+// One row of the overview table and one card on /alternatives.
+export type ComparisonOverview = {
+	// Encrypted before upload, with a key the provider never receives.
+	encrypted: OverviewFact;
+	openSource: OverviewFact;
+	selfHost: OverviewFact;
+	shares: string;
+	maxExpiry: string;
+	bestFor: string;
+	goodFor: string;
+	keepInMind: string;
+	pricing: string;
+	// Shown as a badge, e.g. for a discontinued product.
+	status?: string;
+};
+
 export type Comparison = {
 	slug: string;
 	name: string;
@@ -20,6 +39,7 @@ export type Comparison = {
 	metaDescription: string;
 	metaKeywords: string;
 	summary: string;
+	overview: ComparisonOverview;
 	features: FeatureRow[];
 	keyDifferences: { title: string; body: string }[];
 	chooseScrtLink: string[];
