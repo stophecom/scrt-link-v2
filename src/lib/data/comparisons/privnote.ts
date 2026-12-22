@@ -5,6 +5,7 @@ export const privnote: Comparison = {
 	slug: 'privnote',
 	name: 'Privnote',
 	website: 'https://privnote.com',
+	icon: '/images/comparisons/privnote.webp',
 	category: 'secret-sharing',
 	published: true,
 	lastVerified: '2026-12-16',
@@ -31,8 +32,8 @@ scrt.link does the same client-side encryption, but the code is [MIT-licensed on
 		shares: 'Text',
 		maxExpiry: '30 days',
 		bestFor: 'Quick, low-stakes notes',
-		goodFor: 'Sending a quick note with a free email notification when it is read.',
-		keepInMind: 'Closed source and funded by ads, so its encryption is hard to verify.',
+		goodFor: 'quick notes, with a free email when they’re read.',
+		keepInMind: 'Closed source, so its encryption is hard to verify.',
 		pricing: 'Free, with ads'
 	},
 

@@ -5,6 +5,7 @@ export const yopass: Comparison = {
 	slug: 'yopass',
 	name: 'Yopass',
 	website: 'https://yopass.se',
+	icon: '/images/comparisons/yopass.svg',
 	category: 'secret-sharing',
 	published: true,
 	lastVerified: '2026-12-16',
@@ -31,8 +32,8 @@ scrt.link is a hosted product with the same zero-knowledge model: files up to 10
 		shares: 'Text, files to 1 MB',
 		maxExpiry: '1 week (default)',
 		bestFor: 'A small self-hosted setup',
-		goodFor: 'Teams that want a small open-source server with a command-line tool.',
-		keepInMind: 'Larger files, branding and read receipts need a business licence.',
+		goodFor: 'a small open-source server with a CLI.',
+		keepInMind: 'Larger files and read receipts need a business licence.',
 		pricing: 'Free, business licence €349/year'
 	},
 

@@ -5,6 +5,7 @@ export const privatebin: Comparison = {
 	slug: 'privatebin',
 	name: 'PrivateBin',
 	website: 'https://privatebin.info',
+	icon: '/images/comparisons/privatebin.svg',
 	category: 'secret-sharing',
 	published: true,
 	lastVerified: '2026-12-16',
@@ -31,8 +32,8 @@ scrt.link is the same zero-knowledge idea delivered as a product: nothing to ope
 		shares: 'Text, small files (off by default)',
 		maxExpiry: 'No limit',
 		bestFor: 'A pastebin on your own server',
-		goodFor: 'Running a small, auditable pastebin on your own server.',
-		keepInMind: 'There is no official hosted service: you run it or trust someone else’s instance.',
+		goodFor: 'a small, auditable pastebin on your own server.',
+		keepInMind: 'No official hosted service: run it or trust another host.',
 		pricing: 'Free'
 	},
 

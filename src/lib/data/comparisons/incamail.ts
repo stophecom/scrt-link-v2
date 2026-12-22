@@ -5,6 +5,7 @@ export const incamail: Comparison = {
 	slug: 'incamail',
 	name: 'IncaMail',
 	website: 'https://web.incamail.com',
+	icon: '/images/comparisons/incamail.svg',
 	category: 'secure-email',
 	published: true,
 	lastVerified: '2026-12-16',
@@ -31,8 +32,8 @@ The core difference is the trust model. IncaMail is **platform encryption operat
 		shares: 'Email, files to 1 GB',
 		maxExpiry: 'Not applicable',
 		bestFor: 'Legally valid delivery',
-		goodFor: 'Registered email with signed proof of delivery under Swiss law.',
-		keepInMind: 'Swiss Post operates the encryption and is technically able to access content.',
+		goodFor: 'registered email with signed proof of delivery under Swiss law.',
+		keepInMind: 'Swiss Post runs the encryption and is technically able to access content.',
 		pricing: 'Free for 10 messages/month, Premium CHF 99/year'
 	},
 
