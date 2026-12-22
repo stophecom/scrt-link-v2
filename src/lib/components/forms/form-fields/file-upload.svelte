@@ -1,5 +1,6 @@
 <script lang="ts">
 	import Trash from '@lucide/svelte/icons/trash';
+	import { isAxiosError } from 'axios';
 	import { onDestroy } from 'svelte';
 	import type { SvelteHTMLElements } from 'svelte/elements';
 	import { fade } from 'svelte/transition';
@@ -45,33 +46,65 @@
 				: undefined
 	);
 
+	// Covers the whole upload, retries included, so a stalled connection ends in an
+	// error. Shorter than the 5 minutes the presigned POST is valid for.
+	const UPLOAD_TIMEOUT_MS = 2 * 60 * 1000;
+
+	// The upload in progress. Replaced or cleared when the user removes the file,
+	// so an outdated upload can tell it no longer owns the component's state.
 	let controller: AbortController | undefined;
 
 	const postFile = async (file: File) => {
-		controller = new AbortController();
+		const current = new AbortController();
+		const { signal } = current;
+		const timeout = setTimeout(() => current.abort(), UPLOAD_TIMEOUT_MS);
+
+		controller = current;
 		loading = true;
+		error = '';
 
-		const signal = controller.signal;
+		try {
+			// The server chooses the key (see /api/v1/files) and returns it in the
+			// presigned fields; we store whatever it picked.
+			const { url, fields } = await api<PresignedPostResponse>(
+				`/files?type=${encodeURIComponent(file.type)}`,
+				{ signal }
+			);
 
-		// The server chooses the key (see /api/v1/files) and returns it in the
-		// presigned fields; we store whatever it picked.
-		const { url, fields } = await api<PresignedPostResponse>(
-			`/files?type=${encodeURIComponent(file.type)}`
-		);
+			await uploadFileToS3({
+				signal,
+				url,
+				fields,
+				blob: file,
+				size: file.size,
+				progressCallback: () => {}
+			});
 
-		await uploadFileToS3({
-			signal,
-			url,
-			fields,
-			blob: file,
-			size: file.size,
-			progressCallback: (p) => {
-				void console.log(p);
+			if (controller === current) {
+				value = fields.key;
 			}
-		});
+		} catch (e) {
+			// Removed by the user (or unmounted) mid-upload: nothing to report.
+			if (controller !== current) {
+				return;
+			}
 
-		value = fields.key;
-		loading = false;
+			console.error('[FileUpload] upload failed:', e);
+			// Back to the drop zone, so the user can try again.
+			selectedFile = undefined;
+			// Our API explains what is wrong (e.g. unsupported type); S3 and timeout
+			// errors are technical.
+			error =
+				signal.aborted || isAxiosError(e) || !(e instanceof Error)
+					? m.change_email_error_description()
+					: e.message;
+		} finally {
+			clearTimeout(timeout);
+			if (controller === current) {
+				controller = undefined;
+				loading = false;
+			}
+		}
 	};
 
 	const onDrop = async (files: File[]) => {
@@ -80,7 +113,10 @@
 	};
 
 	const reset = () => {
-		controller?.abort();
+		const current = controller;
+		controller = undefined;
+		current?.abort();
+		loading = false;
 		selectedFile = undefined;
 	};
 
