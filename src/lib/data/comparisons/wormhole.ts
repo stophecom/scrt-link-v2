@@ -5,6 +5,7 @@ export const wormhole: Comparison = {
 	slug: 'wormhole',
 	name: 'Wormhole',
 	website: 'https://wormhole.app',
+	icon: '/images/comparisons/wormhole.webp',
 	category: 'file-transfer',
 	published: true,
 	lastVerified: '2026-12-16',
@@ -31,8 +32,8 @@ scrt.link covers the same zero-knowledge ground and adds the range: expiry from 
 		shares: 'Files to 10 GB',
 		maxExpiry: '24 hours',
 		bestFor: 'Free transfers within a day',
-		goodFor: 'Sending up to 10 GB for free, without an account.',
-		keepInMind: 'Links last 24 hours at most, and there is no password option.',
+		goodFor: 'free transfers up to 10 GB, without an account.',
+		keepInMind: 'Links last 24 hours at most, with no password option.',
 		pricing: 'Free'
 	},
 

@@ -21,6 +21,8 @@ export type ComparisonOverview = {
 	shares: string;
 	maxExpiry: string;
 	bestFor: string;
+	// One short line each: the table already carries the facts.
+	// Completes "Good for …", so it starts in lower case.
 	goodFor: string;
 	keepInMind: string;
 	pricing: string;
@@ -32,6 +34,9 @@ export type Comparison = {
 	slug: string;
 	name: string;
 	website: string;
+	// The vendor's own favicon or app icon, served from `static/` so visitors never contact the vendor.
+	// Without one, the card shows the first letter of the name.
+	icon?: `/images/comparisons/${string}.${'svg' | 'webp'}`;
 	category: ComparisonCategory;
 	title: string;
 	lead: string;

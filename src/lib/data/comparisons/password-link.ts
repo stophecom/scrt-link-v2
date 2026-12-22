@@ -5,6 +5,7 @@ export const passwordLink: Comparison = {
 	slug: 'password-link',
 	name: 'Password.link',
 	website: 'https://password.link',
+	icon: '/images/comparisons/password-link.webp',
 	category: 'secret-sharing',
 	published: true,
 	lastVerified: '2026-12-22',
@@ -31,8 +32,8 @@ The other difference is how the plans are built. Password.link meters usage, wit
 		shares: 'Text, files (paid)',
 		maxExpiry: '500 hours (via API)',
 		bestFor: 'Teams that want API and audit logs',
-		goodFor: 'IT teams that want notifications, audit logs and an API on every plan.',
-		keepInMind: 'No public source code, and the free plan stops at 8 secrets a month.',
+		goodFor: 'IT teams that want an API and audit logs.',
+		keepInMind: 'No public source code.',
 		pricing: 'Free for 8 secrets/month, paid from $59.99/month'
 	},
 

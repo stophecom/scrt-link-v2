@@ -5,6 +5,7 @@ export const onetimesecret: Comparison = {
 	slug: 'onetimesecret',
 	name: 'OneTimeSecret',
 	website: 'https://onetimesecret.com',
+	icon: '/images/comparisons/onetimesecret.svg',
 	category: 'secret-sharing',
 	published: true,
 	lastVerified: '2026-12-16',
@@ -31,10 +32,9 @@ OneTimeSecret also shares text only — no files — and every link is strictly 
 		shares: 'Text',
 		maxExpiry: '30 days (paid)',
 		bestFor: 'Choosing a data region',
-		goodFor: 'Sharing text through a long-established service, with a choice of five data regions.',
-		keepInMind:
-			'Secrets are encrypted on their server, so the service is able to read them. No file sharing.',
-		pricing: 'Free plan, paid plans available'
+		goodFor: 'text secrets, with a choice of five data regions.',
+		keepInMind: 'Encrypted on their server, so the service is able to read secrets.',
+		pricing: 'Free, paid plans available'
 	},
 
 	features: [
