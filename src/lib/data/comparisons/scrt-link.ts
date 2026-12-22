@@ -27,5 +27,5 @@ export const scrtLinkOverview: Pick<
 	selfHost: { verdict: 'yes' },
 	shares: 'Text, files to 100 GB (paid)',
 	maxExpiry: '30 days (paid)',
-	bestFor: 'Hosted sharing the provider can’t read'
+	bestFor: 'Hosted, end-to-end encrypted, GDPR-compliant sharing'
 };

@@ -47,6 +47,7 @@
 		<header
 			class="relative z-10 h-[var(--header-height)] transition-all"
 			style={announcementVisible ? '--header-height: 104px' : undefined}
+			data-announcement={announcementVisible || undefined}
 		>
 			<div
 				class="fixed top-0 left-0 h-[var(--header-height)] w-full transition-all duration-300 ease-in-out {intersecting &&

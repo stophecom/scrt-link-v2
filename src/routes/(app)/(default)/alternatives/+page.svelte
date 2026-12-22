@@ -48,7 +48,7 @@
 	class="pb-0"
 >
 	<Container variant="wide">
-		<ComparisonOverviewTable {groups} />
+		<ComparisonOverviewTable comparisons={groups.flatMap(({ comparisons }) => comparisons)} />
 		<p class="text-muted-foreground pt-4 text-sm text-pretty">
 			We make {appName}, so read this with that in mind. Every fact was checked on or after {formatDate(
 				new Date(verifiedSince)
