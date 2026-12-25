@@ -5,6 +5,7 @@
 // Other docs plug in by adding an LlmsSource to `llmsSources` (the API reference does,
 // from #lib/server/docs/api-reference.ts).
 
+import { getComparisons } from '#lib/data/comparisons/index.ts';
 import { docsNav, flattenDocsNav, isActiveDocsHref } from '#lib/data/docs-nav.ts';
 
 import { apiReferenceDocs } from './api-reference.ts';
@@ -123,7 +124,7 @@ const optionalLinks: { title: string; path: string }[] = [
 	{ title: 'Acceptable use policy', path: '/acceptable-use-policy' }
 ];
 
-/** /llms.txt: what scrt.link is, a linked index of the docs by section, then the site. */
+/** /llms.txt: what scrt.link is, a linked index of the docs by section, the site, comparisons. */
 export const buildLlmsTxt = async (origin: string) => {
 	const docs = await allDocs();
 	const sectionOf = (doc: LlmsDoc) =>
@@ -165,6 +166,14 @@ export const buildLlmsTxt = async (origin: string) => {
 	}
 	lines.push(
 		'- [Source code](https://github.com/stophecom/scrt-link-v2): The app and every package, MIT licensed.',
+		'',
+		'## Comparisons',
+		'',
+		`- [One-time secret sharing tools, compared](${origin}/alternatives): scrt.link and its alternatives side by side.`,
+		...getComparisons().map(
+			({ slug, title, metaDescription }) =>
+				`- [${title}](${origin}/alternatives/${slug}): ${metaDescription}`
+		),
 		'',
 		'## Optional',
 		''

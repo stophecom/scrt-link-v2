@@ -22,8 +22,13 @@ export const formatCurrency = (
 
 export const formatNumber = (amount: number) => new Intl.NumberFormat(getLocale()).format(amount);
 
+/**
+ * The path in the given locale (`/pricing` → `/de/pricing`). Localized homepages come
+ * without a trailing slash (`/de`): Paraglide returns `/de/`, which redirects to `/de`,
+ * so hreflang tags and the sitemap would point at a URL that isn't the canonical one.
+ */
 export const getLocalizedUrl = (location: string, locale: Locale) => {
-	return localizeHref(location, { locale });
+	return localizeHref(location, { locale }).replace(/^(\/[^/?#]+)\/(?=[?#]|$)/, '$1');
 };
 
 type CustomRedirect = typeof redirect;
