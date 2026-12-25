@@ -4,8 +4,11 @@ import type { RequestHandler } from './$types';
 
 export const GET: RequestHandler = () => {
 	const baseUrl = getBaseUrl();
+	// The OpenAPI spec is public documentation, linked from /llms.txt. The longer rule wins
+	// over `Disallow: /api/`.
 	const body = `User-agent: *
 Allow: /
+Allow: /api/v1/openapi.json
 Disallow: /s/
 Disallow: /r/
 Disallow: /account/
