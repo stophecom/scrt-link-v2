@@ -1,6 +1,7 @@
 import { getBaseUrl } from '#lib/constants.ts';
 import { getComparisons } from '#lib/data/comparisons/index.ts';
-import { baseLocale, locales, localizeHref } from '#lib/paraglide/runtime.js';
+import { getLocalizedUrl } from '#lib/i18n.ts';
+import { baseLocale, locales } from '#lib/paraglide/runtime.js';
 import { getBlogPosts } from '#lib/server/blog.ts';
 import { getOperationsByTag } from '#lib/server/openapi/index.ts';
 
@@ -78,13 +79,13 @@ const buildUrlEntry = (
 	path: string,
 	{ lastmod, localized = true }: { lastmod?: string; localized?: boolean } = {}
 ) => {
-	const canonical = `${baseUrl}${localizeHref(path, { locale: baseLocale })}`;
+	const canonical = `${baseUrl}${getLocalizedUrl(path, baseLocale)}`;
 	const alternates = localized
 		? [
 				...locales.map(
 					(locale) =>
 						`    <xhtml:link rel="alternate" hreflang="${locale}" href="${escapeXml(
-							`${baseUrl}${localizeHref(path, { locale })}`
+							`${baseUrl}${getLocalizedUrl(path, locale)}`
 						)}"/>`
 				),
 				`    <xhtml:link rel="alternate" hreflang="x-default" href="${escapeXml(canonical)}"/>`
